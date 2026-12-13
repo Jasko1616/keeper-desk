@@ -95,17 +95,18 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1320px;width:100%}
 <aside class="rail">
  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="none" stroke="#fff" stroke-width="2"/><g fill="none" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 11.5V28.5M19 11.5L11.8 20L19 28.5" stroke="#fff"/><path d="M22.5 11.5V28.5Q30.5 28.5 30.5 20Q30.5 11.5 22.5 11.5" stroke="#fbe14a"/></g></svg><div><b>Keeper Desk</b><small>Torwart-Training</small></div></div>
  <nav class="nav" aria-label="Bereiche">
-  <a href="#einheiten" data-v="einheiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Einheit planen</a>
-  <a href="#monat" data-v="monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 18h2M11 18h2"/></svg>Monatsübersicht</a>
-  <a href="#spielplan" data-v="spielplan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg>Tabelle/Spielplan</a>
-  <a href="#analysen" data-v="analysen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Analysen</a>
-  <a href="#uebungen" data-v="uebungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Bibliothek</a>
-  <a href="#torhueter" data-v="torhueter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg>Torhüter</a>
+  <a href="#einheiten" data-v="einheiten" data-s="Planen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Einheit planen</a>
+  <a href="#monat" data-v="monat" data-s="Monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 18h2M11 18h2"/></svg>Monatsübersicht</a>
+  <a href="#spielplan" data-v="spielplan" data-s="Tabelle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg>Tabelle/Spielplan</a>
+  <a href="#analysen" data-v="analysen" data-s="Analysen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Analysen</a>
+  <a href="#uebungen" data-v="uebungen" data-s="Bibliothek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Bibliothek</a>
+  <a href="#torhueter" data-v="torhueter" data-s="Torhüter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg>Torhüter</a>
  </nav>
  <div class="status" id="status">Verbinde …</div><button type="button" class="rl-btn" id="rlBtn" title="App neu laden" aria-label="App neu laden">⟳ Neu laden</button><button type="button" class="rl-btn out-btn" onclick="KD.signOut()" title="Abmelden">Abmelden</button>
 </aside>
 
 <main>
+<div class="m-top"><span class="m-brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="none" stroke="#fff" stroke-width="2"/><g fill="none" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 11.5V28.5M19 11.5L11.8 20L19 28.5" stroke="#fff"/><path d="M22.5 11.5V28.5Q30.5 28.5 30.5 20Q30.5 11.5 22.5 11.5" stroke="#fbe14a"/></g></svg>Keeper Desk</span><button type="button" class="m-ib" id="mRl" aria-label="App neu laden" onclick="document.getElementById('rlBtn').click()"></button><button type="button" class="m-ib m-out" aria-label="Abmelden" onclick="KD.signOut()"></button></div>
 <style>
 a.btn{text-decoration:none;color:inherit}
 .teambar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:8px 10px;margin-bottom:14px}
@@ -617,9 +618,9 @@ textarea{min-height:76px;resize:vertical}
 .pen-r{border:1px solid rgba(20,38,26,.15);border-radius:14px;padding:10px;margin-bottom:10px;background:#fff;display:grid;gap:8px}
 .pen-a{display:grid;grid-template-columns:minmax(0,1.6fr) 64px 100px minmax(0,1.3fr) 40px;gap:6px}
 .pen-b{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px}.pen-b textarea{min-height:90px}
-.goal{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:3px;border:4px solid #14261a;border-bottom:0;border-radius:4px 4px 0 0;padding:3px;height:90px;background:repeating-linear-gradient(45deg,#f3f6f3 0 6px,#e8eee9 6px 12px)}
-.goal button{border:0;border-radius:4px;background:rgba(255,255,255,.6);cursor:pointer}.goal button[aria-pressed=true]{background:#e2762a}
-@media(max-width:640px){.pen-a{grid-template-columns:1fr 64px}.pen-b{grid-template-columns:1fr}}
+.pgoal{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:3px;border:4px solid #14261a;border-bottom:0;border-radius:4px 4px 0 0;padding:3px;height:90px;background:repeating-linear-gradient(45deg,#f3f6f3 0 6px,#e8eee9 6px 12px)}
+.pgoal button{border:0;border-radius:4px;background:rgba(255,255,255,.6);cursor:pointer}.pgoal button[aria-pressed=true]{background:#e2762a}
+@media(max-width:640px){.pen-a{grid-template-columns:minmax(0,1fr) 64px}.pen-a select{grid-column:span 1}.pen-a>:nth-child(3),.pen-a>:nth-child(4){grid-column:1/-1}.pen-a>:nth-child(5){justify-self:start;width:44px}.pen-b{grid-template-columns:1fr}}
 
 .ch-btn{position:fixed;right:20px;bottom:20px;z-index:40;border:0;border-radius:999px;background:#ffd200;color:#14261a;font:inherit;font-weight:800;font-size:15px;padding:12px 18px;box-shadow:0 6px 20px rgb(0 0 0/.3);cursor:pointer;display:flex;align-items:center;gap:8px}
 .ch-ts{position:fixed;right:20px;bottom:84px;z-index:42;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
@@ -1469,7 +1470,7 @@ function calRender(){const el=$('#tpCal');const d=calMonth||new Date();const y=d
  const cells=[];for(let i=0;i<start;i++)cells.push('<i></i>');for(let n=1;n<=days;n++){const iso=`${y}-${pad2(mo+1)}-${pad2(n)}`;cells.push(`<button type="button" data-day="${iso}" class="${byDay[iso]?'has':''}${calDay===iso?' sel':''}${iso===today?' today':''}">${n}</button>`);}
  const list=(calDay?(byDay[calDay]||[]):sessions.slice(0,30));
  el.innerHTML=`<div><div class="mh"><button type="button" data-cm="-1" aria-label="Voriger Monat">‹</button><span>${first.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</span><button type="button" data-cm="1" aria-label="Nächster Monat">›</button></div><div class="g">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<span>${x}</span>`).join('')}${cells.join('')}</div></div>
- <div class="list">${calDay?`<b>${fmtDay(calDay)}</b>`:'<b>Zuletzt geplant</b>'}${list.length?list.map(s=>`<button type="button" data-sid="${esc(s.id)}">${esc(s.titel||'Einheit')}<small>${fmtDay(s.date)}${s.time?' · '+esc(s.time):''} · ${esc(s.phase||'')} · ${arr(s.teile).length} Übungen</small></button>`).join(''):'<span class="muted">Keine Einheit an diesem Tag.</span>'}</div>`;}
+ <div class="list">${calDay?`<b>${fmtDay(calDay)}</b>`:'<b>Zuletzt geplant</b>'}${list.length?list.map(s=>`<button type="button" data-sid="${esc(s.id)}">${esc(s.titel||'Einheit')}<small>${fmtDay(s.date)}${s.time?' · '+esc(s.time):''}${s.phase?' · '+esc(s.phase):''} · ${arr(s.teile).length} Übungen</small></button>`).join(''):'<span class="muted">Keine Einheit an diesem Tag.</span>'}</div>`;}
 $('#tpPick').onclick=()=>{const c=$('#tpCal');c.hidden=!c.hidden;if(!c.hidden){calMonth=parseD(tp.date)||new Date();calDay=null;calRender();}};
 $('#tpCal').onclick=e=>{const m=e.target.closest('[data-cm]');if(m){const d=calMonth||new Date();calMonth=new Date(d.getFullYear(),d.getMonth()+(+m.dataset.cm),1);calRender();return;}
  const dy=e.target.closest('[data-day]');if(dy){calDay=dy.dataset.day;calRender();return;}
@@ -1616,7 +1617,7 @@ function renderMonth(){if(!$('#mnCal'))return;const y=mnMonth.getFullYear(),m=mn
  // Bereiche
  const ac={};ms.forEach(s=>arr(s.teile).forEach(t=>arr(t.areas).forEach(a=>ac[a]=(ac[a]||0)+(t.dg?partMin(t):(+t.dauer||0)))));const mx=Math.max(1,...Object.values(ac));
  $('#mnAreas').innerHTML=Object.keys(ac).length?Object.entries(ac).sort((a,b)=>b[1]-a[1]).map(([a,v])=>`<div class="mn-bar"><span>${esc(a)}</span><span><i style="width:${Math.round(v/mx*100)}%"></i></span><span>${v}′</span></div>`).join('')+'<p class="muted" style="font-size:13px">Minuten pro Bereich. Was hier fehlt, kam diesen Monat zu kurz.</p>':'<p class="muted">Noch keine Daten.</p>';
- $('#mnList').innerHTML=(mm.length?'<h2 style="font-size:20px;margin:8px 0 0">Spiele</h2>'+mm.map(x=>`<div class="srow mrow"><div class="mline">${matchLine(x)}</div><div class="m">${fmtDay(x.date)}${x.time?' · '+esc(x.time):''} · ${esc(x.comp||'')}${x.round?' · '+esc(x.round):''}</div></div>`).join(''):'')+(ms.length?'<h2 style="font-size:20px;margin:8px 0 0">Alle Einheiten</h2>'+ms.map(s=>`<button class="srow" data-msid="${esc(s.id)}"><div><h3>${esc(s.titel||'Einheit')}</h3><div class="m">${fmtDay(s.date)}${s.time?' · '+esc(s.time):''} · ${esc(s.phase||'')} · ${sessMin(s)} Min. · ${arr(s.teile).length} Übungen${arr(s.keepers).length?' · '+esc(arr(s.keepers).map(keeperName).join(', ')):''}</div></div><span class="btn">Öffnen</span></button>`).join(''):'');}
+ $('#mnList').innerHTML=(mm.length?'<h2 style="font-size:20px;margin:8px 0 0">Spiele</h2>'+mm.map(x=>`<div class="srow mrow"><div class="mline">${matchLine(x)}</div><div class="m">${fmtDay(x.date)}${x.time?' · '+esc(x.time):''} · ${esc(x.comp||'')}${x.round?' · '+esc(x.round):''}</div></div>`).join(''):'')+(ms.length?'<h2 style="font-size:20px;margin:8px 0 0">Alle Einheiten</h2>'+ms.map(s=>`<button class="srow" data-msid="${esc(s.id)}"><div><h3>${esc(s.titel||'Einheit')}</h3><div class="m">${fmtDay(s.date)}${s.time?' · '+esc(s.time):''}${s.phase?' · '+esc(s.phase):''} · ${sessMin(s)} Min. · ${arr(s.teile).length} Übungen${arr(s.keepers).length?' · '+esc(arr(s.keepers).map(keeperName).join(', ')):''}</div></div><span class="btn">Öffnen</span></button>`).join(''):'');}
 $('#mnPrev').onclick=()=>{mnMonth=new Date(mnMonth.getFullYear(),mnMonth.getMonth()-1,1);renderMonth();};
 $('#mnNext').onclick=()=>{mnMonth=new Date(mnMonth.getFullYear(),mnMonth.getMonth()+1,1);renderMonth();};
 $('#mnToday').onclick=()=>{const d=new Date();mnMonth=new Date(d.getFullYear(),d.getMonth(),1);renderMonth();};
@@ -1940,8 +1941,8 @@ const ECKEN=[['ol','oben links'],['om','oben Mitte'],['or','oben rechts'],['ul',
 const ANLAUF=['','kurz','lang','gerade','schräg','mit Stopp / Verzögerung','Hüpfer'];
 function penRow(p){p=p||{name:'',nr:'',fuss:'rechts',anlauf:'',ecke:[],notiz:''};const r=document.createElement('div');r.className='pen-r';const E=new Set(arr(p.ecke));
  r.innerHTML=`<div class="pen-a"><input type="text" placeholder="Name" value="${esc(p.name)}" aria-label="Name"><input type="text" placeholder="Nr." value="${esc(p.nr||'')}" aria-label="Rückennummer" class="nr"><select aria-label="Schussfuß"><option${p.fuss==='rechts'?' selected':''}>rechts</option><option${p.fuss==='links'?' selected':''}>links</option></select><select aria-label="Anlauf">${ANLAUF.map(a=>`<option value="${a}"${p.anlauf===a?' selected':''}>${a||'Anlauf …'}</option>`).join('')}</select><button type="button" class="btn" data-pdel aria-label="Schütze entfernen">✕</button></div>
- <div class="pen-b"><div class="goal" role="group" aria-label="Bevorzugte Ecke aus Sicht des Torhüters">${ECKEN.map(([v,l])=>`<button type="button" data-e="${v}" aria-pressed="${E.has(v)}" title="${l}"></button>`).join('')}</div><textarea placeholder="Notiz: z. B. schaut lange auf den Torwart, schießt im Spiel sicher, zuletzt verschossen …" aria-label="Notiz">${esc(p.notiz||'')}</textarea></div>`;
- r.querySelector('.goal').onclick=e=>{const b=e.target.closest('[data-e]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');};
+ <div class="pen-b"><div class="pgoal" role="group" aria-label="Bevorzugte Ecke aus Sicht des Torhüters">${ECKEN.map(([v,l])=>`<button type="button" data-e="${v}" aria-pressed="${E.has(v)}" title="${l}"></button>`).join('')}</div><textarea placeholder="Notiz: z. B. schaut lange auf den Torwart, schießt im Spiel sicher, zuletzt verschossen …" aria-label="Notiz">${esc(p.notiz||'')}</textarea></div>`;
+ r.querySelector('.pgoal').onclick=e=>{const b=e.target.closest('[data-e]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');};
  r.querySelector('[data-pdel]').onclick=()=>r.remove();$('#penList').appendChild(r);}
 function openPen(name){penName=name;penKey=slugOf(name);const P=pens[penKey]||{};$('#penT').textContent='Elfmeterschützen · '+name;$('#penMsg').textContent='';$('#penList').innerHTML='';arr(P.shooters).forEach(penRow);if(!arr(P.shooters).length)penRow();$('#penDlg').classList.add('on');}
 function penCount(name){return arr((pens[slugOf(name)]||{}).shooters).length;}
@@ -1962,7 +1963,7 @@ $('#spNextPen').addEventListener('click',e=>{const b=e.target.closest('[data-pen
 $('#penAdd').onclick=()=>penRow();
 const closePen=()=>$('#penDlg').classList.remove('on');$('#penX').onclick=closePen;$('#penDlg').onclick=e=>{if(e.target.id==='penDlg')closePen();};
 $('#penSave').onclick=async()=>{if(!db){$('#penMsg').textContent='Speichern ist hier nicht verfügbar.';return;}
- const shooters=[...$('#penList').children].map(r=>{const [n,nr,f,an]=r.querySelectorAll('.pen-a input,.pen-a select');return {name:n.value.trim(),nr:nr.value.trim(),fuss:f.value,anlauf:an.value,ecke:[...r.querySelectorAll('.goal [aria-pressed=true]')].map(b=>b.dataset.e),notiz:r.querySelector('textarea').value.trim()};}).filter(p=>p.name);
+ const shooters=[...$('#penList').children].map(r=>{const [n,nr,f,an]=r.querySelectorAll('.pen-a input,.pen-a select');return {name:n.value.trim(),nr:nr.value.trim(),fuss:f.value,anlauf:an.value,ecke:[...r.querySelectorAll('.pgoal [aria-pressed=true]')].map(b=>b.dataset.e),notiz:r.querySelector('textarea').value.trim()};}).filter(p=>p.name);
  try{await wdoc(TP('pens/')+penKey).set({club:penName,shooters,updatedAt:Date.now()});$('#penMsg').textContent='Gespeichert.';setTimeout(closePen,500);}catch{$('#penMsg').textContent='Speichern fehlgeschlagen – evtl. fehlt die Schreibberechtigung.';}};
 
 function kStatus(k){const t=isoD(new Date());const a=absOn(k,t);if(a){const T=ABS_T[a.typ];return `<div class="kst-b" style="--c:${T[2]}">${ABS_ICON[a.typ]} <b>${esc(T[0])}</b> – ${esc(T[1])}${a.bis?' · bis '+shortD(a.bis):''}${a.notiz?'<br><small>'+esc(a.notiz)+'</small>':''}</div>`;}
@@ -2200,13 +2201,43 @@ a{color:#fff}
 @media(max-width:820px){.kd-upd{top:12px}}
 .rail .rl-btn::before{content:""!important;display:block;width:24px;height:24px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2012a8%208%200%201%201-2.34-5.66%22/%3E%3Cpath%20d%3D%22M20%204v5h-5%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2012a8%208%200%201%201-2.34-5.66%22/%3E%3Cpath%20d%3D%22M20%204v5h-5%22/%3E%3C/svg%3E") center/contain no-repeat}
 .rail .out-btn::before{width:20px;height:20px;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v8%22/%3E%3Cpath%20d%3D%22M6.6%206.6a8%208%200%201%200%2010.8%200%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v8%22/%3E%3Cpath%20d%3D%22M6.6%206.6a8%208%200%201%200%2010.8%200%22/%3E%3C/svg%3E") center/contain no-repeat}
+:root{--rlm:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2012a8%208%200%201%201-2.34-5.66%22/%3E%3Cpath%20d%3D%22M20%204v5h-5%22/%3E%3C/svg%3E");--pwm:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v8%22/%3E%3Cpath%20d%3D%22M6.6%206.6a8%208%200%201%200%2010.8%200%22/%3E%3C/svg%3E")}
+@media(min-width:821px){.m-top{display:none}}
+@media(max-width:820px){
+ .rail .rl-btn{display:none!important}
+ .nav a{flex:1 1 0!important;min-width:0!important;padding:0 1px!important;font-size:0!important}
+ .nav a::after{content:attr(data-s);font-size:10.5px;font-weight:700;white-space:nowrap}
+ .nav{overflow:hidden!important}
+ .m-top{display:flex;align-items:center;gap:8px;margin:-6px 0 12px}
+ .m-brand{display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:18px;flex:1}.m-brand svg{width:30px;height:30px}
+ .m-ib{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+ .m-ib::before{content:"";width:24px;height:24px;background:currentColor;-webkit-mask:var(--rlm) center/contain no-repeat;mask:var(--rlm) center/contain no-repeat}
+ .m-out::before{width:19px;height:19px;-webkit-mask:var(--pwm) center/contain no-repeat;mask:var(--pwm) center/contain no-repeat}
+ #mRl.rl-new{background:#ffd200;color:#14261a;border-color:#ffd200;animation:rlGlow 1.2s ease-in-out infinite}
+ .ll{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .li h3{font-size:14.5px}.li .tx{padding:8px 9px 10px}
+ .li .m{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px}
+ .li .z{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px}}
 </style>
 <script id="kd-ver">
-window.KD_BUILD="20261213152941";
-(()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;const b=document.getElementById('rlBtn');if(b){b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';}
+window.KD_BUILD="20261213155154";
+(()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
  setTimeout(chk,15000);setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();
 </script>
+<style id="kd-mobile">
+body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
+@media(max-width:600px){
+ .sp-row{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"d p" "m m" "c c";row-gap:6px;padding:10px 8px}
+ .sp-d{grid-area:d;display:flex;gap:8px;align-items:baseline}.sp-d small{display:inline}
+ .sp-pen{grid-area:p;padding:6px 12px}
+ .sp-m{grid-area:m;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr)}.sp-m span{overflow-wrap:anywhere}
+ .sp-c{grid-area:c;text-align:left;display:flex;gap:6px;flex-wrap:wrap}.sp-c small{display:inline}}
+@media(max-width:600px){.tp-lib.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tp-card h4,.tp-card b{font-size:13px}}
+@media(max-width:560px){
+ .mn-m{padding:4px 2px;gap:0;align-self:start}.mn-m .mt,.mn-m small{display:none}
+ .mn-m::before{content:"⚽";font-size:13px;line-height:1.1}.mn-m .mr{font-size:11px}}
+</style>
 </body>
 </html>
