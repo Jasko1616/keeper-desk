@@ -58,7 +58,7 @@ AUTH.onAuthStateChanged(async u=>{
   let id='';try{id=await resolveMember(u);}catch(e){gate('Kein Zugriff auf die Daten ('+(e.code||'Fehler')+').');return;}
   if(!id){gate('Diese E-Mail-Adresse ist noch nicht für Keeper Desk freigeschaltet. Bitte Jasi Bescheid geben.');$('#kgOut').hidden=false;return;}
   ME=id;$('#kdGate').hidden=true;
-  try{const t=FS.doc('team/'+id);const s=await t.get();const v=dec(s)||{};if(!v.name||v.email!==u.email)await t.set(enc({...v,email:u.email,name:v.name||u.displayName||''}));}catch(_){}
+  try{const t=FS.doc('team/'+id);const s=await t.get();const v=dec(s)||{};if(!v.name||v.email!==u.email||!v.joined)await t.set(enc({...v,email:u.email,name:v.name||u.displayName||'',joined:true}));}catch(_){}
   ready();});
 
 const ERR={'auth/invalid-credential':'E-Mail oder Passwort falsch.','auth/wrong-password':'E-Mail oder Passwort falsch.','auth/user-not-found':'Kein Konto mit dieser E-Mail – unten „Konto anlegen“ wählen.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto – bitte anmelden.','auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.','auth/invalid-email':'Das ist keine gültige E-Mail-Adresse.','auth/too-many-requests':'Zu viele Versuche – bitte kurz warten.','auth/network-request-failed':'Keine Verbindung zum Internet.'};

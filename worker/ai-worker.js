@@ -3,7 +3,8 @@
 // Der API-Schlüssel liegt nur als Secret ANTHROPIC_KEY im Worker, nie in der App.
 const PROJECT = 'keeper-desk-abecd';
 const ORIGIN = 'https://jasko1616.github.io';
-const ALLOWED = ['fejzicjasko372@gmail.com', 'julian.moser@icloud.com', 'rosselliantonio@freenet.de'];
+const BOSS = 'fejzicjasko372@gmail.com';
+const MEMBERS = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/config/members';
 const MODEL = 'claude-sonnet-5-5';
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 
@@ -25,7 +26,14 @@ async function verify(tok) {
   const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', k, b64u(s), new TextEncoder().encode(h + '.' + p));
   const now = Date.now() / 1000;
   if (!ok || body.aud !== PROJECT || body.iss !== 'https://securetoken.google.com/' + PROJECT || body.exp < now || body.iat > now + 300) throw new Error('Token ungültig');
-  if (!body.email_verified || !ALLOWED.includes(String(body.email).toLowerCase())) throw new Error('nicht freigeschaltet');
+  if (!body.email_verified) throw new Error('E-Mail nicht bestätigt');
+  const mail = String(body.email).toLowerCase();
+  if (mail !== BOSS) {
+    // Freigabeliste aus Firebase lesen (mit dem Token des Nutzers – die Regeln erlauben das Lesen für angemeldete Nutzer)
+    const r = await fetch(MEMBERS, { headers: { authorization: 'Bearer ' + tok } });
+    const d = r.ok ? await r.json() : {};
+    if (!(d.fields && d.fields[mail])) throw new Error('nicht freigeschaltet');
+  }
   return body;
 }
 
