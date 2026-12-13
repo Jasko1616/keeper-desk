@@ -1546,7 +1546,11 @@ const CLUBS={EBS:['Braunschweig','#ffd200','#00407a'],FCM:['Magdeburg','#0b4ea2'
 function crest(code){const c=CLUBS[code]||[code,'#5d6b63','#ffffff'];const lum=h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255;};const tc=lum(c[1])>.6?'#14261a':'#ffffff';
  return `<svg class="crest" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2h20v12c0 7-5 10.5-10 12C7 24.5 2 21 2 14z" fill="${c[1]}" stroke="${c[2]}" stroke-width="2"/><text x="12" y="16.5" text-anchor="middle" font-size="${String(code).length>2?7:8.5}" font-weight="800" fill="${tc}" font-family="Archivo,system-ui,sans-serif">${esc(String(code).slice(0,3))}</text></svg>`;}
 const clubName=c=>(CLUBS[c]||[c])[0];
-function matchLine(m){const res=m.result?`<b>${esc(m.result)}</b>`:'–';return `<span class="mt">${esc(clubName(m.home))}</span><span class="mr">${res}</span><span class="mt">${esc(clubName(m.away))}</span>`;}
+let LOGOS={img:{},alias:{}};const lkey=v=>String(v||'').toLowerCase().replace(/\s+ii$/,'').replace(/[^a-z0-9äöüß]+/g,' ').trim();
+function logoSrc(code){const a=LOGOS.alias||{};const t=a[lkey(code)]||a[lkey(clubName(code))];return t&&LOGOS.img&&LOGOS.img[t]||'';}
+function logoImg(code,cls){const u=logoSrc(code);return u?`<img class="clogo${cls?' '+cls:''}" src="${esc(u)}" alt="" loading="lazy">`:'';}
+try{KD.fs.doc('config/logos').onSnapshot(d=>{if(d.exists){LOGOS=d.data()||LOGOS;try{renderSpielplan();renderMonth();}catch{}}},()=>{});}catch{}
+function matchLine(m){const res=m.result?`<b>${esc(m.result)}</b>`:'–';const op=(m.home==='EBS'||/braunschweig/i.test(clubName(m.home)+' '+(m.homeName||'')))?m.away:m.home;const ol=logoImg(op,'mlogo');return `${ol}<span class="mt">${esc(clubName(m.home))}</span><span class="mr">${res}</span><span class="mt">${esc(clubName(m.away))}</span>`;}
 let videos=[],vaEdit=null;const vaKs=new Set();const VA_KAT=['Gegentor','Parade','Fehler','Spieleröffnung','Flanke','1vs1','Stellungsspiel','Coaching','Sonstiges'];
 const tsec=t=>{const m=String(t||'').trim().match(/^(\d+)(?::(\d{1,2}))?(?::(\d{1,2}))?$/);if(!m)return null;const a=[m[1],m[2],m[3]].filter(x=>x!=null).map(Number);return a.length===3?a[0]*3600+a[1]*60+a[2]:a.length===2?a[0]*60+a[1]:a[0]*60;};
 const ytUrl=(id,t)=>`https://www.youtube.com/watch?v=${id}${t!=null?'&t='+t+'s':''}`;
@@ -1596,11 +1600,11 @@ let tabelle=null;
 function renderSpielplan(){if(!$('#spTab'))return;const T=tabelle;
  $('#spTabT').textContent=T&&T.comp?'Tabelle · '+T.comp:'Tabelle';
  $('#spSub').textContent='Saison 2026/27'+(T&&T.stand?' · Tabelle Stand '+T.stand:'');
- $('#spTab').innerHTML=T&&arr(T.rows).length?`<table class="sp-tab"><thead><tr><th>#</th><th class="l">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>+/-</th><th>Pkt</th></tr></thead><tbody>${arr(T.rows).map(r=>`<tr class="${/braunschweig/i.test(r.t)?'me':''}${r.mark?' z-'+esc(r.mark):''}"><td>${esc(r.p)}</td><td class="l">${esc(r.t)}</td><td>${esc(r.sp)}</td><td>${esc(r.s)}</td><td>${esc(r.u)}</td><td>${esc(r.n)}</td><td>${esc(r.tore)}</td><td>${esc(r.diff)}</td><td><b>${esc(r.pkt)}</b></td></tr>`).join('')}</tbody></table>${T.note?`<p class="muted" style="font-size:13px">${esc(T.note)}</p>`:''}`:'<p class="muted">Noch keine Tabelle hinterlegt.</p>';
+ $('#spTab').innerHTML=T&&arr(T.rows).length?`<table class="sp-tab"><thead><tr><th>#</th><th class="l">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>+/-</th><th>Pkt</th></tr></thead><tbody>${arr(T.rows).map(r=>`<tr class="${/braunschweig/i.test(r.t)?'me':''}${r.mark?' z-'+esc(r.mark):''}"><td>${esc(r.p)}</td><td class="l"><span class="tl">${logoImg(r.t)}${esc(r.t)}</span></td><td>${esc(r.sp)}</td><td>${esc(r.s)}</td><td>${esc(r.u)}</td><td>${esc(r.n)}</td><td>${esc(r.tore)}</td><td>${esc(r.diff)}</td><td><b>${esc(r.pkt)}</b></td></tr>`).join('')}</tbody></table>${T.note?`<p class="muted" style="font-size:13px">${esc(T.note)}</p>`:''}`:'<p class="muted">Noch keine Tabelle hinterlegt.</p>';
  const ms=[...matches].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||'').localeCompare(String(b.time||'')));const today=isoD(new Date());const nx=ms.find(x=>!x.result&&x.date>=today);
  const ebs=c=>c==='EBS';
  $('#spPlan').innerHTML=ms.length?ms.map(x=>{let o='';if(x.result){const [h,a]=String(x.result).split(':').map(Number);const me=ebs(x.home)?h:a,op=ebs(x.home)?a:h;o=me>op?'w':me<op?'l':'d';}
-  return `<div class="sp-row${x===nx?' next':''}${o?' o-'+o:''}"${x===nx?' id="spNext"':''}><div class="sp-d">${fmtDay(x.date)}<small>${esc(x.time||'')}</small></div><div class="sp-m"><span>${esc(clubName(x.home))}</span><b>${x.result?esc(x.result):'–'}</b><span>${esc(clubName(x.away))}</span></div><div class="sp-c">${esc(x.round||'')}<small>${esc(x.comp||'')}</small></div><button type="button" class="sp-pen" data-pen="${esc(oppOf(x))}" title="Elfmeterschützen ${esc(oppOf(x))}">Elfer${penCount(oppOf(x))?' · '+penCount(oppOf(x)):''}</button></div>`;}).join(''):'<p class="muted">Noch kein Spielplan hinterlegt.</p>';
+  return `<div class="sp-row${x===nx?' next':''}${o?' o-'+o:''}"${x===nx?' id="spNext"':''}><div class="sp-d">${fmtDay(x.date)}<small>${esc(x.time||'')}</small></div><div class="sp-m"><span class="tl r">${esc(clubName(x.home))}${logoImg(x.home)}</span><b>${x.result?esc(x.result):'–'}</b><span class="tl">${logoImg(x.away)}${esc(clubName(x.away))}</span></div><div class="sp-c">${esc(x.round||'')}<small>${esc(x.comp||'')}</small></div><button type="button" class="sp-pen" data-pen="${esc(oppOf(x))}" title="Elfmeterschützen ${esc(oppOf(x))}">Elfer${penCount(oppOf(x))?' · '+penCount(oppOf(x)):''}</button></div>`;}).join(''):'<p class="muted">Noch kein Spielplan hinterlegt.</p>';
  $('#spNextPen').innerHTML=nx?`<button type="button" class="btn pri" data-pen="${esc(oppOf(nx))}">Elfmeterschützen ${esc(oppOf(nx))}${penCount(oppOf(nx))?' ('+penCount(oppOf(nx))+')':''}</button>`:'';}
 addEventListener('hashchange',()=>{if(location.hash==='#spielplan')setTimeout(()=>{const n=$('#spNext');if(n)n.scrollIntoView({block:'center'});},60);});
 function renderMonth(){if(!$('#mnCal'))return;const y=mnMonth.getFullYear(),m=mnMonth.getMonth();
@@ -1629,7 +1633,7 @@ $('#mnToday').onclick=()=>{const d=new Date();mnMonth=new Date(d.getFullYear(),d
 const dayMobile=()=>matchMedia('(max-width:560px)').matches;let dayIso=null;
 function openDay(iso){dayIso=iso;const ss=sessions.filter(x=>x.date===iso).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));const mm=matches.filter(x=>x.date===iso);
  $('#dayT').textContent=fmtDay(iso);
- $('#dayBody').innerHTML=mm.map(x=>`<div class="day-m"><div class="t"><span>${esc(clubName(x.home))}</span><b>${x.result?esc(x.result):'–'}</b><span>${esc(clubName(x.away))}</span></div><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.round||''),esc(x.comp||'')].filter(Boolean).join(' · ')}</div><div class="a"><button type="button" data-daypen="${esc(oppOf(x))}">Elfmeterschützen ${esc(oppOf(x))}${penCount(oppOf(x))?' ('+penCount(oppOf(x))+')':''}</button></div></div>`).join('')
+ $('#dayBody').innerHTML=mm.map(x=>`<div class="day-m"><div class="t"><span class="dl">${logoImg(x.home,'big')}${esc(clubName(x.home))}</span><b>${x.result?esc(x.result):'–'}</b><span class="dl">${logoImg(x.away,'big')}${esc(clubName(x.away))}</span></div><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.round||''),esc(x.comp||'')].filter(Boolean).join(' · ')}</div><div class="a"><button type="button" data-daypen="${esc(oppOf(x))}">Elfmeterschützen ${esc(oppOf(x))}${penCount(oppOf(x))?' ('+penCount(oppOf(x))+')':''}</button></div></div>`).join('')
   +(ss.length?ss.map(x=>`<div class="day-s" style="border-left-color:${LOADC[x.load]||'#c9c9c9'}"><h3>${esc(x.titel||'Einheit')}</h3><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.phase||''),sessMin(x)+' Min.',arr(x.keepers).length?esc(arr(x.keepers).map(keeperName).join(', ')):''].filter(Boolean).join(' · ')}</div><div class="a"><button type="button" class="btn pri" data-daypdf="${esc(x.id)}">PDF ansehen</button><button type="button" class="btn" data-dayopen="${esc(x.id)}">Öffnen</button>${ytId(x.video)?`<a class="btn" href="https://www.youtube.com/watch?v=${ytId(x.video)}">${YT_ICON} Video</a>`:''}</div></div>`).join(''):(mm.length?'':'<p class="day-e">Keine Einheit an diesem Tag.</p>'));
  $('#dayNew').hidden=ro();$('#dayDlg').classList.add('on');}
 const closeDay=()=>$('#dayDlg').classList.remove('on');$('#dayX').onclick=closeDay;
@@ -2241,13 +2245,20 @@ a{color:#fff}
  .li .z{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px}}
 </style>
 <script id="kd-ver">
-window.KD_BUILD="20261213155910";
+window.KD_BUILD="20261213160432";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
  setTimeout(chk,15000);setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();
 </script>
 <style id="kd-mobile">
+.clogo{width:22px;height:22px;object-fit:contain;flex:none;vertical-align:middle}
+.tl{display:inline-flex;align-items:center;gap:7px;min-width:0}.sp-m .tl.r{justify-content:flex-end}.sp-m .tl{display:flex}
+.mn-m .mlogo{width:26px;height:26px;background:#fff;border-radius:50%;padding:2px;margin-bottom:2px}
+.mn-m:has(.mlogo)::before{content:none!important}
+.day-m .dl{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.day-m .t span:first-child{text-align:center}
+.day-m .clogo.big{width:54px;height:54px;background:#fff;border-radius:12px;padding:5px}
+
 .day-m{background:#14261a;color:#fff;border-radius:14px;padding:14px;margin:6px 0 12px}
 .day-m .t{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-weight:800;font-size:16px}
 .day-m .t span:first-child{text-align:right}.day-m .t b{background:#ffd200;color:#14261a;border-radius:8px;padding:4px 10px;font-size:17px}
