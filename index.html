@@ -308,6 +308,11 @@ textarea{min-height:76px;resize:vertical}
  <div id="penList"></div>
  <div class="actions"><button type="button" class="btn" id="penAdd">+ Schütze</button><button type="button" class="btn pri" id="penSave">Speichern</button><span class="muted" id="penMsg" style="font-size:14px"></span></div>
 </div></div>
+<div class="dlg" id="dayDlg" role="dialog" aria-modal="true" aria-labelledby="dayT"><div class="panel" style="width:min(560px,100%)">
+ <div class="pathhd"><h2 id="dayT" style="font-size:22px;margin:0;flex:1">Tag</h2><button type="button" class="btn" id="dayX" aria-label="Schließen">✕</button></div>
+ <div id="dayBody"></div>
+ <div class="actions"><button type="button" class="btn pri" id="dayNew">+ Neue Einheit an diesem Tag</button></div>
+</div></div>
 <div class="dlg" id="invDlg" role="dialog" aria-modal="true" aria-labelledby="invT"><div class="panel" style="width:min(620px,100%)">
  <div class="pathhd"><h2 id="invT" style="font-size:24px;margin:0;flex:1">Trainer verwalten</h2><button type="button" class="btn" id="invX">✕</button></div>
  <p class="muted" style="font-size:14px">Eingeladene Trainer bekommen einen eigenen Bereich und können die KI nutzen. Sie öffnen die App, wählen „Konto anlegen“ und benutzen genau diese E-Mail-Adresse.</p>
@@ -1621,7 +1626,23 @@ function renderMonth(){if(!$('#mnCal'))return;const y=mnMonth.getFullYear(),m=mn
 $('#mnPrev').onclick=()=>{mnMonth=new Date(mnMonth.getFullYear(),mnMonth.getMonth()-1,1);renderMonth();};
 $('#mnNext').onclick=()=>{mnMonth=new Date(mnMonth.getFullYear(),mnMonth.getMonth()+1,1);renderMonth();};
 $('#mnToday').onclick=()=>{const d=new Date();mnMonth=new Date(d.getFullYear(),d.getMonth(),1);renderMonth();};
-function mnOpen(e){if(e.target.closest('a'))return;if(e.target.closest('[data-mmatch]'))return;const s=e.target.closest('[data-msid]');if(s){const x=sessions.find(v=>v.id===s.dataset.msid);if(x)pdfPreview(x);return;}
+const dayMobile=()=>matchMedia('(max-width:560px)').matches;let dayIso=null;
+function openDay(iso){dayIso=iso;const ss=sessions.filter(x=>x.date===iso).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));const mm=matches.filter(x=>x.date===iso);
+ $('#dayT').textContent=fmtDay(iso);
+ $('#dayBody').innerHTML=mm.map(x=>`<div class="day-m"><div class="t"><span>${esc(clubName(x.home))}</span><b>${x.result?esc(x.result):'–'}</b><span>${esc(clubName(x.away))}</span></div><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.round||''),esc(x.comp||'')].filter(Boolean).join(' · ')}</div><div class="a"><button type="button" data-daypen="${esc(oppOf(x))}">Elfmeterschützen ${esc(oppOf(x))}${penCount(oppOf(x))?' ('+penCount(oppOf(x))+')':''}</button></div></div>`).join('')
+  +(ss.length?ss.map(x=>`<div class="day-s" style="border-left-color:${LOADC[x.load]||'#c9c9c9'}"><h3>${esc(x.titel||'Einheit')}</h3><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.phase||''),sessMin(x)+' Min.',arr(x.keepers).length?esc(arr(x.keepers).map(keeperName).join(', ')):''].filter(Boolean).join(' · ')}</div><div class="a"><button type="button" class="btn pri" data-daypdf="${esc(x.id)}">PDF ansehen</button><button type="button" class="btn" data-dayopen="${esc(x.id)}">Öffnen</button>${ytId(x.video)?`<a class="btn" href="https://www.youtube.com/watch?v=${ytId(x.video)}">${YT_ICON} Video</a>`:''}</div></div>`).join(''):(mm.length?'':'<p class="day-e">Keine Einheit an diesem Tag.</p>'));
+ $('#dayNew').hidden=ro();$('#dayDlg').classList.add('on');}
+const closeDay=()=>$('#dayDlg').classList.remove('on');$('#dayX').onclick=closeDay;
+$('#dayDlg').onclick=e=>{if(e.target.id==='dayDlg'){closeDay();return;}
+ const pn=e.target.closest('[data-daypen]');if(pn){closeDay();openPen(pn.dataset.daypen);return;}
+ const pf=e.target.closest('[data-daypdf]');if(pf){const x=sessions.find(v=>v.id===pf.dataset.daypdf);closeDay();if(x)pdfPreview(x);return;}
+ const op=e.target.closest('[data-dayopen]');if(op){const x=sessions.find(v=>v.id===op.dataset.dayopen);closeDay();if(x){location.hash='einheiten';tpLoad(x);scrollTo({top:0});}return;}};
+$('#dayNew').onclick=()=>{closeDay();location.hash='einheiten';tpLoad(null);tp.date=dayIso;tpFill();scrollTo({top:0});};
+function mnOpen(e){if(dayMobile()){const d=e.target.closest('[data-mday]');if(d){const iso=d.dataset.mday;if(sessions.some(x=>x.date===iso)||matches.some(x=>x.date===iso)){e.preventDefault();openDay(iso);return;}}}
+ if(e.target.closest('a'))return;
+ const mt=e.target.closest('[data-mmatch]');if(mt){const d=mt.closest('[data-mday]');if(d){openDay(d.dataset.mday);return;}}
+ if(dayMobile()){const d=e.target.closest('[data-mday]');if(d){const iso=d.dataset.mday;if(sessions.some(x=>x.date===iso)||matches.some(x=>x.date===iso)){openDay(iso);return;}}}
+const s=e.target.closest('[data-msid]');if(s){const x=sessions.find(v=>v.id===s.dataset.msid);if(x)pdfPreview(x);return;}
  const d=e.target.closest('[data-mday]');if(d){location.hash='einheiten';tpLoad(null);tp.date=d.dataset.mday;tpFill();scrollTo({top:0});}}
 let pdfjsP=null;
 function loadPdfJs(){if(window.pdfjsLib&&window.pdfjsWorker)return Promise.resolve(window.pdfjsLib);if(pdfjsP)return pdfjsP;
@@ -2220,13 +2241,25 @@ a{color:#fff}
  .li .z{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px}}
 </style>
 <script id="kd-ver">
-window.KD_BUILD="20261213155154";
+window.KD_BUILD="20261213155910";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
  setTimeout(chk,15000);setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();
 </script>
 <style id="kd-mobile">
+.day-m{background:#14261a;color:#fff;border-radius:14px;padding:14px;margin:6px 0 12px}
+.day-m .t{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-weight:800;font-size:16px}
+.day-m .t span:first-child{text-align:right}.day-m .t b{background:#ffd200;color:#14261a;border-radius:8px;padding:4px 10px;font-size:17px}
+.day-m .i{color:#cfe6cf;font-size:13.5px;text-align:center;margin-top:8px}.day-m .a{display:flex;justify-content:center;margin-top:10px}
+.day-m .a button{border:0;border-radius:999px;background:#fff;color:#14261a;font:inherit;font-weight:800;font-size:14px;padding:8px 16px;cursor:pointer}
+.day-s{border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:var(--sf2);border-left:5px solid #c9c9c9}
+.day-s h3{margin:0;font-size:17px}.day-s .i{font-size:13px;color:var(--mute);margin:3px 0 10px}.day-s .a{display:flex;gap:8px;flex-wrap:wrap}
+.day-s .a .btn,.day-s .a a.btn{min-height:40px;padding:0 14px;font-size:14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.day-e{color:var(--mute);font-size:14px;margin:8px 0}
+.mn-m{cursor:pointer!important}
+@media(max-width:560px){.mn-day .mn-yt{pointer-events:none}}
+
 body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 @media(max-width:600px){
  .sp-row{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"d p" "m m" "c c";row-gap:6px;padding:10px 8px}
