@@ -2253,8 +2253,21 @@ a{color:#fff}
  .mn-m .mrd{font-size:11.5px!important;margin-top:6px!important}}
 @media(min-width:561px) and (max-width:1050px){.mn-m .mrow{gap:3px!important}.mn-m .mrow .mlogo{width:26px!important;height:26px!important;padding:2px!important}.mn-m .mrow .mr{font-size:13px!important;min-width:24px}.mn-m .mrd{font-size:10px!important}}
 </style>
+<script id="kd-sel">
+(()=>{const SEL='button,a[href],[role=button],[data-open],[data-msid],[data-mday],[data-mmatch],.tp-card,.li,summary';
+ const CARD='.tp-card,.liw,.mn-day,.kc,.day-s,.day-m,.inv-r,.sp-row,.tp-part,.va-r,.pen-r,.ev-r';
+ const SKIP='.nav a,.rl-btn,.m-ib,#chBtn,#kdYt *,.kd-upd *,#kdGate *';
+ let key=null,cur=null;
+ const keyOf=el=>{if(el.id)return '#'+CSS.escape(el.id);for(const a of el.attributes){if(a.name.startsWith('data-')&&a.name!=='data-sure'&&a.value)return `[${a.name}="${CSS.escape(a.value)}"]`;}return null;};
+ const target=el=>el.closest(CARD)||el;
+ const mark=el=>{if(cur&&cur!==el)cur.classList.remove('kd-sel');cur=el;if(el)el.classList.add('kd-sel');};
+ document.addEventListener('click',e=>{const el=e.target.closest(SEL)||e.target.closest(CARD);if(!el||el.closest(SKIP)||el.disabled)return;const t=target(el);key=keyOf(t)||keyOf(el);mark(t);},true);
+ let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{if(cur&&cur.isConnected){cur.classList.add('kd-sel');return;}if(!key)return;const el=document.querySelector(key);if(el)mark(target(el));},60);}).observe(document.body,{childList:true,subtree:true});})();
+</script>
+<style id="kd-sel-css">.kd-sel{outline:3px solid #ffd200!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
+.mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261213162154";
+window.KD_BUILD="20261213163039";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
