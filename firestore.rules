@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function em() { return request.auth.token.email.lower(); }
+    function isBoss() { return signedIn() && em() == 'fejzicjasko372@gmail.com'; }
+    function myId() { return isBoss() ? 'u_AuNhXa8EKTCZL_tnnzXsdg' : get(/databases/$(database)/documents/config/members).data.get(em(), ''); }
+    function isMember() { return signedIn() && (isBoss() || myId() != ''); }
+
+    match /config/members { allow read: if signedIn(); allow write: if isBoss(); }
+    match /{document=**} { allow read: if isMember(); allow write: if isBoss(); }
+    match /trainers/{t}/{rest=**} { allow write: if isMember() && myId() == t; }
+    match /team/{t} { allow write: if isMember() && myId() == t; }
+    match /chat/{c} { allow create: if isMember(); }
+  }
+}
