@@ -1548,7 +1548,8 @@ function crest(code){const c=CLUBS[code]||[code,'#5d6b63','#ffffff'];const lum=h
 const clubName=c=>(CLUBS[c]||[c])[0];
 let LOGOS={img:{},alias:{}};const lkey=v=>String(v||'').toLowerCase().replace(/\s+ii$/,'').replace(/[^a-z0-9äöüß]+/g,' ').trim();
 function logoSrc(code){const a=LOGOS.alias||{};const t=a[lkey(code)]||a[lkey(clubName(code))];return t&&LOGOS.img&&LOGOS.img[t]||'';}
-function logoImg(code,cls){const u=logoSrc(code);return u?`<img class="clogo${cls?' '+cls:''}" src="${esc(u)}" alt="" loading="lazy">`:'';}
+function logoImg(code,cls){const u=logoSrc(code);if(u)return `<img class="clogo${cls?' '+cls:''}" src="${esc(u)}" alt="" loading="lazy">`;if(!LOGOS.alias||!Object.keys(LOGOS.alias).length)return '';
+ const n=clubName(code).replace(/\b(SV|SC|FC|TuS|SSV|VfV|BSV|VfL|1\.|II|\d+)\b/g,' ').trim();const ini=(n.split(/[\s-]+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3)||n.slice(0,2)).toUpperCase();return `<span class="clogo cb${cls?' '+cls:''}" aria-hidden="true">${esc(ini)}</span>`;}
 try{KD.fs.doc('config/logos').onSnapshot(d=>{if(d.exists){LOGOS=d.data()||LOGOS;try{renderSpielplan();renderMonth();}catch{}}},()=>{});}catch{}
 function matchLine(m){const res=m.result?`<b>${esc(m.result)}</b>`:'–';const op=(m.home==='EBS'||/braunschweig/i.test(clubName(m.home)+' '+(m.homeName||'')))?m.away:m.home;const ol=logoImg(op,'mlogo');return `${ol}<span class="mt">${esc(clubName(m.home))}</span><span class="mr">${res}</span><span class="mt">${esc(clubName(m.away))}</span>`;}
 let videos=[],vaEdit=null;const vaKs=new Set();const VA_KAT=['Gegentor','Parade','Fehler','Spieleröffnung','Flanke','1vs1','Stellungsspiel','Coaching','Sonstiges'];
@@ -2245,7 +2246,7 @@ a{color:#fff}
  .li .z{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px}}
 </style>
 <script id="kd-ver">
-window.KD_BUILD="20261213160432";
+window.KD_BUILD="20261213160549";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
@@ -2253,6 +2254,7 @@ window.KD_BUILD="20261213160432";
 </script>
 <style id="kd-mobile">
 .clogo{width:22px;height:22px;object-fit:contain;flex:none;vertical-align:middle}
+.clogo.cb{display:inline-grid;place-items:center;border-radius:50%;background:#1f5c34;color:#fff;font-size:8.5px;font-weight:800;letter-spacing:-.02em}.clogo.cb.big{font-size:17px}.mn-m .clogo.cb.mlogo{background:#ffd200;color:#14261a;font-size:8px}
 .tl{display:inline-flex;align-items:center;gap:7px;min-width:0}.sp-m .tl.r{justify-content:flex-end}.sp-m .tl{display:flex}
 .mn-m .mlogo{width:26px;height:26px;background:#fff;border-radius:50%;padding:2px;margin-bottom:2px}
 .mn-m:has(.mlogo)::before{content:none!important}
