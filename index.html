@@ -613,7 +613,7 @@ textarea{min-height:76px;resize:vertical}
 .cv-h{font-size:16px;margin:16px 0 8px;color:var(--k-ink)}.cv-gaps{display:flex;flex-wrap:wrap;gap:8px}
 .cv-c{border:1.5px solid #e2762a;background:var(--k-hl);color:var(--k-ink);border-radius:12px;padding:6px 10px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left;display:flex;flex-direction:column}.cv-c small{font-weight:500;color:#9a4b12;font-size:12px}
 .tp-cov:not(:empty){display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px;font-size:13px;color:var(--k-mute)}
-.tp-cov button{border:1px solid #e2762a;background:var(--k-hl);color:#9a4b12;border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.tp-cov button{border:1px solid color-mix(in srgb,var(--k-acc) 65%,transparent);background:color-mix(in srgb,var(--k-ink) 7%,transparent);color:var(--k-ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.tp-cov button:hover{background:color-mix(in srgb,var(--k-acc) 18%,transparent)}.tp-cov button[aria-pressed=true]{background:var(--k-acc);border-color:var(--k-acc);color:var(--k-accf)}.tp-cov button[aria-pressed=true]::after{content:" ✕";font-weight:800}
 .mn-ab{display:flex;gap:3px;margin:2px 0}.mn-ab b{width:8px;height:8px;border-radius:50%;display:block}
 .sp-row{grid-template-columns:78px minmax(0,1fr) 96px 64px!important}
 .sp-pen{border:1px solid color-mix(in srgb,var(--k-ink) 25%,transparent);background:var(--k-card);border-radius:999px;font:inherit;font-size:12px;font-weight:800;padding:4px 6px;cursor:pointer;color:var(--k-ink);white-space:nowrap}
@@ -1955,7 +1955,7 @@ function abdeckung(ref){ref=ref||isoD(new Date());const from=addDays(ref,-27);co
 function renderCover(){const el=$('#mnCover');if(!el)return;const c=abdeckung();const G=SCHWERPUNKTE.map(([g,l])=>({g,tot:l.reduce((a,x)=>a+(c.min[x]||0),0),top:l.filter(x=>c.min[x]).sort((a,b)=>c.min[b]-c.min[a]).slice(0,4)}));const mx=Math.max(1,...G.map(x=>x.tot));
  el.innerHTML=`<div class="cv-g">${G.map(x=>`<div class="cv-r"><span>${esc(x.g)}</span><div class="track"><i style="width:${x.tot/mx*100}%"></i></div><b>${x.tot} Min.</b><small>${x.top.map(a=>esc(a)+' '+c.min[a]).join(' · ')||'–'}</small></div>`).join('')}</div>
  <h3 class="cv-h">Lange nicht trainiert <span class="muted">(Kernbereiche, 3+ Wochen)</span></h3><div class="cv-gaps">${c.gaps.length?c.gaps.map(x=>`<button type="button" class="cv-c" data-cov="${esc(x.a)}">${esc(x.a)}<small>${x.days===null?'noch nie':'vor '+x.days+' Tagen'}</small></button>`).join(''):'<span class="muted">Alle Kernbereiche wurden in den letzten 3 Wochen trainiert. 👍</span>'}</div>`;}
-function tpCovHint(){const el=$('#tpCov');if(!el)return;const c=abdeckung(tp&&tp.date||undefined);el.innerHTML=c.gaps.length?`<span>Lange nicht trainiert:</span>${c.gaps.slice(0,6).map(x=>`<button type="button" data-cov="${esc(x.a)}" title="${x.days===null?'noch nie':'vor '+x.days+' Tagen'}">${esc(x.a)}</button>`).join('')}`:'';}
+function tpCovHint(){const el=$('#tpCov');if(!el)return;const c=abdeckung(tp&&tp.date||undefined);el.innerHTML=c.gaps.length?`<span>Lange nicht trainiert:</span>${c.gaps.slice(0,6).map(x=>{const on=$('#tpCat').value===x.a;return `<button type="button" data-cov="${esc(x.a)}" aria-pressed="${on}" title="${on?'Auswahl aufheben':(x.days===null?'noch nie':'vor '+x.days+' Tagen')}">${esc(x.a)}</button>`;}).join('')}`:'';}
 function covGo(a){location.hash='einheiten';setTimeout(()=>{const s=$('#tpCat');if(s){s.value=a;tpLib();s.scrollIntoView({block:'center',behavior:'smooth'});}},80);}
 
 /* ===== Elfmeterschützen ===== */
@@ -1983,7 +1983,7 @@ $('#evSave').onclick=async()=>{const k=keepers.find(x=>x.id===evKeeper);if(!k||!
  try{await wdoc(TP('keepers/')+k.id).update({evals:[...arr(k.evals),ev]});closeEv();}catch{$('#evMsg').textContent='Speichern fehlgeschlagen – evtl. fehlt die Schreibberechtigung.';}};
 $('#evHist').onclick=async e=>{const b=e.target.closest('[data-evdel]');if(!b)return;const k=keepers.find(x=>x.id===evKeeper);if(!k)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Löschen?';return;}
  try{await wdoc(TP('keepers/')+k.id).update({evals:arr(k.evals).filter(x=>x.id!==b.dataset.evdel)});setTimeout(()=>openEv(k.id),300);}catch{$('#evMsg').textContent='Löschen fehlgeschlagen.';}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cov]');if(b)covGo(b.dataset.cov);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cov]');if(!b)return;const s=$('#tpCat');if(b.closest('#tpCov')&&s&&s.value===b.dataset.cov){s.value='';tpLib();return;}covGo(b.dataset.cov);});
 $('#spPlan').addEventListener('click',e=>{const b=e.target.closest('[data-pen]');if(b)openPen(b.dataset.pen);});
 $('#spNextPen').addEventListener('click',e=>{const b=e.target.closest('[data-pen]');if(b)openPen(b.dataset.pen);});
 $('#penAdd').onclick=()=>penRow();
@@ -2428,7 +2428,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261213234919";
+window.KD_BUILD="20261214000413";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
