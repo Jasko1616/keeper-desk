@@ -50,7 +50,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 .yt-h button{border:0;background:#333;color:#fff;border-radius:999px;width:36px;height:36px;font-size:18px;cursor:pointer}
 #kdYtF{aspect-ratio:16/9;background:#000}#kdYtF iframe{width:100%;height:100%;border:0;display:block}
 .out-btn{margin-left:8px}
-.inv-l{display:grid;gap:8px}.inv-r{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf2)}.inv-r b{flex:1;min-width:0}.inv-r small{display:block;font-weight:400;color:var(--mute);overflow-wrap:anywhere}.inv-r .st{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;background:#e7efe9;color:#1f5c34}.inv-r .st.w{background:#fff3cd;color:#7a5b00}.inv-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px}.inv-f input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0}@media(max-width:560px){.inv-f{grid-template-columns:1fr}}.teambar button.tm small.inv{font-size:11px;font-weight:600;opacity:.7;margin-left:2px}
+.inv-l{display:grid;gap:8px}.inv-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf2)}.inv-r b{flex:1;min-width:0}.inv-r small{display:block;font-weight:400;color:var(--mute);overflow-wrap:anywhere}.inv-r .st{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;background:#e7efe9;color:#1f5c34}.inv-r .st.w{background:#fff3cd;color:#7a5b00}.inv-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px}.inv-c{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:600;cursor:pointer}.inv-c input{width:20px;height:20px;accent-color:#1f5c34}.inv-f input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0}@media(max-width:560px){.inv-f{grid-template-columns:1fr}}.teambar button.tm small.inv{font-size:11px;font-weight:600;opacity:.7;margin-left:2px}
 @media(max-width:820px){.rail .rl-btn{font-size:0;padding:0;width:40px;height:40px;margin-left:4px;flex:none;display:grid;place-items:center}.rail .rl-btn::before{content:"⟳";font-size:20px}.rail .out-btn::before{content:"⏻";font-size:18px}}
 </style>
 </head>
@@ -313,6 +313,7 @@ textarea{min-height:76px;resize:vertical}
  <div id="invList" class="inv-l"></div>
  <h3 style="margin:18px 0 6px;font-size:16px">Neuen Trainer einladen</h3>
  <div class="inv-f"><input type="text" id="invName" placeholder="Name, z. B. Eddy" maxlength="20" aria-label="Name"><input type="email" id="invMail" placeholder="E-Mail-Adresse" aria-label="E-Mail-Adresse"><button type="button" class="btn pri" id="invAdd">Einladen</button></div>
+ <label class="inv-c"><input type="checkbox" id="invCopy"> Meinen Übungskatalog übertragen (eine Kopie aller meiner Übungen)</label>
  <p class="muted" id="invMsg" style="font-size:14px;min-height:20px"></p>
 </div></div>
 <div class="dlg" id="kDlg" role="dialog" aria-modal="true" aria-labelledby="kDlgT">
@@ -1681,11 +1682,19 @@ const initials=n=>String(n||'?').trim().slice(0,1).toUpperCase();
 function nickOf(id){const t=team.find(x=>x.id===id)||{};return t.nick||teamNames[id]||(id===me&&isBoss?'Jasi':'Trainer');}
 /* ---------- Trainer einladen (nur Jasi) ---------- */
 async function invMembers(){const d=await KD.fs.doc('config/members').get();return d.exists?d.data():{};}
+async function copyCatalog(toId,msgEl){const src=await KD.fs.collection('trainers/'+me+'/drills').get();
+ const dst=await KD.fs.collection('trainers/'+toId+'/drills').get();const have=new Set();dst.docs.forEach(d=>{try{const v=JSON.parse(d.get('j'));if(v.srcId)have.add(v.srcId);}catch{}});
+ const todo=src.docs.filter(d=>!have.has(d.id));let n=0;
+ for(let i=0;i<todo.length;i+=400){const b=KD.fs.batch();for(const d of todo.slice(i,i+400)){let v={};try{v=JSON.parse(d.get('j'));}catch{}delete v.id;v.srcId=d.id;v.copiedFrom=me;v.createdAt=v.createdAt||Date.now();b.set(KD.fs.doc('trainers/'+toId+'/drills/'+crypto.randomUUID()),{j:JSON.stringify(v),t:Date.now()});}
+  await b.commit();n+=Math.min(400,todo.length-i);if(msgEl)msgEl.textContent='Übungen werden übertragen … '+n+' von '+todo.length;}
+ return {n,skip:src.docs.length-todo.length};}
 async function renderInv(){const L=$('#invList');L.innerHTML='<p class="muted">Lädt …</p>';let m={};try{m=await invMembers();}catch{L.innerHTML='<p class="muted">Liste konnte nicht geladen werden.</p>';return;}
  const rows=[{mail:KD.boss,id:me,boss:true}].concat(Object.entries(m).map(([mail,id])=>({mail,id})));
- L.innerHTML=rows.map(r=>{const t=team.find(x=>x.id===r.id)||{};const joined=r.boss||t.joined;return `<div class="inv-r"><b>${esc(nickOf(r.id))}${r.boss?' (du)':''}<small>${esc(r.mail)}</small></b><span class="st${joined?'':' w'}">${joined?'aktiv':'eingeladen'}</span>${r.boss?'':`<button type="button" class="btn" data-invdel="${esc(r.mail)}">Entfernen</button>`}</div>`;}).join('');}
-function openInv(){$('#invMsg').textContent='';$('#invName').value='';$('#invMail').value='';$('#invDlg').classList.add('on');renderInv();}
+ L.innerHTML=rows.map(r=>{const t=team.find(x=>x.id===r.id)||{};const joined=r.boss||t.joined;return `<div class="inv-r"><b>${esc(nickOf(r.id))}${r.boss?' (du)':''}<small>${esc(r.mail)}</small></b><span class="st${joined?'':' w'}">${joined?'aktiv':'eingeladen'}</span>${r.boss?'':`<button type="button" class="btn" data-invcopy="${esc(r.id)}" title="Kopie meiner Übungen in seinen Bereich">Übungen übertragen</button>`}${r.boss?'':`<button type="button" class="btn" data-invdel="${esc(r.mail)}">Entfernen</button>`}</div>`;}).join('');}
+function openInv(){$('#invMsg').textContent='';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;$('#invDlg').classList.add('on');renderInv();}
 const closeInv=()=>$('#invDlg').classList.remove('on');$('#invX').onclick=closeInv;$('#invDlg').onclick=async e=>{if(e.target.id==='invDlg'){closeInv();return;}
+ const cb=e.target.closest('[data-invcopy]');if(cb){const id=cb.dataset.invcopy;if(cb.dataset.sure!=='1'){cb.dataset.sure='1';cb.textContent='Wirklich übertragen?';setTimeout(()=>{if(cb.isConnected){cb.dataset.sure='';cb.textContent='Übungen übertragen';}},4000);return;}
+ cb.disabled=true;const msg=$('#invMsg');try{const r=await copyCatalog(id,msg);msg.textContent=r.n?r.n+' Übungen an '+nickOf(id)+' übertragen.'+(r.skip?' '+r.skip+' hatte er schon.':''):nickOf(id)+' hat schon alle deine Übungen.';}catch(x){msg.textContent='Übertragen fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}cb.disabled=false;cb.dataset.sure='';cb.textContent='Übungen übertragen';return;}
  const b=e.target.closest('[data-invdel]');if(!b)return;const mail=b.dataset.invdel;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich?';setTimeout(()=>{b.dataset.sure='';b.textContent='Entfernen';},3000);return;}
  try{const m=await invMembers();const id=m[mail];await KD.fs.doc('config/members').update(new firebase.firestore.FieldPath(mail),firebase.firestore.FieldValue.delete());if(id){try{await db.doc('team/'+id).update({removed:true});}catch{}}$('#invMsg').textContent=nickOf(id)+' hat keinen Zugriff mehr. Seine Daten bleiben gespeichert.';renderInv();}catch(x){$('#invMsg').textContent='Entfernen fehlgeschlagen.';}};
 $('#invAdd').onclick=async()=>{const name=$('#invName').value.trim().slice(0,20),mail=$('#invMail').value.trim().toLowerCase(),msg=$('#invMsg');
@@ -1694,7 +1703,8 @@ $('#invAdd').onclick=async()=>{const name=$('#invName').value.trim().slice(0,20)
  const btn=$('#invAdd');btn.disabled=true;try{const m=await invMembers();let id=m[mail];
   if(!id){id='u_'+crypto.randomUUID().replace(/-/g,'').slice(0,22);await KD.fs.doc('config/members').set({[mail]:id},{merge:true});}
   const t=await db.doc('team/'+id).get();const old=t.exists?t.data():{};await db.doc('team/'+id).set({...old,nick:name,name,email:mail,boss:false,invited:true,removed:false,joined:!!old.joined,at:old.at||Date.now()});
-  msg.textContent=name+' ist eingeladen. Schick ihm den Link zur App: '+location.origin+location.pathname+' – er wählt „Konto anlegen“ mit '+mail+'.';$('#invName').value='';$('#invMail').value='';renderInv();}
+  let cp='';if($('#invCopy').checked){const r=await copyCatalog(id,msg);cp=' '+r.n+' Übungen wurden in seinen Bereich kopiert.';}
+  msg.textContent=name+' ist eingeladen.'+cp+' Schick ihm den Link zur App: '+location.origin+location.pathname+' – er wählt „Konto anlegen“ mit '+mail+'.';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;renderInv();}
  catch(x){msg.textContent='Einladen fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}finally{btn.disabled=false;}};
 async function teamInit(){try{chInit();}catch{}try{const ref=db.doc('team/'+me);const g=await ref.get();if(!g.exists)await ref.set({boss:isBoss,nick:isBoss?'Jasi':'',at:Date.now()});else if(!!g.data().boss!==isBoss)await ref.update({boss:isBoss});}catch{}
  db.collection('team').onSnapshot(async s=>{team=s.docs.map(d=>({id:d.id,...d.data()}));try{chRender();}catch{}const ids=team.map(t=>t.id);
@@ -2191,7 +2201,7 @@ a{color:#fff}
 .rail .out-btn::before{width:20px;height:20px;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v8%22/%3E%3Cpath%20d%3D%22M6.6%206.6a8%208%200%201%200%2010.8%200%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v8%22/%3E%3Cpath%20d%3D%22M6.6%206.6a8%208%200%201%200%2010.8%200%22/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 <script id="kd-ver">
-window.KD_BUILD="20261213151400";
+window.KD_BUILD="20261213152911";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;const b=document.getElementById('rlBtn');if(b){b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';}
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
