@@ -1683,8 +1683,9 @@ function nickOf(id){const t=team.find(x=>x.id===id)||{};return t.nick||teamNames
 /* ---------- Trainer einladen (nur Jasi) ---------- */
 async function invMembers(){const d=await KD.fs.doc('config/members').get();return d.exists?d.data():{};}
 async function copyCatalog(toId,msgEl){const src=await KD.fs.collection('trainers/'+me+'/drills').get();
- const dst=await KD.fs.collection('trainers/'+toId+'/drills').get();const have=new Set();dst.docs.forEach(d=>{try{const v=JSON.parse(d.get('j'));if(v.srcId)have.add(v.srcId);}catch{}});
- const todo=src.docs.filter(d=>!have.has(d.id));let n=0;
+ const dst=await KD.fs.collection('trainers/'+toId+'/drills').get();const have=new Set();const key=v=>[v.ppIndex!=null&&v.ppIndex!==''?'pp:'+v.ppIndex:null,v.titel?'t:'+String(v.titel).trim().toLowerCase():null].filter(Boolean);
+ dst.docs.forEach(d=>{try{const v=JSON.parse(d.get('j'));if(v.srcId)have.add('id:'+v.srcId);key(v).forEach(k=>have.add(k));}catch{}});
+ const todo=src.docs.filter(d=>{let v={};try{v=JSON.parse(d.get('j'));}catch{}return !have.has('id:'+d.id)&&!key(v).some(k=>have.has(k));});let n=0;
  for(let i=0;i<todo.length;i+=400){const b=KD.fs.batch();for(const d of todo.slice(i,i+400)){let v={};try{v=JSON.parse(d.get('j'));}catch{}delete v.id;v.srcId=d.id;v.copiedFrom=me;v.createdAt=v.createdAt||Date.now();b.set(KD.fs.doc('trainers/'+toId+'/drills/'+crypto.randomUUID()),{j:JSON.stringify(v),t:Date.now()});}
   await b.commit();n+=Math.min(400,todo.length-i);if(msgEl)msgEl.textContent='Übungen werden übertragen … '+n+' von '+todo.length;}
  return {n,skip:src.docs.length-todo.length};}
@@ -2201,7 +2202,7 @@ a{color:#fff}
 .rail .out-btn::before{width:20px;height:20px;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v8%22/%3E%3Cpath%20d%3D%22M6.6%206.6a8%208%200%201%200%2010.8%200%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v8%22/%3E%3Cpath%20d%3D%22M6.6%206.6a8%208%200%201%200%2010.8%200%22/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 <script id="kd-ver">
-window.KD_BUILD="20261213152911";
+window.KD_BUILD="20261213152941";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;const b=document.getElementById('rlBtn');if(b){b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';}
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
