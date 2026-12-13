@@ -33,6 +33,13 @@ const USER={
 
 const DL={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename||'download';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}};
 
+/* KI über eigenen Cloudflare-Worker (Schlüssel liegt nur dort) */
+const AI_URL=window.KD_AI_URL||'';
+const pickJson=t=>{t=String(t||'').replace(/```(?:json)?/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(a>=0&&b>a?t.slice(a,b+1):t);};
+if(AI_URL)window.KD_AI={json:async(prompt,opt={})=>{const tok=await AUTH.currentUser.getIdToken();
+  const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({prompt}),signal:opt.signal});
+  const o=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(o.detail||o.error||('KI-Fehler '+r.status)),{code:o.error||'ai'});return pickJson(o.text);}};
+
 let ready;const readyP=new Promise(r=>ready=r);
 window.claude={use:async cap=>{await readyP;if(cap==='db')return ME?DB:null;if(cap==='user')return ME?USER:null;if(cap==='downloads')return DL;if(cap==='sample')return window.KD_AI||null;throw new Error('nicht verfügbar');}};
 window.KD={auth:AUTH,fs:FS,boss:BOSS,signOut:()=>AUTH.signOut().then(()=>location.reload())};
