@@ -1994,6 +1994,7 @@ const lsBar=(p,lab)=>{const [t,c]=lsLvl(p);return `<div class="ls-sc"><div class
 function impFor(name){if(!IMP)return null;const ln=String(name||'').trim().split(/\s+/).pop().toLowerCase();return IMP.k.find(x=>x.name.toLowerCase().split(/\s+/).pop()===ln)||null;}
 const impArea=()=>areaBoss||(isBoss&&area===me);
 function impMatch(iso){const S=impArea()?IMP:IMPA;if(!S)return [];const o=[];arr(S.k).forEach(k=>arr(k.m).forEach(m=>{if(m[1]===iso)o.push({k,m});}));return o;}
+function lsLogo(m){const x=matches.find(v=>v.date===m[1]);if(x){const h=isOwn(x.home,x.homeName);return logoImg(h?x.away:x.home)||logoImg(m[2]);}return logoImg(m[2]);}
 function lsRes(m){const x=matches.find(v=>v.date===m[1]);const [h,a]=String(m[3]).split(':').map(Number);if(!x||isNaN(h))return esc(m[3]);const home=x.home==='EBS';const me=home?h:a,op=home?a:h;return `${me>op?'Sieg':me<op?'Niederlage':'Remis'} ${me}:${op} · ${home?'Heim':'Auswärts'}`;}
 function lsChart(M){if(!M.length)return '';const W=640,H=200,pl=34,pr=18,pt=10,pb=26,n=M.length;const x=i=>pl+(n===1?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),y=v=>pt+(100-v)*(H-pt-pb)/100;
  const band=(a,b,c)=>`<rect x="${pl}" y="${y(b)}" width="${W-pl-pr}" height="${y(a)-y(b)}" class="${c}"/>`;
@@ -2008,7 +2009,7 @@ function lsKeeper(k){if(k.none)return `<div class="panel"><h2>${esc(k.name)}</h2
  <div class="ls-scs">${lsBar(k.sc.imp,'IMPECT')}${lsBar(k.sc.off,'Offensiv')}${lsBar(k.sc.def,'Defensiv')}</div>
  ${k.small?'<div class="ls-warn">⚠ Nur 35 Minuten Spielzeit – die Werte sind kaum aussagekräftig.</div>':''}</div>
  <div class="panel"><div class="ls-h2"><h2>Spielnoten</h2><span class="muted">${top}× Top (über 80 %) · ${M.length-top-lo}× Durchschnitt · ${lo}× Niedrig (unter 20 %)</span></div>${lsChart(M)}
- <div class="ls-ml">${M.map((m,i)=>{const c=m[5]>80?'top':m[5]<20?'lo':'mid';return `<div class="ls-m${lsM===i?' on':''}" data-lsm="${i}"><span class="md">${m[0]}.</span><span class="op">${logoImg(m[2])}<span><b>${esc(m[2])}</b><small>${shortD(m[1])} · ${lsRes(m)} · ${m[4]} Min.</small></span></span><span class="nt ${c}">${m[5]} %</span></div>`;}).join('')}</div></div>
+ <div class="ls-ml">${M.map((m,i)=>{const c=m[5]>80?'top':m[5]<20?'lo':'mid';return `<div class="ls-m${lsM===i?' on':''}" data-lsm="${i}"><span class="md">${m[0]}.</span><span class="op">${lsLogo(m)}<span><b>${esc(m[2])}</b><small>${shortD(m[1])} · ${lsRes(m)} · ${m[4]} Min.</small></span></span><span class="nt ${c}">${m[5]} %</span></div>`;}).join('')}</div></div>
  ${lsLoad(k,M)}
  <div id="lsKg">${lsKg(k)}</div>`;}
 function lsLoad(k,M){const W=catFor({name:k.name});if(!W||!W.length||!M.length)return '';const days=[];W.forEach(w=>arr(w.days).forEach(d=>days.push(d)));
@@ -2033,7 +2034,7 @@ function lsTrend(r,M,a){a=arr(a);const P=M.map((m,i)=>({m,x:a[i]})).filter(o=>o.
  ${n>1?`<polyline points="${P.map((o,i)=>X(i)+','+Y(o.x[1])).join(' ')}" class="ln"/>`:''}${P.map((o,i)=>`<g class="pt ${o.x[1]>80?'top':o.x[1]<20?'lo':'mid'}"><circle cx="${X(i)}" cy="${Y(o.x[1])}" r="5"/><title>${o.m[0]}. Spieltag · ${esc(o.m[2])}: ${lsFmt(r.k,o.x[0])} · besser als ${o.x[1]} %</title><text x="${X(i)}" y="${H-5}" text-anchor="middle" class="ax">${o.m[0]}</text></g>`).join('')}</svg>
  <div class="ls-trs">Letzte ${l5.length} Spiele: Ø besser als <b>${a5} %</b> · ganze Saison: ${aa} % <span class="${d>=8?'up':d<=-8?'dn':''}">${d>=8?'↑ steigend':d<=-8?'↓ fallend':'→ stabil'}</span></div></div>`;}
 function lsKg(k){const M=arr(k.m),mi=lsM!=null&&M[lsM]?lsM:null,m=mi!=null?M[mi]:null,mk=k.mk||{},pool=(impArea()?IMP:IMPA||{}).mpool||264;
- const head=m?`<div class="panel ls-mh"><div><div class="ls-meta">Einzelspiel · ${m[0]}. Spieltag · ${shortD(m[1])}</div><h2>${logoImg(m[2])} ${esc(m[2])}</h2><div class="ls-meta">${lsRes(m)} · ${m[4]} Min.${m[4]<80?' · Werte auf 90 Min. hochgerechnet':''}</div></div><div class="ls-mhr">${lsBar(m[5],'Spielnote')}<button type="button" class="btn ls-x" data-lsx>✕ Zurück zur Saison</button></div></div>`
+ const head=m?`<div class="panel ls-mh"><div><div class="ls-meta">Einzelspiel · ${m[0]}. Spieltag · ${shortD(m[1])}</div><h2>${lsLogo(m)} ${esc(m[2])}</h2><div class="ls-meta">${lsRes(m)} · ${m[4]} Min.${m[4]<80?' · Werte auf 90 Min. hochgerechnet':''}</div></div><div class="ls-mhr">${lsBar(m[5],'Spielnote')}<button type="button" class="btn ls-x" data-lsx>✕ Zurück zur Saison</button></div></div>`
   :`<div class="ls-st"><b>Saisonwerte 26/27</b><span class="muted">Tippe oben auf ein Spiel für dessen Werte – oder auf eine Kennzahl für ihren Verlauf.</span></div>`;
  const P=Object.entries(k.kpi||{}).map(([sec,rows])=>`<div class="panel"><h2>${esc(sec)}</h2>${rows.map(r=>{
   if(m){const x=(mk[r.k]||[])[mi];if(!x)return `<div class="ls-k"><div class="ls-kn"><span>${esc(r.n)}</span><b>–</b></div><small>für dieses Spiel keine Daten</small></div>`;const [t,c]=lsLvl(x[1]);return `<div class="ls-k"><div class="ls-kn"><span>${esc(r.n)}</span><b>${lsFmt(r.k,x[0])}</b></div><div class="ls-track"><i class="${c}" style="width:${Math.max(2,x[1])}%"></i></div><small>besser als ${x[1]} % der Torwart-Spiele · Platz ${x[2]} von ${pool} <span class="ls-sv">Saison: ${esc(r.v)}</span></small></div>`;}
@@ -2820,7 +2821,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261214160952";
+window.KD_BUILD="20261214161459";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
