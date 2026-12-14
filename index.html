@@ -1407,10 +1407,10 @@ function tpSync(){tp.teile.forEach(t=>{t.dauer=partMin(t);t.dur=t.dauer;});const
 function tpLoad(s){tp=s?tpNorm(s):tpBlank();tpDirty=false;tpFill();tpRenderPlan();tpState();}
 function tpFill(){$('#tpName').value=tp.titel||'';$('#sDate').value=tp.date||isoD(new Date());$('#sPhase').value=tp.phase||'MD-3';$('#tpTime').value=tp.time||'';$('#tpIntro').value=tp.intro||'';$('#tpVideo').value=tp.video||'';
  $('#tpPickL').textContent=tp.id?`${tp.titel||'Einheit'} · ${fmtDay(tp.date)}`:'Gespeicherte Einheit auswählen …';$('#tpDel').hidden=!tp.id;tpKeepers();tpLoadBtns();}
-function tpKeepers(){const el=$('#tpKeepers');if(!el||!tp)return;el.innerHTML=keepers.length?keepers.map(k=>`<button type="button" data-k="${esc(k.id)}" aria-pressed="${tp.keepers.includes(k.id)}">${esc(k.name)}${(a=>a?` <small class="kst" style="color:${ABS_T[a.typ][2]}">${ABS_ICON[a.typ]} ${ABS_T[a.typ][0]}</small>`:'')(absOn(k,tp.date||isoD(new Date())))}${k.team==='Gast'?' <small class="kst">Gast</small>':''}</button>`).join(''):'<span class="muted">Noch keine Torhüter angelegt (Menü „Torhüter“).</span>';
+function tpKeepers(){const el=$('#tpKeepers');if(!el||!tp)return;el.innerHTML=keepers.length?keepers.map(k=>`<button type="button" data-k="${esc(k.id)}" aria-pressed="${tp.keepers.includes(k.id)}">${esc(k.name)}${(a=>a?` <small class="kst" style="color:${ABS_T[a.typ][2]}">${ABS_ICON[a.typ]} ${ABS_T[a.typ][0]}</small>`:'')(absOn(k,tp.date||isoD(new Date())))}${k.team==='Gast'?' <small class="kst">Gast</small>':''}</button>${k.team==='Gast'&&area===MALIK&&isBoss?`<button type="button" class="gast-del${gastDel===k.id?' sure':''}" data-gdel="${esc(k.id)}" title="Gast löschen">${gastDel===k.id?'Löschen?':'✕'}</button>`:''}`).join(''):'<span class="muted">Noch keine Torhüter angelegt (Menü „Torhüter“).</span>';
  if(area===MALIK&&isBoss)el.insertAdjacentHTML('beforeend',gastOpen?`<span class="gast-f"><input type="text" id="gastIn" placeholder="Name Gast-Torwart" maxlength="40"><button type="button" data-gastok>Hinzufügen</button><button type="button" data-gastx>✕</button></span>`:`<button type="button" class="gast-add" data-gast>+ Gast-Torwart</button>`);
  tpAbsHint();tpLoadHint();}
-let gastOpen=false;
+let gastOpen=false,gastDel=null;
 async function addGast(){const i=$('#gastIn');const n=i&&i.value.trim();if(!n)return;const id=crypto.randomUUID();try{await db.doc(TP('keepers/')+id).set({name:n,team:'Gast',year:'',str:[],weak:[],notes:'Gast-Torwart',createdAt:Date.now()});gastOpen=false;if(tp&&!tp.keepers.includes(id)){tp.keepers=[...tp.keepers,id];tpChanged();}tpKeepers();}catch{i.value='';i.placeholder='Fehler – nochmal versuchen';}}
 function tpLoadBtns(){$('#tpLoad').innerHTML=LOADS.map(([v,c,l])=>`<button type="button" data-l="${v}" aria-pressed="${tp.load===v}"><i style="background:${c}"></i>${l}</button>`).join('');}
 function tpState(msg){const b=$('#tpState');b.textContent=msg||(tp.id?(tpDirty?'Speichert …':'Gespeichert'):'Nicht gespeichert');b.classList.toggle('off',!tp.id);$('#tpSave').hidden=!!tp.id;}
@@ -1444,7 +1444,7 @@ $('#tpTime').oninput=e=>{tp.time=e.target.value;tpChanged();};
 $('#tpIntro').oninput=e=>{tp.intro=e.target.value;tpChanged();};
 $('#tpVideo').oninput=e=>{tp.video=e.target.value.trim();tpChanged();};
 $('#tpKeepers').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gastIn'){e.preventDefault();addGast();}});
-$('#tpKeepers').onclick=e=>{if(e.target.closest('[data-gast]')){gastOpen=true;tpKeepers();setTimeout(()=>$('#gastIn')&&$('#gastIn').focus(),0);return;}if(e.target.closest('[data-gastx]')){gastOpen=false;tpKeepers();return;}if(e.target.closest('[data-gastok]')){addGast();return;}if(e.target.closest('.gast-f'))return;const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;tp.keepers=tp.keepers.includes(k)?tp.keepers.filter(x=>x!==k):[...tp.keepers,k];tpKeepers();tpChanged();tpRenderPlan();};
+$('#tpKeepers').onclick=async e=>{const gd=e.target.closest('[data-gdel]');if(gd){const id=gd.dataset.gdel;if(gastDel!==id){gastDel=id;tpKeepers();setTimeout(()=>{if(gastDel===id){gastDel=null;tpKeepers();}},4000);return;}gastDel=null;try{await db.doc(TP('keepers/')+id).delete();if(tp&&tp.keepers.includes(id)){tp.keepers=tp.keepers.filter(x=>x!==id);tpChanged();}}catch{}tpKeepers();return;}if(e.target.closest('[data-gast]')){gastOpen=true;tpKeepers();setTimeout(()=>$('#gastIn')&&$('#gastIn').focus(),0);return;}if(e.target.closest('[data-gastx]')){gastOpen=false;tpKeepers();return;}if(e.target.closest('[data-gastok]')){addGast();return;}if(e.target.closest('.gast-f'))return;const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;tp.keepers=tp.keepers.includes(k)?tp.keepers.filter(x=>x!==k):[...tp.keepers,k];tpKeepers();tpChanged();tpRenderPlan();};
 $('#tpLoad').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;tp.load=tp.load===b.dataset.l?'':b.dataset.l;tpLoadBtns();tpChanged();};
 $('#tpSearch').oninput=tpLib;document.querySelector('.tp-vw').onclick=e=>{const b=e.target.closest('[data-vw]');if(!b)return;tpView=b.dataset.vw;try{localStorage.setItem('kd-tpview',tpView);}catch{}tpLib();};$('#tpCat').onchange=tpLib;
 $('#tpOwn').onclick=tpOwn;
@@ -2341,6 +2341,7 @@ option{color:#111;background:#fff}
 body.mal .nav a[data-v=spielplan]{display:none!important}body.mal .nav a[data-v=torhueter]{order:5}body.mal .nav a[data-v=monat]{order:-1}body.mal .nav .nav-ex{order:9}
 .nav-mal{color:var(--k-acc)!important}
 body.mal #teamBar,body.mal #roBar{display:none!important}
+.gast-del{min-width:30px;padding:0 8px!important;margin-left:-4px;color:#f87171!important;border-color:color-mix(in srgb,#f87171 45%,transparent)!important}.gast-del.sure{background:#dc2626!important;color:#fff!important}
 .gast-add{border-style:dashed!important;color:var(--k-acc)!important}.gast-f{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.gast-f input{min-height:38px;width:190px;padding:6px 10px;border-radius:10px}.gast-f button{min-height:38px}
 .malbar{display:none}body.mal .malbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:color-mix(in srgb,var(--k-acc) 14%,var(--k-card));border:1px solid color-mix(in srgb,var(--k-acc) 55%,transparent);border-radius:16px;padding:12px 16px;margin-bottom:14px}
 .malbar b{display:block;font-size:18px;color:var(--k-acc)}.malbar span{font-size:13px;color:var(--k-mute)}
@@ -2509,7 +2510,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261214013024";
+window.KD_BUILD="20261214013154";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
