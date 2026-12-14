@@ -101,6 +101,7 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1320px;width:100%}
   <a href="#spielplan" data-v="spielplan" data-s="Tabelle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg>Tabelle/Spielplan</a>
   <a href="#analysen" data-v="analysen" data-s="Analyse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Analyse</a>
   <a href="#torhueter" data-v="torhueter" data-s="Torhüter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg>Torhüter</a>
+  <a href="#leistung" data-v="leistung" data-s="Leistung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Leistungsdaten</a>
   <a href="#monat" class="nav-mal" data-s="Malik" title="Maliks Bereich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.5"/><path d="M5.5 21v-1.5A5.5 5.5 0 0 1 11 14h2a5.5 5.5 0 0 1 5.5 5.5V21"/><path d="M17 3.5l1.2 1.2L20.5 2.5"/></svg>Malik</a>
   <a href="#monat" class="nav-ex" data-s="Eintracht" title="Zurück zu Eintracht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Eintracht</a>
  </nav>
@@ -397,6 +398,11 @@ textarea{min-height:76px;resize:vertical}
 <section class="view" id="v-spielplan">
  <div class="vh"><div><h1>Tabelle/Spielplan</h1><p id="spSub">Saison 2026/27</p></div><div id="spNextPen"></div></div>
  <div class="sp2"><div class="panel"><h2 id="spTabT">Tabelle</h2><div id="spTab"></div></div><div class="panel"><h2>Spielplan</h2><div id="spPlan"></div></div></div>
+</section>
+<section class="view" id="v-leistung">
+ <div class="vh"><div><h1>Leistungsdaten</h1><p id="lsSub">IMPECT · 2. Bundesliga 26/27</p></div></div>
+ <div class="ls-tabs" id="lsTabs"></div>
+ <div id="lsBody"><p class="muted">Daten werden geladen …</p></div>
 </section>
 <section class="view" id="v-analysen">
  <div class="vh"><div><h1>Analyse</h1><p>Videoanalysen deiner Torhüter. Video auf YouTube hochladen („Nicht gelistet“), Link hier eintragen, Analyse speichern.</p></div>
@@ -774,7 +780,7 @@ const status=t=>$('#status').textContent=t;
 const fmtD=s=>{if(!s)return '–';const [y,m,d]=String(s).split('-');return d&&m?`${d}.${m}.${y.slice(2)}`:'–'};
 
 /* ---------- Navigation ---------- */
-const VIEWS=['monat','spielplan','analysen','generator','woche','einheiten','analyse','uebersicht','torhueter','uebungen'];
+const VIEWS=['leistung','monat','spielplan','analysen','generator','woche','einheiten','analyse','uebersicht','torhueter','uebungen'];
 function route(){const v=(location.hash||'#einheiten').slice(1),ok=VIEWS.includes(v)?v:'einheiten';
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));
  document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
@@ -1614,7 +1620,7 @@ function renderSpielplan(){if(!$('#spTab'))return;const T=tabelle;
  const ms=[...matches].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||'').localeCompare(String(b.time||'')));const today=isoD(new Date());const nx=ms.find(x=>!x.result&&x.date>=today);
  const ebs=c=>c==='EBS';
  $('#spPlan').innerHTML=ms.length?ms.map(x=>{let o='';if(x.result){const [h,a]=String(x.result).split(':').map(Number);const me=ebs(x.home)?h:a,op=ebs(x.home)?a:h;o=me>op?'w':me<op?'l':'d';}
-  return `<div class="sp-row${x===nx?' next':''}${o?' o-'+o:''}"${x===nx?' id="spNext"':''}><div class="sp-d">${fmtDay(x.date)}<small>${esc(x.time||'')}</small></div><div class="sp-m"><span class="tl r">${esc(clubName(x.home))}${logoImg(x.home)}</span><b>${x.result?esc(x.result):'–'}</b><span class="tl">${logoImg(x.away)}${esc(clubName(x.away))}</span></div><div class="sp-c">${esc(x.round||'')}<small>${esc(x.comp||'')}</small></div><button type="button" class="sp-pen" data-pen="${esc(oppOf(x))}" title="Elfmeterschützen ${esc(oppOf(x))}">Elfer${penCount(oppOf(x))?' · '+penCount(oppOf(x)):''}</button></div>`;}).join(''):'<p class="muted">Noch kein Spielplan hinterlegt.</p>';
+  return `<div class="sp-row${x===nx?' next':''}${o?' o-'+o:''}"${x===nx?' id="spNext"':''}><div class="sp-d">${fmtDay(x.date)}<small>${esc(x.time||'')}</small></div><div class="sp-m"><span class="tl r">${esc(clubName(x.home))}${logoImg(x.home)}</span><b>${x.result?esc(x.result):'–'}</b><span class="tl">${logoImg(x.away)}${esc(clubName(x.away))}</span></div><div class="sp-c">${esc(x.round||'')}<small>${esc(x.comp||'')}</small>${impMatch(x.date).map(({k,m})=>`<small class="imp-s ${m[5]>80?'top':m[5]<20?'lo':'mid'}" title="IMPECT-Note ${esc(k.name)}: besser als ${m[5]} % der Torhüter">TW ${m[5]} %</small>`).join('')}</div><button type="button" class="sp-pen" data-pen="${esc(oppOf(x))}" title="Elfmeterschützen ${esc(oppOf(x))}">Elfer${penCount(oppOf(x))?' · '+penCount(oppOf(x)):''}</button></div>`;}).join(''):'<p class="muted">Noch kein Spielplan hinterlegt.</p>';
  $('#spNextPen').innerHTML=nx?`<button type="button" class="btn pri" data-pen="${esc(oppOf(nx))}">Elfmeterschützen ${esc(oppOf(nx))}${penCount(oppOf(nx))?' ('+penCount(oppOf(nx))+')':''}</button>`:'';}
 addEventListener('hashchange',()=>{if(location.hash==='#spielplan')setTimeout(()=>{const n=$('#spNext');if(n)n.scrollIntoView({block:'center'});},60);});
 function renderMonth(){if(!$('#mnCal'))return;const y=mnMonth.getFullYear(),m=mnMonth.getMonth();
@@ -1643,7 +1649,7 @@ $('#mnToday').onclick=()=>{const d=new Date();mnMonth=new Date(d.getFullYear(),d
 const dayMobile=()=>matchMedia('(max-width:560px)').matches;let dayIso=null;
 function openDay(iso){dayIso=iso;const ss=sessions.filter(x=>x.date===iso).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));const mm=matches.filter(x=>x.date===iso);
  $('#dayT').textContent=fmtDay(iso);
- $('#dayBody').innerHTML=mm.map(x=>`<div class="day-m"><div class="t"><span class="dl">${logoImg(x.home,'big')}${esc(clubName(x.home))}</span><b>${x.result?esc(x.result):'–'}</b><span class="dl">${logoImg(x.away,'big')}${esc(clubName(x.away))}</span></div><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.round||''),esc(x.comp||'')].filter(Boolean).join(' · ')}</div><div class="a"><button type="button" data-daypen="${esc(oppOf(x))}">Elfmeterschützen ${esc(oppOf(x))}${penCount(oppOf(x))?' ('+penCount(oppOf(x))+')':''}</button></div></div>`).join('')
+ $('#dayBody').innerHTML=mm.map(x=>`<div class="day-m"><div class="t"><span class="dl">${logoImg(x.home,'big')}${esc(clubName(x.home))}</span><b>${x.result?esc(x.result):'–'}</b><span class="dl">${logoImg(x.away,'big')}${esc(clubName(x.away))}</span></div><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.round||''),esc(x.comp||'')].filter(Boolean).join(' · ')}</div>${impMatch(iso).map(({k,m})=>`<div class="i imp-n">IMPECT ${esc(k.name.split(' ').pop())}: <b class="${m[5]>80?'top':m[5]<20?'lo':'mid'}">besser als ${m[5]} %</b> · ${m[4]} Min.</div>`).join('')}<div class="a"><button type="button" data-daypen="${esc(oppOf(x))}">Elfmeterschützen ${esc(oppOf(x))}${penCount(oppOf(x))?' ('+penCount(oppOf(x))+')':''}</button></div></div>`).join('')
   +(ss.length?ss.map(x=>`<div class="day-s" style="border-left-color:${LOADC[x.load]||'#c9c9c9'}"><h3>${esc(x.titel||'Einheit')}</h3><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.phase||''),sessMin(x)+' Min.',arr(x.keepers).length?esc(arr(x.keepers).map(keeperName).join(', ')):''].filter(Boolean).join(' · ')}</div><div class="a"><button type="button" class="btn pri" data-daypdf="${esc(x.id)}">PDF ansehen</button><button type="button" class="btn" data-dayopen="${esc(x.id)}">Öffnen</button>${ytId(x.video)?`<a class="btn" href="https://www.youtube.com/watch?v=${ytId(x.video)}">${YT_ICON} Video</a>`:''}</div></div>`).join(''):(mm.length?'':'<p class="day-e">Keine Einheit an diesem Tag.</p>'))
   +(()=>{const rows=keepers.map(k=>({k,d:catDay(k,iso)})).filter(x=>x.d);return rows.length?`<div class="day-cat"><h3>Catapult</h3>${rows.map(({k,d})=>`<div class="dc-r"><b>${esc(k.name)}</b><span>${fmtN(d.pl)} Player Load · ${d.dv} Dives · ${d.sp} Sprünge${d.sp3?' ('+d.sp3+' über 40 cm)':''} · ${d.ex} Explosive</span></div>`).join('')}</div>`:'';})();
  $('#dayNew').hidden=ro();$('#dayDlg').classList.add('on');}
@@ -1958,6 +1964,45 @@ function absCollect(){return [...$('#kAbs').children].map(r=>{const [t,v,b,n]=r.
 function tpAbsHint(){const el=$('#tpAbs');if(!el||!tp)return;const d=tp.date||isoD(new Date());
  const list=keepers.map(k=>({k,a:absOn(k,d)})).filter(x=>x.a);
  el.innerHTML=list.length?list.map(({k,a})=>{const t=ABS_T[a.typ];const sel=tp.keepers.includes(k.id);return `<div class="abs-h" style="--c:${t[2]}"><b>${ABS_ICON[a.typ]} ${esc(k.name)}: ${esc(t[0])}</b> – ${esc(t[1])}${a.bis?' (bis '+shortD(a.bis)+')':''}${a.notiz?' · '+esc(a.notiz):''}${sel&&absBlocks(a)?' <em>– ist trotzdem für diese Einheit ausgewählt</em>':''}${sel&&a.typ==='reduziert'?' <em>– bitte nur Regeneration einplanen</em>':''}</div>`;}).join(''):'';}
+
+
+/* ===== Leistungsdaten (IMPECT) ===== */
+let IMP=null,lsSel=null;
+try{KD.fs.doc('config/impect').onSnapshot(d=>{try{const v=d.exists?d.data():null;IMP=v&&v.j?JSON.parse(v.j):null;}catch{IMP=null;}try{renderLeistung();renderSpielplan();}catch{}},()=>{});}catch{}
+const lsLvl=p=>p>=90?['Top','top']:p>=65?['Hoch','hi']:p>=35?['Durchschnitt','mid']:p>=20?['Unterdurchschnitt','lo']:['Niedrig','vlo'];
+const lsBar=(p,lab)=>{const [t,c]=lsLvl(p);return `<div class="ls-sc"><div class="ls-sch"><span>${lab}</span><b>${p} %</b></div><div class="ls-track"><i class="${c}" style="width:${Math.max(2,p)}%"></i></div><small class="${c}">${t}</small></div>`;};
+function impFor(name){if(!IMP)return null;const ln=String(name||'').trim().split(/\s+/).pop().toLowerCase();return IMP.k.find(x=>x.name.toLowerCase().split(/\s+/).pop()===ln)||null;}
+function impMatch(iso){if(!IMP)return [];const o=[];IMP.k.forEach(k=>arr(k.m).forEach(m=>{if(m[1]===iso)o.push({k,m});}));return o;}
+function lsRes(m){const x=matches.find(v=>v.date===m[1]);const [h,a]=String(m[3]).split(':').map(Number);if(!x||isNaN(h))return esc(m[3]);const home=x.home==='EBS';const me=home?h:a,op=home?a:h;return `${me>op?'Sieg':me<op?'Niederlage':'Remis'} ${me}:${op} · ${home?'Heim':'Auswärts'}`;}
+function lsChart(M){if(!M.length)return '';const W=640,H=200,pl=34,pr=18,pt=10,pb=26,n=M.length;const x=i=>pl+(n===1?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),y=v=>pt+(100-v)*(H-pt-pb)/100;
+ const band=(a,b,c)=>`<rect x="${pl}" y="${y(b)}" width="${W-pl-pr}" height="${y(a)-y(b)}" class="${c}"/>`;
+ const pts=M.map((m,i)=>`${x(i)},${y(m[5])}`).join(' ');
+ return `<svg class="ls-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spielnoten im Verlauf">${band(80,100,'b-top')}${band(0,20,'b-lo')}
+ ${[0,20,50,80,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" class="ax">${v}</text>`).join('')}
+ ${n>1?`<polyline points="${pts}" class="ln"/>`:''}
+ ${M.map((m,i)=>{const c=m[5]>80?'top':m[5]<20?'lo':'mid';return `<g class="pt ${c}" data-lsm="${i}"><circle cx="${x(i)}" cy="${y(m[5])}" r="${m[4]<60?5:7}"/><title>${m[0]}. Spieltag · ${shortD(m[1])} · ${m[2]} · ${lsRes(m)} · ${m[4]} Min. · besser als ${m[5]} %</title><text x="${x(i)}" y="${H-8}" text-anchor="middle" class="ax">${m[0]}</text></g>`;}).join('')}</svg>`;}
+function lsKeeper(k){if(k.none)return `<div class="panel"><h2>${esc(k.name)}</h2><p class="muted">Keine Einsätze in der 2. Bundesliga 26/27 – IMPECT hat für diese Saison noch keine Daten.</p>${k.prev?`<p style="font-size:14px">${esc(k.prev)}</p>`:''}</div>`;
+ const M=arr(k.m);const top=M.filter(m=>m[5]>80).length,lo=M.filter(m=>m[5]<20).length;
+ return `<div class="panel ls-head"><div><div class="ls-meta">${esc(k.liga)} · ${String(k.games).replace('.',',')} Spiele · Vergleich mit ${k.pool} Torhütern</div><h2>${esc(k.name)}</h2>${arr(k.prof).map(p=>`<span class="ls-prof">Top-Profil: ${esc(p[0])} ${p[1]} %</span>`).join('')}</div>
+ <div class="ls-scs">${lsBar(k.sc.imp,'IMPECT')}${lsBar(k.sc.off,'Offensiv')}${lsBar(k.sc.def,'Defensiv')}</div>
+ ${k.small?'<div class="ls-warn">⚠ Nur 35 Minuten Spielzeit – die Werte sind kaum aussagekräftig.</div>':''}</div>
+ <div class="panel"><div class="ls-h2"><h2>Spielnoten</h2><span class="muted">${top}× Top (über 80 %) · ${M.length-top-lo}× Durchschnitt · ${lo}× Niedrig (unter 20 %)</span></div>${lsChart(M)}
+ <div class="ls-ml">${M.map((m,i)=>{const c=m[5]>80?'top':m[5]<20?'lo':'mid';return `<div class="ls-m" data-lsm="${i}"><span class="md">${m[0]}.</span><span class="op">${logoImg(m[2])}<span><b>${esc(m[2])}</b><small>${shortD(m[1])} · ${lsRes(m)} · ${m[4]} Min.</small></span></span><span class="nt ${c}">${m[5]} %</span></div>`;}).join('')}</div></div>
+ <div class="ls-kg">${Object.entries(k.kpi||{}).map(([sec,rows])=>`<div class="panel"><h2>${esc(sec)}</h2>${rows.map(r=>{const [t,c]=lsLvl(r.p);return `<div class="ls-k"><div class="ls-kn"><span>${esc(r.n)}</span><b>${esc(r.v)}</b></div><div class="ls-track"><i class="${c}" style="width:${Math.max(2,r.p)}%"></i></div><small>besser als ${r.p} % · Platz ${r.r} von ${k.pool}</small></div>`;}).join('')}</div>`).join('')}</div>`;}
+function lsCompare(){const ks=IMP.k.filter(k=>!k.none);const secs=['Torverteidigung','Raumverteidigung','Spielfortsetzung','Fähigkeiten'];
+ return `<div class="panel"><h2>Vergleich</h2><p class="muted">Werte als Prozentrang (besser als X % der Torhüter).${ks.some(k=>k.small)?' Uphoff: nur 35 Minuten – kaum aussagekräftig.':''}${IMP.k.some(k=>k.none)?' Bodon: keine Einsätze 26/27.':''}</p>
+ <div class="ls-cmp"><table><thead><tr><th></th>${ks.map(k=>`<th>${esc(k.name.split(' ').pop())}</th>`).join('')}</tr></thead><tbody>
+ <tr><td>Spiele</td>${ks.map(k=>`<td>${String(k.games).replace('.',',')}</td>`).join('')}</tr>
+ ${[['imp','IMPECT'],['off','Offensiv'],['def','Defensiv']].map(([c,l])=>`<tr><td><b>${l}</b></td>${ks.map(k=>`<td><span class="pc ${lsLvl(k.sc[c])[1]}">${k.sc[c]} %</span></td>`).join('')}</tr>`).join('')}
+ ${secs.map(sec=>`<tr class="sec"><td colspan="${ks.length+1}">${sec}</td></tr>`+arr((ks[0].kpi||{})[sec]).map((r,i)=>`<tr><td>${esc(r.n)}</td>${ks.map(k=>{const x=arr((k.kpi||{})[sec])[i];return x?`<td><span class="pc ${lsLvl(x.p)[1]}">${x.p} %</span><small>${esc(x.v)}</small></td>`:'<td>–</td>';}).join('')}</tr>`).join('')).join('')}
+ </tbody></table></div></div>`;}
+function renderLeistung(){const T=$('#lsTabs'),B=$('#lsBody');if(!T||!B)return;if(!IMP){B.innerHTML='<p class="muted">Noch keine Leistungsdaten vorhanden.</p>';T.innerHTML='';return;}
+ $('#lsSub').textContent=`${IMP.src} · 2. Bundesliga 26/27 · Stand ${IMP.stand}`;
+ if(!lsSel)lsSel=IMP.k[0].name;
+ T.innerHTML=IMP.k.map(k=>`<button type="button" class="chip" data-ls="${esc(k.name)}" aria-pressed="${lsSel===k.name}">${esc(k.name)}</button>`).join('')+`<button type="button" class="chip" data-ls="__cmp" aria-pressed="${lsSel==='__cmp'}">Vergleich</button>`;
+ B.innerHTML=lsSel==='__cmp'?lsCompare():lsKeeper(IMP.k.find(k=>k.name===lsSel)||IMP.k[0]);}
+$('#lsTabs').onclick=e=>{const b=e.target.closest('[data-ls]');if(!b)return;lsSel=b.dataset.ls;renderLeistung();};
+$('#lsBody').addEventListener('click',e=>{const p=e.target.closest('[data-lsm]');if(!p)return;const i=p.dataset.lsm;$('#lsBody').querySelectorAll('[data-lsm]').forEach(x=>x.classList.toggle('on',x.dataset.lsm===i));const row=$('#lsBody').querySelector('.ls-m[data-lsm="'+i+'"]');if(row&&p.tagName!=='DIV')row.scrollIntoView({block:'nearest',behavior:'smooth'});});
 
 /* ===== Belastung ===== */
 const RPE={regeneration:2,niedrig:3,mittel:5,hoch:7};
@@ -2337,6 +2382,35 @@ option{color:#111;background:#fff}
 .dlg .panel,.drill{background:var(--k-card)!important}
 .li:hover{box-shadow:0 14px 34px rgb(0 0 0/.4)!important;border-color:color-mix(in srgb,var(--k-acc) 50%,transparent)!important}
 .mn-day.out{opacity:.4}
+body.mal .nav a[data-v=leistung]{display:none!important}
+@media(min-width:821px) and (max-width:1600px){.nav a svg{display:none!important}.nav a{padding:0 11px!important;font-size:14.5px!important}.nav{gap:4px!important}}
+@media(min-width:821px) and (max-width:1250px){.nav a{padding:0 8px!important;font-size:13px!important}.brand b{display:none}}
+.ls-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.ls-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:center}@media(max-width:760px){.ls-head{grid-template-columns:1fr}}
+.ls-head h2{margin:2px 0 8px;font-size:26px}.ls-meta{font-size:13px;color:var(--k-mute)}
+.ls-prof{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--k-hl);color:var(--k-acc)}
+.ls-scs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ls-sch{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:13px;color:var(--k-mute)}.ls-sch b{font-size:22px;color:var(--k-ink);white-space:nowrap}@media(max-width:560px){.ls-sch{flex-direction:column;align-items:flex-start;gap:0}.ls-scs{gap:10px}}
+.ls-track{height:8px;border-radius:999px;background:var(--k-card3);overflow:hidden;margin:5px 0 3px}.ls-track i{display:block;height:100%;border-radius:999px}
+.ls-track i.top,.pc.top{background:#22c55e}.ls-track i.hi,.pc.hi{background:#84cc16}.ls-track i.mid,.pc.mid{background:var(--k-acc)}.ls-track i.lo,.pc.lo{background:#f97316}.ls-track i.vlo,.pc.vlo{background:#ef4444}
+.ls-sc small{font-size:12px;font-weight:700}.ls-sc small.top{color:#4ade80}.ls-sc small.hi{color:#a3e635}.ls-sc small.mid{color:var(--k-acc)}.ls-sc small.lo{color:#fb923c}.ls-sc small.vlo{color:#f87171}
+.ls-warn{grid-column:1/-1;font-size:13.5px;color:#fbbf24;font-weight:650}
+.ls-h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.ls-h2 h2{margin:0}.ls-h2 .muted{font-size:13px}
+.ls-chart{width:100%;height:auto;margin:10px 0 6px;display:block}.ls-chart .gl{stroke:var(--k-line)}.ls-chart .ax{fill:var(--k-mute);font-size:11px}
+.ls-chart .b-top{fill:rgba(34,197,94,.10)}.ls-chart .b-lo{fill:rgba(239,68,68,.10)}.ls-chart .ln{fill:none;stroke:color-mix(in srgb,var(--k-ink) 35%,transparent);stroke-width:2}
+.ls-chart .pt{cursor:pointer}.ls-chart .pt circle{stroke:var(--k-card);stroke-width:2}.ls-chart .pt.top circle{fill:#22c55e}.ls-chart .pt.mid circle{fill:var(--k-acc)}.ls-chart .pt.lo circle{fill:#ef4444}.ls-chart .pt.on circle{stroke:var(--k-ink);stroke-width:3}
+.ls-ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;margin-top:8px}
+.ls-m{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--k-card2);border:1px solid var(--k-line);border-radius:12px;padding:7px 10px;cursor:pointer}
+.ls-m.on{border-color:var(--k-acc)}.ls-m .md{font-weight:800;color:var(--k-mute)}.ls-m .op{display:flex;gap:8px;align-items:center;min-width:0}.ls-m .op .crest,.ls-m .op img{width:24px;height:24px;flex:none}
+.ls-m .op span{display:flex;flex-direction:column;min-width:0}.ls-m .op b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ls-m small{font-size:11.5px;color:var(--k-mute)}
+.ls-m .nt{font-weight:800;font-size:13px;padding:3px 8px;border-radius:999px;color:#0c0c0e}.nt.top{background:#22c55e}.nt.mid{background:var(--k-acc);color:var(--k-accf)}.nt.lo{background:#ef4444;color:#fff}
+.ls-kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px;align-items:start}.ls-kg .panel{margin:0}.ls-kg h2{margin:0 0 8px;font-size:18px}
+.ls-k{padding:7px 0;border-top:1px solid var(--k-line)}.ls-k:first-of-type{border-top:0}.ls-kn{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.ls-kn b{white-space:nowrap}.ls-k small{font-size:11.5px;color:var(--k-mute)}
+.ls-cmp{overflow:auto}.ls-cmp table{width:100%;border-collapse:collapse;font-size:13.5px}.ls-cmp th,.ls-cmp td{padding:7px 8px;border-bottom:1px solid var(--k-line);text-align:center}.ls-cmp td:first-child,.ls-cmp th:first-child{text-align:left}
+.ls-cmp .sec td{font-weight:800;color:var(--k-acc);padding-top:14px}.ls-cmp td small{display:block;font-size:11px;color:var(--k-mute)}
+.pc{display:inline-block;min-width:46px;padding:2px 7px;border-radius:999px;font-weight:800;color:#0c0c0e}.pc.vlo{color:#fff}
+.imp-s{font-weight:800;white-space:nowrap}.imp-s.top{color:#4ade80!important}.imp-s.mid{color:var(--k-acc)!important}.imp-s.lo{color:#f87171!important}
+.imp-n b.top{color:#4ade80}.imp-n b.mid{color:var(--k-acc)}.imp-n b.lo{color:#f87171}
 .nav-mal,.nav-ex{display:none!important}body.kd-boss:not(.mal) .nav-mal{display:flex!important}body.mal .nav-ex{display:flex!important}
 body.mal .nav a[data-v=spielplan]{display:none!important}body.mal .nav a[data-v=torhueter]{order:5}body.mal .nav a[data-v=monat]{order:-1}body.mal .nav .nav-ex{order:9}
 .nav a.nav-mal,.nav a.nav-mal svg{color:var(--k-acc)!important;font-weight:800!important}
@@ -2513,7 +2587,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261214013327";
+window.KD_BUILD="20261214014701";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
