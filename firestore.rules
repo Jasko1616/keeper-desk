@@ -8,8 +8,13 @@ service cloud.firestore {
     function isMember() { return signedIn() && (isBoss() || myId() != ''); }
 
     match /config/members { allow read: if signedIn(); allow write: if isBoss(); }
-    match /{document=**} { allow read: if isMember(); allow write: if isBoss(); }
-    match /trainers/{t}/{rest=**} { allow write: if isMember() && myId() == t; }
+    // Alles außer Trainer-Bereichen: lesen alle Mitglieder, schreiben nur Jasi
+    match /{coll}/{rest=**} { allow read: if isMember() && coll != 'trainers'; allow write: if isBoss(); }
+    // Trainer-Bereiche: lesen alle Mitglieder – außer Maliks privatem Bereich (nur Jasi)
+    match /trainers/{t}/{rest=**} {
+      allow read: if t == 'p_malik' ? isBoss() : isMember();
+      allow write: if isBoss() || (t != 'p_malik' && isMember() && myId() == t);
+    }
     match /team/{t} { allow write: if isMember() && myId() == t; }
     match /chat/{c} { allow create: if isMember(); }
   }

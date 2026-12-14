@@ -101,6 +101,8 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1320px;width:100%}
   <a href="#spielplan" data-v="spielplan" data-s="Tabelle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg>Tabelle/Spielplan</a>
   <a href="#analysen" data-v="analysen" data-s="Analyse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Analyse</a>
   <a href="#torhueter" data-v="torhueter" data-s="Torhüter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg>Torhüter</a>
+  <a href="#monat" class="nav-mal" data-s="Malik" title="Maliks Bereich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.5"/><path d="M5.5 21v-1.5A5.5 5.5 0 0 1 11 14h2a5.5 5.5 0 0 1 5.5 5.5V21"/><path d="M17 3.5l1.2 1.2L20.5 2.5"/></svg>Malik</a>
+  <a href="#monat" class="nav-ex" data-s="Eintracht" title="Zurück zu Eintracht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Eintracht</a>
  </nav>
  <div class="status" id="status">Verbinde …</div><button type="button" class="rl-btn" id="rlBtn" title="App neu laden" aria-label="App neu laden">⟳ Neu laden</button><button type="button" class="rl-btn out-btn" onclick="KD.signOut()" title="Abmelden">Abmelden</button>
 </aside>
@@ -127,6 +129,7 @@ body.ro #v-einheiten input,body.ro #v-einheiten select,body.ro #v-einheiten text
 body:not(.ro) #tpTake{display:none}
 </style>
 <div class="teambar" id="teamBar" hidden></div>
+<div class="malbar" id="malBar"><div><b>Maliks Bereich</b><span>Nur für dich sichtbar · komplett getrennt von Eintracht</span></div><button type="button" class="btn" id="malBack">Zurück zu Eintracht</button></div>
 <div class="robar" id="roBar"><span id="roTxt">Du schaust in einen anderen Bereich – nur ansehen.</span><button type="button" class="btn" id="roBack">Zurück zu meinem Bereich</button></div>
 <div class="panel" id="legacy" hidden style="margin-bottom:16px;border-color:var(--acc)"><b>Deine bisherigen Daten in deinen Bereich übernehmen?</b><p class="muted" id="legacyTxt" style="margin:6px 0 10px"></p><button type="button" class="btn pri" id="legacyGo">Übernehmen</button> <span class="muted" id="legacyMsg" style="font-size:14px"></span></div>
 <style>
@@ -760,7 +763,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arr=a=>Array.isArray(a)?a:[];
 let db=null,sample=null,user=null,me=null,pp=null,ppDrills=[],isBoss=false;
-let area=null,areaBoss=false;const ro=()=>!!(area&&me&&area!==me);
+const MALIK='p_malik';
+let area=null,areaBoss=false;const ro=()=>!!(area&&me&&area!==me&&!(area===MALIK&&isBoss));
 const TP=n=>'trainers/'+(area||me)+'/'+n;
 const MY=n=>'trainers/'+me+'/'+n;
 const wdoc=p=>{if(!ro())return db.doc(p);const no=()=>Promise.reject(new Error('Nur ansehen – das ist nicht dein Bereich.'));return {set:no,update:no,delete:no,get:()=>db.doc(p).get()};};
@@ -2093,6 +2097,13 @@ $('#chIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.pre
 $('#chForm').onsubmit=async e=>{e.preventDefault();const t=$('#chIn').value.trim();if(!t||!db)return;$('#chIn').value='';$('#chIn').style.height='auto';
  try{await db.doc('chat/'+crypto.randomUUID()).set({room:chRoom,from:me,text:t.slice(0,4000),at:Date.now()});}catch{$('#chIn').value=t;$('#chSub').textContent='Senden fehlgeschlagen – bitte nochmal versuchen.';}};
 
+async function enterMalik(){if(!isBoss||!db)return;document.body.classList.add('mal');try{sessionStorage.setItem('kdMal','1');}catch{}await subscribeArea(MALIK);if(!['monat','uebungen','einheiten','analysen'].includes(location.hash.slice(1)))location.hash='monat';route();
+ try{const ks=await db.collection(TP('keepers')).get();if(!ks.size)await db.doc(TP('keepers/')+crypto.randomUUID()).set({name:'Malik',team:'',year:'',str:[],weak:[],notes:'',createdAt:Date.now()});}catch(e){console.warn(e);}
+ try{const m=await db.doc(TP('meta/init')).get();if(!m.exists){status('Trainingsformen werden für Malik kopiert …');const r=await copyCatalog(MALIK,null);await db.doc(TP('meta/init')).set({at:Date.now(),copied:r.n});status('Maliks Bereich');}}catch(e){console.warn(e);}}
+function exitMalik(){document.body.classList.remove('mal');try{sessionStorage.removeItem('kdMal');}catch{}subscribeArea(me);if(['spielplan','torhueter'].includes(location.hash.slice(1)))route();}
+document.querySelector('.nav-mal').onclick=e=>{e.preventDefault();enterMalik();};
+document.querySelector('.nav-ex').onclick=e=>{e.preventDefault();exitMalik();};
+$('#malBack').onclick=exitMalik;
 async function subscribeArea(uid){subs.forEach(u=>{try{typeof u==='function'&&u();}catch{}});subs=[];area=uid;keepers=[];drills=[];sessions=[];analyses=[];matches=[];tabelle=null;videos=[];woche=null;pens={};
  document.body.classList.toggle('ro',ro());renderTeam();
  const lt=setTimeout(()=>status('Daten laden dauert länger …'),10000);
@@ -2120,7 +2131,9 @@ subs.push(db.collection(TP('analyses')).onSnapshot(s=>{analyses=s.docs.map(d=>({
  if(isBoss)checkLegacy();
  db.collection('meta').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='pitchplanner');pp=d?d.data():null;renderCov();drawAreaChips();},()=>{});
  teamInit();
+ if(isBoss)document.body.classList.add('kd-boss');
  await subscribeArea(me);
+ try{if(isBoss&&sessionStorage.getItem('kdMal'))await enterMalik();}catch{}
 })();
 }
 </script>
@@ -2319,6 +2332,12 @@ option{color:#111;background:#fff}
 .dlg .panel,.drill{background:var(--k-card)!important}
 .li:hover{box-shadow:0 14px 34px rgb(0 0 0/.4)!important;border-color:color-mix(in srgb,var(--k-acc) 50%,transparent)!important}
 .mn-day.out{opacity:.4}
+.nav-mal,.nav-ex{display:none!important}body.kd-boss:not(.mal) .nav-mal{display:flex!important}body.mal .nav-ex{display:flex!important}
+body.mal .nav a[data-v=spielplan],body.mal .nav a[data-v=torhueter]{display:none!important}body.mal .nav a[data-v=monat]{order:-1}body.mal .nav .nav-ex{order:9}
+.nav-mal{color:var(--k-acc)!important}
+body.mal #teamBar,body.mal #roBar{display:none!important}
+.malbar{display:none}body.mal .malbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:color-mix(in srgb,var(--k-acc) 14%,var(--k-card));border:1px solid color-mix(in srgb,var(--k-acc) 55%,transparent);border-radius:16px;padding:12px 16px;margin-bottom:14px}
+.malbar b{display:block;font-size:18px;color:var(--k-acc)}.malbar span{font-size:13px;color:var(--k-mute)}
 .cat-s{font-size:12px;color:var(--k-mute);margin-top:2px}.ld.cat{margin-bottom:10px}.day-cat{margin-top:10px;border:1px solid var(--k-line);border-radius:14px;padding:10px 12px}.day-cat h3{margin:0 0 6px;font-size:15px;color:var(--k-acc)}.dc-r{display:flex;flex-direction:column;font-size:13px;padding:5px 0;border-top:1px solid var(--k-line)}.dc-r:first-of-type{border-top:0}.dc-r span{color:var(--k-mute)}
 .bs{display:block;color:var(--k-acc);font-weight:700;font-size:13px;line-height:1.3;margin:2px 0 4px}.tp-card .bs,.tp-row .bs{font-size:12px;margin:1px 0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bs2{color:var(--k-acc);font-weight:700;font-size:16px;margin:-4px 0 8px}
 .li .m{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.li .z{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--k-mute)}
@@ -2484,7 +2503,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261214011326";
+window.KD_BUILD="20261214012504";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
