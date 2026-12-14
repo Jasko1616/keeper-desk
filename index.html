@@ -317,6 +317,14 @@ textarea{min-height:76px;resize:vertical}
  <div id="dayBody"></div>
  <div class="actions"><button type="button" class="btn pri" id="dayNew">+ Neue Einheit an diesem Tag</button></div>
 </div></div>
+<div class="dlg" id="rtDlg" role="dialog" aria-modal="true" aria-labelledby="rtT"><div class="panel" style="width:min(560px,100%)">
+ <div class="pathhd"><h2 id="rtT" style="font-size:22px;margin:0;flex:1">Spiel bewerten</h2><button type="button" class="btn" id="rtX" aria-label="Schließen">✕</button></div>
+ <p class="muted" id="rtSub" style="font-size:14px;margin:4px 0 10px"></p>
+ <div id="rtRows"></div>
+ <div class="rt-f"><label>Minuten<input type="number" id="rtMin" min="1" max="130" value="90"></label><div class="rt-g"><span>Gesamtnote</span><b id="rtGes">–</b><small>Torverteidigung zählt doppelt</small></div></div>
+ <label class="rt-n">Notiz<textarea id="rtTxt" rows="3" placeholder="Was war gut, was nicht?"></textarea></label>
+ <div class="actions"><button type="button" class="btn" id="rtDel">Löschen</button><button type="button" class="btn pri" id="rtSave">Speichern</button></div>
+</div></div>
 <div class="dlg" id="invDlg" role="dialog" aria-modal="true" aria-labelledby="invT"><div class="panel" style="width:min(620px,100%)">
  <div class="pathhd"><h2 id="invT" style="font-size:24px;margin:0;flex:1">Trainer verwalten</h2><button type="button" class="btn" id="invX">✕</button></div>
  <p class="muted" style="font-size:14px">Eingeladene Trainer bekommen einen eigenen Bereich und können die KI nutzen. Sie öffnen die App, wählen „Konto anlegen“ und benutzen genau diese E-Mail-Adresse.</p>
@@ -1620,7 +1628,7 @@ function renderSpielplan(){if(!$('#spTab'))return;const T=tabelle;
  const ms=[...matches].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||'').localeCompare(String(b.time||'')));const today=isoD(new Date());const nx=ms.find(x=>!x.result&&x.date>=today);
  const ebs=c=>c==='EBS';
  $('#spPlan').innerHTML=ms.length?ms.map(x=>{let o='';if(x.result){const [h,a]=String(x.result).split(':').map(Number);const me=ebs(x.home)?h:a,op=ebs(x.home)?a:h;o=me>op?'w':me<op?'l':'d';}
-  return `<div class="sp-row${x===nx?' next':''}${o?' o-'+o:''}"${x===nx?' id="spNext"':''}><div class="sp-d">${fmtDay(x.date)}<small>${esc(x.time||'')}</small></div><div class="sp-m"><span class="tl r">${esc(clubName(x.home))}${logoImg(x.home)}</span><b>${x.result?esc(x.result):'–'}</b><span class="tl">${logoImg(x.away)}${esc(clubName(x.away))}</span></div><div class="sp-c">${esc(x.round||'')}<small>${esc(x.comp||'')}</small>${impMatch(x.date).map(({k,m})=>`<small class="imp-s ${m[5]>80?'top':m[5]<20?'lo':'mid'}" title="IMPECT-Note ${esc(k.name)}: besser als ${m[5]} % der Torhüter">TW ${m[5]} %</small>`).join('')}</div><button type="button" class="sp-pen" data-pen="${esc(oppOf(x))}" title="Elfmeterschützen ${esc(oppOf(x))}">Elfer${penCount(oppOf(x))?' · '+penCount(oppOf(x)):''}</button></div>`;}).join(''):'<p class="muted">Noch kein Spielplan hinterlegt.</p>';
+  return `<div class="sp-row${x===nx?' next':''}${o?' o-'+o:''}"${x===nx?' id="spNext"':''}><div class="sp-d">${fmtDay(x.date)}<small>${esc(x.time||'')}</small></div><div class="sp-m"><span class="tl r">${esc(clubName(x.home))}${logoImg(x.home)}</span><b>${x.result?esc(x.result):'–'}</b><span class="tl">${logoImg(x.away)}${esc(clubName(x.away))}</span></div><div class="sp-c">${esc(x.round||'')}<small>${esc(x.comp||'')}</small>${rtFor(x.id).map(r=>`<small class="imp-s ${rtCls(rtGes(r))}" title="Eigene Bewertung ${esc(keeperName(r.kid))}">TW ${rtFmt(rtGes(r))}</small>`).join('')}${impMatch(x.date).map(({k,m})=>`<small class="imp-s ${m[5]>80?'top':m[5]<20?'lo':'mid'}" title="IMPECT-Note ${esc(k.name)}: besser als ${m[5]} % der Torhüter">TW ${m[5]} %</small>`).join('')}</div><button type="button" class="sp-pen" data-pen="${esc(oppOf(x))}" title="Elfmeterschützen ${esc(oppOf(x))}">Elfer${penCount(oppOf(x))?' · '+penCount(oppOf(x)):''}</button></div>`;}).join(''):'<p class="muted">Noch kein Spielplan hinterlegt.</p>';
  $('#spNextPen').innerHTML=nx?`<button type="button" class="btn pri" data-pen="${esc(oppOf(nx))}">Elfmeterschützen ${esc(oppOf(nx))}${penCount(oppOf(nx))?' ('+penCount(oppOf(nx))+')':''}</button>`:'';}
 addEventListener('hashchange',()=>{if(location.hash==='#spielplan')setTimeout(()=>{const n=$('#spNext');if(n)n.scrollIntoView({block:'center'});},60);});
 function renderMonth(){if(!$('#mnCal'))return;const y=mnMonth.getFullYear(),m=mnMonth.getMonth();
@@ -1649,7 +1657,7 @@ $('#mnToday').onclick=()=>{const d=new Date();mnMonth=new Date(d.getFullYear(),d
 const dayMobile=()=>matchMedia('(max-width:560px)').matches;let dayIso=null;
 function openDay(iso){dayIso=iso;const ss=sessions.filter(x=>x.date===iso).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));const mm=matches.filter(x=>x.date===iso);
  $('#dayT').textContent=fmtDay(iso);
- $('#dayBody').innerHTML=mm.map(x=>`<div class="day-m"><div class="t"><span class="dl">${logoImg(x.home,'big')}${esc(clubName(x.home))}</span><b>${x.result?esc(x.result):'–'}</b><span class="dl">${logoImg(x.away,'big')}${esc(clubName(x.away))}</span></div><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.round||''),esc(x.comp||'')].filter(Boolean).join(' · ')}</div>${impMatch(iso).map(({k,m})=>`<div class="i imp-n">IMPECT ${esc(k.name.split(' ').pop())}: <b class="${m[5]>80?'top':m[5]<20?'lo':'mid'}">besser als ${m[5]} %</b> · ${m[4]} Min.</div>`).join('')}<div class="a"><button type="button" data-daypen="${esc(oppOf(x))}">Elfmeterschützen ${esc(oppOf(x))}${penCount(oppOf(x))?' ('+penCount(oppOf(x))+')':''}</button></div></div>`).join('')
+ $('#dayBody').innerHTML=mm.map(x=>`<div class="day-m"><div class="t"><span class="dl">${logoImg(x.home,'big')}${esc(clubName(x.home))}</span><b>${x.result?esc(x.result):'–'}</b><span class="dl">${logoImg(x.away,'big')}${esc(clubName(x.away))}</span></div><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.round||''),esc(x.comp||'')].filter(Boolean).join(' · ')}</div>${rtFor(x.id).map(r=>`<div class="i imp-n">Bewertung ${esc(keeperName(r.kid))}: <b class="${rtCls(rtGes(r))}">${rtFmt(rtGes(r))}</b>${r.min?' · '+r.min+' Min.':''}</div>`).join('')}${impMatch(iso).map(({k,m})=>`<div class="i imp-n">IMPECT ${esc(k.name.split(' ').pop())}: <b class="${m[5]>80?'top':m[5]<20?'lo':'mid'}">besser als ${m[5]} %</b> · ${m[4]} Min.</div>`).join('')}<div class="a"><button type="button" data-daypen="${esc(oppOf(x))}">Elfmeterschützen ${esc(oppOf(x))}${penCount(oppOf(x))?' ('+penCount(oppOf(x))+')':''}</button></div></div>`).join('')
   +(ss.length?ss.map(x=>`<div class="day-s" style="border-left-color:${LOADC[x.load]||'#c9c9c9'}"><h3>${esc(x.titel||'Einheit')}</h3><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.phase||''),sessMin(x)+' Min.',arr(x.keepers).length?esc(arr(x.keepers).map(keeperName).join(', ')):''].filter(Boolean).join(' · ')}</div><div class="a"><button type="button" class="btn pri" data-daypdf="${esc(x.id)}">PDF ansehen</button><button type="button" class="btn" data-dayopen="${esc(x.id)}">Öffnen</button>${ytId(x.video)?`<a class="btn" href="https://www.youtube.com/watch?v=${ytId(x.video)}">${YT_ICON} Video</a>`:''}</div></div>`).join(''):(mm.length?'':'<p class="day-e">Keine Einheit an diesem Tag.</p>'))
   +(()=>{const rows=keepers.map(k=>({k,d:catDay(k,iso)})).filter(x=>x.d);return rows.length?`<div class="day-cat"><h3>Catapult</h3>${rows.map(({k,d})=>`<div class="dc-r"><b>${esc(k.name)}</b><span>${fmtN(d.pl)} Player Load · ${d.dv} Dives · ${d.sp} Sprünge${d.sp3?' ('+d.sp3+' über 40 cm)':''} · ${d.ex} Explosive</span></div>`).join('')}</div>`:'';})();
  $('#dayNew').hidden=ro();$('#dayDlg').classList.add('on');}
@@ -1967,12 +1975,13 @@ function tpAbsHint(){const el=$('#tpAbs');if(!el||!tp)return;const d=tp.date||is
 
 
 /* ===== Leistungsdaten (IMPECT) ===== */
-let IMP=null,lsSel=null,lsM=null;
+let IMP=null,lsSel=null,lsM=null,ratings=[];
 try{KD.fs.doc('config/impect').onSnapshot(d=>{try{const v=d.exists?d.data():null;IMP=v&&v.j?JSON.parse(v.j):null;}catch{IMP=null;}try{renderLeistung();renderSpielplan();}catch{}},()=>{});}catch{}
 const lsLvl=p=>p>=90?['Top','top']:p>=65?['Hoch','hi']:p>=35?['Durchschnitt','mid']:p>=20?['Unterdurchschnitt','lo']:['Niedrig','vlo'];
 const lsBar=(p,lab)=>{const [t,c]=lsLvl(p);return `<div class="ls-sc"><div class="ls-sch"><span>${lab}</span><b>${p} %</b></div><div class="ls-track"><i class="${c}" style="width:${Math.max(2,p)}%"></i></div><small class="${c}">${t}</small></div>`;};
 function impFor(name){if(!IMP)return null;const ln=String(name||'').trim().split(/\s+/).pop().toLowerCase();return IMP.k.find(x=>x.name.toLowerCase().split(/\s+/).pop()===ln)||null;}
-function impMatch(iso){if(!IMP)return [];const o=[];IMP.k.forEach(k=>arr(k.m).forEach(m=>{if(m[1]===iso)o.push({k,m});}));return o;}
+const impArea=()=>areaBoss||(isBoss&&area===me);
+function impMatch(iso){if(!IMP||!impArea())return [];const o=[];IMP.k.forEach(k=>arr(k.m).forEach(m=>{if(m[1]===iso)o.push({k,m});}));return o;}
 function lsRes(m){const x=matches.find(v=>v.date===m[1]);const [h,a]=String(m[3]).split(':').map(Number);if(!x||isNaN(h))return esc(m[3]);const home=x.home==='EBS';const me=home?h:a,op=home?a:h;return `${me>op?'Sieg':me<op?'Niederlage':'Remis'} ${me}:${op} · ${home?'Heim':'Auswärts'}`;}
 function lsChart(M){if(!M.length)return '';const W=640,H=200,pl=34,pr=18,pt=10,pb=26,n=M.length;const x=i=>pl+(n===1?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),y=v=>pt+(100-v)*(H-pt-pb)/100;
  const band=(a,b,c)=>`<rect x="${pl}" y="${y(b)}" width="${W-pl-pr}" height="${y(a)-y(b)}" class="${c}"/>`;
@@ -2004,14 +2013,65 @@ function lsCompare(){const ks=IMP.k.filter(k=>!k.none);const secs=['Torverteidig
  ${[['imp','IMPECT'],['off','Offensiv'],['def','Defensiv']].map(([c,l])=>`<tr><td><b>${l}</b></td>${ks.map(k=>`<td><span class="pc ${lsLvl(k.sc[c])[1]}">${k.sc[c]} %</span></td>`).join('')}</tr>`).join('')}
  ${secs.map(sec=>`<tr class="sec"><td colspan="${ks.length+1}">${sec}</td></tr>`+arr((ks[0].kpi||{})[sec]).map((r,i)=>`<tr><td>${esc(r.n)}</td>${ks.map(k=>{const x=arr((k.kpi||{})[sec])[i];return x?`<td><span class="pc ${lsLvl(x.p)[1]}">${x.p} %</span><small>${esc(x.v)}</small></td>`:'<td>–</td>';}).join('')}</tr>`).join('')).join('')}
  </tbody></table></div></div>`;}
-function renderLeistung(){const T=$('#lsTabs'),B=$('#lsBody');if(!T||!B)return;if(!IMP){B.innerHTML='<p class="muted">Noch keine Leistungsdaten vorhanden.</p>';T.innerHTML='';return;}
+function renderLeistung(){const T=$('#lsTabs'),B=$('#lsBody');if(!T||!B)return;if(area&&!impArea()){renderRating();return;}if(!IMP){B.innerHTML='<p class="muted">Noch keine Leistungsdaten vorhanden.</p>';T.innerHTML='';return;}
  $('#lsSub').textContent=`${IMP.src} · 2. Bundesliga 26/27 · Stand ${IMP.stand}`;
  if(!lsSel)lsSel=IMP.k[0].name;
  T.innerHTML=IMP.k.map(k=>`<button type="button" class="chip" data-ls="${esc(k.name)}" aria-pressed="${lsSel===k.name}">${esc(k.name)}</button>`).join('')+`<button type="button" class="chip" data-ls="__cmp" aria-pressed="${lsSel==='__cmp'}">Vergleich</button>`;
  B.innerHTML=lsSel==='__cmp'?lsCompare():lsKeeper(IMP.k.find(k=>k.name===lsSel)||IMP.k[0]);}
 $('#lsTabs').onclick=e=>{const b=e.target.closest('[data-ls]');if(!b)return;lsSel=b.dataset.ls;lsM=null;renderLeistung();};
+/* ---------- Eigene Spielbewertung (Bereiche ohne IMPECT) ---------- */
+const RT=[['tv','Torverteidigung','Paraden, 1-gegen-1, Stellungsspiel'],['sb','Strafraumbeherrschung','Flanken, hohe Bälle, Standards'],['rv','Raumverteidigung','Herauslaufen, Tiefe absichern'],['so','Spieleröffnung','Passspiel, Abstöße, Abschläge'],['cm','Coaching & Mentalität','Kommunikation, Fehlerverarbeitung'],['au','Ausstrahlung','Präsenz, Körpersprache, Sicherheit']];
+const rtGes=r=>{if(!r||!RT.every(([k])=>+r[k]>0))return null;return Math.round((RT.reduce((a,[k])=>a+(k==='tv'?2:1)*(+r[k]),0))/(RT.length+1)*10)/10;};
+const rtFmt=v=>v==null?'–':String(Math.round(v*10)/10).replace('.',',');
+const rtCls=v=>v==null?'mid':v>=8?'top':v<4?'lo':'mid';
+const rtLvl=v=>v>=8?['Sehr gut','top']:v>=6.5?['Gut','hi']:v>=5?['Ordentlich','mid']:v>=3.5?['Schwach','lo']:['Sehr schwach','vlo'];
+const rtFor=mid=>impArea()?[]:ratings.filter(r=>r.mid===mid&&keepers.some(k=>k.id===r.kid));
+const rtAvg=(rs,f)=>{const v=rs.map(f).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;};
+const rtBar=(v,lab)=>{if(v==null)return `<div class="ls-sc"><div class="ls-sch"><span>${lab}</span><b>–</b></div><div class="ls-track"></div><small>noch keine Bewertung</small></div>`;const [t,c]=rtLvl(v);return `<div class="ls-sc"><div class="ls-sch"><span>${lab}</span><b>${rtFmt(v)}</b></div><div class="ls-track"><i class="${c}" style="width:${Math.max(3,v*10)}%"></i></div><small class="${c}">${t}</small></div>`;};
+const rtPlayed=()=>{const today=isoD(new Date());return [...matches].filter(x=>x.result||x.date<=today).sort((a,b)=>String(a.date).localeCompare(String(b.date)));};
+function rtChart(L){if(!L.length)return '';const W=640,H=190,pl=30,pr=18,pt=10,pb=26,n=L.length;const x=i=>pl+(n===1?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),y=v=>pt+(10-v)*(H-pt-pb)/9;
+ const band=(a,b,c)=>`<rect x="${pl}" y="${y(b)}" width="${W-pl-pr}" height="${y(a)-y(b)}" class="${c}"/>`;
+ return `<svg class="ls-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gesamtnoten im Verlauf">${band(8,10,'b-top')}${band(1,4,'b-lo')}
+ ${[1,4,6,8,10].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" class="ax">${v}</text>`).join('')}
+ ${n>1?`<polyline points="${L.map((o,i)=>x(i)+','+y(o.g)).join(' ')}" class="ln"/>`:''}
+ ${L.map((o,i)=>`<g class="pt ${rtCls(o.g)}${lsM===o.m.id?' on':''}" data-rtm="${esc(o.m.id)}"><circle cx="${x(i)}" cy="${y(o.g)}" r="7"/><title>${shortD(o.m.date)} · ${esc(oppOf(o.m))} · Note ${rtFmt(o.g)}</title><text x="${x(i)}" y="${H-8}" text-anchor="middle" class="ax">${shortD(o.m.date)}</text></g>`).join('')}</svg>`;}
+function rtRes(x){if(!x.result)return 'Ergebnis offen';const [h,a]=String(x.result).split(':').map(Number);const home=isOwn(x.home,x.homeName);const me=home?h:a,op=home?a:h;return `${me>op?'Sieg':me<op?'Niederlage':'Remis'} ${me}:${op} · ${home?'Heim':'Auswärts'}`;}
+function renderRating(){const T=$('#lsTabs'),B=$('#lsBody');$('#lsSub').textContent='Eigene Spielbewertung · Noten 1–10 · Torverteidigung zählt doppelt';
+ if(!keepers.length){T.innerHTML='';B.innerHTML='<div class="panel"><p class="muted">Lege zuerst im Reiter „Torhüter“ deine Torhüter an. Danach kannst du hier jedes Spiel bewerten.</p></div>';return;}
+ if(!lsSel||(lsSel!=='__cmp'&&!keepers.some(k=>k.id===lsSel)))lsSel=keepers[0].id;
+ T.innerHTML=keepers.map(k=>`<button type="button" class="chip" data-ls="${esc(k.id)}" aria-pressed="${lsSel===k.id}">${esc(k.name)}</button>`).join('')+(keepers.length>1?`<button type="button" class="chip" data-ls="__cmp" aria-pressed="${lsSel==='__cmp'}">Vergleich</button>`:'');
+ B.innerHTML=lsSel==='__cmp'?rtCompare():rtKeeper(keepers.find(k=>k.id===lsSel));}
+function rtKeeper(k){const ms=rtPlayed();const rs=ratings.filter(r=>r.kid===k.id);const byM=Object.fromEntries(rs.map(r=>[r.mid,r]));
+ const L=ms.filter(m=>byM[m.id]&&rtGes(byM[m.id])!=null).map(m=>({m,r:byM[m.id],g:rtGes(byM[m.id])}));
+ const sel=lsM&&byM[lsM]?L.find(o=>o.m.id===lsM):null;
+ const head=`<div class="panel ls-head"><div><div class="ls-meta">${esc(k.team||'')} · ${L.length} ${L.length===1?'Spiel':'Spiele'} bewertet</div><h2>${esc(k.name)}</h2><span class="ls-prof">Ø Gesamtnote ${rtFmt(rtAvg(L,o=>o.g))}</span></div>
+ <div class="rt-avg">${RT.map(([f,l])=>rtBar(rtAvg(L,o=>+o.r[f]),l)).join('')}</div></div>`;
+ const list=`<div class="panel"><div class="ls-h2"><h2>Spiele</h2><span class="muted">${ro()?'':'Tippe auf ein Spiel, um es zu bewerten oder die Bewertung zu sehen.'}</span></div>${rtChart(L)}
+ ${ms.length?`<div class="ls-ml">${ms.map(m=>{const r=byM[m.id],g=rtGes(r);return `<div class="ls-m${lsM===m.id?' on':''}" data-rtm="${esc(m.id)}"><span class="md">${esc(String(m.round||'').replace(/\D*(\d+).*/,'$1')||'')}</span><span class="op">${logoImg(isOwn(m.home,m.homeName)?m.away:m.home)}<span><b>${esc(oppOf(m))}</b><small>${shortD(m.date)} · ${rtRes(m)}${r&&r.min?' · '+r.min+' Min.':''}</small></span></span>${g!=null?`<span class="nt ${rtCls(g)}">${rtFmt(g)}</span>`:(ro()?'<span class="nt rt-0">–</span>':'<span class="nt rt-0">Bewerten</span>')}</div>`;}).join('')}</div>`:'<p class="muted">Noch keine gespielten Spiele im Spielplan.</p>'}</div>`;
+ const det=sel?`<div class="panel ls-mh"><div><div class="ls-meta">Einzelspiel · ${shortD(sel.m.date)} · ${esc(sel.m.round||'')}</div><h2>${esc(oppOf(sel.m))}</h2><div class="ls-meta">${rtRes(sel.m)}${sel.r.min?' · '+sel.r.min+' Min.':''}</div>${sel.r.txt?`<p class="rt-txt">${esc(sel.r.txt)}</p>`:''}</div><div class="ls-mhr">${rtBar(sel.g,'Gesamtnote')}<div class="rt-avg">${RT.map(([f,l])=>rtBar(+sel.r[f],l)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${ro()?'':`<button type="button" class="btn pri" data-rted="${esc(sel.m.id)}">Bewertung ändern</button>`}<button type="button" class="btn ls-x" data-lsx>✕ Zurück zur Übersicht</button></div></div></div>`:'';
+ return head+list+det;}
+function rtCompare(){const ms=rtPlayed();const rows=keepers.map(k=>{const L=ratings.filter(r=>r.kid===k.id&&ms.some(m=>m.id===r.mid)).map(r=>({r,g:rtGes(r)})).filter(o=>o.g!=null);return {k,L};});
+ const cell=v=>v==null?'<td>–</td>':`<td><span class="pc ${rtLvl(v)[1]}">${rtFmt(v)}</span></td>`;
+ return `<div class="panel"><h2>Vergleich</h2><p class="muted">Durchschnitt aller bewerteten Spiele (1–10).</p><div class="ls-cmp"><table><thead><tr><th></th>${rows.map(o=>`<th>${esc(o.k.name)}</th>`).join('')}</tr></thead><tbody>
+ <tr><td>Bewertete Spiele</td>${rows.map(o=>`<td>${o.L.length}</td>`).join('')}</tr>
+ <tr><td><b>Gesamtnote</b></td>${rows.map(o=>cell(rtAvg(o.L,x=>x.g))).join('')}</tr>
+ ${RT.map(([f,l])=>`<tr><td>${l}</td>${rows.map(o=>cell(rtAvg(o.L,x=>+x.r[f]))).join('')}</tr>`).join('')}</tbody></table></div></div>`;}
+let rtCur=null;
+function rtOpen(mid){if(ro())return;const k=keepers.find(x=>x.id===lsSel),m=matches.find(x=>x.id===mid);if(!k||!m)return;const id=mid+'__'+k.id;const ex=ratings.find(r=>r.id===id);rtCur={id,mid,kid:k.id,date:m.date,v:{...Object.fromEntries(RT.map(([k])=>[k,0])),...(ex||{})},ex:!!ex};
+ $('#rtT').textContent=k.name+' bewerten';$('#rtSub').textContent=`${shortD(m.date)} · ${oppOf(m)} · ${rtRes(m)}`;
+ $('#rtMin').value=ex&&ex.min?ex.min:90;$('#rtTxt').value=ex&&ex.txt||'';$('#rtDel').hidden=!ex;rtRows();$('#rtDlg').classList.add('on');}
+function rtRows(){const v=rtCur.v;$('#rtRows').innerHTML=RT.map(([f,l,h])=>`<div class="rt-r"><div class="rt-l"><b>${l}${f==='tv'?' <small>×2</small>':''}</b><small>${h}</small></div><div class="rt-s" role="radiogroup" aria-label="${l}">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" role="radio" aria-checked="${+v[f]===n}" data-rf="${f}" data-rn="${n}" class="${+v[f]===n?'on '+rtLvl(n)[1]:''}">${n}</button>`).join('')}</div></div>`).join('');
+ const g=rtGes(v);$('#rtGes').textContent=rtFmt(g);$('#rtGes').className=g==null?'':rtLvl(g)[1];}
+$('#rtRows').onclick=e=>{const b=e.target.closest('[data-rf]');if(!b)return;rtCur.v[b.dataset.rf]=+b.dataset.rn;rtRows();};
+$('#rtX').onclick=()=>$('#rtDlg').classList.remove('on');
+$('#rtSave').onclick=async()=>{const v=rtCur.v;if(rtGes(v)==null){alertBox('Bitte alle '+RT.length+' Bereiche bewerten.');return;}
+ const o={mid:rtCur.mid,kid:rtCur.kid,date:rtCur.date,...Object.fromEntries(RT.map(([k])=>[k,+v[k]])),min:Math.max(1,Math.min(130,+$('#rtMin').value||90)),txt:$('#rtTxt').value.trim(),at:Date.now()};
+ try{await db.doc(TP('ratings/'+rtCur.id)).set(o);lsM=rtCur.mid;$('#rtDlg').classList.remove('on');status('Bewertung gespeichert');}catch(e){alertBox('Speichern ging nicht: '+(e.code||e.message||e));}};
+$('#rtDel').onclick=async()=>{if($('#rtDel').dataset.c!=='1'){$('#rtDel').dataset.c='1';$('#rtDel').textContent='Wirklich löschen?';setTimeout(()=>{$('#rtDel').dataset.c='';$('#rtDel').textContent='Löschen';},3000);return;}
+ try{await db.doc(TP('ratings/'+rtCur.id)).delete();lsM=null;$('#rtDlg').classList.remove('on');}catch(e){alertBox('Löschen ging nicht: '+(e.code||e.message||e));}$('#rtDel').dataset.c='';$('#rtDel').textContent='Löschen';};
+const alertBox=t=>{status(t);try{$('#rtSub').textContent=t;}catch{}};
 function lsSetM(i){lsM=i;const B=$('#lsBody'),k=IMP&&IMP.k.find(x=>x.name===lsSel);if(!B||!k)return;B.querySelectorAll('[data-lsm]').forEach(x=>x.classList.toggle('on',i!=null&&+x.dataset.lsm===i));const g=$('#lsKg');if(g)g.innerHTML=lsKg(k);}
-$('#lsBody').addEventListener('click',e=>{if(e.target.closest('[data-lsx]')){lsSetM(null);return;}const p=e.target.closest('[data-lsm]');if(!p)return;const i=+p.dataset.lsm;lsSetM(lsM===i?null:i);const g=$('#lsKg');if(g&&lsM!=null)g.scrollIntoView({block:'start',behavior:'smooth'});});
+$('#lsBody').addEventListener('click',e=>{if(!impArea()){const ed=e.target.closest('[data-rted]');if(ed){rtOpen(ed.dataset.rted);return;}if(e.target.closest('[data-lsx]')){lsM=null;renderLeistung();return;}const q=e.target.closest('[data-rtm]');if(!q)return;const mid=q.dataset.rtm;const has=ratings.some(r=>r.mid===mid&&r.kid===lsSel&&rtGes(r)!=null);if(!has){rtOpen(mid);return;}lsM=lsM===mid?null:mid;renderLeistung();if(lsM){const d=$('#lsBody .ls-mh');if(d)d.scrollIntoView({block:'start',behavior:'smooth'});}return;}if(e.target.closest('[data-lsx]')){lsSetM(null);return;}const p=e.target.closest('[data-lsm]');if(!p)return;const i=+p.dataset.lsm;lsSetM(lsM===i?null:i);const g=$('#lsKg');if(g&&lsM!=null)g.scrollIntoView({block:'start',behavior:'smooth'});});
 
 /* ===== Belastung ===== */
 const RPE={regeneration:2,niedrig:3,mittel:5,hoch:7};
@@ -2163,7 +2223,7 @@ function exitMalik(){document.body.classList.remove('mal');try{sessionStorage.re
 document.querySelector('.nav-mal').onclick=e=>{e.preventDefault();enterMalik();};
 document.querySelector('.nav-ex').onclick=e=>{e.preventDefault();exitMalik();};
 $('#malBack').onclick=exitMalik;
-async function subscribeArea(uid){subs.forEach(u=>{try{typeof u==='function'&&u();}catch{}});subs=[];area=uid;keepers=[];drills=[];sessions=[];analyses=[];matches=[];tabelle=null;videos=[];woche=null;pens={};
+async function subscribeArea(uid){subs.forEach(u=>{try{typeof u==='function'&&u();}catch{}});subs=[];area=uid;ratings=[];lsSel=null;lsM=null;keepers=[];drills=[];sessions=[];analyses=[];matches=[];tabelle=null;videos=[];woche=null;pens={};
  document.body.classList.toggle('ro',ro());renderTeam();
  const lt=setTimeout(()=>status('Daten laden dauert länger …'),10000);
 subs.push(db.collection(TP('keepers')).onSnapshot(s=>{clearTimeout(lt);status(ro()?'Nur ansehen':'Verbunden · Mein Bereich');keepers=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>TEAMS.indexOf(a.team)-TEAMS.indexOf(b.team)||String(a.name).localeCompare(b.name));renderKeepers();if(typeof renderVideos==="function")renderVideos();keeperOptions();sessionKeeperChecks();$('#aKeeper').innerHTML='<option value="">–</option>'+keepers.map(k=>opt(k.id,k.name)).join('');renderSessions();renderAnalyses();},()=>status('Torhüter konnten nicht geladen werden')));
@@ -2174,6 +2234,7 @@ subs.push(db.collection(TP('meta')).onSnapshot(s=>{
 subs.push(db.collection(TP('sessions')).onSnapshot(s=>{sessions=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.createdAt||0)-(a.createdAt||0));if(rlState&&rlState.tp&&!tpDirty&&(!tp||!tp.id)){const x=sessions.find(v=>v.id===rlState.tp);if(x)tpLoad(x);rlState.tp='';}renderSessions();renderWeek();renderKeepers();},()=>{}));
 subs.push(db.collection(TP('videos')).onSnapshot(s=>{videos=s.docs.map(d=>({id:d.id,...d.data()}));renderVideos();},()=>{}));
 subs.push(db.collection(TP('pens')).onSnapshot(s=>{pens={};s.docs.forEach(d=>pens[d.id]=d.data());renderSpielplan();},()=>{}));
+subs.push(db.collection(TP('ratings')).onSnapshot(s=>{ratings=s.docs.map(d=>({id:d.id,...d.data()}));try{renderLeistung();renderSpielplan();}catch{}},()=>{}));
 subs.push(db.collection(TP('matches')).onSnapshot(s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));renderMonth();renderSpielplan();},()=>{}));
 subs.push(db.collection(TP('analyses')).onSnapshot(s=>{analyses=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date).localeCompare(String(a.date)));renderAnalyses();},()=>{}));
 
@@ -2398,6 +2459,17 @@ body.mal .nav a[data-v=leistung]{display:none!important}
 .ls-mh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin-top:14px;border-color:var(--k-acc)}@media(max-width:700px){.ls-mh{grid-template-columns:1fr}}
 .ls-mh h2{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:22px}.ls-mh h2 img,.ls-mh h2 .crest{width:28px;height:28px}
 .ls-mhr{display:flex;flex-direction:column;gap:10px}.ls-x{align-self:flex-start}.ls-sv{margin-left:6px;opacity:.8;white-space:nowrap}
+.rt-avg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rt-0{background:var(--k-card3)!important;color:var(--k-mute)!important;font-weight:700}
+.rt-txt{font-size:14px;margin:8px 0 0;white-space:pre-wrap}
+.rt-r{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--k-line)}.rt-r:first-child{border-top:0}
+.rt-l{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.rt-l small{font-size:12px;color:var(--k-mute)}.rt-l b small{color:var(--k-acc)}
+.rt-s{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.rt-s button{padding:8px 0;border-radius:9px;border:1px solid var(--k-line);background:var(--k-card2);color:var(--k-ink);font-weight:800;cursor:pointer}
+.rt-s button.on.top{background:#22c55e;color:#0c0c0e;border-color:#22c55e}.rt-s button.on.hi{background:#84cc16;color:#0c0c0e;border-color:#84cc16}.rt-s button.on.mid{background:var(--k-acc);color:var(--k-accf);border-color:var(--k-acc)}.rt-s button.on.lo{background:#f97316;color:#0c0c0e;border-color:#f97316}.rt-s button.on.vlo{background:#ef4444;color:#fff;border-color:#ef4444}
+.rt-f{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:12px 0;flex-wrap:wrap}.rt-f label{display:flex;flex-direction:column;font-size:13px;color:var(--k-mute);gap:4px}.rt-f input{width:90px}
+.rt-g{display:flex;flex-direction:column;align-items:flex-end}.rt-g span{font-size:13px;color:var(--k-mute)}.rt-g b{font-size:30px;line-height:1.1}.rt-g b.top{color:#4ade80}.rt-g b.hi{color:#a3e635}.rt-g b.mid{color:var(--k-acc)}.rt-g b.lo{color:#fb923c}.rt-g b.vlo{color:#f87171}.rt-g small{font-size:11px;color:var(--k-mute)}
+.rt-n{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--k-mute)}
+.pc.top{color:#0c0c0e}
 .ls-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .ls-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:center}@media(max-width:760px){.ls-head{grid-template-columns:1fr}}
 .ls-head h2{margin:2px 0 8px;font-size:26px}.ls-meta{font-size:13px;color:var(--k-mute)}
@@ -2600,7 +2672,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261214021637";
+window.KD_BUILD="20261214142032";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
