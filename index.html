@@ -1967,7 +1967,7 @@ function tpAbsHint(){const el=$('#tpAbs');if(!el||!tp)return;const d=tp.date||is
 
 
 /* ===== Leistungsdaten (IMPECT) ===== */
-let IMP=null,lsSel=null;
+let IMP=null,lsSel=null,lsM=null;
 try{KD.fs.doc('config/impect').onSnapshot(d=>{try{const v=d.exists?d.data():null;IMP=v&&v.j?JSON.parse(v.j):null;}catch{IMP=null;}try{renderLeistung();renderSpielplan();}catch{}},()=>{});}catch{}
 const lsLvl=p=>p>=90?['Top','top']:p>=65?['Hoch','hi']:p>=35?['Durchschnitt','mid']:p>=20?['Unterdurchschnitt','lo']:['Niedrig','vlo'];
 const lsBar=(p,lab)=>{const [t,c]=lsLvl(p);return `<div class="ls-sc"><div class="ls-sch"><span>${lab}</span><b>${p} %</b></div><div class="ls-track"><i class="${c}" style="width:${Math.max(2,p)}%"></i></div><small class="${c}">${t}</small></div>`;};
@@ -1980,15 +1980,22 @@ function lsChart(M){if(!M.length)return '';const W=640,H=200,pl=34,pr=18,pt=10,p
  return `<svg class="ls-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spielnoten im Verlauf">${band(80,100,'b-top')}${band(0,20,'b-lo')}
  ${[0,20,50,80,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" class="ax">${v}</text>`).join('')}
  ${n>1?`<polyline points="${pts}" class="ln"/>`:''}
- ${M.map((m,i)=>{const c=m[5]>80?'top':m[5]<20?'lo':'mid';return `<g class="pt ${c}" data-lsm="${i}"><circle cx="${x(i)}" cy="${y(m[5])}" r="${m[4]<60?5:7}"/><title>${m[0]}. Spieltag · ${shortD(m[1])} · ${m[2]} · ${lsRes(m)} · ${m[4]} Min. · besser als ${m[5]} %</title><text x="${x(i)}" y="${H-8}" text-anchor="middle" class="ax">${m[0]}</text></g>`;}).join('')}</svg>`;}
+ ${M.map((m,i)=>{const c=m[5]>80?'top':m[5]<20?'lo':'mid';return `<g class="pt ${c}${lsM===i?' on':''}" data-lsm="${i}"><circle cx="${x(i)}" cy="${y(m[5])}" r="${m[4]<60?5:7}"/><title>${m[0]}. Spieltag · ${shortD(m[1])} · ${m[2]} · ${lsRes(m)} · ${m[4]} Min. · besser als ${m[5]} %</title><text x="${x(i)}" y="${H-8}" text-anchor="middle" class="ax">${m[0]}</text></g>`;}).join('')}</svg>`;}
 function lsKeeper(k){if(k.none)return `<div class="panel"><h2>${esc(k.name)}</h2><p class="muted">Keine Einsätze in der 2. Bundesliga 26/27 – IMPECT hat für diese Saison noch keine Daten.</p>${k.prev?`<p style="font-size:14px">${esc(k.prev)}</p>`:''}</div>`;
  const M=arr(k.m);const top=M.filter(m=>m[5]>80).length,lo=M.filter(m=>m[5]<20).length;
  return `<div class="panel ls-head"><div><div class="ls-meta">${esc(k.liga)} · ${String(k.games).replace('.',',')} Spiele · Vergleich mit ${k.pool} Torhütern</div><h2>${esc(k.name)}</h2>${arr(k.prof).map(p=>`<span class="ls-prof">Top-Profil: ${esc(p[0])} ${p[1]} %</span>`).join('')}</div>
  <div class="ls-scs">${lsBar(k.sc.imp,'IMPECT')}${lsBar(k.sc.off,'Offensiv')}${lsBar(k.sc.def,'Defensiv')}</div>
  ${k.small?'<div class="ls-warn">⚠ Nur 35 Minuten Spielzeit – die Werte sind kaum aussagekräftig.</div>':''}</div>
  <div class="panel"><div class="ls-h2"><h2>Spielnoten</h2><span class="muted">${top}× Top (über 80 %) · ${M.length-top-lo}× Durchschnitt · ${lo}× Niedrig (unter 20 %)</span></div>${lsChart(M)}
- <div class="ls-ml">${M.map((m,i)=>{const c=m[5]>80?'top':m[5]<20?'lo':'mid';return `<div class="ls-m" data-lsm="${i}"><span class="md">${m[0]}.</span><span class="op">${logoImg(m[2])}<span><b>${esc(m[2])}</b><small>${shortD(m[1])} · ${lsRes(m)} · ${m[4]} Min.</small></span></span><span class="nt ${c}">${m[5]} %</span></div>`;}).join('')}</div></div>
- <div class="ls-kg">${Object.entries(k.kpi||{}).map(([sec,rows])=>`<div class="panel"><h2>${esc(sec)}</h2>${rows.map(r=>{const [t,c]=lsLvl(r.p);return `<div class="ls-k"><div class="ls-kn"><span>${esc(r.n)}</span><b>${esc(r.v)}</b></div><div class="ls-track"><i class="${c}" style="width:${Math.max(2,r.p)}%"></i></div><small>besser als ${r.p} % · Platz ${r.r} von ${k.pool}</small></div>`;}).join('')}</div>`).join('')}</div>`;}
+ <div class="ls-ml">${M.map((m,i)=>{const c=m[5]>80?'top':m[5]<20?'lo':'mid';return `<div class="ls-m${lsM===i?' on':''}" data-lsm="${i}"><span class="md">${m[0]}.</span><span class="op">${logoImg(m[2])}<span><b>${esc(m[2])}</b><small>${shortD(m[1])} · ${lsRes(m)} · ${m[4]} Min.</small></span></span><span class="nt ${c}">${m[5]} %</span></div>`;}).join('')}</div></div>
+ <div id="lsKg">${lsKg(k)}</div>`;}
+function lsFmt(key,v){if(v==null)return '–';let t;if(/Ratio$/.test(key)&&!/^ratio/.test(key))t=(v*100).toFixed(1)+' %';else if(Number.isInteger(v))t=String(v);else t=Math.abs(v)<1?v.toFixed(2):v.toFixed(1);return t.replace('.',',').replace(/^-/,'−');}
+function lsKg(k){const M=arr(k.m),mi=lsM!=null&&M[lsM]?lsM:null,m=mi!=null?M[mi]:null,mk=k.mk||{},pool=IMP.mpool||264;
+ const head=m?`<div class="panel ls-mh"><div><div class="ls-meta">Einzelspiel · ${m[0]}. Spieltag · ${shortD(m[1])}</div><h2>${logoImg(m[2])} ${esc(m[2])}</h2><div class="ls-meta">${lsRes(m)} · ${m[4]} Min.${m[4]<80?' · Werte auf 90 Min. hochgerechnet':''}</div></div><div class="ls-mhr">${lsBar(m[5],'Spielnote')}<button type="button" class="btn ls-x" data-lsx>✕ Zurück zur Saison</button></div></div>`
+  :`<div class="ls-st"><b>Saisonwerte 26/27</b><span class="muted">Tippe oben auf ein Spiel, um die Werte dieses Spiels zu sehen.</span></div>`;
+ return head+`<div class="ls-kg">${Object.entries(k.kpi||{}).map(([sec,rows])=>`<div class="panel"><h2>${esc(sec)}</h2>${rows.map(r=>{
+  if(m){const x=(mk[r.k]||[])[mi];if(!x)return `<div class="ls-k"><div class="ls-kn"><span>${esc(r.n)}</span><b>–</b></div><small>für dieses Spiel keine Daten</small></div>`;const [t,c]=lsLvl(x[1]);return `<div class="ls-k"><div class="ls-kn"><span>${esc(r.n)}</span><b>${lsFmt(r.k,x[0])}</b></div><div class="ls-track"><i class="${c}" style="width:${Math.max(2,x[1])}%"></i></div><small>besser als ${x[1]} % der Torwart-Spiele · Platz ${x[2]} von ${pool} <span class="ls-sv">Saison: ${esc(r.v)}</span></small></div>`;}
+  const [t,c]=lsLvl(r.p);return `<div class="ls-k"><div class="ls-kn"><span>${esc(r.n)}</span><b>${esc(r.v)}</b></div><div class="ls-track"><i class="${c}" style="width:${Math.max(2,r.p)}%"></i></div><small>besser als ${r.p} % · Platz ${r.r} von ${k.pool}</small></div>`;}).join('')}</div>`).join('')}</div>`;}
 function lsCompare(){const ks=IMP.k.filter(k=>!k.none);const secs=['Torverteidigung','Raumverteidigung','Spielfortsetzung','Fähigkeiten'];
  return `<div class="panel"><h2>Vergleich</h2><p class="muted">Werte als Prozentrang (besser als X % der Torhüter).${ks.some(k=>k.small)?' Uphoff: nur 35 Minuten – kaum aussagekräftig.':''}${IMP.k.some(k=>k.none)?' Bodon: keine Einsätze 26/27.':''}</p>
  <div class="ls-cmp"><table><thead><tr><th></th>${ks.map(k=>`<th>${esc(k.name.split(' ').pop())}</th>`).join('')}</tr></thead><tbody>
@@ -2001,8 +2008,9 @@ function renderLeistung(){const T=$('#lsTabs'),B=$('#lsBody');if(!T||!B)return;i
  if(!lsSel)lsSel=IMP.k[0].name;
  T.innerHTML=IMP.k.map(k=>`<button type="button" class="chip" data-ls="${esc(k.name)}" aria-pressed="${lsSel===k.name}">${esc(k.name)}</button>`).join('')+`<button type="button" class="chip" data-ls="__cmp" aria-pressed="${lsSel==='__cmp'}">Vergleich</button>`;
  B.innerHTML=lsSel==='__cmp'?lsCompare():lsKeeper(IMP.k.find(k=>k.name===lsSel)||IMP.k[0]);}
-$('#lsTabs').onclick=e=>{const b=e.target.closest('[data-ls]');if(!b)return;lsSel=b.dataset.ls;renderLeistung();};
-$('#lsBody').addEventListener('click',e=>{const p=e.target.closest('[data-lsm]');if(!p)return;const i=p.dataset.lsm;$('#lsBody').querySelectorAll('[data-lsm]').forEach(x=>x.classList.toggle('on',x.dataset.lsm===i));const row=$('#lsBody').querySelector('.ls-m[data-lsm="'+i+'"]');if(row&&p.tagName!=='DIV')row.scrollIntoView({block:'nearest',behavior:'smooth'});});
+$('#lsTabs').onclick=e=>{const b=e.target.closest('[data-ls]');if(!b)return;lsSel=b.dataset.ls;lsM=null;renderLeistung();};
+function lsSetM(i){lsM=i;const B=$('#lsBody'),k=IMP&&IMP.k.find(x=>x.name===lsSel);if(!B||!k)return;B.querySelectorAll('[data-lsm]').forEach(x=>x.classList.toggle('on',i!=null&&+x.dataset.lsm===i));const g=$('#lsKg');if(g)g.innerHTML=lsKg(k);}
+$('#lsBody').addEventListener('click',e=>{if(e.target.closest('[data-lsx]')){lsSetM(null);return;}const p=e.target.closest('[data-lsm]');if(!p)return;const i=+p.dataset.lsm;lsSetM(lsM===i?null:i);const g=$('#lsKg');if(g&&lsM!=null)g.scrollIntoView({block:'start',behavior:'smooth'});});
 
 /* ===== Belastung ===== */
 const RPE={regeneration:2,niedrig:3,mittel:5,hoch:7};
@@ -2385,6 +2393,10 @@ option{color:#111;background:#fff}
 body.mal .nav a[data-v=leistung]{display:none!important}
 @media(min-width:821px) and (max-width:1600px){.nav a svg{display:none!important}.nav a{padding:0 11px!important;font-size:14.5px!important}.nav{gap:4px!important}}
 @media(min-width:821px) and (max-width:1250px){.nav a{padding:0 8px!important;font-size:13px!important}.brand b{display:none}}
+.ls-st{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:16px 2px 0}.ls-st b{font-size:17px}.ls-st .muted{font-size:13px}
+.ls-mh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin-top:14px;border-color:var(--k-acc)}@media(max-width:700px){.ls-mh{grid-template-columns:1fr}}
+.ls-mh h2{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:22px}.ls-mh h2 img,.ls-mh h2 .crest{width:28px;height:28px}
+.ls-mhr{display:flex;flex-direction:column;gap:10px}.ls-x{align-self:flex-start}.ls-sv{margin-left:6px;opacity:.8;white-space:nowrap}
 .ls-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .ls-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:center}@media(max-width:760px){.ls-head{grid-template-columns:1fr}}
 .ls-head h2{margin:2px 0 8px;font-size:26px}.ls-meta{font-size:13px;color:var(--k-mute)}
@@ -2587,7 +2599,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261214014759";
+window.KD_BUILD="20261214020650";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
