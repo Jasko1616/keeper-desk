@@ -384,7 +384,7 @@ textarea{min-height:76px;resize:vertical}
 .gd-t .ic{height:34px;width:100%;display:flex;align-items:center;justify-content:center}.gd-t .ic svg{height:32px;max-width:54px}.gd-t.on{border-color:var(--k-acc,#ffd400);background:rgba(255,212,0,.14)}
 .gd-work{flex:1;display:flex;flex-direction:column;min-width:0;padding:12px;gap:10px}
 .gd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.gd-stage svg{max-width:100%;max-height:100%;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:12px;cursor:crosshair}
-.gd-hint{font-size:13px;text-align:center;min-height:18px}
+.gd-hint{font-size:13px;text-align:center;min-height:18px}.gd-abl label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}.gd-abl textarea{width:100%;min-height:64px;resize:vertical;font-size:14px}
 .gd-side{width:290px;overflow:auto;padding:12px 14px 24px;border-left:1px solid rgba(255,255,255,.12);display:none}.gd-side.on{display:block}
 .gd-side h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin:14px 0 7px}.gd-side h3{font-size:16px;margin:2px 0 4px}
 .gd-ps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gd-pt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 5px;border-radius:10px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font-size:10px;line-height:1.1;cursor:pointer;text-align:center;min-height:84px}
@@ -498,7 +498,7 @@ textarea{min-height:76px;resize:vertical}
 </form></div>
 <div class="gd-dlg" id="gdDlg" role="dialog" aria-modal="true" aria-label="Grafik zeichnen">
  <div class="gd-top"><b class="gd-ti">Grafik zeichnen</b><select id="gdField" aria-label="Spielfeld" hidden></select><button type="button" class="btn sm" id="gdUndo" title="Rückgängig (Cmd+Z)">↶</button><button type="button" class="btn sm" id="gdRedo" title="Wiederholen">↷</button><button type="button" class="btn sm gd-tg" id="gdNum" title="Nummern an den Pfeilen">① Nummern</button><span class="gd-sz" title="Größe aller Personen">Personen <button type="button" class="btn sm" id="gdPsM" aria-label="Personen kleiner">−</button><button type="button" class="btn sm" id="gdPsP" aria-label="Personen größer">+</button></span><button type="button" class="btn sm" id="gdClear">Alles löschen</button><span class="gd-sp"></span><span class="muted" id="gdMsg" style="font-size:13px"></span><button type="button" class="btn" id="gdCancel">Abbrechen</button><button type="button" class="btn pri" id="gdOk">Übernehmen</button></div>
- <div class="gd-main"><div class="gd-pal" id="gdPal"></div><div class="gd-work"><div class="gd-stage" id="gdStage"></div><div class="gd-hint muted" id="gdHint"></div></div><aside class="gd-side" id="gdSide" aria-label="Eigenschaften"><div id="gdProps"></div></aside></div>
+ <div class="gd-main"><div class="gd-pal" id="gdPal"></div><div class="gd-work"><div class="gd-stage" id="gdStage"></div><div class="gd-hint muted" id="gdHint"></div><div class="gd-abl"><label for="gdAbl">Ablauf der Übung <span class="muted">(ein Schritt pro Zeile – wird beim Übernehmen ins Feld „Ablauf“ der Übung eingetragen)</span></label><textarea id="gdAbl" rows="3" placeholder="1) TW Gelb steht im Tor, Trainer schießt flach ins Eck&#10;2) TW Gelb hechtet und steht schnell wieder auf"></textarea></div></div><aside class="gd-side" id="gdSide" aria-label="Eigenschaften"><div id="gdProps"></div></aside></div>
 </div>
 <section class="view" id="v-heute">
  <div class="vh"><div><h1 id="hdT">Heute</h1><p id="hdSub"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="hdWb">Wochenbericht (PDF)</button><a class="btn pri" href="#einheiten" id="hdPlan">+ Training planen</a></div></div>
@@ -2004,7 +2004,7 @@ function gdUp(){if(!gdDrag||!gd)return;const d=gdDrag;gdDrag=null;const e=gd.it.
  else if(d.mode==='mv'&&!d.moved&&gd.tool==='sel')gd.hist.pop();
  if(gd.tool!=='sel'&&e){gd.tool='sel';gdPalette();}
  gdDraw();gdProps();if(gd._focusTx){gd._focusTx=0;const i=$('#gdProps input[data-pr=l]');if(i){i.focus();i.select();}}}
-function gdOpen(scene){f3Load();gd={f:'box',num:true,it:[{id:gdId(),t:'tw',c:'gelb',x:50,y:8,p:'ready'}],sel:null,tool:'sel',hist:[],fut:[]};
+function gdOpen(scene){f3Load();$('#gdAbl').value=$('#exAblauf').value;gd={f:'box',num:true,it:[{id:gdId(),t:'tw',c:'gelb',x:50,y:8,p:'ready'}],sel:null,tool:'sel',hist:[],fut:[]};
  if(scene&&scene.it){gd.f=GD_F[scene.f]?scene.f:'box';gd.num=scene.num!==false;gd.ps=+scene.ps||1;gd.it=JSON.parse(JSON.stringify(arr(scene.it)));}
  $('#gdField').innerHTML=Object.entries(GD_F).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
  gdPalette();gdDraw();gdProps();$('#gdMsg').textContent='';$('#gdDlg').classList.add('on');document.body.style.overflow='hidden';}
@@ -2039,7 +2039,7 @@ document.addEventListener('keydown',e=>{if(!gd||!$('#gdDlg').classList.contains(
  else if(e.key==='Escape'){gd.sel=null;gd.tool='sel';gdPalette();gdDraw();gdProps();}});
 $('#gdOk').onclick=async()=>{if(!gd)return;const m=$('#gdMsg');if(!gd.it.length){m.textContent='Die Grafik ist noch leer.';return;}
  $('#gdOk').disabled=true;m.textContent='Bild wird erstellt …';
- try{if(F3===null&&F3load)await F3load;const S={f:gd.f,num:gd.num,ps:gd.ps||1,it:gd.it};const u=await gdExport({...S,_exp:1});exImgData=u;exGrafik=JSON.parse(JSON.stringify(S));$('#exImgPrev').src=u;$('#exImgPrev').hidden=false;$('#exImg').value='';$('#exDraw').textContent='✏️ Grafik bearbeiten';gdClose();}
+ try{if(F3===null&&F3load)await F3load;const S={f:gd.f,num:gd.num,ps:gd.ps||1,it:gd.it};const u=await gdExport({...S,_exp:1});exImgData=u;exGrafik=JSON.parse(JSON.stringify(S));$('#exAblauf').value=$('#gdAbl').value;$('#exImgPrev').src=u;$('#exImgPrev').hidden=false;$('#exImg').value='';$('#exDraw').textContent='✏️ Grafik bearbeiten';gdClose();}
  catch(err){m.textContent='Bild konnte nicht erstellt werden.';}finally{$('#gdOk').disabled=false;}};
 $('#exDraw').onclick=()=>gdOpen(exGrafik);
 
@@ -3172,7 +3172,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215163521";
+window.KD_BUILD="20261215163901";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
