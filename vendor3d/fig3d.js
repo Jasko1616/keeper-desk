@@ -151,7 +151,10 @@ export function applyPose(fig,P){const J=fig.userData.J;
  fig.position.y=0;fig.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(fig);fig.position.y=-box.min.y+(P.lift||0);fig.updateMatrixWorld(true);}
 let R=null;export const FR=3.1;const SS=2;
-function down(cv,size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,0,0,size,size);return c.toDataURL('image/png');}
+function down(cv,size,crop){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,0,0,size,size);
+ if(crop){const d=x.getImageData(0,0,size,size).data;let x0=size,y0=size,x1=-1,y1=-1;for(let y=0;y<size;y++)for(let i=0;i<size;i++)if(d[(y*size+i)*4+3]>8){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1>=0){const pad=Math.round(size*.03),w=x1-x0+1,h=y1-y0+1,S=Math.max(w,h)+pad*2,o=document.createElement('canvas');o.width=o.height=S;o.getContext('2d').drawImage(c,x0,y0,w,h,(S-w)/2,(S-h)/2,w,h);return o.toDataURL('image/png');}}
+ return c.toDataURL('image/png');}
 export function renderer(size){if(!R){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);
  const fx=new OutlineEffect(r,{defaultThickness:.0055,defaultColor:[.05,.05,.05]});
  const sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,1.0));const dl=new THREE.DirectionalLight(0xffffff,1.35);dl.position.set(-2,4,3);sc.add(dl);
@@ -164,7 +167,7 @@ const CACHE=new Map();let BT=null;
 function ballTex(){if(BT)return BT;const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,128);x.fillStyle='#161616';
  for(const [px,py] of [[32,64],[96,30],[96,98],[160,64],[224,30],[224,98],[0,10],[256,10],[128,0],[128,128]]){x.beginPath();for(let k=0;k<5;k++){const t=k/5*Math.PI*2-Math.PI/2;x.lineTo(px+15*Math.cos(t),py+13*Math.sin(t));}x.fill();}
  BT=new THREE.CanvasTexture(cv);BT.colorSpace=THREE.SRGBColorSpace;return BT;}
-export function sprite(o){const size=(o.size||256)*SS,key=[o.kind,o.color||'',o.pose,Math.round(o.angle||0),o.m?1:0,size,o.num||'',o.ball?1:0].join('|');if(CACHE.has(key))return CACHE.get(key);
+export function sprite(o){const size=(o.size||256)*SS,key=[o.kind,o.color||'',o.pose,Math.round(o.angle||0),o.m?1:0,size,o.num||'',o.ball?1:0,o.crop?1:0].join('|');if(CACHE.has(key))return CACHE.get(key);
  const Rr=renderer(size);const fig=buildFigure(o);let P=POSES[o.pose]||POSES[o.kind==='tw'?'ready':'stand'];if(o.m)P=mirror(P);applyPose(fig,P);
  if(o.pose==='rebHold'){const J=fig.userData.J,a=J.handL.localToWorld(new THREE.Vector3(0,-.06,0)),c=J.handR.localToWorld(new THREE.Vector3(0,-.06,0)),m=a.clone().add(c).multiplyScalar(.5);
   const q=J.spine.getWorldQuaternion(new THREE.Quaternion()),fw=new THREE.Vector3(0,0,1).applyQuaternion(q);const pl=rebPlate();pl.position.copy(fig.worldToLocal(m.clone().add(fw.clone().multiplyScalar(.05))));pl.quaternion.copy(q);pl.rotateX(-.25);fig.add(pl);}
@@ -174,7 +177,7 @@ export function sprite(o){const size=(o.size||256)*SS,key=[o.kind,o.color||'',o.
   else{m=a.clone().add(c).multiplyScalar(.5);const n=pn(J.handL,-1).normalize().add(pn(J.handR,1).normalize()).multiplyScalar(.5);if(n.length()<.4){n.copy(new THREE.Vector3(0,0,1).applyQuaternion(J.chest.getWorldQuaternion(new THREE.Quaternion())));}else n.normalize();m.add(n.multiplyScalar(Pp.bo!=null?Pp.bo:.12));}
   const bl=new THREE.Mesh(new THREE.SphereGeometry(.11,24,18),new THREE.MeshToonMaterial({map:ballTex(),gradientMap:GM}));
   bl.position.copy(fig.worldToLocal(m));bl.rotation.set(.4,.8,0);fig.add(bl);}fig.rotation.y=(o.angle||0)*D;Rr.sc.add(fig);
- Rr.fx.render(Rr.sc,Rr.cam);const url=down(Rr.r.domElement,size/SS);Rr.sc.remove(fig);fig.traverse(m=>{if(m.geometry)m.geometry.dispose();});
+ Rr.fx.render(Rr.sc,Rr.cam);const url=down(Rr.r.domElement,size/SS,o.crop);Rr.sc.remove(fig);fig.traverse(m=>{if(m.geometry)m.geometry.dispose();});
  const v=new THREE.Vector3(0,0,0).project(Rr.cam);const res={url,fx:(v.x+1)/2,fy:(1-v.y)/2};if(CACHE.size>600)CACHE.clear();CACHE.set(key,res);return res;}
 
 /* ---------- Material in 3D ---------- */

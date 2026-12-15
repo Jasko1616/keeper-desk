@@ -395,7 +395,7 @@ textarea{min-height:76px;resize:vertical}
 .gd-side h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin:14px 0 7px}.gd-side h3{font-size:16px;margin:2px 0 4px}
 .gd-ps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gd-pt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 5px;border-radius:10px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font-size:10px;line-height:1.1;cursor:pointer;text-align:center;min-height:84px}
 .gd-pt.on,.gd-ft.on,.gd-sw.on{border-color:var(--k-acc,#ffd400)}.gd-pt.on{background:rgba(255,212,0,.14)}
-.gd-pt .th{width:100%;height:60px;background-repeat:no-repeat;background-position:50% 62%;background-size:104px}
+.gd-pt .th{width:100%;height:64px;background-repeat:no-repeat;background-position:50% 50%;background-size:contain;background-color:#4f8f42;border-radius:8px;padding:4px;box-sizing:border-box;background-origin:content-box}
 .gd-sws{display:flex;flex-wrap:wrap;gap:7px}.gd-sw{width:30px;height:30px;border-radius:50%;border:2.5px solid rgba(255,255,255,.25);cursor:pointer;padding:0}
 .gd-row2{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gd-side input[type=text]{width:100%;padding:8px 10px}.gd-side input[type=range]{flex:1;min-width:0}
 .gd-lts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gd-lts .gd-pt{min-height:0}
@@ -2008,7 +2008,7 @@ function gdPalette(){const b=(k,t,lab,icon,extra)=>`<button type="button" class=
 <div class="gd-g"><h4>Personen</h4>${GD_P.map(([t,c,l])=>b('p:'+t+':'+c,'',l,gdIcon('p',t,c))).join('')}</div>
 <div class="gd-g"><h4>Material</h4>${GD_M.map(([t,l])=>b('m:'+t,'',l,gdIcon('m',t))).join('')}</div>
 <div class="gd-g"><h4>Pfeile <span class="muted">(ziehen)</span></h4>${GD_L.map(([t,l])=>b('l:'+t,'',l,gdIcon('l',t))).join('')}</div>`;}
-function gdPoseThumb(e,p){if(!F3)return '';try{const sp=F3.sprite({kind:e.t==='tr'?'tr':e.t==='tw'?'tw':'sp',color:e.t==='tr'?null:(JC[e.c]||(e.t==='tw'?JC.gelb:JC.rot)),pose:p,angle:-25,size:140});return sp.url;}catch(err){return '';}}
+function gdPoseThumb(e,p){if(!F3)return '';try{const sp=F3.sprite({kind:e.t==='tr'?'tr':e.t==='tw'?'tw':'sp',color:e.t==='tr'?null:(JC[e.c]||(e.t==='tw'?JC.gelb:JC.rot)),pose:p,angle:-25,size:180,crop:1});return sp.url;}catch(err){return '';}}
 const GD_ROWT=[['hu','Hütchen'],['mh','Kleine Hütchen'],['pl','Plättchen'],['st','Stangen'],['sd','Steckdummys'],['du','Dummys'],['ba','Bälle'],['tb','Tennisbälle'],['ri','Ringe'],['hd','Hürden']];
 function gdProps(){const el=$('#gdProps'),side=$('#gdSide'),e=gd.sel&&gd.it.find(x=>x.id===gd.sel),mm=(gd.multi||[]).length>1;
  if(mm){side.classList.add('on');requestAnimationFrame(gdFit);$('#gdHint').textContent='';el.innerHTML=`<h3>${gd.multi.length} Elemente ausgewählt</h3><p class="muted" style="font-size:13px">Ziehen verschiebt alle zusammen. Mit gedrückter Umschalt- oder Cmd-Taste antippen = hinzufügen/entfernen.</p>${gd.multi.every(id=>{const q=gd.it.find(x=>x.id===id);return q&&GD_CCOL.includes(q.t);})?'<h4>Farbe</h4><div class="gd-sws">'+GD_MC.map(([k,n])=>`<button type="button" class="gd-sw" data-mc="${k}" title="${esc(n)}" style="background:${JC[k]}"></button>`).join('')+'</div>':''}<h4>Alle</h4><div class="gd-row2"><button type="button" class="btn sm" data-ma="dup">Duplizieren</button><button type="button" class="btn sm" data-ma="tpl">Als Vorlage speichern</button><button type="button" class="btn sm" data-ma="del" style="color:#ef4444">Löschen</button><button type="button" class="btn sm" data-ma="none">Auswahl aufheben</button></div>`;return;}
@@ -3284,7 +3284,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215224308";
+window.KD_BUILD="20261215224420";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
