@@ -460,6 +460,7 @@ textarea{min-height:76px;resize:vertical}
  <label class="f" for="exAufbau">Aufbau</label><textarea id="exAufbau" placeholder="Wo steht wer, welches Material?"></textarea>
  <label class="f" for="exAblauf">Ablauf <span class="muted">(ein Schritt pro Zeile)</span></label><textarea id="exAblauf"></textarea>
  <label class="f" for="exCoach">Coaching-Punkte <span class="muted">(einer pro Zeile)</span></label><textarea id="exCoach"></textarea>
+ <label class="f" for="exVar">Variationen <span class="muted">(eine pro Zeile, z. B. „Ball von der schwachen Seite“)</span></label><textarea id="exVar" placeholder="Variation 1&#10;Variation 2"></textarea>
  <label class="f" for="exMat">Material <span class="muted">(mit Komma getrennt)</span></label><input type="text" id="exMat" placeholder="Hütchen, 2 Stangen, Bälle">
  <label class="f" for="exImg">Grafik <span class="muted">(Bild, z. B. aus easy Sports-Graphics)</span></label><input type="file" id="exImg" accept="image/*"><img id="exImgPrev" alt="" hidden>
  <div class="actions"><button type="submit" class="btn pri" id="exSave">Speichern</button><span class="muted" id="exMsg" style="font-size:14px"></span></div>
@@ -1259,7 +1260,7 @@ function renderDrill(el,d,fromGen){const b=d.belastung||{};
  <div class="facts"><div class="kv">${d.dur?`<div><b>${esc(d.dur)} min</b><span>Dauer</span></div>`:''}<div><b>${esc(b.serien||'–')} × ${esc(b.wiederholungen||'–')}</b><span>Serien × Wdh.</span></div><div><b>${esc(b.pause||'–')}</b><span>Pause</span></div><div><b>${esc(b.intensitaet||'–')}</b><span>Intensität</span></div></div>
   <div><h3>Aufbau</h3><div>${esc(d.feld)}${d.feld?'. ':''}${esc(d.aufbau)}</div>${arr(d.material).length?`<div class="muted" style="font-size:14px;margin-top:4px">Material: ${esc(arr(d.material).join(', '))}</div>`:''}</div>
   <div><h3>Ablauf</h3><ol>${arr(d.ablauf).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div></div>
- <div class="facts"><div><h3>Coaching-Punkte</h3><ul class="coach">${arr(d.coaching).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <div class="facts"><div><h3>Coaching-Punkte</h3><ul class="coach">${arr(d.coaching).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${arr(d.variationen).length?`<div><h3>Variationen</h3><ol>${arr(d.variationen).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}
   ${d.leichter||d.schwerer?`<div class="var"><div><h3>Leichter</h3>${esc(d.leichter)}</div><div><h3>Schwerer</h3>${esc(d.schwerer)}</div></div>`:''}</div>
  <div class="dact">${hasImg(d)?'':'<button class="btn" data-act="platz">Platz-Ansicht</button>'}${!hasImg(d)&&fromGen===false&&!d.pp&&d.id&&!ro()?'<button class="btn pri" data-act="img">Eigenes Bild hochladen</button><input type="file" accept="image/*" data-imgin hidden>':''}${fromGen?`<button class="btn pri" data-act="save" ${d.saved||!db?'disabled':''}>${d.saved?'Gespeichert':'In Trainingsformen speichern'}</button>`:''}<button class="btn" data-act="vars">Varianten erzeugen</button>${fromGen===true?'<button class="btn" data-act="again">Andere Übung</button>':ro()?'<button class="btn pri" data-act="mine">In meinen Katalog übernehmen</button>':fromGen||d.pp?'':'<button class="btn" data-act="edit">Bearbeiten</button><button class="btn ghost" data-act="del">Löschen</button>'}<button class="btn" data-act="esg">Für easy Sports-Graphics</button><button class="btn ghost" data-act="copy">Als Text kopieren</button><span class="muted" data-msg style="font-size:14px"></span></div>
  </article><div class="vars"></div>`;
@@ -1280,7 +1281,7 @@ function renderDrill(el,d,fromGen){const b=d.belastung||{};
    try{await wdoc(TP('drills/')+d.id).delete();closeLib();}catch{m.textContent='Löschen fehlgeschlagen.';}}};}
 async function saveDrill(d){if(!db)return false;try{const {saved,id,pp:_p,ppIndex:_i,orig:_o,date:_d,...rest}=d;await wdoc(TP('drills/')+crypto.randomUUID()).set({...rest,createdBy:me||'',createdAt:Date.now()});return true;}catch{return false;}}
 function asText(d){const t=asText0(d),id=ytId(d.video);return id?t+'\n\nVideo: https://youtu.be/'+id:t;}
-function asText0(d){const b=d.belastung||{};return `${d.titel}\n${arr(d.areas).join(' + ')} · ${d.age} · ${d.phase} · ${d.dur} min\n\nZiel: ${d.ziel}\n${d.bezug&&d.keeperName?d.keeperName+': '+d.bezug+'\n':''}\nAufbau: ${d.feld}. ${d.aufbau}\nMaterial: ${arr(d.material).join(', ')}\n\nAblauf:\n${arr(d.ablauf).map((x,i)=>(i+1)+'. '+x).join('\n')}\n\nCoaching:\n${arr(d.coaching).map(x=>'– '+x).join('\n')}\n\nBelastung: ${b.serien||'–'} Serien × ${b.wiederholungen||'–'}, Pause ${b.pause||'–'}, Intensität ${b.intensitaet||'–'}${d.leichter?'\nLeichter: '+d.leichter:''}${d.schwerer?'\nSchwerer: '+d.schwerer:''}`;}
+function asText0(d){const b=d.belastung||{};return `${d.titel}\n${arr(d.areas).join(' + ')} · ${d.age} · ${d.phase} · ${d.dur} min\n\nZiel: ${d.ziel}\n${d.bezug&&d.keeperName?d.keeperName+': '+d.bezug+'\n':''}\nAufbau: ${d.feld}. ${d.aufbau}\nMaterial: ${arr(d.material).join(', ')}\n\nAblauf:\n${arr(d.ablauf).map((x,i)=>(i+1)+'. '+x).join('\n')}\n\nCoaching:\n${arr(d.coaching).map(x=>'– '+x).join('\n')}\n\nBelastung: ${b.serien||'–'} Serien × ${b.wiederholungen||'–'}, Pause ${b.pause||'–'}, Intensität ${b.intensitaet||'–'}${arr(d.variationen).length?'\n\nVariationen:\n'+arr(d.variationen).map((x,i)=>(i+1)+'. '+x).join('\n'):''}${d.leichter?'\nLeichter: '+d.leichter:''}${d.schwerer?'\nSchwerer: '+d.schwerer:''}`;}
 
 /* ---------- Varianten ---------- */
 async function variants(d,box,btn){
@@ -1712,7 +1713,7 @@ const exAreas=new Set();let exEdit=null,exImgData=null,exAuto='';
 function exSpTitle(){const t=$('#exTitel'),v=[...exAreas].join(' + ');if(!t.value.trim()||t.value===exAuto){t.value=v;exAuto=v;}}
 function exOpen(d){exEdit=d&&d.id&&!d.pp?d:null;exImgData=exEdit&&okImg(exEdit.img)?exEdit.img:null;
  $('#exT').textContent=exEdit?'Übung bearbeiten':'Neue Übung';$('#exTitel').value=exEdit?exEdit.titel||'':'';$('#exTw').value=String((exEdit&&exEdit.tw)||'2');$('#exVid').value=exEdit&&ytId(exEdit.video)?'https://youtu.be/'+ytId(exEdit.video):'';
- $('#exZiel').value=exEdit?exEdit.ziel||'':'';$('#exAufbau').value=exEdit?exEdit.aufbau||'':'';$('#exAblauf').value=exEdit?arr(exEdit.ablauf).join('\n'):'';$('#exCoach').value=exEdit?arr(exEdit.coaching).join('\n'):'';$('#exMat').value=exEdit?arr(exEdit.material).join(', '):'';
+ $('#exZiel').value=exEdit?exEdit.ziel||'':'';$('#exAufbau').value=exEdit?exEdit.aufbau||'':'';$('#exAblauf').value=exEdit?arr(exEdit.ablauf).join('\n'):'';$('#exCoach').value=exEdit?arr(exEdit.coaching).join('\n'):'';$('#exVar').value=exEdit?arr(exEdit.variationen).join('\n'):'';$('#exMat').value=exEdit?arr(exEdit.material).join(', '):'';
  $('#exImg').value='';$('#exImgPrev').hidden=!exImgData;if(exImgData)$('#exImgPrev').src=exImgData;
  exAreas.clear();if(exEdit)arr(exEdit.areas).forEach(a=>exAreas.add(a));exAuto=exEdit?'':($('#exTitel').value||'');spRow($('#exAreas'),exAreas,0,exSpTitle);$('#exMsg').textContent='';$('#exDlg').classList.add('on');$('#exTitel').focus();}
 $('#exNew').onclick=()=>exOpen(null);
@@ -1722,7 +1723,7 @@ async function imgToData(f){const bmp=await createImageBitmap(f);const w=Math.mi
 $('#exImg').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const u=await imgToData(f);exImgData=u;$('#exImgPrev').src=u;$('#exImgPrev').hidden=false;}catch{$('#exMsg').textContent='Bild konnte nicht gelesen werden.';}};
 $('#exForm').onsubmit=async e=>{e.preventDefault();const m=$('#exMsg');if(!db){m.textContent='Speichern ist hier nicht möglich.';return;}
  const lines=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);
- const d={titel:$('#exTitel').value.trim(),areas:[...exAreas],tw:$('#exTw').value,video:ytId($('#exVid').value),ziel:$('#exZiel').value.trim(),aufbau:$('#exAufbau').value.trim(),ablauf:lines($('#exAblauf').value),coaching:lines($('#exCoach').value),material:$('#exMat').value.split(',').map(x=>x.trim()).filter(Boolean),img:exImgData||'',skizze:exEdit?arr(exEdit.skizze):[],belastung:exEdit?exEdit.belastung||{}:{},source:exEdit?(exEdit.source||'Eigene'):'Eigene'};
+ const d={titel:$('#exTitel').value.trim(),areas:[...exAreas],tw:$('#exTw').value,video:ytId($('#exVid').value),ziel:$('#exZiel').value.trim(),aufbau:$('#exAufbau').value.trim(),ablauf:lines($('#exAblauf').value),coaching:lines($('#exCoach').value),variationen:lines($('#exVar').value),material:$('#exMat').value.split(',').map(x=>x.trim()).filter(Boolean),img:exImgData||'',skizze:exEdit?arr(exEdit.skizze):[],belastung:exEdit?exEdit.belastung||{}:{},source:exEdit?(exEdit.source||'Eigene'):'Eigene'};
  if(!d.titel){m.textContent='Bitte einen Titel eingeben.';return;}if(!d.areas.length){m.textContent='Bitte mindestens einen Schwerpunkt wählen.';return;}
  $('#exSave').disabled=true;try{if(exEdit)await wdoc(TP('drills/')+exEdit.id).update(d);else await wdoc(TP('drills/')+crypto.randomUUID()).set({...d,createdBy:me||'',createdAt:Date.now()});$('#exDlg').classList.remove('on');}catch{m.textContent='Speichern fehlgeschlagen.';}finally{$('#exSave').disabled=false;}};
 
@@ -2855,7 +2856,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215103448";
+window.KD_BUILD="20261215110659";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
