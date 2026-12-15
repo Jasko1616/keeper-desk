@@ -114,7 +114,7 @@ export const POSES={
  diveHigh:{pel:[.6,64,0,4],sp:[6,0,-4],nk:[-10,0,10],aL:[172.5,-5,-8.5,0,0,0,0,0],aR:[171,11.5,-1,0,0,0,0,0],lL:[2,-1,-4.5,0,-20],lR:[9,33,64,44.5,-20],lift:0.85,hf:{L:[.9,.44,0,.44,-.9,0],R:[.9,.44,0,-.44,.9,0]},grip:0.1},
  tip:{pel:[1,12,0,0],sp:[-6,0,-10],nk:[-28,0,6],aL:[0,41,-26.5,59.5,-60,0,0,70],aR:[158.5,4,14.5,0,-20,0,0,60],lL:[79.5,-4,.5,111.5,-20],lR:[17,22,1.5,37.5,-30],lift:0.45},
  punch:{pel:[1,0,0,-4],sp:[-4,0,0],nk:[-26,0,0],aL:[129.5,19.5,-15,0,0,0,0,0],aR:[129.5,19.5,-15,0,0,0,0,0],lL:[85.5,13.5,8,108.5,-24],lR:[8,5.5,14.5,31.5,-30],lift:0.4,fist:1,hf:{L:[0,1,.3,1,0,0],R:[0,1,.3,-1,0,0]}},
- block:{pel:[.7,0,0,24],sp:[10,0,0],nk:[-30,0,0],aL:[25,37.5,2,9.5,-60,0,0,80],aR:[25,37.5,2,9.5,-60,0,0,80],lL:[53,78,65,71.5,-24],lR:[53,78,65,71.5,-24],hf:{L:[0,-1,.1,-1,0,0],R:[0,-1,.1,1,0,0]}},
+ block:{pel:[.7,0,0,24],sp:[10,0,0],nk:[-30,0,0],aL:[25,37.5,2,9.5,-60,0,0,80],aR:[25,37.5,2,9.5,-60,0,0,80],lL:[53,78,65,71.5,-24],lR:[53,78,65,71.5,-24],hf:{L:'arm',R:'arm'}},
  kblock:{pel:[.55,0,0,0],sp:[10,0,0],nk:[-10,0,0],aL:[22,55,-30,14,0,-30],aR:[22,55,-30,14,0,-30],lL:[92,6,0,92,-4,40],lR:[-4,4,0,86,70],hf:{L:[-1,-.8,0,-.8,1,0],R:[1,-.8,0,.8,1,0]}},
  longBlock:{pel:[.36,0,10,0],sp:[14,0,-4],nk:[-10,0,4],aL:[18,80,-40,12,0,-30],aR:[18,80,-40,12,0,-30],lL:[32,33,0,130,40],lR:[2,67,70,4,-30],hf:{L:[-1,-.3,0,0,1,0],R:[1,-.3,0,0,1,0]}},
  spread:{pel:[1,0,0,8],sp:[6,0,0],nk:[-16,0,0],aL:[15,79,-2.5,0,-60,0,0,80],aR:[15,79,-2.5,0,-60,0,0,80],lL:[19.5,33,1,0,-10],lR:[19.5,33,1,0,-10],lift:0.18},
@@ -151,7 +151,8 @@ export function applyPose(fig,P){const J=fig.userData.J;
   J['el'+n].rotation.set(-Math.max(8,a[3])*D,0,0);J['hand'+n].rotation.set((a[4]||0)*D,-(a[7]||0)*sd*D,(a[5]||0)*sd*D);
   const hp=J['hip'+n];hp.rotation.order='ZXY';hp.rotation.set(-l[0]*D,sd*((l[2]!=null&&l[2]!==0)?l[2]:7)*D,sd*l[1]*D);
   if(l[5])hp.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),sd*l[5]*D));if(a[6])sh.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),sd*a[6]*D));J['kn'+n].rotation.set(Math.max(4,l[3])*D,0,0);J['an'+n].rotation.set((l[4]||0)*D,0,0);}
- if(P.hf){fig.position.set(0,0,0);fig.rotation.set(0,0,0);fig.updateMatrixWorld(true);for(const n of['L','R']){const h=P.hf[n];if(!h)continue;
+ if(P.hf){fig.position.set(0,0,0);fig.rotation.set(0,0,0);fig.updateMatrixWorld(true);for(const n of['L','R']){let h=P.hf[n];if(!h)continue;
+  if(h==='arm'){const e=J['el'+n].getWorldPosition(new THREE.Vector3()),w=J['hand'+n].getWorldPosition(new THREE.Vector3()),fa=w.sub(e).normalize(),z=new THREE.Vector3(0,0,1),tt=n==='L'?fa.clone().cross(z):z.clone().cross(fa);h=[fa.x,fa.y,fa.z,tt.x,tt.y,tt.z];}
   const f=new THREE.Vector3(h[0],h[1],h[2]).normalize(),t0=new THREE.Vector3(h[3],h[4],h[5]),t=t0.sub(f.clone().multiplyScalar(t0.dot(f))).normalize(),Y=f.clone().negate(),X=new THREE.Vector3().crossVectors(Y,t);
   const want=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,t));const pq=J['el'+n].getWorldQuaternion(new THREE.Quaternion());J['hand'+n].quaternion.copy(pq.invert().multiply(want));}}
  for(const [n,sd] of[['L',-1],['R',1]])if(J['fing'+n]){const g=P.grip||0;J['fing'+n].forEach((f,k)=>{if(k<4){f.rotation.z=-sd*(.12+g*.8);f.rotation.x=-(k-1.5)*.09*(1-g*.4);}else{f.rotation.z=-sd*(.3+g*.35);}});}
@@ -177,7 +178,7 @@ export function renderer(size){if(!R){const r=new THREE.WebGLRenderer({antialias
  R={r,fx,sc,cam,size:0};}
  if(R.size!==size){R.r.setSize(size,size,false);R.size=size;}return R;}
 function mirror(P){const sw=(a)=>a&&a.slice();const Q={...P,aL:sw(P.aR),aR:sw(P.aL),lL:sw(P.lR),lR:sw(P.lL)};
- Q.pel=[P.pel[0],-(P.pel[1]||0),-(P.pel[2]||0),P.pel[3]||0];if(P.hf){const m=v=>v&&[-v[0],v[1],v[2],-v[3],v[4],v[5]];Q.hf={L:m(P.hf.R),R:m(P.hf.L)};}Q.sp=[P.sp[0],-P.sp[1],-P.sp[2]];Q.nk=[P.nk[0],-P.nk[1],-P.nk[2]];return Q;}
+ Q.pel=[P.pel[0],-(P.pel[1]||0),-(P.pel[2]||0),P.pel[3]||0];if(P.hf){const m=v=>v==='arm'?'arm':v&&[-v[0],v[1],v[2],-v[3],v[4],v[5]];Q.hf={L:m(P.hf.R),R:m(P.hf.L)};}Q.sp=[P.sp[0],-P.sp[1],-P.sp[2]];Q.nk=[P.nk[0],-P.nk[1],-P.nk[2]];return Q;}
 const CACHE=new Map();let BT=null;
 function ballTex(){if(BT)return BT;const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,128);x.fillStyle='#161616';
  for(const [px,py] of [[32,64],[96,30],[96,98],[160,64],[224,30],[224,98],[0,10],[256,10],[128,0],[128,128]]){x.beginPath();for(let k=0;k<5;k++){const t=k/5*Math.PI*2-Math.PI/2;x.lineTo(px+15*Math.cos(t),py+13*Math.sin(t));}x.fill();}
