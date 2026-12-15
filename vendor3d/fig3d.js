@@ -78,8 +78,8 @@ export function buildFigure(o){
 // Haltungen: Winkel in Grad. arm:[Beugung nach vorn, Abspreizen, Drehung, Ellbogen], leg:[Beugung nach vorn, Abspreizen, Drehung, Knie, Fuß]
 export const POSES={
  stand:{pel:[.95,0,0,0],sp:[0,0,0],nk:[0,0,0],aL:[4,7,0,12],aR:[4,7,0,12],lL:[2,3,0,3,0],lR:[2,3,0,3,0]},
- ready:{pel:[.86,0,0,0],sp:[14,0,0],nk:[-12,0,0],aL:[38,24,0,70],aR:[38,24,0,70],lL:[30,10,-8,55,-25],lR:[30,10,8,55,-25]},
- upright:{pel:[.91,0,0,0],sp:[6,0,0],nk:[-4,0,0],aL:[28,20,0,55],aR:[28,20,0,55],lL:[14,8,-6,24,-10],lR:[14,8,6,24,-10]},
+ ready:{pel:[.86,0,0,0],sp:[16,0,0],nk:[-14,0,0],aL:[34,16,-20,78],aR:[34,16,-20,78],lL:[30,10,-8,55,-25],lR:[30,10,8,55,-25]},
+ upright:{pel:[.91,0,0,0],sp:[6,0,0],nk:[-4,0,0],aL:[26,14,-15,62],aR:[26,14,-15,62],lL:[14,8,-6,24,-10],lR:[14,8,6,24,-10]},
  sidestep:{pel:[.86,0,0,0],sp:[12,0,0],nk:[-10,0,0],aL:[38,26,0,70],aR:[38,26,0,70],lL:[22,24,-6,42,-18],lR:[28,3,4,52,-22]},
  back:{pel:[.88,0,0,0],sp:[14,0,0],nk:[-12,0,0],aL:[38,24,0,70],aR:[38,24,0,70],lL:[-22,5,0,35,5],lR:[38,5,0,62,-22]},
  sprint:{pel:[.93,0,0,0],sp:[16,0,0],nk:[-12,0,0],aL:[55,10,0,90],aR:[-40,10,0,85],lL:[-25,4,0,70,0],lR:[60,4,0,55,-10]},
@@ -105,7 +105,7 @@ export const POSES={
  kick:{pel:[.95,0,-10,0],sp:[-12,0,0],nk:[8,0,0],aL:[20,65,0,20],aR:[10,55,0,20],lL:[5,4,0,18,-5],lR:[75,0,0,25,20]},
  pass:{pel:[.95,0,-6,0],sp:[0,0,0],nk:[18,0,0],aL:[15,42,0,20],aR:[10,38,0,20],lL:[4,4,0,16,-5],lR:[32,8,62,22,0]},
  cross:{pel:[.95,-10,-25,0],sp:[-10,0,-10],nk:[6,0,0],aL:[15,80,0,15],aR:[0,35,0,20],lL:[6,8,0,20,-5],lR:[70,12,10,30,20]},
- feed:{pel:[.95,0,0,0],sp:[6,0,0],nk:[0,0,0],aL:[100,6,0,35],aR:[100,6,0,35],lL:[-12,4,0,12,5],lR:[22,4,0,22,-10]},
+ feed:{pel:[.95,0,0,0],sp:[6,0,0],nk:[-4,0,0],aL:[58,-14,0,70],aR:[58,-14,0,70],lL:[-12,4,0,12,5],lR:[22,4,0,22,-10]},
  kneel:{pel:[.6,0,0,0],sp:[8,0,0],nk:[-8,0,0],aL:[20,10,0,30],aR:[20,10,0,30],lL:[85,8,0,88,-2],lR:[-4,6,0,100,70]},
  lie:{pel:[.2,88,0,0],sp:[6,0,0],nk:[-6,0,-12],aL:[95,4,0,40],aR:[30,4,0,40],lL:[35,4,0,60,0],lR:[20,4,0,35,0]}
 };
@@ -135,7 +135,7 @@ function ballTex(){if(BT)return BT;const cv=document.createElement('canvas');cv.
  BT=new THREE.CanvasTexture(cv);BT.colorSpace=THREE.SRGBColorSpace;return BT;}
 export function sprite(o){const size=o.size||256,key=[o.kind,o.color||'',o.pose,Math.round(o.angle||0),o.m?1:0,size,o.num||'',o.ball?1:0].join('|');if(CACHE.has(key))return CACHE.get(key);
  const Rr=renderer(size);const fig=buildFigure(o);let P=POSES[o.pose]||POSES[o.kind==='tw'?'ready':'stand'];if(o.m)P=mirror(P);applyPose(fig,P);
- if(o.ball){const J=fig.userData.J,a=new THREE.Vector3(),c=new THREE.Vector3();a.copy(J.handL.localToWorld(new THREE.Vector3(0,-.08,0)));c.copy(J.handR.localToWorld(new THREE.Vector3(0,-.08,0)));const m=a.clone().add(c).multiplyScalar(.5);
+ if(o.ball){const J=fig.userData.J,a=new THREE.Vector3(),c=new THREE.Vector3();a.copy(J.handL.localToWorld(new THREE.Vector3(0,-.08,0)));c.copy(J.handR.localToWorld(new THREE.Vector3(0,-.08,0)));const m=a.distanceTo(c)>.32?c.clone():a.clone().add(c).multiplyScalar(.5);
   const fw=new THREE.Vector3(0,0,1).applyQuaternion(J.spine.getWorldQuaternion(new THREE.Quaternion()));const bl=new THREE.Mesh(new THREE.SphereGeometry(.11,24,18),new THREE.MeshToonMaterial({map:ballTex(),gradientMap:GM}));
   bl.position.copy(m).add(fw.multiplyScalar(.07));fig.add(bl);}fig.rotation.y=(o.angle||0)*D;Rr.sc.add(fig);
  Rr.fx.render(Rr.sc,Rr.cam);const url=Rr.r.domElement.toDataURL('image/png');Rr.sc.remove(fig);fig.traverse(m=>{if(m.geometry)m.geometry.dispose();});
