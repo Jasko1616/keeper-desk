@@ -979,6 +979,8 @@ const POSE={
  kneel:{hp:[0,-3.3],nk:[0,-6.6],hd:[0,-7.8],sl:[-1.1,-6.4],sr:[1.1,-6.4],el:[-1.9,-5.1],er:[1.9,-5.1],hl:[-1.5,-4.2],hr:[1.5,-4.2],kl:[-1,-.4],kr:[1.2,-1.8],fl:[-2.4,-.2],fr:[1.3,0]},
  lie:{hp:[-.6,-1],nk:[2.6,-1.5],hd:[3.7,-1.7],sl:[2.3,-1.9],sr:[2.5,-1.2],el:[3.7,-2.6],er:[3.9,-1.6],hl:[4.9,-3],hr:[5.1,-2.1],kl:[-2.2,-1.5],kr:[-2.1,-.8],fl:[-3.8,-1.3],fr:[-3.7,-.4]},
  dive:{hp:[-.8,-3],nk:[2.4,-4.4],hd:[3.6,-4.9],sl:[2.2,-4.8],sr:[2.5,-4],el:[3.6,-5.9],er:[3.9,-4.9],hl:[5,-6.6],hr:[5.2,-5.6],kl:[-2.4,-3.4],kr:[-2.2,-2.2],fl:[-4,-2.6],fr:[-3.9,-1.5]},
+ high:{hp:[0,-4.9],nk:[0,-8.2],hd:[0,-9.4],sl:[-1.1,-8],sr:[1.1,-8],el:[-.9,-9.9],er:[1.2,-9.9],hl:[-.5,-11.3],hr:[.8,-11.3],kl:[-.6,-2.5],kr:[.6,-2.5],fl:[-.9,0],fr:[.9,0]},
+ low:{hp:[-.3,-3.9],nk:[.9,-6.7],hd:[1.6,-7.6],sl:[.4,-6.6],sr:[1.3,-6.5],el:[.9,-4.9],er:[1.8,-4.9],hl:[1.4,-3.2],hr:[2.1,-3.3],kl:[.6,-2.1],kr:[1.3,-2.2],fl:[-.6,0],fr:[.8,0]},
  jump:{hp:[0,-6.2],nk:[0,-9.5],hd:[0,-10.7],sl:[-1.1,-9.3],sr:[1.1,-9.3],el:[-1.2,-11],er:[1.2,-11],hl:[-.7,-12.4],hr:[.7,-12.4],kl:[-.6,-4.4],kr:[1.4,-5.6],fl:[-1,-2.4],fr:[1,-4.2]}};
 function figure(e,X,Y,s){
  const kind=e.t,pose=POSE[e.p]||POSE[kind==='tw'?'ready':'stand'],d=e.d<0?-1:1;
@@ -1762,12 +1764,52 @@ $('#exForm').onsubmit=async e=>{e.preventDefault();const m=$('#exMsg');if(!db){m
  if(!d.titel){m.textContent='Bitte einen Titel eingeben.';return;}if(!d.areas.length){m.textContent='Bitte mindestens einen Schwerpunkt wählen.';return;}
  $('#exSave').disabled=true;try{if(exEdit)await wdoc(TP('drills/')+exEdit.id).update(d);else await wdoc(TP('drills/')+crypto.randomUUID()).set({...d,createdBy:me||'',createdAt:Date.now()});$('#exDlg').classList.remove('on');}catch{m.textContent='Speichern fehlgeschlagen.';}finally{$('#exSave').disabled=false;}};
 
+/* Realistische Figur (Variante C) auf Basis der POSE-Gelenke */
+function gdShade(h,f){const n=parseInt(h.slice(1),16);const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return '#'+[n>>16,n>>8&255,n&255].map(v=>m(v).toString(16).padStart(2,'0')).join('');}
+function figure2(e,X,Y,s){
+ const kind=e.t,pose=POSE[e.p]||POSE[kind==='tw'?'ready':'stand'],dr=e.d<0?-1:1;
+ const tw=kind==='tw',tr=kind==='tr';
+ const jer=tr?'#1f7a3a':(JC[e.c]||(tw?JC.gelb:JC.rot)),jerD=gdShade(jer,-.28),jerL=gdShade(jer,.18);
+ const pants=tr?'#1f7a3a':tw?'#1b1b1b':'#f4f4f4',pantsD=gdShade(pants,-.22),longP=tw||tr;
+ const sock=tr?'#1f7a3a':tw?'#1b1b1b':(JC[e.c]||JC.rot),skin='#e9b892',skinD='#c98e68',hair='#2e2219',OL='#141414';
+ const J=k=>[pose[k][0]*dr,pose[k][1]];
+ const add=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+ const hp=J('hp'),nk=J('nk'),sv=[nk[0]-hp[0],nk[1]-hp[1]],sl=Math.hypot(...sv)||1,px=-sv[1]/sl,py=sv[0]/sl;
+ const hipA=[hp[0]+px*.62,hp[1]+py*.62],hipB=[hp[0]-px*.62,hp[1]-py*.62];
+ // welche Hüfte gehört zu welchem Bein: nach Nähe zum Knie
+ const dd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);const kl=J('kl'),kr=J('kr');
+ const hL=dd(hipA,kl)+dd(hipB,kr)<dd(hipB,kl)+dd(hipA,kr)?hipA:hipB,hR=hL===hipA?hipB:hipA;
+ const seg=(a,b,c,w)=>`<path d="M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}" stroke="${OL}" stroke-width="${(w+.28).toFixed(2)}" stroke-linecap="round"/><path d="M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+ const leg=(h,k,f,far)=>{const sh=far?-.12:0;const P1=longP?gdShade(pants,sh):gdShade(pants,sh),S1=gdShade(sock,sh);
+  const fk=J(f);const toe=[fk[0]+.62*dr,fk[1]+.05];
+  let g='';if(longP)g+=seg(h,k,P1,1.32)+seg(k,fk,P1,1.08);
+  else{const mid=add(h,k,.45);g+=seg(mid,k,gdShade(skin,sh),1.08)+seg(h,mid,P1,1.3)+seg(add(k,fk,.18),fk,S1,1.02)+seg(k,add(k,fk,.2),gdShade(skin,sh),1.02);}
+  g+=`<path d="M${(fk[0]-.35*dr).toFixed(2)} ${(fk[1]+.12).toFixed(2)}L${toe[0].toFixed(2)} ${(toe[1]+.12).toFixed(2)}" stroke="#0d0d0d" stroke-width=".62" stroke-linecap="round"/>`;return g;};
+ const arm=(shK,elK,hK,far)=>{const a=J(shK),b=J(elK),c=J(hK),sh=far?-.14:0;const sleeve=gdShade(jer,sh),fore=(tw||tr)?sleeve:gdShade(skin,sh);
+  let g=seg(a,b,sleeve,1.02)+seg(b,c,fore,.86);
+  g+=tw?`<ellipse cx="${c[0].toFixed(2)}" cy="${c[1].toFixed(2)}" rx=".62" ry=".58" fill="${far?'#e2e2e2':'#fafafa'}" stroke="${OL}" stroke-width=".16"/>`:`<circle cx="${c[0].toFixed(2)}" cy="${c[1].toFixed(2)}" r=".36" fill="${gdShade(skin,sh)}" stroke="${OL}" stroke-width=".12"/>`;return g;};
+ // fern/nah: rechte Seite (r) ist bei Blick nach rechts vorne
+ const farL=true;
+ const S=J('sl'),R=J('sr');
+ const shA=[nk[0]+px*.95,nk[1]+py*.95],shB=[nk[0]-px*.95,nk[1]-py*.95];
+ const torso=`<path d="M${shA[0].toFixed(2)} ${shA[1].toFixed(2)}Q${nk[0].toFixed(2)} ${(nk[1]-.25).toFixed(2)} ${shB[0].toFixed(2)} ${shB[1].toFixed(2)}L${(hipB[0]-px*.12).toFixed(2)} ${(hipB[1]-py*.12).toFixed(2)}L${(hipA[0]+px*.12).toFixed(2)} ${(hipA[1]+py*.12).toFixed(2)}Z" fill="${jer}" stroke="${OL}" stroke-width=".16" stroke-linejoin="round"/>`+
+  `<path d="M${shB[0].toFixed(2)} ${shB[1].toFixed(2)}L${(hipB[0]-px*.12).toFixed(2)} ${(hipB[1]-py*.12).toFixed(2)}L${hp[0].toFixed(2)} ${hp[1].toFixed(2)}L${nk[0].toFixed(2)} ${nk[1].toFixed(2)}Z" fill="${jerD}" opacity="${dr>0?.0:.0}"/>`;
+ const shorts=longP?'':`<path d="M${(hipA[0]+px*.1).toFixed(2)} ${(hipA[1]+py*.1).toFixed(2)}L${(hipB[0]-px*.1).toFixed(2)} ${(hipB[1]-py*.1).toFixed(2)}L${add(hp,nk,-.12)[0].toFixed(2)} ${add(hp,nk,-.12)[1].toFixed(2)}Z" fill="${pants}" stroke="${OL}" stroke-width=".12"/>`;
+ const hd=J('hd'),hx=hd[0],hy=hd[1];
+ const neck=seg(nk,add(nk,hd,.45),skinD,.55);
+ const head=`<ellipse cx="${hx.toFixed(2)}" cy="${hy.toFixed(2)}" rx=".86" ry=".98" fill="${skin}" stroke="${OL}" stroke-width=".16"/><path d="M${(hx-.88).toFixed(2)} ${(hy-.05).toFixed(2)}C${(hx-.95).toFixed(2)} ${(hy-1.25).toFixed(2)} ${(hx+.95).toFixed(2)} ${(hy-1.3).toFixed(2)} ${(hx+.88).toFixed(2)} ${(hy-.05).toFixed(2)}C${(hx+.55).toFixed(2)} ${(hy-.55).toFixed(2)} ${(hx-.45*dr).toFixed(2)} ${(hy-.6).toFixed(2)} ${(hx-.88).toFixed(2)} ${(hy-.05).toFixed(2)}Z" fill="${hair}"/><circle cx="${(hx+.42*dr).toFixed(2)}" cy="${(hy+.05).toFixed(2)}" r=".1" fill="#3a2a20"/>`;
+ const lie=e.p==='lie'||e.p==='dive';
+ let g=`<ellipse cx="${lie?(hp[0]).toFixed(2):'0'}" cy=".15" rx="${lie?4.4:2.3}" ry=".62" fill="rgba(0,0,0,.26)"/>`;
+ g+=arm('sl','el','hl',true)+leg(hL,kl,'fl',true)+torso+shorts+leg(hR,kr,'fr',false)+neck+head+arm('sr','er','hr',false);
+ if(e.l){const c=add(hp,nk,.55);g+=`<text x="${c[0].toFixed(2)}" y="${(c[1]+.55).toFixed(2)}" font-size="${String(e.l).length>1?1.25:1.55}" text-anchor="middle" fill="${tw||e.c==='weiss'||e.c==='gelb'?'#111':'#fff'}" font-family="Archivo" font-weight="900">${esc(String(e.l).slice(0,3))}</text>`;}
+ return `<g transform="translate(${X} ${Y}) scale(${s})">${g}</g>`;}
+
 /* ---------- Grafik-Editor (selbst zeichnen) ---------- */
 const GD_F={box:{n:'Strafraum mit Tor',y1:46,x0:8,x1:92,goal:1},half:{n:'Halbes Feld',y1:86,x0:-4,x1:104,goal:1},free:{n:'Freie Fläche',y1:60,x0:0,x1:100,goal:0}};
 const GD_P=[['tw','gelb','Torhüter'],['tw','blau','TW 2'],['sp','rot','Spieler'],['sp','blau','Spieler blau'],['sp','weiss','Spieler weiß'],['tr','','Trainer']];
 const GD_M=[['ba','Ball'],['mb','Medizinball'],['hu','Hütchen'],['st','Stange'],['hd','Hürde'],['ri','Ring'],['du','Dummy'],['rb','Rebounder'],['pw','Prallwand'],['mt','Minitor'],['gt','Großtor'],['tx','Text'],['zo','Zone']];
 const GD_L=[['pass','Pass'],['schuss','Schuss'],['flanke','Flanke / Flugball'],['lauf','Laufweg'],['dribb','Dribbling']];
-const GD_POSE=[['ready','Grundstellung'],['stand','Stehen'],['sprint','Laufen'],['dive','Hechten'],['jump','Springen'],['kneel','Knien'],['lie','Liegen'],['throw','Abwurf'],['kick','Schuss'],['pass','Pass']];
+const GD_POSE=[['ready','Grundstellung'],['stand','Stehen'],['sprint','Laufen'],['dive','Hechten'],['jump','Springen'],['high','Fangen hoch'],['low','Ball aufnehmen'],['kneel','Knien'],['lie','Liegen'],['throw','Abwurf'],['kick','Schuss'],['pass','Pass']];
 const GD_COL=[['gelb','Gelb'],['blau','Blau'],['rot','Rot'],['weiss','Weiß'],['gruen','Grün'],['schwarz','Schwarz']];
 const GD_ROT=['mt','gt','rb','hd','pw','zo'];
 /* 3D-Material: in Weltkoordinaten gedreht und perspektivisch gezeichnet */
@@ -1827,7 +1869,7 @@ function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,
    badges+=`<g><circle cx="${m[0].toFixed(2)}" cy="${m[1].toFixed(2)}" r="1.25" fill="${bc[0]}" stroke="rgba(0,0,0,.5)" stroke-width=".15"/><text x="${m[0].toFixed(2)}" y="${(m[1]+.6).toFixed(2)}" font-size="1.65" text-anchor="middle" fill="${bc[1]}" font-family="Archivo" font-weight="800">${i+1}</text></g>`;}});
  const objs=it.filter(e=>!gdIsL(e.t)&&e.t!=='zo').sort((a,b)=>a.y-b.y);
  for(const e of objs){const [X,Y]=P(e.x,e.y),k=sc(e.y),z=+e.s||1;let g;
-  if(gdIsP(e.t))g=figure({...e},X,Y,+(.58*k*z*(+S.ps||1)).toFixed(3));
+  if(gdIsP(e.t))g=figure2({...e},X,Y,+(.58*k*z*(+S.ps||1)).toFixed(3));
   else if(['mt','gt','rb','hd','pw'].includes(e.t))g=gd3D(e,id);
   else if(e.t==='tx'){const fs=(2.2*z).toFixed(2),t=esc(String(e.l||'Text').slice(0,40));g=`<text x="${X}" y="${Y}" font-size="${fs}" text-anchor="middle" fill="${e.c==='schwarz'?'#151515':'#fff'}" stroke="${e.c==='schwarz'?'rgba(255,255,255,.8)':'rgba(0,0,0,.65)'}" stroke-width="${(.45*z).toFixed(2)}" paint-order="stroke" font-family="Archivo" font-weight="800">${t}</text>`;}
   else g=equip(e,X,Y,+(.62*k*z).toFixed(3),id);
@@ -1853,7 +1895,7 @@ function gdHit(X,Y){if(!gd)return null;let best=null,bd=1e9;
   if(d<bd){bd=d;best=e;}}
  return best;}
 function gdIcon(kind,a,b){const n=++skN,id=s=>'i'+s+n;let vb,inner;
- if(kind==='p'){vb='-3.4 -11.4 6.8 12.4';inner=figure({t:a,c:b||undefined,p:a==='tw'?'ready':'stand'},0,0,1);}
+ if(kind==='p'){vb='-2.7 -11 5.4 11.5';inner=figure2({t:a,c:b||undefined,p:a==='tw'?'ready':'stand'},0,0,1);}
  else if(kind==='m'){if(a==='tx')return '<b style="font:800 16px Archivo,sans-serif">Aa</b>';if(a==='zo')return '<svg viewBox="0 0 10 7"><rect x="1" y="1.5" width="8" height="4" fill="#f6d40c" fill-opacity=".35" stroke="#f6d40c" stroke-width=".5" stroke-dasharray="1 .6"/></svg>';
   if(a==='gt'){vb='-10.5 -9 21 10';inner=`<path d="M-9 0V-6.2H9V0" fill="url(#${id('net')})" stroke="#fff" stroke-width=".7"/>`;}
   else{vb={pw:'-6 -4 12.5 5',rb:'-3 -6.2 6 6.8',mt:'-3.4 -4 6.8 4.6',du:'-2 -9.6 4 10.2',st:'-1.2 -7 2.4 7.6',hd:'-2.6 -3 5.2 3.6',ri:'-2.6 -1.3 5.2 2.6',hu:'-1.4 -3 2.8 3.6',ba:'-1.1 -1.4 2.2 2.2',mb:'-1.5 -2 3 2.8'}[a]||'-3 -3 6 6';inner=equip({t:a},0,0,1,id);}}
@@ -3071,7 +3113,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215133047";
+window.KD_BUILD="20261215134147";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
