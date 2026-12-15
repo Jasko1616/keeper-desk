@@ -145,7 +145,7 @@ export const POSES={
  lie:{pel:[.2,0,0,90],sp:[-14,0,0],nk:[-55,0,0],aL:[95,14,0,95,0,0,0,80],aR:[95,14,0,95,0,0,0,80],lL:[14,6,0,6,40],lR:[14,6,0,6,40],hf:{L:[0,.2,1,0,1,0],R:[0,.2,1,0,1,0]}}
 };
 export const POSE_NAMES={stand:'Stehen',ready:'Grundstellung',upright:'Grundstellung aufrecht',sidestep:'Sidestep',back:'Rückwärts',sprint:'Sprint',catchMid:'Fangen halbhoch',catchW:'Fangen vor dem Kopf',high:'Fangen hoch (Sprung)',pickFront:'Aufnehmen frontal',pickSide:'Aufnehmen seitlich',collapse:'Fallen seitlich',diveMid:'Hechten halbhoch',diveHigh:'Hechten hoch',tip:'Ablenken / Übergreifen',punch:'Fausten',block:'Blockstellung',kblock:'Kurzer Block',longBlock:'Langer Block',spread:'Spreizblock / Stern',smother:'Flache Bälle',roll:'Ausrollen',overarm:'Abwurf über Kopf',javelin:'Schlagwurf',volley:'Abschlag Volley',dropkick:'Dropkick',kick:'Schuss',shotBack:'Schuss 1',shotPrep:'Schuss 2',shotFollow:'Schuss 3',pass:'Pass Innenseite',pass1:'Pass 1',pass2:'Pass 2',cross:'Flanke',feed:'Anwerfen aus der Hand',rebHold:'Hand-Rebounder halten',kneel:'Knien',holdBall:'Ball sichern (Brust)',catchOver:'Fangen über Kopf',stride:'Ausfallschritt / Abdruck',crouch:'Hocke',sitHeels:'Fersensitz',straddle:'Grätschsitz',handsHip:'Hände in die Hüfte',kneelBoth:'Kniestand',sit:'Sitzen',pushup:'Liegestütz',lie:'Liegen'};
-export function applyPose(fig,P){const J=fig.userData.J;
+export function applyPose(fig,P,fast){const J=fig.userData.J;
  J.pel.position.y=P.pel[0];J.pel.rotation.set(0,0,0);J.pel.rotation.z=-(P.pel[1]||0)*D;J.pel.rotation.y=(P.pel[2]||0)*D;J.pel.rotation.x=(P.pel[3]||0)*D;
  const ch=P.ch||[0,0,0];J.spine.rotation.set(P.sp[0]*.55*D,P.sp[1]*.4*D,P.sp[2]*.5*D);J.chest.rotation.set((P.sp[0]*.45+ch[0])*D,(P.sp[1]*.6+ch[1])*D,(P.sp[2]*.5+ch[2])*D);J.neck.rotation.set(P.nk[0]*D,P.nk[1]*D,P.nk[2]*D);J.head.rotation.set((P.hd||[0,0,0])[0]*D,(P.hd||[0,0,0])[1]*D,(P.hd||[0,0,0])[2]*D);
  for(const [n,sd] of [['L',-1],['R',1]]){const a=P['a'+n],l=P['l'+n];
@@ -153,6 +153,7 @@ export function applyPose(fig,P){const J=fig.userData.J;
   J['el'+n].rotation.set(-Math.max(8,a[3])*D,0,0);J['hand'+n].rotation.set((a[4]||0)*D,-(a[7]||0)*sd*D,(a[5]||0)*sd*D);
   const hp=J['hip'+n];hp.rotation.order='ZXY';hp.rotation.set(-l[0]*D,sd*((l[2]!=null&&l[2]!==0)?l[2]:7)*D,sd*l[1]*D);
   if(l[5])hp.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),sd*l[5]*D));if(a[6])sh.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),sd*a[6]*D));J['kn'+n].rotation.set(Math.max(4,l[3])*D,0,0);J['an'+n].rotation.set((l[4]||0)*D,0,0);}
+ if(fast){fig.updateMatrixWorld(true);return;}
  if(P.hf){fig.position.set(0,0,0);fig.rotation.set(0,0,0);fig.updateMatrixWorld(true);for(const n of['L','R']){let h=P.hf[n];if(!h)continue;
   if(h==='arm'){const e=J['el'+n].getWorldPosition(new THREE.Vector3()),w=J['hand'+n].getWorldPosition(new THREE.Vector3()),fa=w.sub(e).normalize(),z=new THREE.Vector3(0,0,1),tt=n==='L'?fa.clone().cross(z):z.clone().cross(fa);h=[fa.x,fa.y,fa.z,tt.x,tt.y,tt.z];}
   const f=new THREE.Vector3(h[0],h[1],h[2]).normalize(),t0=new THREE.Vector3(h[3],h[4],h[5]),t=t0.sub(f.clone().multiplyScalar(t0.dot(f))).normalize(),Y=f.clone().negate(),X=new THREE.Vector3().crossVectors(Y,t);
@@ -182,14 +183,15 @@ export function renderer(size){if(!R){const r=new THREE.WebGLRenderer({antialias
  const h=FR/2,cam=new THREE.OrthographicCamera(-h,h,h,-h,.1,20);const el=16*D;cam.position.set(0,1.2+Math.sin(el)*6,Math.cos(el)*6);cam.lookAt(0,1.2,0);cam.updateMatrixWorld();
  R={r,fx,sc,cam,size:0};}
  if(R.size!==size){R.r.setSize(size,size,false);R.size=size;}return R;}
-function mirror(P){const sw=(a)=>a&&a.slice();const Q={...P,aL:sw(P.aR),aR:sw(P.aL),lL:sw(P.lR),lR:sw(P.lL)};
+export function mirror(P){const sw=(a)=>a&&a.slice();const Q={...P,aL:sw(P.aR),aR:sw(P.aL),lL:sw(P.lR),lR:sw(P.lL)};
  Q.pel=[P.pel[0],-(P.pel[1]||0),-(P.pel[2]||0),P.pel[3]||0];if(P.hf){const m=v=>v==='arm'?'arm':v&&[-v[0],v[1],v[2],-v[3],v[4],v[5]];Q.hf={L:m(P.hf.R),R:m(P.hf.L)};}Q.sp=[P.sp[0],-P.sp[1],-P.sp[2]];Q.nk=[P.nk[0],-P.nk[1],-P.nk[2]];return Q;}
 const CACHE=new Map();let BT=null;
 function ballTex(){if(BT)return BT;const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,128);x.fillStyle='#161616';
  for(const [px,py] of [[32,64],[96,30],[96,98],[160,64],[224,30],[224,98],[0,10],[256,10],[128,0],[128,128]]){x.beginPath();for(let k=0;k<5;k++){const t=k/5*Math.PI*2-Math.PI/2;x.lineTo(px+15*Math.cos(t),py+13*Math.sin(t));}x.fill();}
  BT=new THREE.CanvasTexture(cv);BT.colorSpace=THREE.SRGBColorSpace;return BT;}
-export function sprite(o){const size=(o.size||256)*SS,key=[o.kind,o.color||'',o.pose,Math.round(o.angle||0),o.m?1:0,size,o.num||'',o.ball?1:0,o.crop?1:0].join('|');if(CACHE.has(key))return CACHE.get(key);
- const Rr=renderer(size);const fig=buildFigure(o);let P=POSES[o.pose]||POSES[o.kind==='tw'?'ready':'stand'];if(o.m)P=mirror(P);applyPose(fig,P);
+function hsh(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h;}
+export function sprite(o){const size=(o.size||256)*SS,key=[o.kind,o.color||'',o.pose,Math.round(o.angle||0),o.m?1:0,size,o.num||'',o.ball?1:0,o.crop?1:0,o.P?hsh(JSON.stringify(o.P)):''].join('|');if(CACHE.has(key))return CACHE.get(key);
+ const Rr=renderer(size);const fig=buildFigure(o);let P=o.P||POSES[o.pose]||POSES[o.kind==='tw'?'ready':'stand'];if(o.m)P=mirror(P);applyPose(fig,P);
  if(o.pose==='rebHold'){const J=fig.userData.J,a=J.handL.localToWorld(new THREE.Vector3(0,-.06,0)),c=J.handR.localToWorld(new THREE.Vector3(0,-.06,0)),m=a.clone().add(c).multiplyScalar(.5);
   const q=J.spine.getWorldQuaternion(new THREE.Quaternion()),fw=new THREE.Vector3(0,0,1).applyQuaternion(q);const pl=rebPlate();pl.position.copy(fig.worldToLocal(m.clone().add(fw.clone().multiplyScalar(.05))));pl.quaternion.copy(q);pl.rotateX(-.25);fig.add(pl);}
  if(o.ball){const J=fig.userData.J,Pp=P,hp=(h)=>h.localToWorld(new THREE.Vector3(0,-.075,0));const a=hp(J.handL),c=hp(J.handR);
@@ -262,3 +264,11 @@ export function equipSprite(o){const size=o.size||256,key=['eq',o.t,Math.round(o
  const Rr=renderer(size),E=EQ[o.t]||{fr:2},h=E.fr/2,cam=new THREE.OrthographicCamera(-h,h,h,-h,.1,60),el=28*D,cy=E.fr*.32;cam.position.set(0,cy+Math.sin(el)*20,Math.cos(el)*20);cam.lookAt(0,cy,0);cam.updateMatrixWorld();
  const g=buildEquip(o.t,o);g.rotation.y=(o.angle||0)*D;Rr.sc.add(g);Rr.fx.render(Rr.sc,cam);const url=Rr.r.domElement.toDataURL('image/png');Rr.sc.remove(g);g.traverse(m=>{if(m.geometry)m.geometry.dispose();});
  const v=new THREE.Vector3(0,0,0).project(cam);const res={url,fx:(v.x+1)/2,fy:(1-v.y)/2,fr:E.fr,f:E.f};CACHE.set(key,res);return res;}
+
+export const DEFAULT_POSES=JSON.parse(JSON.stringify(POSES));const DEFAULT_NAMES={...POSE_NAMES};
+export function clearCache(){CACHE.clear();}
+export function setPoses(d){d=d||{};for(const k of Object.keys(POSES))if(!(k in DEFAULT_POSES))delete POSES[k];
+ for(const k in DEFAULT_POSES)POSES[k]=JSON.parse(JSON.stringify(DEFAULT_POSES[k]));for(const k of Object.keys(POSE_NAMES))if(!(k in DEFAULT_NAMES))delete POSE_NAMES[k];
+ const ov=d.over||{};for(const k in ov)if(ov[k]&&ov[k].pel)POSES[k]=JSON.parse(JSON.stringify(ov[k]));
+ for(const c of (Array.isArray(d.custom)?d.custom:[]))if(c&&c.k&&c.p&&c.p.pel){POSES[c.k]=JSON.parse(JSON.stringify(c.p));POSE_NAMES[c.k]=c.n||c.k;}
+ CACHE.clear();}
