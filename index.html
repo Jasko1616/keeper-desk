@@ -1826,6 +1826,9 @@ const GD_POSE_SP=['stand','ready','sprint','sidestep','back','kick','pass','cros
 const P3MAP={dive:'diveMid',jump:'high',throw:'javelin',low:'pickFront'};
 let F3=null,F3load=null;
 function f3Load(){if(F3||F3===false||F3load)return F3load;F3load=import('./vendor3d/fig3d.js?v='+(window.KD_BUILD||'')).then(m=>{try{m.sprite({kind:'tw',pose:'ready',angle:0,size:64});F3=m;}catch(err){F3=false;}if(gd){gdPalette();gdDraw();}}).catch(()=>{F3=false;});return F3load;}
+const EQD={ba:[.22,.22],mb:[.28,.28],hu:[.26,.3],st:[.2,1.66],hd:[.75,.36],ri:[.68,.12],du:[.5,1.66],rb:[1.1,1.05],pw:[2.4,.62],mt:[1.6,1.0],gt:[7.4,2.5]};
+function eq3(e,X,Y,k,size){if(!F3||!F3.equipSprite||!EQD[e.t])return null;try{const sp=F3.equipSprite({t:e.t,angle:-(+e.r||0),size:size||256});const w=sp.fr*sp.f*k;
+ return `<image href="${sp.url}" x="${(X-sp.fx*w).toFixed(2)}" y="${(Y-sp.fy*w).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}"/>`;}catch(err){return null;}}
 function fig3(e,X,Y,k,size){if(!F3){f3Load();return null;}
  const pose=P3MAP[e.p]||e.p||(e.t==='tw'?'ready':'stand'),col=e.t==='tr'?null:(JC[e.c]||(e.t==='tw'?JC.gelb:JC.rot));
  try{const sp=F3.sprite({kind:e.t==='tr'?'tr':e.t==='tw'?'tw':'sp',color:col,pose,angle:-(+e.r||0),m:e.m?1:0,size:size||256,num:e.l||'',ball:e.bh?1:0});
@@ -1877,7 +1880,7 @@ function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,
   if(S.f==='half'){s+=`<polyline points="${poly([[-1,4],[-1,82]])}"/><polyline points="${poly([[101,4],[101,82]])}"/><polyline points="${poly([[-1,82],[101,82]])}"/>`;const cc=[];for(let a=-1.57;a<=1.58;a+=.1)cc.push([50+13.6*Math.sin(a),82-13.6*Math.cos(a)]);s+=`<polyline points="${poly(cc)}"/>`;}
   s+=`</g>`;const [px,py]=P(50,24);s+=`<ellipse cx="${px}" cy="${py}" rx=".55" ry=".25" fill="#fff"/>`;
   if(S.f==='half'){const [mx,my]=P(50,82);s+=`<ellipse cx="${mx}" cy="${my}" rx=".7" ry=".3" fill="#fff"/>`;}
-  s+=gdGoal(50,4,id);}
+  {const [gx,gy]=P(50,4);s+=eq3({t:'gt'},gx,gy,sc(4),S._exp?768:384)||gdGoal(50,4,id);}}
  const it=arr(S.it),lines=it.filter(e=>gdIsL(e.t)),zones=it.filter(e=>e.t==='zo');
  for(const z of zones){const r=+z.r||0,cx=(z.x+z.x2)/2,cy=(z.y+z.y2)/2,c=Math.cos(r*Math.PI/180),sn=Math.sin(r*Math.PI/180),hx=(z.x2-z.x)/2,hy=(z.y2-z.y)/2;
   const cn=[[-hx,-hy],[hx,-hy],[hx,hy],[-hx,hy]].map(([a,b])=>[cx+a*c-b*sn,cy+a*sn+b*c]);
@@ -1891,6 +1894,7 @@ function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,
  const objs=it.filter(e=>!gdIsL(e.t)&&e.t!=='zo').sort((a,b)=>a.y-b.y);
  for(const e of objs){const [X,Y]=P(e.x,e.y),k=sc(e.y),z=+e.s||1;let g;
   if(gdIsP(e.t))g=fig3(e,X,Y,k*z*(+S.ps||1),S._exp?512:256)||figure2({...e,p:P3MAP[e.p]||e.p},X,Y,+(.58*k*z*(+S.ps||1)).toFixed(3));
+  else if(F3&&EQD[e.t]&&(g=eq3(e,X,Y,k*z,S._exp?512:256)));
   else if(['mt','gt','rb','hd','pw'].includes(e.t))g=gd3D(e,id);
   else if(e.t==='tx'){const fs=(2.2*z).toFixed(2),t=esc(String(e.l||'Text').slice(0,40));g=`<text x="${X}" y="${Y}" font-size="${fs}" text-anchor="middle" fill="${e.c==='schwarz'?'#151515':'#fff'}" stroke="${e.c==='schwarz'?'rgba(255,255,255,.8)':'rgba(0,0,0,.65)'}" stroke-width="${(.45*z).toFixed(2)}" paint-order="stroke" font-family="Archivo" font-weight="800">${t}</text>`;}
   else g=equip(e,X,Y,+(.62*k*z).toFixed(3),id);
@@ -1908,6 +1912,7 @@ const gdRotOK=e=>GD_ROT.includes(e.t)||gdIsP(e.t);
 const gdCen=e=>e.t==='zo'?[(e.x+e.x2)/2,(e.y+e.y2)/2]:[e.x,e.y];
 function gdRR(e){if(gdIsP(e.t))return 4.6*(+e.s||1)*(gd?(+gd.ps||1):1);if(e.t==='zo')return Math.max(Math.abs(e.x2-e.x),Math.abs(e.y2-e.y))/2+2.5;return ({mt:4,gt:12,rb:3.6,hd:3.2,pw:7}[e.t]||4)*(+e.s||1);}
 function gdBox(e){const [X,Y]=P(e.x,e.y),k=sc(e.y)*(+e.s||1)*(gdIsP(e.t)&&gd?(+gd.ps||1):1);
+ if(F3&&EQD[e.t]){const f=F3.EQ[e.t].f,[w,h]=EQD[e.t];const ww=Math.max(2.4,w*f*k*(GD_ROT.includes(e.t)?1:1)),hh=Math.max(1.6,h*f*k);return [X-ww/2,Y-hh-.4*k,ww,hh+.8*k];}
  if(['mt','gt','rb','hd','pw'].includes(e.t)){const z=+e.s||1,R={mt:3,gt:10,rb:2.4,hd:2.2,pw:5.4}[e.t]*z,H={mt:2.6,gt:6.6,rb:3.2,hd:1.6,pw:2}[e.t]*z;const a=P(e.x-R,e.y+R*.6),b=P(e.x+R,e.y-R*.9);const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y1=a[1],y0=b[1]-H*sc(e.y);return [x0,y0,x1-x0,y1-y0];}
  if(gdIsP(e.t))return [X-3.4*k,Y-7*k,6.8*k,8*k];
  if(e.t==='gt')return [X-10*k,Y-8.5*k,20*k,9.5*k];
@@ -1924,7 +1929,7 @@ function gdHit(X,Y){if(!gd)return null;let best=null,bd=1e9;
 function gdIcon(kind,a,b){const n=++skN,id=s=>'i'+s+n;let vb,inner;
  if(kind==='p'&&F3){try{const sp=F3.sprite({kind:a==='tr'?'tr':a,color:a==='tr'?null:(JC[b]||(a==='tw'?JC.gelb:JC.rot)),pose:a==='tw'?'ready':'stand',angle:-20,size:160});return `<span style="display:block;width:44px;height:40px;background:url(${sp.url}) 50% 72%/58px no-repeat"></span>`;}catch(err){}}
  if(kind==='p'){vb='-2.7 -11 5.4 11.5';inner=figure2({t:a,c:b||undefined,p:a==='tw'?'ready':'stand'},0,0,1);}
- else if(kind==='m'){if(a==='tx')return '<b style="font:800 16px Archivo,sans-serif">Aa</b>';if(a==='zo')return '<svg viewBox="0 0 10 7"><rect x="1" y="1.5" width="8" height="4" fill="#f6d40c" fill-opacity=".35" stroke="#f6d40c" stroke-width=".5" stroke-dasharray="1 .6"/></svg>';
+ else if(kind==='m'){if(F3&&F3.equipSprite&&EQD[a]){try{const sp=F3.equipSprite({t:a,angle:-25,size:128});return `<span style="display:block;width:50px;height:38px;background:url(${sp.url}) center/contain no-repeat"></span>`;}catch(err){}}if(a==='tx')return '<b style="font:800 16px Archivo,sans-serif">Aa</b>';if(a==='zo')return '<svg viewBox="0 0 10 7"><rect x="1" y="1.5" width="8" height="4" fill="#f6d40c" fill-opacity=".35" stroke="#f6d40c" stroke-width=".5" stroke-dasharray="1 .6"/></svg>';
   if(a==='gt'){vb='-10.5 -9 21 10';inner=`<path d="M-9 0V-6.2H9V0" fill="url(#${id('net')})" stroke="#fff" stroke-width=".7"/>`;}
   else{vb={pw:'-6 -4 12.5 5',rb:'-3 -6.2 6 6.8',mt:'-3.4 -4 6.8 4.6',du:'-2 -9.6 4 10.2',st:'-1.2 -7 2.4 7.6',hd:'-2.6 -3 5.2 3.6',ri:'-2.6 -1.3 5.2 2.6',hu:'-1.4 -3 2.8 3.6',ba:'-1.1 -1.4 2.2 2.2',mb:'-1.5 -2 3 2.8'}[a]||'-3 -3 6 6';inner=equip({t:a},0,0,1,id);}}
  else{const st={pass:'stroke="#fff" stroke-dasharray="1.5 .9"',lauf:'stroke="#ffe14d" stroke-dasharray=".45 .85" stroke-linecap="round"',schuss:'stroke="#151515"',flanke:'stroke="#ff5a1f"',dribb:'stroke="#fff"'}[a];
@@ -3142,7 +3147,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215160314";
+window.KD_BUILD="20261215160600";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
