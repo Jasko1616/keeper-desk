@@ -4,6 +4,9 @@ const D=Math.PI/180;
 function gradMap(){const d=new Uint8Array([172,172,172,255,212,212,212,255,240,240,240,255,255,255,255,255]);const t=new THREE.DataTexture(d,4,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;}
 const GM=gradMap();
 const mat=c=>new THREE.MeshToonMaterial({color:c,gradientMap:GM});
+function gradF(){const d=new Uint8Array([150,150,150,255,232,232,232,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;}
+const GMF=gradF();
+const matF=(c,th)=>{const m=new THREE.MeshToonMaterial({color:c,gradientMap:GMF});m.emissive=new THREE.Color(c).multiplyScalar(.2);m.userData.outlineParameters={thickness:th||.0075,color:[0,0,0]};return m;};
 function limb(r1,r2,len,m,bul){const g=new THREE.Group();bul=bul||0;const pts=[];
  for(let i=0;i<=10;i++){const t=i/10;const r=r1+(r2-r1)*t+bul*Math.sin(Math.PI*Math.min(1,t*1.35))*(1-t*.4);pts.push(new THREE.Vector2(Math.max(.001,r),-len*t));}
  const cy=new THREE.Mesh(new THREE.LatheGeometry(pts.reverse(),20),m);g.add(cy);
@@ -22,8 +25,8 @@ function ell(r,sx,sy,sz,m,x,y,z){const e=new THREE.Mesh(new THREE.SphereGeometry
 export function buildFigure(o){
  const tw=o.kind==='tw',tr=o.kind==='tr';
  const jer=tr?(o.color||'#1f7a3a'):(o.color||(tw?'#f6d40c':'#e3392d'));
- const C={jer,jerD:'#'+shade(jer,-.14).getHexString(),pants:tr?jer:tw?'#1d1d1d':'#f2f2f2',sock:tr?jer:tw?'#1d1d1d':jer,skin:'#e8b48e',skinD:'#d39a74',hair:o.hair||'#2b1e15',shoe:'#141414',sole:'#e9e9e9',glove:'#f6f6f6',gloveD:tw?jer:'#f6f6f6',lip:'#b7705a',strip:tr?'#ffffff':tw?'#151515':'#ffffff'};
- const M={};for(const k in C)M[k]=mat(C[k]);
+ const C={jer,jerD:'#'+shade(jer,-.14).getHexString(),pants:tr?jer:tw?'#1d1d1d':'#f2f2f2',sock:tr?jer:tw?'#1d1d1d':jer,skin:'#f0c29e',skinD:'#d9a47e',hair:o.hair||'#17110d',shoe:'#141414',sole:'#e9e9e9',glove:'#f6f6f6',gloveD:tw?jer:'#f6f6f6',lip:'#b7705a',strip:tr?'#ffffff':tw?'#151515':'#ffffff'};
+ const M={};for(const k in C)M[k]=matF(C[k]);
  const add=(p,m)=>{p.add(m);return m;};
  const root=new THREE.Group(),pel=new THREE.Group();root.add(pel);pel.position.y=.95;
  // Becken / Hose
