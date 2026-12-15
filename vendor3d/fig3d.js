@@ -68,11 +68,11 @@ export function buildFigure(o){
   else{sh.add(limb2([.056,.057,.054],.13,M.jer));const sl=add(sh,new THREE.Mesh(new THREE.TorusGeometry(.054,.007,6,16),M.jerD));sl.rotation.x=Math.PI/2;sl.position.y=-.13;const ar=limb2([.048,.047,.044,.04],.16,M.skin);ar.position.y=-.13;sh.add(ar);}
   if(tr){const st=add(sh,new THREE.Mesh(new THREE.BoxGeometry(.01,.28,.016),mat('#f2f2f2')));st.position.set(sd*.052,-.14,0);}
   const el=new THREE.Group();el.position.y=-.29;sh.add(el);if(tr){const st=add(el,new THREE.Mesh(new THREE.BoxGeometry(.008,.22,.014),mat('#f2f2f2')));st.position.set(sd*.037,-.11,0);}
-  el.add(limb2([.038,.041,.039,.034,.03,.027],.26,(tw||tr)?M.jer:M.skin));
+  el.add(limb2(tw?[.038,.041,.039,.035,.032,.031]:[.038,.041,.039,.034,.03,.027],tw?.272:.26,(tw||tr)?M.jer:M.skin));
   if(tw){const pad=add(el,ell(.028,1.2,.8,1,M.jerD,0,-.01,-.03));}
   const hand=new THREE.Group();hand.position.y=-.265;el.add(hand);const hs=new THREE.Group();hand.add(hs);
-  if(tw){const cuff=add(hs,limb2([.041,.043,.046],.052,M.glove));cuff.position.y=.022;
-   const strap=add(hs,new THREE.Mesh(new THREE.TorusGeometry(.046,.0075,6,22),mat('#1d1d1d')));strap.rotation.x=Math.PI/2;strap.position.y=-.006;
+  if(tw){const cuff=add(hs,limb2([.033,.035,.038],.034,M.glove));cuff.position.y=-.006;
+   const strap=add(hs,new THREE.Mesh(new THREE.TorusGeometry(.034,.0065,6,22),mat('#1d1d1d')));strap.rotation.x=Math.PI/2;strap.position.y=-.008;
    const bk=add(hs,ell(.05,.44,1.02,1.0,M.glove,sd*.002,-.078,.002));
    const pad=add(hs,ell(.048,.2,.98,.96,matF('#e9e9e9',.004),-sd*.013,-.08,.002));
    const FG=[];for(let f=0;f<4;f++){const L=[.056,.068,.073,.066][f],fz=(f-1.5)*.0215,g=new THREE.Group();g.position.set(0,-.122+Math.abs(f-1.5)*.004,fz);g.rotation.order='XZY';g.rotation.set(-(f-1.5)*.09,0,-sd*.12);
