@@ -658,6 +658,11 @@ textarea{min-height:76px;resize:vertical}
 .kp button .kst{font-size:11.5px;font-weight:800;margin-left:4px}
 #tpAbs:not(:empty){display:grid;gap:6px;margin-top:8px}
 .kst-h{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.kch{display:inline-flex;position:relative}.kch.open{z-index:60}.tp-col:has(.kch.open),.panel:has(.kch.open){position:relative;z-index:60}.kp .kch>button[data-k]{border-top-right-radius:0;border-bottom-right-radius:0;border-right:0;padding-right:8px}.kp .kch>.kch-dd{border-top-left-radius:0;border-bottom-left-radius:0;padding:3px 9px;min-width:0;font-size:12px}
+.kch-m{position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:230px;background:var(--sf,#1c1c1e);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:grid;gap:2px}
+.kp .kch-m button{all:unset;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:var(--k-ink,#eee)}.kp .kch-m button:hover,.kp .kch-m button[aria-checked="true"]{background:rgba(255,255,255,.08)}.kch-m i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+#tpKeepers .kch-m button{border:0!important;background:transparent!important;min-height:0!important;border-radius:8px!important;padding:7px 10px!important;width:auto!important;justify-content:flex-start;color:var(--k-ink,#eee)!important}#tpKeepers .kch-m button:hover,#tpKeepers .kch-m button[aria-checked="true"]{background:rgba(255,255,255,.09)!important}#tpKeepers .kch-per .btn{border:1.5px solid var(--k-acc)!important;background:var(--k-acc)!important;color:#111!important}
+.kch-per{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.kch-per input{width:auto;padding:5px 7px}.kp .kch-per .kst-per{all:unset;cursor:pointer;color:var(--acc);font-weight:700;font-size:13px;padding:4px 6px}
 .kst-per{background:none;border:0;color:var(--acc);font:600 13px inherit;cursor:pointer;padding:4px 2px;text-decoration:underline}.kst-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 10px;border-radius:10px;background:var(--sf2,rgba(255,255,255,.04));border-left:4px solid var(--c)}
 .kst-r>b{min-width:130px}.kst-r select{width:auto;padding:6px 8px}.kst-r .kst-pf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}.kst-r .kst-pf input{width:auto;padding:6px 8px}
 .abs-h{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--k-card));border-radius:8px;padding:6px 10px;font-size:13.5px;color:var(--k-ink)}.abs-h em{color:#f87171;font-style:normal;font-weight:700}
@@ -1478,7 +1483,15 @@ function tpSync(){tp.teile.forEach(t=>{t.dauer=partMin(t);t.dur=t.dauer;});const
 function tpLoad(s){tp=s?tpNorm(s):tpBlank();tpDirty=false;tpFill();tpRenderPlan();tpState();}
 function tpFill(){$('#tpName').value=tp.titel||'';$('#sDate').value=tp.date||isoD(new Date());$('#sPhase').value=tp.phase||'MD-3';$('#tpTime').value=tp.time||'';$('#tpIntro').value=tp.intro||'';$('#tpVideo').value=tp.video||'';
  $('#tpPickL').textContent=tp.id?`${tp.titel||'Einheit'} · ${fmtDay(tp.date)}`:'Gespeicherte Einheit auswählen …';$('#tpDel').hidden=!tp.id;tpKeepers();tpLoadBtns();}
-function tpKeepers(){const el=$('#tpKeepers');if(!el||!tp)return;el.innerHTML=keepers.length?keepers.map(k=>`<button type="button" data-k="${esc(k.id)}" aria-pressed="${tp.keepers.includes(k.id)}">${esc(k.name)}${(a=>a?` <small class="kst" style="color:${ABS_T[a.typ][2]}">${ABS_ICON[a.typ]} ${ABS_T[a.typ][0]}</small>`:'')(absOn(k,tp.date||isoD(new Date())))}${k.team==='Gast'?' <small class="kst">Gast</small>':''}</button>${k.team==='Gast'&&area===MALIK&&isBoss?`<button type="button" class="gast-del${gastDel===k.id?' sure':''}" data-gdel="${esc(k.id)}" title="Gast löschen">${gastDel===k.id?'Löschen?':'✕'}</button>`:''}`).join(''):'<span class="muted">Noch keine Torhüter angelegt (Menü „Torhüter“).</span>';
+const KST_ICON={teil:'◑',regen:'◐',reha:'⟲',verletzt:'🩹',krank:'🤒',abw:'✈'};
+let tpStMenu=null;
+function kchip(k){const inS=tp.keepers.includes(k.id),d=tp.date||isoD(new Date()),v=inS?kSt(k.id,tp):'voll',a=absOn(k,d),open=tpStMenu===k.id;
+ let lab='';if(inS&&v!=='voll'){const c=(KST.find(x=>x[0]===v)||KST[0])[2];lab=` <small class="kst" style="color:${c}">${KST_ICON[v]||''} ${kstName(v)}</small>`;}else if(!inS&&a)lab=` <small class="kst" style="color:${ABS_T[a.typ][2]}">${ABS_ICON[a.typ]} ${ABS_T[a.typ][0]}</small>`;
+ const pr=inS&&v==='voll';
+ const menu=open?`<div class="kch-m" role="menu">${KST.map(([x,n,c])=>`<button type="button" role="menuitemradio" aria-checked="${inS&&x===v}" data-kset="${esc(k.id)}|${x}"><i style="background:${c}"></i>${n}</button>`).join('')}<button type="button" role="menuitemradio" aria-checked="${!inS}" data-kset="${esc(k.id)}|out"><i style="background:transparent;border:1.5px solid #888"></i>Nicht dabei</button><div class="kch-per">${tpStPer===k.id?`<span>ab ${shortD(d)} bis</span><input type="date" data-stbis="${esc(k.id)}" value="${esc(a&&a.bis||'')}" aria-label="bis"><button type="button" class="btn sm pri" data-stok="${esc(k.id)}">Speichern</button><small class="muted">leer = offen</small>`:`<button type="button" class="kst-per" data-stper="${esc(k.id)}">📅 Status für mehrere Tage speichern</button>`}</div></div>`:'';
+ return `<span class="kch${open?' open':''}"><button type="button" data-k="${esc(k.id)}" aria-pressed="${pr}">${esc(k.name)}${lab}${k.team==='Gast'?' <small class="kst">Gast</small>':''}</button><button type="button" class="kch-dd" data-kmenu="${esc(k.id)}" aria-pressed="${pr}" aria-label="Status von ${esc(k.name)} wählen" aria-expanded="${open}">▾</button>${menu}</span>`;}
+let tpStPer=null;
+function tpKeepers(){const el=$('#tpKeepers');if(!el||!tp)return;el.innerHTML=keepers.length?keepers.map(k=>`${kchip(k)}${k.team==='Gast'&&area===MALIK&&isBoss?`<button type="button" class="gast-del${gastDel===k.id?' sure':''}" data-gdel="${esc(k.id)}" title="Gast löschen">${gastDel===k.id?'Löschen?':'✕'}</button>`:''}`).join(''):'<span class="muted">Noch keine Torhüter angelegt (Menü „Torhüter“).</span>';
  if(area===MALIK&&isBoss)el.insertAdjacentHTML('beforeend',gastOpen?`<span class="gast-f"><input type="text" id="gastIn" placeholder="Name Gast-Torwart" maxlength="40"><button type="button" data-gastok>Hinzufügen</button><button type="button" data-gastx>✕</button></span>`:`<button type="button" class="gast-add" data-gast>+ Gast-Torwart</button>`);
  tpAbsHint();tpLoadHint();}
 let gastOpen=false,gastDel=null;
@@ -1515,9 +1528,15 @@ $('#tpTime').oninput=e=>{tp.time=e.target.value;tpChanged();};
 $('#tpIntro').oninput=e=>{tp.intro=e.target.value;tpChanged();};
 $('#tpVideo').oninput=e=>{tp.video=e.target.value.trim();tpChanged();};
 $('#tpKeepers').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gastIn'){e.preventDefault();addGast();}});
+document.addEventListener('click',e=>{if(tpStMenu&&!e.target.closest('.kch')){tpStMenu=null;tpStPer=null;tpKeepers();}});
 $('#tpAbs').addEventListener('change',e=>{const t=e.target;if(t.dataset.st){tp.st={...(tp.st||{}),[t.dataset.st]:t.value};tpChanged();tpAbsHint();try{tpLoadHint();}catch{}}});
 $('#tpAbs').addEventListener('click',e=>{const p=e.target.closest('[data-stper]');if(p){tpStOpen=tpStOpen===p.dataset.stper?null:p.dataset.stper;tpAbsHint();return;}const o=e.target.closest('[data-stok]');if(o)tpStSave(o.dataset.stok);});
-$('#tpKeepers').onclick=async e=>{const gd=e.target.closest('[data-gdel]');if(gd){const id=gd.dataset.gdel;if(gastDel!==id){gastDel=id;tpKeepers();setTimeout(()=>{if(gastDel===id){gastDel=null;tpKeepers();}},4000);return;}gastDel=null;try{await db.doc(TP('keepers/')+id).delete();if(tp&&tp.keepers.includes(id)){tp.keepers=tp.keepers.filter(x=>x!==id);tpChanged();}}catch{}tpKeepers();return;}if(e.target.closest('[data-gast]')){gastOpen=true;tpKeepers();setTimeout(()=>$('#gastIn')&&$('#gastIn').focus(),0);return;}if(e.target.closest('[data-gastx]')){gastOpen=false;tpKeepers();return;}if(e.target.closest('[data-gastok]')){addGast();return;}if(e.target.closest('.gast-f'))return;const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;tp.keepers=tp.keepers.includes(k)?tp.keepers.filter(x=>x!==k):[...tp.keepers,k];tpKeepers();tpChanged();tpRenderPlan();};
+$('#tpKeepers').onclick=async e=>{
+ const km=e.target.closest('[data-kmenu]');if(km){tpStMenu=tpStMenu===km.dataset.kmenu?null:km.dataset.kmenu;tpStPer=null;tpKeepers();return;}
+ const ks=e.target.closest('[data-kset]');if(ks){const [kid,v]=ks.dataset.kset.split('|');if(v==='out'){tp.keepers=tp.keepers.filter(x=>x!==kid);}else{if(!tp.keepers.includes(kid))tp.keepers=[...tp.keepers,kid];tp.st={...(tp.st||{}),[kid]:v};}tpStMenu=null;tpKeepers();tpChanged();tpRenderPlan();try{tpLoadHint();}catch{}return;}
+ const sp=e.target.closest('[data-stper]');if(sp){tpStPer=sp.dataset.stper;tpKeepers();return;}
+ const so=e.target.closest('[data-stok]');if(so){tpStSave(so.dataset.stok);return;}
+ if(e.target.closest('.kch-m'))return;const gd=e.target.closest('[data-gdel]');if(gd){const id=gd.dataset.gdel;if(gastDel!==id){gastDel=id;tpKeepers();setTimeout(()=>{if(gastDel===id){gastDel=null;tpKeepers();}},4000);return;}gastDel=null;try{await db.doc(TP('keepers/')+id).delete();if(tp&&tp.keepers.includes(id)){tp.keepers=tp.keepers.filter(x=>x!==id);tpChanged();}}catch{}tpKeepers();return;}if(e.target.closest('[data-gast]')){gastOpen=true;tpKeepers();setTimeout(()=>$('#gastIn')&&$('#gastIn').focus(),0);return;}if(e.target.closest('[data-gastx]')){gastOpen=false;tpKeepers();return;}if(e.target.closest('[data-gastok]')){addGast();return;}if(e.target.closest('.gast-f'))return;const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;tp.keepers=tp.keepers.includes(k)?tp.keepers.filter(x=>x!==k):[...tp.keepers,k];tpKeepers();tpChanged();tpRenderPlan();};
 $('#tpLoad').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;tp.load=tp.load===b.dataset.l?'':b.dataset.l;tpLoadBtns();tpChanged();};
 $('#tpSearch').oninput=tpLib;document.querySelector('.tp-vw').onclick=e=>{const b=e.target.closest('[data-vw]');if(!b)return;tpView=b.dataset.vw;try{localStorage.setItem('kd-tpview',tpView);}catch{}tpLib();};$('#tpCat').onchange=tpLib;
 $('#tpOwn').onclick=tpOwn;
@@ -2310,20 +2329,15 @@ function absRow(a){a=a||{typ:'verletzt',von:isoD(new Date()),bis:'',notiz:''};co
  r.innerHTML=`<select aria-label="Art">${Object.entries(ABS_T).map(([v,t])=>`<option value="${v}"${a.typ===v?' selected':''}>${t[0]} (${t[1]})</option>`).join('')}</select><input type="date" aria-label="von" value="${esc(a.von||'')}"><input type="date" aria-label="bis (leer = offen)" value="${esc(a.bis||'')}"><input type="text" aria-label="Notiz" placeholder="z. B. Bänderdehnung, Länderspiel" value="${esc(a.notiz||'')}"><button type="button" class="btn" aria-label="Eintrag entfernen">✕</button>`;
  r.querySelector('button').onclick=()=>r.remove();$('#kAbs').appendChild(r);}
 function absCollect(){return [...$('#kAbs').children].map(r=>{const [t,v,b,n]=r.querySelectorAll('select,input');return {typ:t.value,von:v.value,bis:b.value,notiz:n.value.trim()};}).filter(a=>a.von).sort((a,b)=>a.von.localeCompare(b.von));}
-function tpAbsHint(){const el=$('#tpAbs');if(!el||!tp)return;const d=tp.date||isoD(new Date());
- const sel=keepers.filter(k=>tp.keepers.includes(k.id));
- const rows=sel.map(k=>{const v=kSt(k.id,tp),c=(KST.find(x=>x[0]===v)||KST[0])[2],a=absOn(k,d),open=tpStOpen===k.id;
-  return `<div class="kst-r" style="--c:${c}"><b>${esc(k.name)}</b><select data-st="${esc(k.id)}" aria-label="Status ${esc(k.name)}">${KST.map(([x,n])=>`<option value="${x}"${x===v?' selected':''}>${n}</option>`).join('')}</select>${a?`<small class="muted">${esc(absLabel(a))}</small>`:''}${v!=='voll'||a?`<button type="button" class="kst-per" data-stper="${esc(k.id)}" title="Status als Zeitraum speichern, damit die nächsten Einheiten automatisch vorbelegt sind">📅 für mehrere Tage</button>`:''}${open?`<span class="kst-pf">ab ${shortD(d)} bis <input type="date" data-stbis="${esc(k.id)}" value="${esc(a&&a.bis||'')}" aria-label="bis"> <small class="muted">(leer = offen)</small> <button type="button" class="btn sm pri" data-stok="${esc(k.id)}">Übernehmen</button></span>`:''}</div>`;}).join('');
- const other=keepers.filter(k=>!tp.keepers.includes(k.id)).map(k=>({k,a:absOn(k,d)})).filter(x=>x.a).map(({k,a})=>`<div class="abs-h" style="--c:${ABS_T[a.typ][2]}"><b>${ABS_ICON[a.typ]} ${esc(k.name)}: ${esc(ABS_T[a.typ][0])}</b>${a.bis?' (bis '+shortD(a.bis)+')':''}${a.notiz?' · '+esc(a.notiz):''}</div>`).join('');
- el.innerHTML=(rows?`<div class="kst-h">Status in dieser Einheit</div>${rows}`:'')+other;}
+function tpAbsHint(){const el=$('#tpAbs');if(el)el.innerHTML='';}
 let tpStOpen=null;
-async function tpStSave(kid){const k=keepers.find(x=>x.id===kid);if(!k)return;const d=tp.date||isoD(new Date()),v=kSt(kid,tp),bisEl=$(`#tpAbs [data-stbis="${CSS.escape(kid)}"]`),bis=bisEl?bisEl.value:'';
+async function tpStSave(kid){const k=keepers.find(x=>x.id===kid);if(!k)return;const d=tp.date||isoD(new Date()),v=kSt(kid,tp),bisEl=document.querySelector(`[data-stbis="${CSS.escape(kid)}"]`),bis=bisEl?bisEl.value:'';
  const prev=addDays(d,-1);let L=arr(k.abs).map(a=>({...a}));
  // laufende Einträge an diesem Tag beenden bzw. ersetzen
  L=L.filter(a=>!(a.von>=d&&(!bis||a.von<=bis))).map(a=>a.von<d&&(!a.bis||a.bis>=d)?{...a,bis:prev}:a);
  if(v!=='voll')L.push({typ:ST2ABS[v]||'abwesend',von:d,bis,notiz:''});
  L.sort((a,b)=>a.von.localeCompare(b.von));
- const {id,...rest}=k;try{await wdoc(TP('keepers/')+kid).set({...rest,abs:L,updatedAt:Date.now()});tpStOpen=null;status('Status gespeichert');}catch(err){alertBox('Speichern ging nicht: '+(err.code||err.message||err));}}
+ const {id,...rest}=k;try{await wdoc(TP('keepers/')+kid).set({...rest,abs:L,updatedAt:Date.now()});tpStPer=null;tpStMenu=null;status('Status gespeichert');tpKeepers();}catch(err){alertBox('Speichern ging nicht: '+(err.code||err.message||err));}}
 
 
 /* ===== Leistungsdaten (IMPECT) ===== */
@@ -3200,7 +3214,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215165609";
+window.KD_BUILD="20261215171034";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
