@@ -1860,17 +1860,17 @@ async function pdfBuild(P,opt={}){const {jsPDF}=await loadJsPdf();const doc=new 
   const foot=p=>{doc.setDrawColor(...LINE);doc.line(M,H-30,W-M,H-30);logo(M,H-24,9,false);T(M+14,H-17,'Keeper Desk · '+title,false,8,MUTE);T(W-M,H-17,'Seite '+p,false,8,MUTE,{align:'right'});};
   // Kopf: Kreide
   font(false,8.5);const matL=mats.length?doc.splitTextToSize(pdfSafe(mats.join('  ·  ')),W-2*M-60).slice(0,3):[];
-  const HH=118+(matL.length?matL.length*11+10:0);doc.addImage(await pdfHeadImg(TC,W,HH),'JPEG',0,0,W,HH);fill(ACC);doc.rect(0,HH-3,W,3,'F');
-  logo(M,20,15,true);T(M+21,31,'KEEPER DESK · TRAININGSPLAN',true,8,ACC);
-  T(M,62,title,true,24,HINK);
-  T(M,82,[fmtDay(P.date),P.time?P.time+' Uhr':'',P.phase,total+' Min.'].filter(Boolean).join('  ·  '),false,10.5,HINK);
-  let hx=M;if(ld){const lab=ld[2];font(true,9);const lw=doc.getTextWidth(lab)+16;fill(P.load==='hoch'?[239,68,68]:P.load==='niedrig'?[122,208,143]:P.load==='regeneration'?[201,201,201]:ACC);doc.roundedRect(M,91,lw,15,7.5,7.5,'F');T(M+8,101.5,lab,true,9,P.load==='hoch'?[255,255,255]:(P.load==='mittel'?TH.accf:[40,40,10]));hx=M+lw+10;}
-  if(kText)T(hx,101.5,'Torhüter: '+kText,false,9.5,HINK);
+  const HH=118+(matL.length?matL.length*11+10:0);const O=24;doc.addImage(await pdfHeadImg(TC,W,HH),'JPEG',0,O,W,HH);fill(ACC);doc.rect(0,O+HH-3,W,3,'F');
+  logo(M,O+20,15,true);T(M+21,O+31,'KEEPER DESK · TRAININGSPLAN',true,8,ACC);
+  T(M,O+62,title,true,24,HINK);
+  T(M,O+82,[fmtDay(P.date),P.time?P.time+' Uhr':'',P.phase,total+' Min.'].filter(Boolean).join('  ·  '),false,10.5,HINK);
+  let hx=M;if(ld){const lab=ld[2];font(true,9);const lw=doc.getTextWidth(lab)+16;fill(P.load==='hoch'?[239,68,68]:P.load==='niedrig'?[122,208,143]:P.load==='regeneration'?[201,201,201]:ACC);doc.roundedRect(M,O+91,lw,15,7.5,7.5,'F');T(M+8,O+101.5,lab,true,9,P.load==='hoch'?[255,255,255]:(P.load==='mittel'?TH.accf:[40,40,10]));hx=M+lw+10;}
+  if(kText)T(hx,O+101.5,'Torhüter: '+kText,false,9.5,HINK);
   const PLAY=TH.play||ACC,PLAYF=la(PLAY)>.55?[12,12,14]:[255,255,255];const play=(x,y,sz,url)=>{if(opt.print)return;fill(PLAY);doc.roundedRect(x,y,sz*1.4,sz,sz*.28,sz*.28,'F');fill(PLAYF);const cx=x+sz*.7,cy=y+sz/2,r=sz*.24;doc.triangle(cx-r*.8,cy-r,cx-r*.8,cy+r,cx+r*1.05,cy,'F');doc.link(x,y,sz*1.4,sz,{url});};
-  const pv=ytId(P.video);if(pv)play(W-M-21,90,15,'https://youtu.be/'+pv);
-  if(matL.length){T(M,121,'Material',true,8.5,ACC);matL.forEach((l,i)=>T(M+52,121+i*11,l,false,8.5,HINK));}
+  const pv=ytId(P.video);if(pv)play(W-M-21,O+90,15,'https://youtu.be/'+pv);
+  if(matL.length){T(M,O+121,'Material',true,8.5,ACC);matL.forEach((l,i)=>T(M+52,O+121+i*11,l,false,8.5,HINK));}
   // Rest: klar und sachlich
-  let y=HH+20;
+  let y=O+HH+20;
     if(introRest)y=para(M,y,W-2*M,introRest,false,9,12)+3;
   {const st=keepers.map(k=>({k,a:absOn(k,P.date)})).filter(x=>x.a);if(st.length){const lines=st.map(({k,a})=>k.name+': '+ABS_T[a.typ][0]+' ('+ABS_T[a.typ][1]+(a.bis?', bis '+shortD(a.bis):'')+')'+(a.notiz?' – '+a.notiz:''));font(false,8.5);const hh=lines.reduce((h,l)=>h+doc.splitTextToSize(pdfSafe(l),W-2*M-20).length*11,0)+20;fill([253,236,226]);doc.roundedRect(M,y-2,W-2*M,hh,5,5,'F');T(M+10,y+10,'Status der Torhüter',true,8.5,[154,52,18]);let yy=y+22;lines.forEach(l=>{yy=para(M+10,yy,W-2*M-20,l,false,8.5,11,[90,40,20]);});y+=hh+6;}}
   doc.setDrawColor(...DARK);doc.setLineWidth(1.2);doc.line(M,y,W-M,y);doc.setLineWidth(.5);y+=14;
@@ -2113,10 +2113,10 @@ async function wbBuild(mon){const {jsPDF}=await loadJsPdf();const doc=new jsPDF(
  let page=1,y=0;const foot=()=>{doc.setDrawColor(...LINE);doc.line(M,H-30,W-M,H-30);T(M,H-17,'Keeper Desk · Wochenbericht KW '+isoWeek(mon),false,8,MUTE);T(W-M,H-17,'Seite '+page,false,8,MUTE,{align:'right'});};
  const need=h=>{if(y+h>H-44){foot();doc.addPage();page++;y=M;}};
  const sec=t=>{need(40);y+=8;T(M,y,t,true,13,INK,undefined,true);y+=5;doc.setDrawColor(...ACC);doc.setLineWidth(1.5);doc.line(M,y,M+28,y);doc.setLineWidth(.5);y+=14;};
- const HH=104;doc.addImage(await pdfHeadImg(TC,W,HH),'JPEG',0,0,W,HH);doc.setFillColor(...ACC);doc.rect(0,HH-3,W,3,'F');
- T(M,40,'WOCHENBERICHT TORHÜTER',true,9,ACC);T(M,68,'KW '+isoWeek(mon)+' · '+shortD(mon)+' – '+shortD(end)+parseD(end).getFullYear(),true,22,TH.ink,undefined,true);
- T(M,88,(area===MALIK?'Maliks Bereich':'Bereich '+nickOf(area))+' · erstellt am '+fmtD(isoD(new Date())),false,9.5,TH.mute);
- y=HH+26;
+ const HH=104,O=24;doc.addImage(await pdfHeadImg(TC,W,HH),'JPEG',0,O,W,HH);doc.setFillColor(...ACC);doc.rect(0,O+HH-3,W,3,'F');
+ T(M,O+40,'WOCHENBERICHT TORHÜTER',true,9,ACC);T(M,O+68,'KW '+isoWeek(mon)+' · '+shortD(mon)+' – '+shortD(end)+parseD(end).getFullYear(),true,22,TH.ink,undefined,true);
+ T(M,O+88,(area===MALIK?'Maliks Bereich':'Bereich '+nickOf(area))+' · erstellt am '+fmtD(isoD(new Date())),false,9.5,TH.mute);
+ y=O+HH+26;
  // Training
  const ss=sessions.filter(x=>x.date>=mon&&x.date<=end).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||'').localeCompare(String(b.time||'')));
  sec('Training ('+ss.length+(ss.length===1?' Einheit':' Einheiten')+', '+ss.reduce((a,x)=>a+sessMin(x),0)+' Min.)');
@@ -2874,7 +2874,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215114351";
+window.KD_BUILD="20261215115317";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
