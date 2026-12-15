@@ -373,7 +373,10 @@ textarea{min-height:76px;resize:vertical}
 .vid a.ytbtn .yt rect{fill:var(--k-ink)}.vid a.ytbtn .yt path{fill:#ff0000}
 .vid input{flex:1 1 240px;width:auto}
 .li .tx{padding:10px 13px 13px;display:grid;gap:4px}
-.li h3{font-size:18px;line-height:1.15}
+.li h3{font-size:20px;line-height:1.15}
+.li .tt{font-size:14.5px;font-weight:650;line-height:1.25}
+.li .sps{display:flex;flex-wrap:wrap}.li .sps .tag{font-size:11.5px;padding:2px 8px;margin:0 5px 4px 0}
+.drill .tag.hp{font-size:14px;padding:4px 12px;font-weight:750}
 .li .m{font-size:12.5px;color:var(--mute)}
 .li .z{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .cats{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:thin}
@@ -455,6 +458,7 @@ textarea{min-height:76px;resize:vertical}
  <div class="pathhd"><h2 id="exT" style="font-size:24px;margin:0;flex:1">Neue Übung</h2><button type="button" class="btn" id="exClose">✕</button></div>
  <label class="f" for="exTitel">Titel</label><input type="text" id="exTitel" required placeholder="z. B. Abdruck nach Hürde">
  <label class="f">Schwerpunkt <span class="muted">(beliebig viele · der Titel übernimmt sie automatisch)</span></label><div class="sw2 spg" id="exAreas"></div>
+ <label class="f" for="exHaupt">Hauptschwerpunkt <span class="muted">(steht groß auf der Karte · Auswahl aus den gewählten Schwerpunkten)</span></label><select id="exHaupt"><option value="">Erst Schwerpunkte wählen</option></select>
  <div class="tp-g2"><div><label class="f" for="exTw">Anzahl Torhüter</label><select id="exTw"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div><div><label class="f" for="exVid">YouTube-Link <span class="muted">(optional)</span></label><input type="url" id="exVid" placeholder="https://youtu.be/…"></div></div>
  <label class="f" for="exZiel">Ziel</label><input type="text" id="exZiel" placeholder="1 Satz">
  <label class="f" for="exAufbau">Aufbau</label><textarea id="exAufbau" placeholder="Wo steht wer, welches Material?"></textarea>
@@ -1253,7 +1257,7 @@ async function esgSave(d,msg){
 
 /* ---------- Übungskarte ---------- */
 function renderDrill(el,d,fromGen){const b=d.belastung||{};
- el.innerHTML=`<article class="drill"><div class="head">${arr(d.areas).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}${d.pp?`<span class="tag o">Aus PitchPlanner</span>`:`<span class="tag">${esc(d.age)}</span><span class="tag">${esc(d.phase)}</span>`}${d.game?'<span class="tag o">spielnah</span>':''}${d.prinzip?`<span class="tag o">Variante: ${esc(d.prinzip)}</span>`:''}
+ el.innerHTML=`<article class="drill"><div class="head">${(()=>{const hp=dHaupt(d);return [hp,...arr(d.areas).filter(a=>a!==hp)].filter(Boolean).map(a=>`<span class="tag${a===hp?' hp':''}"${a===hp?' title="Hauptschwerpunkt"':''}>${esc(a)}</span>`).join('');})()}${d.pp?`<span class="tag o">Aus PitchPlanner</span>`:`<span class="tag">${esc(d.age)}</span><span class="tag">${esc(d.phase)}</span>`}${d.game?'<span class="tag o">spielnah</span>':''}${d.prinzip?`<span class="tag o">Variante: ${esc(d.prinzip)}</span>`:''}
  <h2>${esc(d.titel)}</h2>${d.beschr?`<div class="bs2">${esc(d.beschr)}</div>`:''}<div class="goal">${esc(d.ziel)}</div>${(()=>{const id=ytId(d.video);const editable=fromGen===false&&!d.pp&&db;if(!id&&!editable)return '';return `<div class="vid"><h3>Video</h3>${id?`<a class="ytbtn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${YT_ICON}Video ansehen</a>`:''}${editable?`<input type="url" data-vid placeholder="YouTube-Link einfügen …" aria-label="YouTube-Link" value="${id?'https://youtu.be/'+id:''}"><button class="btn" data-act="vid">Link speichern</button>`:''}</div>`;})()}${d.bezug&&d.keeperName?`<div class="bezug"><b>${esc(d.keeperName)}:</b> ${esc(d.bezug)}</div>`:''}</div>
  <div class="board"><div class="sketch${hasImg(d)?' pic':''}">${hasImg(d)?'':`<div class="skmode" role="group" aria-label="Darstellung"><button type="button" data-mode="kreise" aria-pressed="${skMode!=='figuren'}">Kreise</button><button type="button" data-mode="figuren" aria-pressed="${skMode==='figuren'}">Figuren</button></div>`}<div class="skwrap">${sketchFor(d)}</div><div class="stepcap" aria-live="polite"></div>
   ${hasImg(d)?'':`<div class="legend"><span><i style="border-top-style:dashed"></i>Pass</span><span><i style="border-color:#ffe14d;border-top-style:dotted"></i>Laufweg</span><span><i style="border-color:#1b1b1b"></i>Schuss</span><span><i style="border-color:#ff5a1f"></i>Flanke/Flugball</span><span>Zahlen = Reihenfolge im Ablauf</span>${skMode==='kreise'?'<span>TW (gelb, orange Rand) = übender Torhüter · B/W/R = weitere Torhüter · TR = Trainer</span>':''}</div><button class="btn play" type="button" data-play>▶ Ablauf abspielen</button>`}</div>
@@ -1349,6 +1353,8 @@ const libSel=new Set();let libCat='';
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(String(u||''))?String(u):'');};
 const YT_ICON='<svg class="yt" viewBox="0 0 28 20" aria-hidden="true"><rect class="yb" width="28" height="20" rx="5" fill="#ff0000"/><path class="yp" d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
 const thumb=d=>hasImg(d)?ppImg(d,'',1):(arr(d.skizze).length?sketchFlat(d.skizze,d.titel):'');
+function dHaupt(d){const A=arr(d.areas);return d.haupt&&A.includes(d.haupt)?d.haupt:A[0]||'';}
+function dCustomTitle(d){const t=String(d.titel||'').trim();if(!t)return false;const A=arr(d.areas);return !t.split(/\s*\+\s*/).every(x=>A.includes(x));}
 function renderLib(){const q=$('#lSearch').value.toLowerCase(),src=$('#lSrc').value;
  const base=allDrills().filter(d=>!src||(src==='pp')===!!(d.pp||d.source==='PitchPlanner')).filter(d=>!q||[d.titel,d.beschr,d.ziel,d.orig,arr(d.areas).join(' '),d.keeperName,d.source].join(' ').toLowerCase().includes(q));
  const cnt={};base.forEach(d=>arr(d.areas).forEach(a=>cnt[a]=(cnt[a]||0)+1));
@@ -1361,7 +1367,7 @@ function renderLib(){const q=$('#lSearch').value.toLowerCase(),src=$('#lSrc').va
  const cnt2={};ds.forEach(d=>arr(d.areas).forEach(a=>cnt2[a]=(cnt2[a]||0)+1));
  $('#lCats').innerHTML=groups.map(([g,l])=>`<div class="tg"><span class="tgh">${esc(g)}</span>${l.map(a=>{const n=libSel.has(a)?ds.length:(cnt2[a]||0);return `<button type="button" class="chip" data-cat="${esc(a)}" aria-pressed="${libSel.has(a)}"${n||libSel.has(a)?'':' disabled'}>${esc(a)}<b>${n}</b></button>`;}).join('')}</div>`).join('');
  $('#lSpSum').textContent=libSel.size?`${[...libSel].join(' + ')} · ${ds.length} Übungen`:`Alle · ${base.length} Übungen`;$('#lSpClear').hidden=!libSel.size;
- $('#lList').innerHTML=ds.length?ds.map(d=>`<div class="liw"><button class="li${ytId(d.video)?' hv':''}" data-open="${esc(d.id)}"><span class="th">${thumb(d)}</span><span class="tx"><h3>${esc(d.titel)}</h3>${d.beschr?`<span class="bs">${esc(d.beschr)}</span>`:''}<span class="m">${d.pp?'PitchPlanner · ':''}${esc(arr(d.areas).join(' + '))} · ${esc(d.tw)} TW${d.game?' · spielnah':''}${d.keeperName?' · für '+esc(d.keeperName):''}${names[d.createdBy]?' · von '+esc(names[d.createdBy]):''}</span><span class="z">${esc(d.ziel)}</span></span></button>${ytId(d.video)?`<a class="ytl" href="https://www.youtube.com/watch?v=${ytId(d.video)}" target="_blank" rel="noopener" aria-label="Video auf YouTube öffnen" title="Video auf YouTube öffnen">${YT_ICON}</a>`:''}</div>`).join('')
+ $('#lList').innerHTML=ds.length?ds.map(d=>`<div class="liw"><button class="li${ytId(d.video)?' hv':''}" data-open="${esc(d.id)}"><span class="th">${thumb(d)}</span><span class="tx">${(()=>{const A=arr(d.areas),hp=dHaupt(d),rest=A.filter(a=>a!==hp),ct=dCustomTitle(d);return `<h3>${esc(hp||d.titel)}</h3>${hp&&ct?`<span class="tt">${esc(d.titel)}</span>`:''}${rest.length?`<span class="sps">${rest.slice(0,4).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}${rest.length>4?`<span class="tag more" title="${esc(rest.slice(4).join(', '))}">+${rest.length-4}</span>`:''}</span>`:''}`;})()}${d.beschr?`<span class="bs">${esc(d.beschr)}</span>`:''}<span class="m">${d.pp?'PitchPlanner · ':''}${esc(d.tw)} TW${d.game?' · spielnah':''}${d.keeperName?' · für '+esc(d.keeperName):''}${names[d.createdBy]?' · von '+esc(names[d.createdBy]):''}</span><span class="z">${esc(d.ziel)}</span></span></button>${ytId(d.video)?`<a class="ytl" href="https://www.youtube.com/watch?v=${ytId(d.video)}" target="_blank" rel="noopener" aria-label="Video auf YouTube öffnen" title="Video auf YouTube öffnen">${YT_ICON}</a>`:''}</div>`).join('')
  :`<div class="empty" style="grid-column:1/-1"><h2 style="font-size:24px">${allDrills().length?'Keine Treffer':'Übungen werden geladen …'}</h2><p class="muted">Im Generator erstellte Übungen mit „In Bibliothek speichern“ hier ablegen.</p></div>`;}
 $('#lSearch').oninput=renderLib;$('#lSrc').onchange=renderLib;
 $('#lCats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b||b.disabled)return;const a=b.dataset.cat;if(libSel.has(a))libSel.delete(a);else libSel.add(a);renderLib();};
@@ -1710,12 +1716,15 @@ $('#mnCal').onclick=mnOpen;$('#mnCal').onkeydown=e=>{if((e.key==='Enter'||e.key=
 
 /* ---------- Eigene Übung anlegen / bearbeiten ---------- */
 const exAreas=new Set();let exEdit=null,exImgData=null,exAuto='';
-function exSpTitle(){const t=$('#exTitel'),v=[...exAreas].join(' + ');if(!t.value.trim()||t.value===exAuto){t.value=v;exAuto=v;}}
+let exHauptV='';
+function exHauptFill(){const sel=$('#exHaupt'),l=[...exAreas];if(!l.includes(exHauptV))exHauptV=l[0]||'';sel.innerHTML=l.length?l.map(a=>`<option${a===exHauptV?' selected':''}>${esc(a)}</option>`).join(''):'<option value="">Erst Schwerpunkte wählen</option>';sel.disabled=!l.length;}
+$('#exHaupt').onchange=e=>{exHauptV=e.target.value;};
+function exSpTitle(){exHauptFill();const t=$('#exTitel'),v=[...exAreas].join(' + ');if(!t.value.trim()||t.value===exAuto){t.value=v;exAuto=v;}}
 function exOpen(d){exEdit=d&&d.id&&!d.pp?d:null;exImgData=exEdit&&okImg(exEdit.img)?exEdit.img:null;
  $('#exT').textContent=exEdit?'Übung bearbeiten':'Neue Übung';$('#exTitel').value=exEdit?exEdit.titel||'':'';$('#exTw').value=String((exEdit&&exEdit.tw)||'2');$('#exVid').value=exEdit&&ytId(exEdit.video)?'https://youtu.be/'+ytId(exEdit.video):'';
  $('#exZiel').value=exEdit?exEdit.ziel||'':'';$('#exAufbau').value=exEdit?exEdit.aufbau||'':'';$('#exAblauf').value=exEdit?arr(exEdit.ablauf).join('\n'):'';$('#exCoach').value=exEdit?arr(exEdit.coaching).join('\n'):'';$('#exVar').value=exEdit?arr(exEdit.variationen).join('\n'):'';$('#exMat').value=exEdit?arr(exEdit.material).join(', '):'';
  $('#exImg').value='';$('#exImgPrev').hidden=!exImgData;if(exImgData)$('#exImgPrev').src=exImgData;
- exAreas.clear();if(exEdit)arr(exEdit.areas).forEach(a=>exAreas.add(a));exAuto=exEdit?'':($('#exTitel').value||'');spRow($('#exAreas'),exAreas,0,exSpTitle);$('#exMsg').textContent='';$('#exDlg').classList.add('on');$('#exTitel').focus();}
+ exAreas.clear();if(exEdit)arr(exEdit.areas).forEach(a=>exAreas.add(a));exHauptV=exEdit&&exEdit.haupt||'';exHauptFill();exAuto=exEdit?'':($('#exTitel').value||'');spRow($('#exAreas'),exAreas,0,exSpTitle);$('#exMsg').textContent='';$('#exDlg').classList.add('on');$('#exTitel').focus();}
 $('#exNew').onclick=()=>exOpen(null);
 $('#exClose').onclick=()=>$('#exDlg').classList.remove('on');
 $('#exDlg').onclick=e=>{if(e.target.id==='exDlg')$('#exDlg').classList.remove('on');};
@@ -1723,7 +1732,7 @@ async function imgToData(f){const bmp=await createImageBitmap(f);const w=Math.mi
 $('#exImg').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const u=await imgToData(f);exImgData=u;$('#exImgPrev').src=u;$('#exImgPrev').hidden=false;}catch{$('#exMsg').textContent='Bild konnte nicht gelesen werden.';}};
 $('#exForm').onsubmit=async e=>{e.preventDefault();const m=$('#exMsg');if(!db){m.textContent='Speichern ist hier nicht möglich.';return;}
  const lines=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);
- const d={titel:$('#exTitel').value.trim(),areas:[...exAreas],tw:$('#exTw').value,video:ytId($('#exVid').value),ziel:$('#exZiel').value.trim(),aufbau:$('#exAufbau').value.trim(),ablauf:lines($('#exAblauf').value),coaching:lines($('#exCoach').value),variationen:lines($('#exVar').value),material:$('#exMat').value.split(',').map(x=>x.trim()).filter(Boolean),img:exImgData||'',skizze:exEdit?arr(exEdit.skizze):[],belastung:exEdit?exEdit.belastung||{}:{},source:exEdit?(exEdit.source||'Eigene'):'Eigene'};
+ const hpv=exAreas.has(exHauptV)?exHauptV:[...exAreas][0]||'';const d={titel:$('#exTitel').value.trim(),areas:[...exAreas],haupt:hpv,tw:$('#exTw').value,video:ytId($('#exVid').value),ziel:$('#exZiel').value.trim(),aufbau:$('#exAufbau').value.trim(),ablauf:lines($('#exAblauf').value),coaching:lines($('#exCoach').value),variationen:lines($('#exVar').value),material:$('#exMat').value.split(',').map(x=>x.trim()).filter(Boolean),img:exImgData||'',skizze:exEdit?arr(exEdit.skizze):[],belastung:exEdit?exEdit.belastung||{}:{},source:exEdit?(exEdit.source||'Eigene'):'Eigene'};
  if(!d.titel){m.textContent='Bitte einen Titel eingeben.';return;}if(!d.areas.length){m.textContent='Bitte mindestens einen Schwerpunkt wählen.';return;}
  $('#exSave').disabled=true;try{if(exEdit)await wdoc(TP('drills/')+exEdit.id).update(d);else await wdoc(TP('drills/')+crypto.randomUUID()).set({...d,createdBy:me||'',createdAt:Date.now()});$('#exDlg').classList.remove('on');}catch{m.textContent='Speichern fehlgeschlagen.';}finally{$('#exSave').disabled=false;}};
 
@@ -2856,7 +2865,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215110659";
+window.KD_BUILD="20261215111550";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
