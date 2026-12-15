@@ -1,7 +1,7 @@
 import * as THREE from './three.module.min.js';
 import {OutlineEffect} from './OutlineEffect.js';
 const D=Math.PI/180;
-function gradMap(){const d=new Uint8Array([165,165,165,255,222,222,222,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;}
+function gradMap(){const d=new Uint8Array([172,172,172,255,212,212,212,255,240,240,240,255,255,255,255,255]);const t=new THREE.DataTexture(d,4,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;}
 const GM=gradMap();
 const mat=c=>new THREE.MeshToonMaterial({color:c,gradientMap:GM});
 function limb(r1,r2,len,m,bul){const g=new THREE.Group();bul=bul||0;const pts=[];
@@ -10,120 +10,131 @@ function limb(r1,r2,len,m,bul){const g=new THREE.Group();bul=bul||0;const pts=[]
  const s1=new THREE.Mesh(new THREE.SphereGeometry(r1*.98,18,12),m);g.add(s1);const s2=new THREE.Mesh(new THREE.SphereGeometry(r2*.98,18,12),m);s2.position.y=-len;g.add(s2);return g;}
 function shade(h,f){const c=new THREE.Color(h);const hsl={};c.getHSL(hsl);c.setHSL(hsl.h,hsl.s,Math.max(0,Math.min(1,hsl.l+f)));return c;}
 function numTex(txt,fg,bg){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,128,128);x.fillStyle=fg;x.font='900 92px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,70);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;}
+function loft(R,seg){seg=seg||28;const pos=[],idx=[];R.forEach(([y,a,b,z])=>{for(let k=0;k<seg;k++){const t=k/seg*Math.PI*2;pos.push(a*Math.cos(t),y,(z||0)+b*Math.sin(t));}});
+ for(let i=0;i<R.length-1;i++)for(let k=0;k<seg;k++){const a=i*seg+k,b=i*seg+(k+1)%seg,c=(i+1)*seg+k,d=(i+1)*seg+(k+1)%seg;idx.push(a,c,b,b,c,d);}
+ const n0=pos.length/3;pos.push(0,R[0][0],R[0][3]||0);const n1=n0+1;const L=R[R.length-1];pos.push(0,L[0],L[3]||0);
+ for(let k=0;k<seg;k++){idx.push(n0,k,(k+1)%seg);const o=(R.length-1)*seg;idx.push(n1,o+(k+1)%seg,o+k);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+function prof(pts,len){return pts.map((r,i)=>new THREE.Vector2(Math.max(.001,r),-len*i/(pts.length-1))).reverse();}
+function limb2(pr,len,m,zs){const g=new THREE.Group();const me=new THREE.Mesh(new THREE.LatheGeometry(prof(pr,len),22),m);if(zs)me.scale.z=zs;g.add(me);
+ const s1=new THREE.Mesh(new THREE.SphereGeometry(pr[0]*.97,18,12),m);if(zs)s1.scale.z=zs;g.add(s1);const s2=new THREE.Mesh(new THREE.SphereGeometry(pr[pr.length-1]*.97,16,10),m);s2.position.y=-len;g.add(s2);return g;}
+function ell(r,sx,sy,sz,m,x,y,z){const e=new THREE.Mesh(new THREE.SphereGeometry(r,26,18),m);e.scale.set(sx,sy,sz);e.position.set(x||0,y||0,z||0);return e;}
 export function buildFigure(o){
  const tw=o.kind==='tw',tr=o.kind==='tr';
  const jer=tr?(o.color||'#1f7a3a'):(o.color||(tw?'#f6d40c':'#e3392d'));
- const C={jer,jerD:'#'+shade(jer,-.14).getHexString(),pants:tr?jer:tw?'#1d1d1d':'#f2f2f2',sock:tr?jer:tw?'#1d1d1d':jer,skin:'#e8b48e',skinD:'#d39a74',hair:o.hair||'#2b1e15',shoe:'#151515',sole:'#e9e9e9',glove:'#f6f6f6',gloveD:tw?jer:'#f6f6f6',lip:'#b7705a'};
+ const C={jer,jerD:'#'+shade(jer,-.14).getHexString(),pants:tr?jer:tw?'#1d1d1d':'#f2f2f2',sock:tr?jer:tw?'#1d1d1d':jer,skin:'#e8b48e',skinD:'#d39a74',hair:o.hair||'#2b1e15',shoe:'#141414',sole:'#e9e9e9',glove:'#f6f6f6',gloveD:tw?jer:'#f6f6f6',lip:'#b7705a',strip:tr?'#ffffff':tw?'#151515':'#ffffff'};
  const M={};for(const k in C)M[k]=mat(C[k]);
  const add=(p,m)=>{p.add(m);return m;};
  const root=new THREE.Group(),pel=new THREE.Group();root.add(pel);pel.position.y=.95;
- // Becken + Hose
- const hipM=add(pel,new THREE.Mesh(new THREE.SphereGeometry(.15,22,16),M.pants));hipM.scale.set(1.08,.78,.8);
- 
- const spine=new THREE.Group();spine.position.y=.04;pel.add(spine);
- // Rumpf: Brust breiter, Taille schmaler
- const prof=[[.142,-.03],[.14,.05],[.142,.14],[.158,.26],[.178,.36],[.192,.43],[.186,.49],[.15,.53],[.09,.555],[.055,.565]].map(([r,y])=>new THREE.Vector2(r,y));
- const torso=add(spine,new THREE.Mesh(new THREE.LatheGeometry(prof,32),M.jer));torso.scale.z=.62;
- // Kragen + Saum
- const col=add(spine,new THREE.Mesh(new THREE.TorusGeometry(.052,.013,8,20),M.jerD));col.rotation.x=Math.PI/2;col.position.y=.556;col.scale.set(1,.9,1);
- if(!tw&&!tr){const hem=add(spine,new THREE.Mesh(new THREE.TorusGeometry(.142,.008,6,28),M.jerD));hem.rotation.x=Math.PI/2;hem.position.y=-.025;hem.scale.set(1,.62,1);}
- // Nummer vorne/hinten
+ // Becken / Hose
+ add(pel,new THREE.Mesh(loft([[-.16,.1,.085,0],[-.12,.138,.095,0],[-.06,.148,.104,.005],[0,.146,.102,.005],[.06,.138,.096,0]]),M.pants));
+ const spine=new THREE.Group();spine.position.y=.03;pel.add(spine);
+ add(spine,new THREE.Mesh(loft([[-.02,.147,.1,0],[.06,.142,.097,.004],[.14,.142,.096,.006],[.21,.15,.1,.008],[.26,.156,.103,.008]]),M.jer));
+ const chest=new THREE.Group();chest.position.y=.2;spine.add(chest);
+ add(chest,new THREE.Mesh(loft([[-.03,.157,.105,.008],[.04,.165,.11,.012],[.12,.178,.117,.018],[.2,.196,.115,.015],[.26,.21,.105,.006],[.3,.2,.095,0],[.33,.16,.082,-.004],[.355,.1,.068,-.004],[.375,.055,.05,0]]),M.jer));
+ const col=add(chest,new THREE.Mesh(new THREE.TorusGeometry(.05,.011,8,20),M.jerD));col.rotation.x=Math.PI/2;col.position.y=.355;col.scale.set(1,.9,1);
+ if(!tw&&!tr){const hem=add(spine,new THREE.Mesh(new THREE.TorusGeometry(.137,.007,6,28),M.jerD));hem.rotation.x=Math.PI/2;hem.position.y=.015;hem.scale.set(1.03,.74,1);}
+ // Seitenstreifen am Trikot
+ for(const sx of[-1,1]){const st=add(chest,ell(.012,1,9,1,M.jerD,sx*.185,.12,0));}
  if(o.num){const fg=tw||o.color==='#f3f3f1'||o.color==='#f6d40c'?'#151515':'#ffffff';const tex=numTex(String(o.num).slice(0,2),fg,jer);
-  for(const z of [1,-1]){const pl=add(spine,new THREE.Mesh(new THREE.PlaneGeometry(.15,.15),new THREE.MeshToonMaterial({map:tex,gradientMap:GM,transparent:false})));pl.position.set(0,.3,z*.125);if(z<0)pl.rotation.y=Math.PI;pl.scale.setScalar(z<0?1.45:.75);}}
- const neck=new THREE.Group();neck.position.y=.54;spine.add(neck);
- const nk=limb(.05,.047,.075,M.skin);nk.rotation.x=Math.PI;neck.add(nk);
- const head=new THREE.Group();head.position.y=.14;neck.add(head);
- const hm=add(head,new THREE.Mesh(new THREE.SphereGeometry(.1,28,20),M.skin));hm.scale.set(.93,1.13,1.02);
- const jaw=add(head,new THREE.Mesh(new THREE.SphereGeometry(.072,20,14),M.skin));jaw.position.set(0,-.06,.02);jaw.scale.set(1,.8,1);
- // Haare mit Volumen
- const hair=add(head,new THREE.Mesh(new THREE.SphereGeometry(.108,28,20,0,Math.PI*2,0,Math.PI*.56),M.hair));hair.scale.set(.98,1.1,1.06);hair.rotation.x=-.42;hair.position.set(0,.018,-.012);
- const hb=add(head,new THREE.Mesh(new THREE.SphereGeometry(.1,20,14),M.hair));hb.scale.set(.95,.9,.75);hb.position.set(0,.005,-.04);
- const fr=add(head,new THREE.Mesh(new THREE.SphereGeometry(.05,14,10),M.hair));fr.scale.set(1.6,.5,.7);fr.position.set(0,.085,.06);
+  for(const z of [1,-1]){const pl=add(chest,new THREE.Mesh(new THREE.PlaneGeometry(.15,.15),new THREE.MeshToonMaterial({map:tex,gradientMap:GM})));pl.position.set(0,z>0?.16:.13,z>0?.138:-.106);if(z<0)pl.rotation.y=Math.PI;pl.scale.setScalar(z<0?1.4:.62);if(z>0)pl.position.x=.07;}}
+ const neck=new THREE.Group();neck.position.y=.355;chest.add(neck);
+ const nk=limb2([.04,.041,.045],.085,M.skin);nk.rotation.x=Math.PI;neck.add(nk);
+ const head=new THREE.Group();head.position.y=.125;head.scale.setScalar(.9);neck.add(head);
+ add(head,ell(.1,.92,1.1,1.0,M.skin,0,.005,0));
+ add(head,ell(.07,1.05,.85,1.0,M.skin,0,-.055,.02));// Kiefer
+ // Haare: Oberkopf, Hinterkopf, Seiten, Pony
+ const h1=add(head,new THREE.Mesh(new THREE.SphereGeometry(.106,28,20,0,Math.PI*2,0,Math.PI*.5),M.hair));h1.scale.set(.96,1.05,1.05);h1.rotation.x=-.5;h1.position.set(0,.022,-.008);
+ add(head,ell(.1,.94,.92,.7,M.hair,0,.01,-.045));
+ for(const sx of[-1,1])add(head,ell(.03,.5,1.1,1.2,M.hair,sx*.086,.02,-.01));
+ add(head,ell(.05,1.7,.45,.75,M.hair,.012,.083,.058));
  const eyeM=mat('#241810'),wM=mat('#ffffff');
- for(const sx of[-1,1]){const w=add(head,new THREE.Mesh(new THREE.SphereGeometry(.016,10,8),wM));w.position.set(sx*.034,.014,.088);w.scale.set(1.1,.75,.5);
-  const e=add(head,new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),eyeM));e.position.set(sx*.034,.013,.096);
-  const br=add(head,new THREE.Mesh(new THREE.BoxGeometry(.034,.007,.01),M.hair));br.position.set(sx*.035,.04,.094);br.rotation.z=-sx*.12;
-  const ear=add(head,new THREE.Mesh(new THREE.SphereGeometry(.024,10,8),M.skin));ear.scale.set(.45,1,.75);ear.position.set(sx*.092,.0,-.005);}
- const nose=add(head,new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),M.skin));nose.position.set(0,-.012,.104);nose.scale.set(.75,1.1,1.1);
- const mouth=add(head,new THREE.Mesh(new THREE.BoxGeometry(.03,.006,.006),M.lip));mouth.position.set(0,-.05,.093);
- const J={root,pel,spine,neck,head};
+ for(const sx of[-1,1]){add(head,ell(.016,1.15,.7,.45,wM,sx*.034,.012,.088));add(head,ell(.0085,1,1,1,eyeM,sx*.034,.011,.095));
+  const br=add(head,new THREE.Mesh(new THREE.BoxGeometry(.034,.007,.01),M.hair));br.position.set(sx*.035,.037,.093);br.rotation.z=-sx*.14;
+  add(head,ell(.024,.45,1,.75,M.skin,sx*.091,.0,-.006));}
+ add(head,ell(.018,.72,1.15,1.15,M.skin,0,-.012,.102));
+ const mo=add(head,new THREE.Mesh(new THREE.BoxGeometry(.03,.006,.006),M.lip));mo.position.set(0,-.05,.092);
+ const J={root,pel,spine,chest,neck,head};
  for(const [sd,n] of [[-1,'L'],[1,'R']]){
-  // Arm
-  const sh=new THREE.Group();sh.position.set(sd*.19,.47,0);spine.add(sh);
-  const dl=add(sh,new THREE.Mesh(new THREE.SphereGeometry(.07,20,14),M.jer));dl.scale.set(1,.92,1);dl.position.y=-.012;
-  if(tw||tr)sh.add(limb(.054,.042,.29,M.jer,.01));
-  else{sh.add(limb(.056,.052,.15,M.jer));const sl=add(sh,new THREE.Mesh(new THREE.TorusGeometry(.052,.007,6,16),M.jerD));sl.rotation.x=Math.PI/2;sl.position.y=-.15;const ar=limb(.046,.041,.14,M.skin,.006);ar.position.y=-.15;sh.add(ar);}
+  const sh=new THREE.Group();sh.position.set(sd*.18,.27,-.005);chest.add(sh);
+  add(sh,ell(.06,1.0,.95,1.0,M.jer,0,-.012,0));// Deltamuskel
+  if(tw||tr){sh.add(limb2([.05,.052,.047,.043,.039,.037],.29,M.jer));}
+  else{sh.add(limb2([.056,.057,.054],.13,M.jer));const sl=add(sh,new THREE.Mesh(new THREE.TorusGeometry(.054,.007,6,16),M.jerD));sl.rotation.x=Math.PI/2;sl.position.y=-.13;const ar=limb2([.048,.047,.044,.04],.16,M.skin);ar.position.y=-.13;sh.add(ar);}
   const el=new THREE.Group();el.position.y=-.29;sh.add(el);
-  el.add(limb(.041,.031,.26,(tw||tr)?M.jer:M.skin,.01));
-  const hand=new THREE.Group();hand.position.y=-.27;el.add(hand);
-  if(tw){const cuff=add(hand,limb(.046,.05,.05,M.gloveD));cuff.position.y=.02;
-   const palm=add(hand,new THREE.Mesh(new THREE.SphereGeometry(.06,18,12),M.glove));palm.scale.set(.62,1.05,1.15);palm.position.set(0,-.06,.005);
-   const fing=add(hand,new THREE.Mesh(new THREE.CapsuleGeometry(.03,.06,4,10),M.glove));fing.scale.set(1.05,1,1.6);fing.position.set(0,-.12,.006);
-   const th=add(hand,new THREE.Mesh(new THREE.CapsuleGeometry(.016,.04,4,8),M.glove));th.position.set(-sd*.0,-.05,.06);th.rotation.x=.6;}
-  else{const h=add(hand,new THREE.Mesh(new THREE.SphereGeometry(.036,12,10),M.skin));h.scale.set(.75,1.25,1.05);h.position.y=-.03;const th=add(hand,new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),M.skin));th.position.set(0,-.02,.03);}
+  el.add(limb2([.038,.041,.039,.034,.03,.027],.26,(tw||tr)?M.jer:M.skin));
+  if(tw){const pad=add(el,ell(.028,1.2,.8,1,M.jerD,0,-.01,-.03));}
+  const hand=new THREE.Group();hand.position.y=-.265;el.add(hand);
+  if(tw){const cuff=add(hand,limb2([.044,.048,.05],.055,M.gloveD));cuff.position.y=.02;
+   add(hand,ell(.05,.7,1.05,1.2,M.glove,0,-.05,.008));
+   for(let f=0;f<4;f++){const fx=(f-1.5)*.016,fg=add(hand,new THREE.Mesh(new THREE.CapsuleGeometry(.0105,.055-Math.abs(f-1.5)*.008,4,8),M.glove));fg.position.set(0,-.115+Math.abs(f-1.5)*.004,fx+.008);fg.rotation.x=(f-1.5)*.08;}
+   const th=add(hand,new THREE.Mesh(new THREE.CapsuleGeometry(.012,.04,4,8),M.glove));th.position.set(-sd*.012,-.055,.045);th.rotation.set(.75,0,-sd*.2);}
+  else{add(hand,ell(.033,.8,1.2,1.05,M.skin,0,-.03,0));const th=add(hand,ell(.012,1,1.6,1,M.skin,0,-.02,.03));}
   // Bein
-  const hip=new THREE.Group();hip.position.set(sd*.085,-.04,0);pel.add(hip);
-  if(tw||tr)hip.add(limb(.08,.052,.44,M.pants,.012));
-  else{hip.add(limb(.09,.082,.19,M.pants));const hm2=add(hip,new THREE.Mesh(new THREE.TorusGeometry(.082,.008,6,18),M.pants));hm2.rotation.x=Math.PI/2;hm2.position.y=-.19;const sk=limb(.07,.062,.12,M.skin,.006);sk.position.y=-.19;hip.add(sk);}
+  const hip=new THREE.Group();hip.position.set(sd*.08,-.045,0);pel.add(hip);
+  if(tw||tr)hip.add(limb2([.078,.08,.076,.07,.062,.054,.05],.44,M.pants,.95));
+  else{hip.add(limb2([.085,.083,.079],.19,M.pants));const hm2=add(hip,new THREE.Mesh(new THREE.TorusGeometry(.084,.007,6,18),M.pants));hm2.rotation.x=Math.PI/2;hm2.position.y=-.19;const sk=limb2([.072,.066,.058,.051],.25,M.skin,.95);sk.position.y=-.19;hip.add(sk);}
   const kn=new THREE.Group();kn.position.y=-.44;hip.add(kn);
-  if(!tw&&!tr){const kk=add(hip,limb(.064,.052,.14,M.skin));kk.position.y=-.3;}
-  kn.add(limb(.05,.034,.43,M.sock,.018));
-  const band=add(kn,new THREE.Mesh(new THREE.TorusGeometry(.05,.009,6,16),tw?M.sock:M.jerD));band.rotation.x=Math.PI/2;band.position.y=-.04;
+  kn.add(limb2([.048,.056,.055,.047,.039,.033,.031],.43,M.sock,.95));
+  if(!tw&&!tr){const band=add(kn,new THREE.Mesh(new THREE.TorusGeometry(.055,.009,6,16),M.strip));band.rotation.x=Math.PI/2;band.position.y=-.07;}
   const an=new THREE.Group();an.position.y=-.43;kn.add(an);
-  const sho=add(an,new THREE.Mesh(new THREE.CapsuleGeometry(.042,.15,6,12),M.shoe));sho.rotation.x=Math.PI/2;sho.position.set(0,-.032,.06);sho.scale.set(1.05,1,.75);
-  const sole=add(an,new THREE.Mesh(new THREE.BoxGeometry(.075,.012,.22),M.sole));sole.position.set(0,-.066,.06);
+  const boot=add(an,new THREE.Mesh(new THREE.CapsuleGeometry(.04,.14,6,14),M.shoe));boot.rotation.x=Math.PI/2;boot.position.set(0,-.034,.055);boot.scale.set(1.08,1,.72);
+  const toe=add(an,ell(.042,1.05,.62,1.2,M.shoe,0,-.045,.13));
+  const sole=add(an,new THREE.Mesh(new THREE.BoxGeometry(.078,.012,.25),M.sole));sole.position.set(0,-.07,.06);
+  const sw=add(an,new THREE.Mesh(new THREE.BoxGeometry(.006,.012,.07),mat('#ffffff')));sw.position.set(sd*.043,-.04,.06);sw.rotation.x=.3;
   Object.assign(J,{['sh'+n]:sh,['el'+n]:el,['hand'+n]:hand,['hip'+n]:hip,['kn'+n]:kn,['an'+n]:an});
  }
  root.userData.J=J;return root;}
 // Haltungen: Winkel in Grad. arm:[Beugung nach vorn, Abspreizen, Drehung, Ellbogen], leg:[Beugung nach vorn, Abspreizen, Drehung, Knie, Fuß]
 export const POSES={
- stand:{pel:[.95,0,0,0],sp:[0,0,0],nk:[0,0,0],aL:[4,7,0,12],aR:[4,7,0,12],lL:[2,3,0,3,0],lR:[2,3,0,3,0]},
- ready:{pel:[.86,0,0,0],sp:[16,0,0],nk:[-14,0,0],aL:[34,16,-20,78],aR:[34,16,-20,78],lL:[30,10,-8,55,-25],lR:[30,10,8,55,-25]},
- upright:{pel:[.91,0,0,0],sp:[6,0,0],nk:[-4,0,0],aL:[26,14,-15,62],aR:[26,14,-15,62],lL:[14,8,-6,24,-10],lR:[14,8,6,24,-10]},
- sidestep:{pel:[.86,0,0,0],sp:[12,0,0],nk:[-10,0,0],aL:[38,26,0,70],aR:[38,26,0,70],lL:[22,24,-6,42,-18],lR:[28,3,4,52,-22]},
- back:{pel:[.88,0,0,0],sp:[14,0,0],nk:[-12,0,0],aL:[38,24,0,70],aR:[38,24,0,70],lL:[-22,5,0,35,5],lR:[38,5,0,62,-22]},
- sprint:{pel:[.93,0,0,0],sp:[16,0,0],nk:[-12,0,0],aL:[55,10,0,90],aR:[-40,10,0,85],lL:[-25,4,0,70,0],lR:[60,4,0,55,-10]},
- catchMid:{pel:[.88,0,0,0],sp:[24,0,0],nk:[-4,0,0],aL:[40,-6,0,105],aR:[40,-6,0,105],lL:[18,6,-5,30,-12],lR:[18,6,5,30,-12]},
- catchW:{pel:[.9,0,0,0],sp:[0,0,0],nk:[-12,0,0],aL:[118,8,0,48],aR:[118,8,0,48],lL:[12,6,-5,22,-8],lR:[12,6,5,22,-8]},
- high:{pel:[.95,0,0,0],sp:[-6,0,0],nk:[-28,0,0],aL:[168,10,0,18],aR:[168,10,0,18],lL:[78,6,0,100,-25],lR:[4,4,0,22,-15],lift:.42},
- pickFront:{pel:[.84,0,0,0],sp:[72,0,0],nk:[-48,0,0],aL:[42,4,0,10],aR:[42,4,0,10],lL:[10,3,0,16,-5],lR:[10,3,0,16,-5]},
- pickSide:{pel:[.55,0,15,0],sp:[40,0,0],nk:[-22,0,0],aL:[55,-4,0,12],aR:[55,-4,0,12],lL:[78,20,-12,90,-12],lR:[2,4,50,108,60]},
- collapse:{pel:[.25,84,0,0],sp:[8,0,0],nk:[0,0,-8],aL:[95,2,0,25],aR:[85,-2,0,25],lL:[30,4,0,55,0],lR:[20,0,0,45,0],lift:.0},
- diveMid:{pel:[.62,80,0,0],sp:[0,0,0],nk:[0,0,-10],aL:[165,-4,0,15],aR:[165,4,0,15],lL:[18,10,0,40,0],lR:[2,0,0,12,0],lift:.42},
- diveHigh:{pel:[.62,62,0,0],sp:[0,0,-6],nk:[0,0,-12],aL:[175,-2,0,8],aR:[160,10,0,25],lL:[30,10,0,60,0],lR:[0,0,0,10,0],lift:.8},
- tip:{pel:[.95,14,0,0],sp:[-8,0,-6],nk:[-30,0,0],aL:[70,10,0,50],aR:[178,22,0,4],lL:[70,6,0,95,-20],lR:[6,6,0,18,-10],lift:.45},
- punch:{pel:[.95,0,0,0],sp:[-4,0,0],nk:[-22,0,0],aL:[142,6,0,4],aR:[142,6,0,4],lL:[76,6,0,100,-20],lR:[6,6,0,20,-10],lift:.4},
- block:{pel:[.65,0,0,0],sp:[25,0,0],nk:[-20,0,0],aL:[25,48,0,15],aR:[25,48,0,15],lL:[45,32,-15,85,-25],lR:[45,32,15,85,-25]},
- kblock:{pel:[.58,0,0,0],sp:[20,0,0],nk:[-14,0,0],aL:[22,40,0,12],aR:[22,40,0,12],lL:[62,28,-18,88,-20],lR:[6,4,55,112,55]},
- spread:{pel:[.95,0,0,0],sp:[14,0,0],nk:[-12,0,0],aL:[30,72,0,8],aR:[30,72,0,8],lL:[14,34,0,14,-10],lR:[14,34,0,14,-10],lift:.18},
- smother:{pel:[.25,84,0,0],sp:[4,0,0],nk:[0,0,-6],aL:[168,0,0,12],aR:[160,6,0,15],lL:[26,6,0,50,0],lR:[12,0,0,35,0],lift:.0},
- roll:{pel:[.7,0,-20,0],sp:[42,10,0],nk:[-28,0,0],aL:[-20,38,0,20],aR:[38,6,0,6],lL:[72,5,0,92,-18],lR:[-28,5,0,62,40]},
- overarm:{pel:[.92,0,-25,0],sp:[-14,-15,-10],nk:[-6,-10,0],aL:[75,28,0,12],aR:[190,20,0,6],lL:[38,5,0,16,-12],lR:[-24,6,0,24,18]},
- javelin:{pel:[.93,0,-30,0],sp:[-6,20,-8],nk:[0,-15,0],aL:[85,15,0,10],aR:[-30,95,0,95],lL:[28,4,0,8,-8],lR:[-22,6,0,22,12]},
- volley:{pel:[.95,0,-10,0],sp:[-4,0,0],nk:[10,0,0],aL:[25,60,0,20],aR:[10,55,0,20],lL:[4,4,0,16,-5],lR:[88,0,0,12,28]},
- dropkick:{pel:[.95,0,-6,0],sp:[-6,0,0],nk:[16,0,0],aL:[20,55,0,20],aR:[15,50,0,20],lL:[6,4,0,22,-8],lR:[55,0,0,30,22]},
- kick:{pel:[.93,0,-10,0],sp:[14,0,0],nk:[-6,0,0],aL:[30,62,0,25],aR:[-12,52,0,20],lL:[16,4,0,26,-10],lR:[68,0,0,32,25]},
- pass:{pel:[.95,0,-6,0],sp:[0,0,0],nk:[18,0,0],aL:[15,42,0,20],aR:[10,38,0,20],lL:[4,4,0,16,-5],lR:[32,8,62,22,0]},
- cross:{pel:[.95,-10,-25,0],sp:[-10,0,-10],nk:[6,0,0],aL:[15,80,0,15],aR:[0,35,0,20],lL:[6,8,0,20,-5],lR:[70,12,10,30,20]},
- feed:{pel:[.95,0,0,0],sp:[6,0,0],nk:[-4,0,0],aL:[58,-14,0,70],aR:[58,-14,0,70],lL:[-12,4,0,12,5],lR:[22,4,0,22,-10]},
- rebHold:{pel:[.93,0,0,0],sp:[8,0,0],nk:[-6,0,0],aL:[78,10,0,30],aR:[78,10,0,30],lL:[14,8,-6,22,-8],lR:[14,8,6,22,-8]},
+ stand:{pel:[.95,0,0,0],sp:[2,0,0],nk:[-2,0,0],aL:[6,10,-8,18],aR:[4,9,-8,15],lL:[3,5,0,6,0],lR:[-2,4,0,4,0]},
+ ready:{pel:[.86,0,0,0],sp:[20,0,0],nk:[-18,0,0],aL:[30,20,-28,88,-15],aR:[30,20,-28,88,-15],lL:[36,12,-10,62,-26],lR:[36,12,10,62,-26]},
+ upright:{pel:[.91,0,0,0],sp:[8,0,0],nk:[-6,0,0],aL:[24,16,-22,70,-10],aR:[24,16,-22,70,-10],lL:[16,9,-6,28,-12],lR:[16,9,6,28,-12]},
+ sidestep:{pel:[.86,0,0,0],sp:[16,0,0],nk:[-14,0,0],aL:[30,22,-25,85,-12],aR:[30,22,-25,85,-12],lL:[26,26,-6,48,-20],lR:[30,4,4,56,-24]},
+ back:{pel:[.88,0,0,0],sp:[16,0,0],nk:[-14,0,0],aL:[30,22,-25,85],aR:[30,22,-25,85],lL:[-22,6,0,40,8],lR:[40,6,0,66,-24]},
+ sprint:{pel:[.92,0,-4,0],sp:[22,4,0],nk:[-18,0,0],aL:[62,10,0,98],aR:[-48,10,0,88],lL:[-30,4,0,80,10],lR:[66,4,0,58,-14]},
+ catchMid:{pel:[.88,0,0,0],sp:[30,0,0],nk:[-12,0,0],aL:[28,4,-12,112,-10],aR:[28,4,-12,112,-10],lL:[22,7,-6,34,-14],lR:[22,7,6,34,-14]},
+ catchW:{pel:[.9,0,0,0],sp:[4,0,0],nk:[-16,0,0],aL:[122,12,-12,55,-20],aR:[122,12,-12,55,-20],lL:[14,7,-5,24,-10],lR:[14,7,5,24,-10]},
+ high:{pel:[.95,0,0,0],sp:[-6,0,0],nk:[-30,0,0],aL:[166,9,0,22],aR:[166,9,0,22],lL:[84,6,0,104,-24],lR:[4,4,0,24,-18],lift:.42},
+ pickFront:{pel:[.84,0,0,0],sp:[74,0,0],nk:[-50,0,0],aL:[44,4,0,14,-20],aR:[44,4,0,14,-20],lL:[12,4,0,18,-6],lR:[12,4,0,18,-6]},
+ pickSide:{pel:[.55,0,15,0],sp:[42,0,0],nk:[-24,0,0],aL:[56,-4,0,14,-15],aR:[56,-4,0,14,-15],lL:[78,20,-12,90,-12],lR:[2,4,50,108,60]},
+ collapse:{pel:[.25,84,0,0],sp:[10,0,-8],nk:[0,0,-10],aL:[96,2,0,28],aR:[84,-2,0,28],lL:[34,6,0,60,0],lR:[18,0,0,40,0],lift:.0},
+ diveMid:{pel:[.62,78,0,0],sp:[0,0,-14],nk:[0,0,-14],aL:[172,-8,0,12],aR:[156,10,0,22],lL:[26,14,0,48,0],lR:[4,0,0,16,0],lift:.48},
+ diveHigh:{pel:[.62,60,0,0],sp:[0,0,-10],nk:[-6,0,-14],aL:[178,-4,0,8],aR:[158,12,0,26],lL:[34,12,0,66,0],lR:[0,0,0,14,0],lift:.82},
+ tip:{pel:[.95,14,0,0],sp:[-8,0,-8],nk:[-32,0,0],aL:[70,10,0,52],aR:[178,22,0,6],lL:[72,6,0,96,-20],lR:[6,6,0,20,-10],lift:.45},
+ punch:{pel:[.95,0,0,0],sp:[-4,0,0],nk:[-24,0,0],aL:[144,6,0,6],aR:[144,6,0,6],lL:[78,6,0,100,-20],lR:[6,6,0,22,-10],lift:.4},
+ block:{pel:[.66,0,0,0],sp:[28,0,0],nk:[-24,0,0],aL:[22,44,-10,18,-20],aR:[22,44,-10,18,-20],lL:[46,30,-14,84,-24],lR:[46,30,14,84,-24]},
+ kblock:{pel:[.55,0,0,0],sp:[6,0,0],nk:[-6,0,0],aL:[26,50,-25,20,0,-25],aR:[26,50,-25,20,0,-25],lL:[70,30,-20,86,-16],lR:[-4,6,12,104,60]},
+ longBlock:{pel:[.36,0,0,0],sp:[4,0,-4],nk:[-4,0,2],aL:[16,78,-20,18,0,-25],aR:[16,78,-20,18,0,-25],lL:[10,24,-10,120,44],lR:[4,86,0,4,-35]},
+ spread:{pel:[.95,0,0,0],sp:[16,0,0],nk:[-14,0,0],aL:[24,70,0,10],aR:[24,70,0,10],lL:[12,32,0,14,-10],lR:[12,32,0,14,-10],lift:.18},
+ smother:{pel:[.25,84,0,0],sp:[4,0,-6],nk:[0,0,-8],aL:[168,0,0,14],aR:[158,6,0,18],lL:[28,6,0,54,0],lR:[12,0,0,36,0],lift:.0},
+ roll:{pel:[.7,0,-20,0],sp:[44,10,0],nk:[-30,0,0],aL:[-22,36,0,22],aR:[40,6,0,8],lL:[72,5,0,92,-18],lR:[-28,5,0,62,40]},
+ overarm:{pel:[.92,0,-25,0],sp:[-14,-15,-10],nk:[-6,-10,0],aL:[75,28,0,14],aR:[190,20,0,8],lL:[38,5,0,16,-12],lR:[-24,6,0,24,18]},
+ javelin:{pel:[.93,0,-35,0],sp:[-4,25,-6],nk:[0,-20,0],aL:[80,20,0,12],aR:[-15,80,30,100],lL:[30,4,0,10,-8],lR:[-24,6,0,26,14]},
+ volley:{pel:[.95,0,-10,0],sp:[-6,0,0],nk:[14,0,0],aL:[30,60,0,22],aR:[8,50,0,22],lL:[6,4,0,20,-6],lR:[92,0,0,10,30]},
+ dropkick:{pel:[.95,0,-6,0],sp:[0,0,0],nk:[20,0,0],aL:[24,55,0,22],aR:[16,48,0,22],lL:[8,4,0,24,-8],lR:[58,0,0,30,24]},
+ kick:{pel:[.93,0,-14,0],sp:[6,-6,-6],nk:[10,0,0],aL:[40,70,0,25],aR:[-24,42,0,22],lL:[18,4,0,26,-10],lR:[74,0,0,16,28]},
+ pass:{pel:[.95,0,-6,0],sp:[6,0,0],nk:[22,0,0],aL:[18,42,0,22],aR:[8,36,0,20],lL:[8,4,0,20,-8],lR:[34,8,62,22,0]},
+ cross:{pel:[.95,-10,-25,0],sp:[-8,0,-12],nk:[8,0,0],aL:[16,82,0,18],aR:[0,35,0,22],lL:[8,8,0,22,-6],lR:[72,12,10,30,22]},
+ feed:{pel:[.95,0,0,0],sp:[8,0,0],nk:[-4,0,0],aL:[58,-14,0,70],aR:[58,-14,0,70],lL:[-12,4,0,14,5],lR:[22,4,0,24,-10]},
+ rebHold:{pel:[.93,0,0,0],sp:[10,0,0],nk:[-6,0,0],aL:[78,10,0,32],aR:[78,10,0,32],lL:[16,8,-6,26,-10],lR:[16,8,6,26,-10]},
  kneel:{pel:[.6,0,0,0],sp:[8,0,0],nk:[-8,0,0],aL:[20,10,0,30],aR:[20,10,0,30],lL:[85,8,0,88,-2],lR:[-4,6,0,100,70]},
  lie:{pel:[.2,88,0,0],sp:[6,0,0],nk:[-6,0,-12],aL:[95,4,0,40],aR:[30,4,0,40],lL:[35,4,0,60,0],lR:[20,4,0,35,0]}
 };
-export const POSE_NAMES={stand:'Stehen',ready:'Grundstellung',upright:'Grundstellung aufrecht',sidestep:'Sidestep',back:'Rückwärts',sprint:'Sprint',catchMid:'Fangen halbhoch',catchW:'Fangen vor dem Kopf',high:'Fangen hoch (Sprung)',pickFront:'Aufnehmen frontal',pickSide:'Aufnehmen seitlich',collapse:'Fallen seitlich',diveMid:'Hechten halbhoch',diveHigh:'Hechten hoch',tip:'Ablenken / Übergreifen',punch:'Fausten',block:'Blockstellung',kblock:'K-Block',spread:'Spreizblock / Stern',smother:'Abtauchen an die Füße',roll:'Ausrollen',overarm:'Abwurf über Kopf',javelin:'Schlagwurf',volley:'Abschlag Volley',dropkick:'Dropkick',kick:'Schuss',pass:'Pass Innenseite',cross:'Flanke',feed:'Anwerfen aus der Hand',rebHold:'Hand-Rebounder halten',kneel:'Knien',lie:'Liegen'};
+export const POSE_NAMES={stand:'Stehen',ready:'Grundstellung',upright:'Grundstellung aufrecht',sidestep:'Sidestep',back:'Rückwärts',sprint:'Sprint',catchMid:'Fangen halbhoch',catchW:'Fangen vor dem Kopf',high:'Fangen hoch (Sprung)',pickFront:'Aufnehmen frontal',pickSide:'Aufnehmen seitlich',collapse:'Fallen seitlich',diveMid:'Hechten halbhoch',diveHigh:'Hechten hoch',tip:'Ablenken / Übergreifen',punch:'Fausten',block:'Blockstellung',kblock:'Kurzer Block',longBlock:'Langer Block',spread:'Spreizblock / Stern',smother:'Abtauchen an die Füße',roll:'Ausrollen',overarm:'Abwurf über Kopf',javelin:'Schlagwurf',volley:'Abschlag Volley',dropkick:'Dropkick',kick:'Schuss',pass:'Pass Innenseite',cross:'Flanke',feed:'Anwerfen aus der Hand',rebHold:'Hand-Rebounder halten',kneel:'Knien',lie:'Liegen'};
 export function applyPose(fig,P){const J=fig.userData.J;
  J.pel.position.y=P.pel[0];J.pel.rotation.set(0,0,0);J.pel.rotation.z=-(P.pel[1]||0)*D;J.pel.rotation.y=(P.pel[2]||0)*D;J.pel.rotation.x=(P.pel[3]||0)*D;
- J.spine.rotation.set(P.sp[0]*D,P.sp[1]*D,P.sp[2]*D);J.neck.rotation.set(P.nk[0]*D,P.nk[1]*D,P.nk[2]*D);
+ const ch=P.ch||[0,0,0];J.spine.rotation.set(P.sp[0]*.55*D,P.sp[1]*.4*D,P.sp[2]*.5*D);J.chest.rotation.set((P.sp[0]*.45+ch[0])*D,(P.sp[1]*.6+ch[1])*D,(P.sp[2]*.5+ch[2])*D);J.neck.rotation.set(P.nk[0]*D,P.nk[1]*D,P.nk[2]*D);J.head.rotation.set((P.hd||[0,0,0])[0]*D,(P.hd||[0,0,0])[1]*D,(P.hd||[0,0,0])[2]*D);
  for(const [n,sd] of [['L',-1],['R',1]]){const a=P['a'+n],l=P['l'+n];
   const sh=J['sh'+n];sh.rotation.set(0,0,0,'XZY');sh.rotation.order='ZXY';sh.rotation.z=sd*a[1]*D;sh.rotation.x=-a[0]*D;sh.rotation.y=sd*(a[2]||0)*D;
-  J['el'+n].rotation.set(-a[3]*D,0,0);
-  const hp=J['hip'+n];hp.rotation.order='ZXY';hp.rotation.set(-l[0]*D,sd*(l[2]||0)*D,sd*l[1]*D);
-  J['kn'+n].rotation.set(l[3]*D,0,0);J['an'+n].rotation.set((l[4]||0)*D,0,0);}
+  J['el'+n].rotation.set(-Math.max(8,a[3])*D,0,0);J['hand'+n].rotation.set((a[4]||0)*D,0,(a[5]||0)*sd*D);
+  const hp=J['hip'+n];hp.rotation.order='ZXY';hp.rotation.set(-l[0]*D,sd*((l[2]!=null&&l[2]!==0)?l[2]:7)*D,sd*l[1]*D);
+  J['kn'+n].rotation.set(Math.max(4,l[3])*D,0,0);J['an'+n].rotation.set((l[4]||0)*D,0,0);}
  fig.position.y=0;fig.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(fig);fig.position.y=-box.min.y+(P.lift||0);fig.updateMatrixWorld(true);}
-let R=null;export const FR=2.7;
+let R=null;export const FR=2.7;const SS=2;
+function down(cv,size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,0,0,size,size);return c.toDataURL('image/png');}
 export function renderer(size){if(!R){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);
- const fx=new OutlineEffect(r,{defaultThickness:.0085,defaultColor:[.05,.05,.05]});
+ const fx=new OutlineEffect(r,{defaultThickness:.0055,defaultColor:[.05,.05,.05]});
  const sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,1.0));const dl=new THREE.DirectionalLight(0xffffff,1.35);dl.position.set(-2,4,3);sc.add(dl);
  const h=FR/2,cam=new THREE.OrthographicCamera(-h,h,h,-h,.1,20);const el=28*D;cam.position.set(0,1.05+Math.sin(el)*6,Math.cos(el)*6);cam.lookAt(0,1.05,0);cam.updateMatrixWorld();
  R={r,fx,sc,cam,size:0};}
@@ -134,14 +145,14 @@ const CACHE=new Map();let BT=null;
 function ballTex(){if(BT)return BT;const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,128);x.fillStyle='#161616';
  for(const [px,py] of [[32,64],[96,30],[96,98],[160,64],[224,30],[224,98],[0,10],[256,10],[128,0],[128,128]]){x.beginPath();for(let k=0;k<5;k++){const t=k/5*Math.PI*2-Math.PI/2;x.lineTo(px+15*Math.cos(t),py+13*Math.sin(t));}x.fill();}
  BT=new THREE.CanvasTexture(cv);BT.colorSpace=THREE.SRGBColorSpace;return BT;}
-export function sprite(o){const size=o.size||256,key=[o.kind,o.color||'',o.pose,Math.round(o.angle||0),o.m?1:0,size,o.num||'',o.ball?1:0].join('|');if(CACHE.has(key))return CACHE.get(key);
+export function sprite(o){const size=(o.size||256)*SS,key=[o.kind,o.color||'',o.pose,Math.round(o.angle||0),o.m?1:0,size,o.num||'',o.ball?1:0].join('|');if(CACHE.has(key))return CACHE.get(key);
  const Rr=renderer(size);const fig=buildFigure(o);let P=POSES[o.pose]||POSES[o.kind==='tw'?'ready':'stand'];if(o.m)P=mirror(P);applyPose(fig,P);
  if(o.pose==='rebHold'){const J=fig.userData.J,a=J.handL.localToWorld(new THREE.Vector3(0,-.06,0)),c=J.handR.localToWorld(new THREE.Vector3(0,-.06,0)),m=a.clone().add(c).multiplyScalar(.5);
   const q=J.spine.getWorldQuaternion(new THREE.Quaternion()),fw=new THREE.Vector3(0,0,1).applyQuaternion(q);const pl=rebPlate();pl.position.copy(m).add(fw.clone().multiplyScalar(.05));pl.quaternion.copy(q);pl.rotateX(-.25);fig.add(pl);}
  if(o.ball){const J=fig.userData.J,a=new THREE.Vector3(),c=new THREE.Vector3();a.copy(J.handL.localToWorld(new THREE.Vector3(0,-.08,0)));c.copy(J.handR.localToWorld(new THREE.Vector3(0,-.08,0)));const m=a.distanceTo(c)>.32?c.clone():a.clone().add(c).multiplyScalar(.5);
   const fw=new THREE.Vector3(0,0,1).applyQuaternion(J.spine.getWorldQuaternion(new THREE.Quaternion()));const bl=new THREE.Mesh(new THREE.SphereGeometry(.11,24,18),new THREE.MeshToonMaterial({map:ballTex(),gradientMap:GM}));
   bl.position.copy(m).add(fw.multiplyScalar(.07));fig.add(bl);}fig.rotation.y=(o.angle||0)*D;Rr.sc.add(fig);
- Rr.fx.render(Rr.sc,Rr.cam);const url=Rr.r.domElement.toDataURL('image/png');Rr.sc.remove(fig);fig.traverse(m=>{if(m.geometry)m.geometry.dispose();});
+ Rr.fx.render(Rr.sc,Rr.cam);const url=down(Rr.r.domElement,size/SS);Rr.sc.remove(fig);fig.traverse(m=>{if(m.geometry)m.geometry.dispose();});
  const v=new THREE.Vector3(0,0,0).project(Rr.cam);const res={url,fx:(v.x+1)/2,fy:(1-v.y)/2};if(CACHE.size>600)CACHE.clear();CACHE.set(key,res);return res;}
 
 /* ---------- Material in 3D ---------- */
