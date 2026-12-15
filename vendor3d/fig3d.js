@@ -132,7 +132,7 @@ export const POSES={
  kneel:{pel:[.6,0,0,0],sp:[8,0,0],nk:[-8,0,0],aL:[37.5,8.5,.5,0,0,0],aR:[2.5,-4,5.5,51.5,0,0],lL:[92,6,0,92,-4,10],lR:[-4,4,0,86,70]},
  kneelBoth:{pel:[.5,0,0,0],sp:[4,0,0],nk:[-4,0,0],aL:[2,21,-26.5,71,20,0,0,80],aR:[2,21,-26.5,71,20,0,0,80],lL:[0,6,0,92,60],lR:[0,6,0,92,60],hf:{L:[0,.2,1,0,1,0],R:[0,.2,1,0,1,0]}},
  sit:{pel:[.2,0,0,-14],sp:[26,0,0],nk:[-20,0,0],aL:[36.5,2,-18.5,21,-20,0,0,40],aR:[36.5,2,-18.5,21,-20,0,0,40],lL:[78,6,10,10,-10],lR:[78,6,10,10,-10],hf:{L:[0,.2,1,0,1,0],R:[0,.2,1,0,1,0]}},
- pushup:{pel:[.4,0,0,68],sp:[2,0,0],nk:[-30,0,0],aL:[64,12,0,8,-70],aR:[64,12,0,8,-70],lL:[2,4,0,4,40],lR:[2,4,0,4,40],hf:{L:[0,0,1,1,0,0],R:[0,0,1,-1,0,0]}},
+ pushup:{pel:[.4,0,0,68],sp:[2,0,0],nk:[-30,0,0],aL:[64,12,0,8,-70],aR:[64,12,0,8,-70],lL:[2,4,0,4,40],lR:[2,4,0,4,40],hf:{L:[0,0,1,1,0,0],R:[0,0,1,-1,0,0]},wb:1},
  holdBall:{pel:[.9,0,0,4],sp:[6,0,0],nk:[-10,0,0],aL:[-11,.5,-18,111.5,0,0,0,0],aR:[-11,.5,-18,111.5,0,0,0,0],lL:[16,8,12,24,-10],lR:[16,8,12,24,-10],grip:0.5,bo:0.08},
  catchOver:{pel:[.9,0,0,0],sp:[0,0,0],nk:[-22,0,0],aL:[151,2,-30,21,-30,0,0,70],aR:[151,2,-30,21,-30,0,0,70],lL:[16,8,3.5,28.5,-10],lR:[16,8,3.5,28.5,-10],grip:0.45},
  stride:{pel:[.8,0,0,14],sp:[8,0,6],nk:[-24,0,-6],aL:[19,17,-6.5,76,0,0,0,80],aR:[17,17,-5,67,0,0,0,80],lL:[37,67.5,56,60,-20],lR:[15,44.5,.5,9.5,0],hf:{L:[0,.25,1,0,1,0],R:[0,.25,1,0,1,0]}},
@@ -155,6 +155,9 @@ export function applyPose(fig,P){const J=fig.userData.J;
   if(h==='arm'){const e=J['el'+n].getWorldPosition(new THREE.Vector3()),w=J['hand'+n].getWorldPosition(new THREE.Vector3()),fa=w.sub(e).normalize(),z=new THREE.Vector3(0,0,1),tt=n==='L'?fa.clone().cross(z):z.clone().cross(fa);h=[fa.x,fa.y,fa.z,tt.x,tt.y,tt.z];}
   const f=new THREE.Vector3(h[0],h[1],h[2]).normalize(),t0=new THREE.Vector3(h[3],h[4],h[5]),t=t0.sub(f.clone().multiplyScalar(t0.dot(f))).normalize(),Y=f.clone().negate(),X=new THREE.Vector3().crossVectors(Y,t);
   const want=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,t));const pq=J['el'+n].getWorldQuaternion(new THREE.Quaternion());J['hand'+n].quaternion.copy(pq.invert().multiply(want));}}
+ if(P.wb!==1){fig.position.set(0,0,0);fig.rotation.set(0,0,0);fig.updateMatrixWorld(true);for(const n of['L','R']){const hd=J['hand'+n],el=J['el'+n];
+  const fa=hd.getWorldPosition(new THREE.Vector3()).sub(el.getWorldPosition(new THREE.Vector3())).normalize(),q=hd.getWorldQuaternion(new THREE.Quaternion()),fd=new THREE.Vector3(0,-1,0).applyQuaternion(q);
+  const want=new THREE.Quaternion().setFromUnitVectors(fd,fa).multiply(q),pq=el.getWorldQuaternion(new THREE.Quaternion());hd.quaternion.copy(pq.invert().multiply(want));}}
  for(const [n,sd] of[['L',-1],['R',1]])if(J['fing'+n]){const g=P.grip||0;J['fing'+n].forEach((f,k)=>{if(k<4){f.rotation.z=-sd*(.12+g*.8);f.rotation.x=-(k-1.5)*.09*(1-g*.4);}else{f.rotation.z=-sd*(.3+g*.35);}});}
  for(const n of['L','R'])if(J['fist'+n]){const[F,b]=J['fist'+n];F.forEach(m=>m.visible=!P.fist);b.visible=!!P.fist;}
  fig.position.y=0;fig.updateMatrixWorld(true);
