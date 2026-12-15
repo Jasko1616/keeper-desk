@@ -487,7 +487,7 @@ textarea{min-height:76px;resize:vertical}
  <div class="actions"><button type="submit" class="btn pri" id="exSave">Speichern</button><span class="muted" id="exMsg" style="font-size:14px"></span></div>
 </form></div>
 <div class="gd-dlg" id="gdDlg" role="dialog" aria-modal="true" aria-label="Grafik zeichnen">
- <div class="gd-top"><b class="gd-ti">Grafik zeichnen</b><select id="gdField" aria-label="Spielfeld"></select><button type="button" class="btn sm" id="gdUndo" title="Rückgängig (Cmd+Z)">↶</button><button type="button" class="btn sm" id="gdRedo" title="Wiederholen">↷</button><button type="button" class="btn sm gd-tg" id="gdNum" title="Nummern an den Pfeilen">① Nummern</button><button type="button" class="btn sm" id="gdClear">Alles löschen</button><span class="gd-sp"></span><span class="muted" id="gdMsg" style="font-size:13px"></span><button type="button" class="btn" id="gdCancel">Abbrechen</button><button type="button" class="btn pri" id="gdOk">Übernehmen</button></div>
+ <div class="gd-top"><b class="gd-ti">Grafik zeichnen</b><select id="gdField" aria-label="Spielfeld"></select><button type="button" class="btn sm" id="gdUndo" title="Rückgängig (Cmd+Z)">↶</button><button type="button" class="btn sm" id="gdRedo" title="Wiederholen">↷</button><button type="button" class="btn sm gd-tg" id="gdNum" title="Nummern an den Pfeilen">① Nummern</button><span class="gd-sz" title="Größe aller Personen">Personen <button type="button" class="btn sm" id="gdPsM" aria-label="Personen kleiner">−</button><button type="button" class="btn sm" id="gdPsP" aria-label="Personen größer">+</button></span><button type="button" class="btn sm" id="gdClear">Alles löschen</button><span class="gd-sp"></span><span class="muted" id="gdMsg" style="font-size:13px"></span><button type="button" class="btn" id="gdCancel">Abbrechen</button><button type="button" class="btn pri" id="gdOk">Übernehmen</button></div>
  <div class="gd-main"><div class="gd-pal" id="gdPal"></div><div class="gd-work"><div class="gd-stage" id="gdStage"></div><div class="gd-props" id="gdProps"></div></div></div>
 </div>
 <section class="view" id="v-heute">
@@ -1769,7 +1769,27 @@ const GD_M=[['ba','Ball'],['mb','Medizinball'],['hu','Hütchen'],['st','Stange']
 const GD_L=[['pass','Pass'],['schuss','Schuss'],['flanke','Flanke / Flugball'],['lauf','Laufweg'],['dribb','Dribbling']];
 const GD_POSE=[['ready','Grundstellung'],['stand','Stehen'],['sprint','Laufen'],['dive','Hechten'],['jump','Springen'],['kneel','Knien'],['lie','Liegen'],['throw','Abwurf'],['kick','Schuss'],['pass','Pass']];
 const GD_COL=[['gelb','Gelb'],['blau','Blau'],['rot','Rot'],['weiss','Weiß'],['gruen','Grün'],['schwarz','Schwarz']];
-const GD_ROT=['mt','rb','hd','pw','du','zo'];
+const GD_ROT=['mt','gt','rb','hd','pw','zo'];
+/* 3D-Material: in Weltkoordinaten gedreht und perspektivisch gezeichnet */
+function gd3D(e,id){const z=+e.s||1,a=(+e.r||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ const W=(lx,ly)=>[e.x+(lx*ca-ly*sa)*z,e.y+(lx*sa+ly*ca)*z];
+ const Q=(lx,ly,h)=>{const [wx,wy]=W(lx,ly),[X,Y]=P(wx,wy);return [+X.toFixed(2),+(Y-(h||0)*z*sc(wy)).toFixed(2)];};
+ const pg=(pts,f,st)=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" ${f}${st?' '+st:''}/>`,ln=(p1,p2,c,w)=>`<path d="M${p1.join(' ')}L${p2.join(' ')}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+ const k=sc(e.y)*z,net=`fill="url(#${id('net')})"`;
+ if(e.t==='mt'||e.t==='gt'){const g=e.t==='gt'?{w:18,h:6.2,d:2.6,b:2.2}:{w:4.6,h:2.3,d:2.2,b:1.2},hw=g.w/2,bw=hw*.92;
+  const fl=Q(-hw,0),fr=Q(hw,0),flt=Q(-hw,0,g.h),frt=Q(hw,0,g.h),bl=Q(-bw,-g.d),br=Q(bw,-g.d),blt=Q(-bw,-g.d*.45,g.h*.95),brt=Q(bw,-g.d*.45,g.h*.95);
+  const sh=pg([Q(-hw-.3,.3),Q(hw+.3,.3),Q(bw+.3,-g.d-.3),Q(-bw-.3,-g.d-.3)],'fill="rgba(0,0,0,.18)"');
+  const nets=pg([bl,br,brt,blt],net,'opacity=".95"')+pg([fl,bl,blt,flt],net)+pg([fr,br,brt,frt],net)+pg([flt,frt,brt,blt],net,'opacity=".8"');
+  const lw=(e.t==='gt'?.75:.42)*k;
+  const frame=ln(fl,flt,'#fff',lw)+ln(fr,frt,'#fff',lw)+ln(flt,frt,'#fff',lw)+ln(fl,bl,'rgba(255,255,255,.7)',lw*.5)+ln(fr,br,'rgba(255,255,255,.7)',lw*.5)+ln(bl,br,'rgba(255,255,255,.7)',lw*.5)+ln(flt,blt,'rgba(255,255,255,.6)',lw*.4)+ln(frt,brt,'rgba(255,255,255,.6)',lw*.4);
+  return sh+nets+frame;}
+ if(e.t==='rb'){const hw=1.9,b0l=Q(-hw,0),b0r=Q(hw,0),tl=Q(-hw,-1.1,3),tr=Q(hw,-1.1,3),kl=Q(-hw*.8,-1.6),kr=Q(hw*.8,-1.6);
+  return pg([Q(-hw-.3,.3),Q(hw+.3,.3),Q(hw,-1.9),Q(-hw,-1.9)],'fill="rgba(0,0,0,.18)"')+ln(b0l,kl,'#222',.3*k)+ln(b0r,kr,'#222',.3*k)+ln(kl,tl,'#222',.3*k)+ln(kr,tr,'#222',.3*k)+pg([b0l,b0r,tr,tl],net,`stroke="#222" stroke-width="${.35*k}"`);}
+ if(e.t==='hd'){const hw=1.8,h=1.4,c='#ff8a00';const pl=Q(-hw,0),pr=Q(hw,0),tl=Q(-hw,0,h),tr=Q(hw,0,h);
+  return pg([Q(-hw,.4),Q(hw,.4),Q(hw,-.4),Q(-hw,-.4)],'fill="rgba(0,0,0,.18)"')+ln(Q(-hw,-.5),Q(-hw,.5),c,.3*k)+ln(Q(hw,-.5),Q(hw,.5),c,.3*k)+ln(pl,tl,c,.32*k)+ln(pr,tr,c,.32*k)+ln(tl,tr,'#ffb21f',.55*k);}
+ if(e.t==='pw'){const hw=5,h=1.8,d=.5,A=[Q(-hw,0),Q(hw,0),Q(hw,0,h),Q(-hw,0,h)],T=[Q(-hw,0,h),Q(hw,0,h),Q(hw,-d,h),Q(-hw,-d,h)];
+  return pg([Q(-hw-.3,.3),Q(hw+.3,.3),Q(hw+.3,-d-.3),Q(-hw-.3,-d-.3)],'fill="rgba(0,0,0,.2)"')+pg([Q(-hw,-d),Q(hw,-d),Q(hw,-d,h),Q(-hw,-d,h)],'fill="#8d6040"')+pg(A,'fill="#b07d52"',`stroke="#5d4037" stroke-width="${.15*k}"`)+pg(T,'fill="#c99467"',`stroke="#5d4037" stroke-width="${.12*k}"`);}
+ return '';}
 const gdIsP=t=>['tw','tr','sp','ve'].includes(t),gdIsL=t=>GD_L.some(l=>l[0]===t);
 let gd=null;
 const gdW=(X,Y)=>{const y=260-29120/(Y+104);return {x:50+(X-50)/(sc(y)*.8),y};};
@@ -1807,11 +1827,10 @@ function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,
    badges+=`<g><circle cx="${m[0].toFixed(2)}" cy="${m[1].toFixed(2)}" r="1.25" fill="${bc[0]}" stroke="rgba(0,0,0,.5)" stroke-width=".15"/><text x="${m[0].toFixed(2)}" y="${(m[1]+.6).toFixed(2)}" font-size="1.65" text-anchor="middle" fill="${bc[1]}" font-family="Archivo" font-weight="800">${i+1}</text></g>`;}});
  const objs=it.filter(e=>!gdIsL(e.t)&&e.t!=='zo').sort((a,b)=>a.y-b.y);
  for(const e of objs){const [X,Y]=P(e.x,e.y),k=sc(e.y),z=+e.s||1;let g;
-  if(gdIsP(e.t))g=figure({...e},X,Y,+(.58*k*z).toFixed(3));
-  else if(e.t==='gt')g=gdGoal(e.x,e.y,id);
+  if(gdIsP(e.t))g=figure({...e},X,Y,+(.58*k*z*(+S.ps||1)).toFixed(3));
+  else if(['mt','gt','rb','hd','pw'].includes(e.t))g=gd3D(e,id);
   else if(e.t==='tx'){const fs=(2.2*z).toFixed(2),t=esc(String(e.l||'Text').slice(0,40));g=`<text x="${X}" y="${Y}" font-size="${fs}" text-anchor="middle" fill="${e.c==='schwarz'?'#151515':'#fff'}" stroke="${e.c==='schwarz'?'rgba(255,255,255,.8)':'rgba(0,0,0,.65)'}" stroke-width="${(.45*z).toFixed(2)}" paint-order="stroke" font-family="Archivo" font-weight="800">${t}</text>`;}
   else g=equip(e,X,Y,+(.62*k*z).toFixed(3),id);
-  if(e.r&&GD_ROT.includes(e.t))g=`<g transform="rotate(${+e.r} ${X} ${Y})">${g}</g>`;
   s+=`<g data-id="${e.id}">${g}</g>`;}
  s+=badges;
  if(edit&&S.sel){const e=it.find(x=>x.id===S.sel);if(e){const hd=(x,y,k,c)=>{const [X,Y]=P(x,y);return `<circle class="gd-h" data-h="${k}" cx="${X}" cy="${Y}" r="1.3" fill="${c||'#fff'}" stroke="#1e88e5" stroke-width=".4"/>`;};
@@ -1819,7 +1838,8 @@ function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,
   else if(e.t==='zo')s+=hd(e.x,e.y,'a')+hd(e.x2,e.y2,'b');
   else{const b=gdBox(e);s+=`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="none" stroke="#1e88e5" stroke-width=".35" stroke-dasharray="1 .6" rx=".6" pointer-events="none"/>`;}}}
  return s+'</svg>';}
-function gdBox(e){const [X,Y]=P(e.x,e.y),k=sc(e.y)*(+e.s||1);
+function gdBox(e){const [X,Y]=P(e.x,e.y),k=sc(e.y)*(+e.s||1)*(gdIsP(e.t)&&gd?(+gd.ps||1):1);
+ if(['mt','gt','rb','hd','pw'].includes(e.t)){const z=+e.s||1,R={mt:3,gt:10,rb:2.4,hd:2.2,pw:5.4}[e.t]*z,H={mt:2.6,gt:6.6,rb:3.2,hd:1.6,pw:2}[e.t]*z;const a=P(e.x-R,e.y+R*.6),b=P(e.x+R,e.y-R*.9);const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y1=a[1],y0=b[1]-H*sc(e.y);return [x0,y0,x1-x0,y1-y0];}
  if(gdIsP(e.t))return [X-3.4*k,Y-7*k,6.8*k,8*k];
  if(e.t==='gt')return [X-10*k,Y-8.5*k,20*k,9.5*k];
  if(e.t==='tx'){const w=Math.max(4,String(e.l||'Text').length*1.25)*(+e.s||1);return [X-w/2,Y-2.2*(+e.s||1),w,2.9*(+e.s||1)];}
@@ -1854,13 +1874,13 @@ function gdProps(){const el=$('#gdProps'),e=gd.sel&&gd.it.find(x=>x.id===gd.sel)
  if(e.t==='zo')h+=`<label>Farbe ${sel('c',GD_COL,e.c||'gelb')}</label>`;
  if(gdIsL(e.t))h+=`<label>Art ${sel('t',GD_L,e.t)}</label><button type="button" class="btn sm" data-pa="straight">Gerade</button><span class="muted" style="font-size:13px">Blauen Punkt in der Mitte ziehen = Kurve</span>`;
  if(!gdIsL(e.t)&&e.t!=='zo')h+=`<span class="gd-sz">Größe <button type="button" class="btn sm" data-pa="smaller">−</button><button type="button" class="btn sm" data-pa="bigger">+</button></span>`;
- if(GD_ROT.includes(e.t))h+=`<label>Drehen <input type="range" min="-90" max="90" step="5" data-pr="r" value="${+e.r||0}"></label>`;
+ if(GD_ROT.includes(e.t))h+=`<span class="gd-sz">Drehen <button type="button" class="btn sm" data-pa="rl" title="45° nach links">⟲</button><input type="range" min="-180" max="180" step="5" data-pr="r" value="${+e.r||0}" aria-label="Drehung"><button type="button" class="btn sm" data-pa="rr" title="45° nach rechts">⟳</button></span>`;
  h+=`<button type="button" class="btn sm" data-pa="dup">Duplizieren</button><button type="button" class="btn sm" data-pa="del" style="color:#ef4444">Löschen</button>`;
  el.innerHTML=h;}
 function gdDraw(){if(!gd)return;$('#gdStage').innerHTML=gdSvg(gd,true);$('#gdUndo').disabled=!gd.hist.length;$('#gdRedo').disabled=!gd.fut.length;$('#gdNum').classList.toggle('on',gd.num!==false);$('#gdField').value=gd.f;}
-function gdSnap(){return JSON.stringify({f:gd.f,num:gd.num,it:gd.it});}
+function gdSnap(){return JSON.stringify({f:gd.f,num:gd.num,ps:gd.ps,it:gd.it});}
 function gdPush(){gd.hist.push(gdSnap());if(gd.hist.length>80)gd.hist.shift();gd.fut=[];}
-function gdLoad(j){const o=JSON.parse(j);gd.f=o.f;gd.num=o.num;gd.it=o.it;if(!gd.it.some(x=>x.id===gd.sel))gd.sel=null;}
+function gdLoad(j){const o=JSON.parse(j);gd.f=o.f;gd.num=o.num;gd.ps=o.ps;gd.it=o.it;if(!gd.it.some(x=>x.id===gd.sel))gd.sel=null;}
 function gdClamp(e){const F=GD_F[gd.f];const c=(v,a,b)=>Math.max(a,Math.min(b,v));e.x=c(e.x,F.x0,F.x1);e.y=c(e.y,gdIsP(e.t)?1:0,F.y1);if(e.x2!=null){e.x2=c(e.x2,F.x0,F.x1);e.y2=c(e.y2,0,F.y1);}}
 const gdId=()=>Math.random().toString(36).slice(2,9);
 function gdPt(ev){const svg=$('#gdStage svg');const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return {X:q.x,Y:q.y,...gdW(q.x,q.y)};}
@@ -1886,7 +1906,7 @@ function gdUp(){if(!gdDrag||!gd)return;const d=gdDrag;gdDrag=null;const e=gd.it.
  if(gd.tool!=='sel'&&e){gd.tool='sel';gdPalette();}
  gdDraw();gdProps();if(gd._focusTx){gd._focusTx=0;const i=$('#gdProps input[data-pr=l]');if(i){i.focus();i.select();}}}
 function gdOpen(scene){gd={f:'box',num:true,it:[{id:gdId(),t:'tw',c:'gelb',x:50,y:8,p:'ready'}],sel:null,tool:'sel',hist:[],fut:[]};
- if(scene&&scene.it){gd.f=GD_F[scene.f]?scene.f:'box';gd.num=scene.num!==false;gd.it=JSON.parse(JSON.stringify(arr(scene.it)));}
+ if(scene&&scene.it){gd.f=GD_F[scene.f]?scene.f:'box';gd.num=scene.num!==false;gd.ps=+scene.ps||1;gd.it=JSON.parse(JSON.stringify(arr(scene.it)));}
  $('#gdField').innerHTML=Object.entries(GD_F).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
  gdPalette();gdDraw();gdProps();$('#gdMsg').textContent='';$('#gdDlg').classList.add('on');document.body.style.overflow='hidden';}
 function gdClose(){$('#gdDlg').classList.remove('on');document.body.style.overflow='';gd=null;}
@@ -1899,12 +1919,14 @@ $('#gdPal').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b||!gd)retur
 $('#gdProps').oninput=e=>{const k=e.target.dataset.pr;if(!k||!gd)return;const it=gd.it.find(x=>x.id===gd.sel);if(!it)return;if(!gd._pi){gdPush();gd._pi=1;}it[k]=k==='r'?+e.target.value:e.target.value;gdDraw();};
 $('#gdProps').onchange=e=>{if(!gd)return;gd._pi=0;if(e.target.dataset.pr==='t')gdProps();};
 $('#gdProps').onclick=e=>{const a=e.target.closest('[data-pa]');if(!a||!gd)return;const it=gd.it.find(x=>x.id===gd.sel);if(!it)return;gdPush();const A=a.dataset.pa;
- if(A==='flip')it.d=it.d<0?1:-1;else if(A==='straight')it.b=0;else if(A==='bigger')it.s=Math.min(2.5,+((+it.s||1)+.15).toFixed(2));else if(A==='smaller')it.s=Math.max(.4,+((+it.s||1)-.15).toFixed(2));
+ if(A==='flip')it.d=it.d<0?1:-1;else if(A==='rl'||A==='rr'){let v=(+it.r||0)+(A==='rr'?45:-45);if(v>180)v-=360;if(v<-180)v+=360;it.r=v;}else if(A==='straight')it.b=0;else if(A==='bigger')it.s=Math.min(2.5,+((+it.s||1)+.15).toFixed(2));else if(A==='smaller')it.s=Math.max(.4,+((+it.s||1)-.15).toFixed(2));
  else if(A==='del'){gd.it=gd.it.filter(x=>x!==it);gd.sel=null;}
  else if(A==='dup'){const c={...it,id:gdId(),x:it.x+4,y:it.y+2};if(c.x2!=null){c.x2+=4;c.y2+=2;}gdClamp(c);gd.it.push(c);gd.sel=c.id;}
  gdDraw();gdProps();};
 $('#gdUndo').onclick=()=>{if(!gd||!gd.hist.length)return;gd.fut.push(gdSnap());gdLoad(gd.hist.pop());gdDraw();gdProps();};
 $('#gdRedo').onclick=()=>{if(!gd||!gd.fut.length)return;gd.hist.push(gdSnap());gdLoad(gd.fut.pop());gdDraw();gdProps();};
+$('#gdPsM').onclick=()=>{if(!gd)return;gdPush();gd.ps=Math.max(.5,+((+gd.ps||1)-.1).toFixed(2));gdDraw();};
+$('#gdPsP').onclick=()=>{if(!gd)return;gdPush();gd.ps=Math.min(1.6,+((+gd.ps||1)+.1).toFixed(2));gdDraw();};
 $('#gdNum').onclick=()=>{if(!gd)return;gdPush();gd.num=gd.num===false;gdDraw();};
 $('#gdField').onchange=e=>{if(!gd)return;gdPush();gd.f=e.target.value;gd.it.forEach(gdClamp);gdDraw();};
 $('#gdClear').onclick=()=>{if(!gd||!gd.it.length)return;gdPush();gd.it=[];gd.sel=null;gdDraw();gdProps();};
@@ -1916,7 +1938,7 @@ document.addEventListener('keydown',e=>{if(!gd||!$('#gdDlg').classList.contains(
  else if(e.key==='Escape'){gd.sel=null;gd.tool='sel';gdPalette();gdDraw();gdProps();}});
 $('#gdOk').onclick=async()=>{if(!gd)return;const m=$('#gdMsg');if(!gd.it.length){m.textContent='Die Grafik ist noch leer.';return;}
  $('#gdOk').disabled=true;m.textContent='Bild wird erstellt …';
- try{const S={f:gd.f,num:gd.num,it:gd.it};const u=await gdExport(S);exImgData=u;exGrafik=JSON.parse(JSON.stringify(S));$('#exImgPrev').src=u;$('#exImgPrev').hidden=false;$('#exImg').value='';$('#exDraw').textContent='✏️ Grafik bearbeiten';gdClose();}
+ try{const S={f:gd.f,num:gd.num,ps:gd.ps||1,it:gd.it};const u=await gdExport(S);exImgData=u;exGrafik=JSON.parse(JSON.stringify(S));$('#exImgPrev').src=u;$('#exImgPrev').hidden=false;$('#exImg').value='';$('#exDraw').textContent='✏️ Grafik bearbeiten';gdClose();}
  catch(err){m.textContent='Bild konnte nicht erstellt werden.';}finally{$('#gdOk').disabled=false;}};
 $('#exDraw').onclick=()=>gdOpen(exGrafik);
 
@@ -3049,7 +3071,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215132337";
+window.KD_BUILD="20261215133047";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
