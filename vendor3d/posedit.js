@@ -4,25 +4,28 @@ import {buildFigure,applyPose,mirror} from './fig3d.js';
 const D=Math.PI/180;
 const LEN={pel:4,sp:3,nk:3,aL:8,aR:8,lL:6,lR:6};
 // L = rechte Körperseite, R = linke Körperseite (Figur schaut nach +z)
+function bake(P,P0,kind,straight){const f=buildFigure({kind:kind||'tw'});const Q=JSON.parse(JSON.stringify(P0));if(straight){delete Q.wb;delete Q.hf;}applyPose(f,Q);const J=f.userData.J;
+ for(const [n,sd] of [['L',-1],['R',1]]){if(straight&&straight!==n&&straight!==true)continue;const e=new THREE.Euler().setFromQuaternion(J['hand'+n].quaternion,'XYZ');const a=P['a'+n];
+  a[4]=Math.round(e.x/D);a[7]=Math.round(-e.y/D/sd);a[5]=Math.round(e.z/D/sd);}
+ f.traverse(m=>{if(m.geometry)m.geometry.dispose();});delete P.hf;P.wb=1;return P;}
 export function normPose(P0,kind){
  const P=JSON.parse(JSON.stringify(P0));
  for(const k in LEN){P[k]=Array.isArray(P[k])?P[k].slice():[];while(P[k].length<LEN[k])P[k].push(0);if(k==='pel'&&!P0.pel)P.pel[0]=.9;}
- if(P.hf){const f=buildFigure({kind:kind||'tw'});applyPose(f,P0);const J=f.userData.J;
-  for(const [n,sd] of [['L',-1],['R',1]]){const e=new THREE.Euler().setFromQuaternion(J['hand'+n].quaternion,'XYZ');const a=P['a'+n];
-   a[4]=Math.round(e.x/D);a[7]=Math.round(-e.y/D/sd);a[5]=Math.round(e.z/D/sd);}
-  f.traverse(m=>{if(m.geometry)m.geometry.dispose();});delete P.hf;P.wb=1;}
- return P;}
+ if(P.wb===1&&!P.hf)return P;
+ return bake(P,P0,kind);}
 const GROUPS=[
  {id:'koerper',n:'Becken / Körper',s:[['Becken kippen (vor/zurück)','pel',3,-90,90],['Becken seitlich neigen','pel',1,-90,90],['Becken drehen','pel',2,-90,90],['Höhe in der Luft','lift',null,0,1.4,.02]]},
  {id:'ruecken',n:'Rücken',s:[['Rücken beugen (vor/zurück)','sp',0,-45,90],['Rücken drehen','sp',1,-60,60],['Rücken seitlich neigen','sp',2,-45,45]]},
  {id:'kopf',n:'Kopf',s:[['Kopf nicken','nk',0,-60,70],['Kopf drehen','nk',1,-80,80],['Kopf neigen','nk',2,-45,45]]},
- {id:'armR',n:'Linker Arm',side:'R',s:[['Schulter vor / zurück','aR',0,-90,190],['Arm abspreizen','aR',1,-30,180],['Arm drehen','aR',2,-90,90],['Ellbogen beugen','aR',3,0,150],['Hand beugen','aR',4,-180,180],['Hand seitlich','aR',5,-180,180],['Hand drehen','aR',7,-180,180]]},
- {id:'armL',n:'Rechter Arm',side:'L',s:[['Schulter vor / zurück','aL',0,-90,190],['Arm abspreizen','aL',1,-30,180],['Arm drehen','aL',2,-90,90],['Ellbogen beugen','aL',3,0,150],['Hand beugen','aL',4,-180,180],['Hand seitlich','aL',5,-180,180],['Hand drehen','aL',7,-180,180]]},
+ {id:'armR',n:'Linker Arm',side:'R',s:[['Schulter vor / zurück','aR',0,-90,190],['Arm abspreizen','aR',1,-30,180],['Arm drehen','aR',2,-90,90],['Ellbogen beugen','aR',3,0,150]]},
+ {id:'armL',n:'Rechter Arm',side:'L',s:[['Schulter vor / zurück','aL',0,-90,190],['Arm abspreizen','aL',1,-30,180],['Arm drehen','aL',2,-90,90],['Ellbogen beugen','aL',3,0,150]]},
+ {id:'handR',n:'Linke Hand',side:'R',hand:1,s:[['Handgelenk vor / zurück knicken','aR',4,-180,180],['Handgelenk seitlich kippen','aR',5,-180,180],['Hand drehen (Daumen)','aR',7,-180,180],['Finger krümmen','grip',null,0,1,.05]]},
+ {id:'handL',n:'Rechte Hand',side:'L',hand:1,s:[['Handgelenk vor / zurück knicken','aL',4,-180,180],['Handgelenk seitlich kippen','aL',5,-180,180],['Hand drehen (Daumen)','aL',7,-180,180],['Finger krümmen','grip',null,0,1,.05]]},
  {id:'beinR',n:'Linkes Bein',side:'R',s:[['Hüfte vor / zurück','lR',0,-60,130],['Bein abspreizen','lR',1,-30,90],['Knie / Fuß nach außen drehen','lR',2,-60,90],['Knie beugen','lR',3,0,150],['Fußspitze heben / senken','lR',4,-60,60],['Ganzes Bein drehen','lR',5,-60,60]]},
  {id:'beinL',n:'Rechtes Bein',side:'L',s:[['Hüfte vor / zurück','lL',0,-60,130],['Bein abspreizen','lL',1,-30,90],['Knie / Fuß nach außen drehen','lL',2,-60,90],['Knie beugen','lL',3,0,150],['Fußspitze heben / senken','lL',4,-60,60],['Ganzes Bein drehen','lL',5,-60,60]]},
- {id:'haende',n:'Finger',s:[['Finger krümmen','grip',null,0,1,.05]]}];
+];
 const HANDLES=[['head','kopf','Kopf'],['chest','ruecken','Rücken'],['pel','koerper','Becken'],
- ['elL','armL'],['handL','armL'],['elR','armR'],['handR','armR'],['knL','beinL'],['anL','beinL'],['knR','beinR'],['anR','beinR']];
+ ['elL','armL'],['handL','handL'],['elR','armR'],['handR','handR'],['knL','beinL'],['anL','beinL'],['knR','beinR'],['anR','beinR']];
 const IK={handL:['aL',[0,1,2,3]],elL:['aL',[0,1,2]],handR:['aR',[0,1,2,3]],elR:['aR',[0,1,2]],anL:['lL',[0,1,2,3]],knL:['lL',[0,1,2]],anR:['lR',[0,1,2,3]],knR:['lR',[0,1,2]],head:['nk',[0,1,2]],chest:['sp',[0,1,2]]};
 const LIM={aL:{3:[0,150]},aR:{3:[0,150]},lL:{3:[0,150]},lR:{3:[0,150]},sp:{0:[-45,90],1:[-60,60],2:[-45,45]},nk:{0:[-60,70],1:[-80,80],2:[-45,45]}};
 
@@ -61,14 +64,13 @@ export function createEditor(host,opt){
   right.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px">${GROUPS.map(x=>`<button type="button" data-g="${x.id}" class="btn sm${x.id===sel?' pri':''}" style="padding:5px 9px;font-size:12px">${x.n}</button>`).join('')}</div>
   <div style="font-weight:700;margin:4px 0 8px">${g.n}</div>`+g.s.map(([lab,k,i,mn,mx,st],n)=>`<label style="display:block;margin:0 0 9px"><span style="display:flex;justify-content:space-between"><span>${lab}</span><b data-o="${n}">${Math.round(val(k,i)*(st&&st<1?100:1))}${st&&st<1?'%':'°'}</b></span>
    <input type="range" data-s="${n}" min="${mn}" max="${mx}" step="${st||1}" value="${val(k,i)}" style="width:100%"></label>`).join('')+
-  (g.side?`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-wb ${P.wb===1?'':'checked'}> Hand gerade zum Unterarm</label>`:'')+
-  (g.id==='haende'?`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-fist ${P.fist?'checked':''}> Faust</label>`:'')+
+  (g.hand?`<button type="button" class="btn sm" data-str="${g.side}" style="margin:4px 0 8px">Hand gerade zum Unterarm ausrichten</button><label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-fist ${P.fist?'checked':''}> Faust (beide Hände)</label>`:'')+
   `<button type="button" data-mir class="btn sm" style="margin-top:8px">⇄ Ganze Haltung spiegeln (links ↔ rechts)</button>`;}
  right.addEventListener('pointerdown',e=>{if(e.target.matches('input[type=range]'))push();});
  right.addEventListener('input',e=>{const t=e.target;if(t.dataset.s==null)return;const g=GROUPS.find(x=>x.id===sel),[,k,i,,,st]=g.s[+t.dataset.s];setv(k,i,+t.value);
   const o=right.querySelector(`[data-o="${t.dataset.s}"]`);if(o)o.textContent=Math.round(+t.value*(st&&st<1?100:1))+(st&&st<1?'%':'°');draw();changed();});
- right.addEventListener('change',e=>{const t=e.target;if(t.dataset.wb!=null){push();P.wb=t.checked?0:1;if(t.checked)delete P.wb;draw();changed();}if(t.dataset.fist!=null){push();P.fist=t.checked?1:0;draw();changed();}});
- right.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){sel=b.dataset.g;panel();draw();return;}if(e.target.closest('[data-mir]')){push();P=normPose(mirror(P),kind);panel();draw();changed();}});
+ right.addEventListener('change',e=>{const t=e.target;if(t.dataset.fist!=null){push();P.fist=t.checked?1:0;draw();changed();}});
+ right.addEventListener('click',e=>{const st=e.target.closest('[data-str]');if(st){push();bake(P,P,kind,st.dataset.str);panel();draw();changed();return;}const b=e.target.closest('[data-g]');if(b){sel=b.dataset.g;panel();draw();return;}if(e.target.closest('[data-mir]')){push();P=normPose(mirror(P),kind);panel();draw();changed();}});
  function changed(){opt.onChange&&opt.onChange(api.get());}
  function push(){hist.push(JSON.stringify(P));if(hist.length>60)hist.shift();}
  // Drag
