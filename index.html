@@ -282,7 +282,7 @@ textarea{min-height:76px;resize:vertical}
 </style>
 <section class="view" id="v-torhueter">
  <div class="vh"><div><h1>Torhüter</h1><p>Stärken und Entwicklungsfelder – der Generator richtet sich danach.</p></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="kFilter" style="width:auto"><option value="">Alle Teams</option></select><button class="btn pri" id="addKeeper">Torhüter anlegen</button></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="kFilter" style="width:auto"><option value="">Alle Teams</option></select><button class="btn" id="catImp" hidden title="Catapult-Export (.csv) oder Excel-Tabelle (.xlsx) einlesen">Catapult importieren</button><input type="file" id="catFile" accept=".csv,.xlsx,.xls" hidden><button class="btn pri" id="addKeeper">Torhüter anlegen</button></div></div>
  <div class="kgrid" id="kList"></div>
 </section>
 <div class="dlg" id="pvDlg" role="dialog" aria-modal="true" aria-labelledby="pvT">
@@ -2220,7 +2220,41 @@ function loadInfo(k,date){const L=allSess();const mon=monday(date);const cur=wee
  L.forEach(s=>{if(!s.date||s.date<mon||s.date>addDays(mon,6))return;const r=sessFor(k.id,s);if(!r.min)return;if(mdays.has(addDays(s.date,1))){if(s.load==='hoch')warn.push(`${fmtDay(s.date)}: hohe Belastung am Tag vor dem Spiel`);if(r.jump>15)warn.push(`${fmtDay(s.date)}: ${r.jump} Min. Sprung-/Abdruckarbeit am Tag vor dem Spiel`);}
   const a=absOn(k,s.date);if(a&&absBlocks(a))warn.push(`${fmtDay(s.date)}: eingeplant, obwohl ${ABS_T[a.typ][0].toLowerCase()}`);else if(a&&a.typ==='reduziert'&&(s.load==='hoch'||s.load==='mittel'))warn.push(`${fmtDay(s.date)}: Belastung „${s.load}“, obwohl nur Regeneration vorgesehen`);});
  return {cur,avg:Math.round(avg),ratio,hist,warn:[...new Set(warn)]};}
-let CAT=null;try{KD.fs.doc('config/catapult').onSnapshot(d=>{try{const v=d.exists?d.data():null;CAT=v&&v.j?JSON.parse(v.j):null;}catch{CAT=null;}try{renderKeepers();}catch{}try{renderLeistung();}catch{}},()=>{});}catch{}
+let CAT=null;
+/* Catapult: Rohdaten (r) -> Wochen (k). Import aus Catapult-CSV-Export oder Excel */
+const CATF={pl:'Average Player Load (Session)',dist:'Average Distance (Session)',acc:'Accel + Decel Efforts',ex:'Explosive Efforts',dv:'Total Dive Count',dvZ:'Dive Centre Count',dvL:'Dive Left Count',dvR:'Dive Right Count',sp:'Total Jumps',sp1:'IMA Jump Count Low Band',sp2:'IMA Jump Count Med Band',sp3:'IMA Jump Count High Band'};
+const catIso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+function catMin(v){if(v==null||v==='')return 0;if(typeof v==='number')return Math.round(v*1440);const m=String(v).split(':').map(Number);return m.length===3?Math.round(m[0]*60+m[1]+m[2]/60):Math.round(+v||0);}
+function catRec(o,date){const n=String(o['Player Name']||'').trim(),p=String(o['Period Name']||'').trim();if(!n||!date)return null;
+ const r={n,d:date,p,min:catMin(o['Average Duration (Session)'])};for(const[k,c]of Object.entries(CATF)){const v=parseFloat(String(o[c]??'').replace(',','.'));r[k]=isFinite(v)?Math.round(v*10)/10:0;}
+ const tg=String(o['Activity Tags']||'')+' '+String(o['Game Tags']||'');const md=tg.match(/MD[-+]\d/i);if(md)r.tag=md[0].toUpperCase();
+ r.g=/halbzeit|spiel|match|game/i.test(p+' '+String(o['Game Tags']||''))?1:0;return r;}
+function catPick(rows,date,keeperLn){const out=[],by={};for(const o of rows){const n=String(o['Player Name']||'').trim();if(!n)continue;const ln=n.split(/\s+/).pop().toLowerCase();const p=String(o['Period Name']||'');
+  const isTW=/TW|torw|goalkeeper/i.test(p+' '+String(o['Period Tags']||'')+' '+String(o['Athlete Tags']||''));const isKeeper=keeperLn.includes(ln);
+  if(!isTW&&!isKeeper)continue;const d=o.Date?(o.Date instanceof Date?catIso(o.Date):String(o.Date).slice(0,10)):date;const r=catRec(o,d);if(!r)continue;(by[n+'|'+d]=by[n+'|'+d]||[]).push([r,isTW,/^session$/i.test(p)]);}
+ for(const k in by){const L=by[k];const tw=L.filter(x=>x[1]&&!x[2]);const use=tw.length?tw:L.filter(x=>x[2]).length?L.filter(x=>x[2]):L;use.forEach(x=>out.push(x[0]));}return out;}
+function catWeeks(R){const K={};const mon=iso=>{const x=parseD(iso);const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return isoD(x);};
+ for(const r of R){const W=K[r.n]=K[r.n]||{};const m=mon(r.d);const w=W[m]=W[m]||{mon:m,kw:isoWeek(r.d),days:{}};const D=w.days[r.d]=w.days[r.d]||{d:r.d,n:0,min:0,g:0};D.n++;D.min+=r.min||0;if(r.g)D.g=1;if(r.tag)D.tag=r.tag;for(const k of Object.keys(CATF))D[k]=Math.round(((D[k]||0)+(r[k]||0))*10)/10;}
+ const out={};for(const n in K){out[n]=Object.values(K[n]).sort((a,b)=>a.mon.localeCompare(b.mon)).map(w=>{const days=Object.values(w.days).sort((a,b)=>a.d.localeCompare(b.d));const S=f=>Math.round(days.reduce((a,d)=>a+(d[f]||0),0));return {kw:w.kw,mon:w.mon,days,pl:S('pl'),dv:S('dv'),sp:S('sp'),sp40:S('sp3'),ex:S('ex'),dist:S('dist'),acc:S('acc')};});}return out;}
+function catCsv(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}else if(c==='"')q=true;else if(c===','){row.push(f);f='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=c;}if(f||row.length){row.push(f);rows.push(row);}return rows;}
+const loadScript=(src,glob)=>window[glob]?Promise.resolve(window[glob]):new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>window[glob]?res(window[glob]):rej(new Error('Bibliothek fehlt'));sc.onerror=()=>rej(new Error('Bibliothek konnte nicht geladen werden'));document.head.appendChild(sc);});
+async function catImport(file){const keeperLn=keepers.map(k=>String(k.name||'').trim().split(/\s+/).pop().toLowerCase());let objs=[],date=null;
+ if(/\.csv$/i.test(file.name)){const rows=catCsv(await file.text());const ut=rows.find(r=>/unix start time/i.test(r[0]||''));const dt=rows.find(r=>/^date:?$/i.test((r[0]||'').trim()));
+  if(ut&&+ut[1])date=catIso(+ut[1]*1000);else if(dt){const m=String(dt[1]).match(/(\d+)\/(\d+)\/(\d{4})/);if(m)date=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;}
+  const hi=rows.findIndex(r=>(r[0]||'').trim()==='Player Name');if(hi<0)throw new Error('Kopfzeile „Player Name“ nicht gefunden');const H=rows[hi];objs=rows.slice(hi+1).filter(r=>r[0]).map(r=>Object.fromEntries(H.map((h,i)=>[h,r[i]])));}
+ else{const X=await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX');const wb=X.read(await file.arrayBuffer(),{cellDates:false});const ws=wb.Sheets[wb.SheetNames[0]];objs=X.utils.sheet_to_json(ws,{defval:'',raw:true});
+  objs.forEach(o=>{if(typeof o.Date==='number'){const t=new Date(Date.UTC(1899,11,30)+Math.round(o.Date*864e5));o.Date=t.toISOString().slice(0,10);}});}
+ const recs=catPick(objs,date,keeperLn);if(!recs.length)throw new Error('Keine Torwart-Daten in der Datei gefunden');
+ const s=await KD.fs.doc('config/catapult').get();let cur=null;try{cur=s.exists&&s.data().j?JSON.parse(s.data().j):null;}catch{}const old=cur&&Array.isArray(cur.r)?cur.r:[];
+ const key=r=>r.n+'|'+r.d+'|'+(/TW|session/i.test(r.p)?'TW':r.p);const M=new Map(old.map(r=>[key(r),r]));let nw=0;recs.forEach(r=>{if(!M.has(key(r)))nw++;M.set(key(r),r);});
+ const all=[...M.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n));const ds=[...new Set(recs.map(r=>r.d))].sort();
+ await KD.fs.doc('config/catapult').set({j:JSON.stringify({src:'Catapult (Import)',upd:isoD(new Date()),r:all}),t:Date.now()});
+ return {n:recs.length,nw,from:ds[0],to:ds[ds.length-1],k:[...new Set(recs.map(r=>r.n))]};}
+{const b=$('#catImp'),f=$('#catFile');const catMsg=(t,err)=>{let m=$('#catMsgBox');if(!m){m=document.createElement('div');m.id='catMsgBox';m.style.cssText='margin:10px 0 0;padding:10px 14px;border-radius:12px;font-weight:600;font-size:14px';b.closest('.vh').after(m);}m.textContent=t;m.style.background=err?'rgba(239,68,68,.15)':'rgba(34,197,94,.15)';m.style.color=err?'#fca5a5':'#86efac';clearTimeout(m._t);m._t=setTimeout(()=>m.remove(),12000);};const upd=()=>{b.hidden=!(isBoss&&area===me);};setInterval(upd,1500);upd();
+ b.onclick=()=>{f.value='';f.click();};f.onchange=async()=>{const file=f.files[0];if(!file)return;b.disabled=true;const t=b.textContent;b.textContent='Wird eingelesen …';
+  try{const r=await catImport(file);catMsg(`✓ Catapult: ${r.n} Einheiten eingelesen (${r.nw} neu) · ${shortD(r.from)}${r.to!==r.from?'–'+shortD(r.to):''} · ${r.k.join(', ')}`);}catch(e){catMsg('Import fehlgeschlagen: '+(e.message||e),1);}
+  b.disabled=false;b.textContent=t;};}
+try{KD.fs.doc('config/catapult').onSnapshot(d=>{try{const v=d.exists?d.data():null;CAT=v&&v.j?JSON.parse(v.j):null;if(CAT&&Array.isArray(CAT.r))CAT.k=catWeeks(CAT.r);}catch{CAT=null;}try{renderKeepers();}catch{}try{renderLeistung();}catch{}},()=>{});}catch{}
 function catFor(k){if(!CAT||!CAT.k||!k)return null;const ln=String(k.name||'').trim().split(/\s+/).pop().toLowerCase();const key=Object.keys(CAT.k).find(n=>n.toLowerCase().split(/\s+/).pop()===ln);return key?CAT.k[key]:null;}
 function catDay(k,iso){const W=catFor(k);if(!W)return null;for(const w of W)for(const d of w.days)if(d.d===iso)return d;return null;}
 const fmtN=n=>Number(n||0).toLocaleString('de-DE');
@@ -2821,7 +2855,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261214161459";
+window.KD_BUILD="20261215103448";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
