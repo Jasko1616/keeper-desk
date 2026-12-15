@@ -424,6 +424,10 @@ textarea{min-height:76px;resize:vertical}
 .mn-cal .wd{font-size:12.5px;color:var(--mute);font-weight:700;text-align:center}
 .mn-day{background:var(--sf);border:1px solid var(--line);border-radius:12px;min-height:104px;padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left;font:inherit}
 .mn-day.out{opacity:.35;cursor:default}.mn-day.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.mn-day{position:relative}.mn-fr{position:absolute;top:5px;right:6px;font:600 11px/1 inherit;padding:3px 7px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut,#999);opacity:0;cursor:pointer;transition:opacity .15s}
+.mn-day:hover .mn-fr,.mn-day:focus-within .mn-fr,.mn-day.frei .mn-fr{opacity:1}@media(hover:none){.mn-fr{opacity:.55}}
+.mn-day.frei{background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 8px,transparent 8px 16px),var(--sf)}.mn-day.frei .mn-fr{border-color:var(--acc);color:var(--acc)}
+.mn-frl{align-self:center;margin-top:auto;margin-bottom:auto;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:var(--mut,#9a9a9a)}
 .mn-day>i{font-style:normal;font-weight:750;font-size:13px}
 .mn-s{display:block;border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.25;background:var(--sf2);border-left:4px solid var(--k-line);overflow:hidden}
 .mn-s small{display:block;color:var(--mute)}
@@ -1674,7 +1678,7 @@ $('#vaForm').onsubmit=async e=>{e.preventDefault();const m=$('#vaMsg');if(!db){m
  try{await wdoc(TP('videos/')+id).set(data);closeVa();}catch{m.textContent='Speichern fehlgeschlagen – evtl. fehlt die Schreibberechtigung.';}};
 $('#vaDel').onclick=async e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';return;}
  try{await wdoc(TP('videos/')+vaEdit).delete();closeVa();}catch{$('#vaMsg').textContent='Löschen fehlgeschlagen.';}};
-let tabelle=null;
+let tabelle=null,freiDays=new Set();
 function renderSpielplan(){if(!$('#spTab'))return;const T=tabelle;
  $('#spTabT').textContent=T&&T.comp?'Tabelle · '+T.comp:'Tabelle';
  $('#spSub').textContent='Saison 2026/27'+(T&&T.stand?' · Tabelle Stand '+T.stand:'');
@@ -1696,7 +1700,7 @@ function renderMonth(){if(!$('#mnCal'))return;const y=mnMonth.getFullYear(),m=mn
  let cells=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="wd">${d}</div>`).join('');
  for(let i=0;i<start;i++)cells+='<div class="mn-day out" aria-hidden="true"></div>';
  for(let n=1;n<=dim;n++){const iso=pre+pad2(n);const list=by[iso]||[];
-  cells+=`<div role="button" tabindex="0" class="mn-day${iso===today?' today':''}" data-mday="${iso}" aria-label="${fmtDay(iso)}: ${list.length} Einheiten"><i>${n}</i>${absDots(iso)}${(byM[iso]||[]).map(x=>`<span class="mn-m" data-mmatch="1" title="${esc(clubName(x.home)+' – '+clubName(x.away)+(x.comp?' · '+x.comp:''))}">${matchLine(x)}<small>${x.round?'<b class="md">'+esc(x.round)+'</b>':''}${x.time?esc(x.time)+' · ':''}${esc(x.comp||'')}</small></span>`).join('')}${list.map(s=>`<span class="mn-s" data-msid="${esc(s.id)}" style="border-left-color:${LOADC[s.load]||'#c9c9c9'}">${esc(s.titel||'Einheit')}<small>${s.time?esc(s.time)+' · ':''}${sessMin(s)} Min.${arr(s.keepers).length?' · '+esc(arr(s.keepers).map(keeperName).join(', ')):''}</small>${ytId(s.video)?`<a class="mn-yt" href="https://www.youtube.com/watch?v=${ytId(s.video)}" target="_blank" rel="noopener" title="Video der Einheit öffnen" aria-label="Video der Einheit öffnen">${YT_ICON}</a>`:''}</span>`).join('')}</div>`;}
+  const fr=freiDays.has(iso);cells+=`<div role="button" tabindex="0" class="mn-day${iso===today?' today':''}${fr?' frei':''}" data-mday="${iso}" aria-label="${fmtDay(iso)}: ${fr?'frei':list.length+' Einheiten'}"><i>${n}</i>${ro()?'':`<button type="button" class="mn-fr" data-frei="${iso}" title="${fr?'Freier Tag – antippen zum Aufheben':'Als freien Tag markieren'}">${fr?'frei ✕':'frei'}</button>`}${fr?'<span class="mn-frl">Frei</span>':''}${absDots(iso)}${(byM[iso]||[]).map(x=>`<span class="mn-m" data-mmatch="1" title="${esc(clubName(x.home)+' – '+clubName(x.away)+(x.comp?' · '+x.comp:''))}">${matchLine(x)}<small>${x.round?'<b class="md">'+esc(x.round)+'</b>':''}${x.time?esc(x.time)+' · ':''}${esc(x.comp||'')}</small></span>`).join('')}${list.map(s=>`<span class="mn-s" data-msid="${esc(s.id)}" style="border-left-color:${LOADC[s.load]||'#c9c9c9'}">${esc(s.titel||'Einheit')}<small>${s.time?esc(s.time)+' · ':''}${sessMin(s)} Min.${arr(s.keepers).length?' · '+esc(arr(s.keepers).map(keeperName).join(', ')):''}</small>${ytId(s.video)?`<a class="mn-yt" href="https://www.youtube.com/watch?v=${ytId(s.video)}" target="_blank" rel="noopener" title="Video der Einheit öffnen" aria-label="Video der Einheit öffnen">${YT_ICON}</a>`:''}</span>`).join('')}</div>`;}
  $('#mnCal').innerHTML=cells;try{renderCover();}catch{}
  // pro Torhüter
  const kst={};ms.forEach(s=>{arr(s.teile).forEach((t,i)=>{const who=arr(t.kp).length?arr(t.kp):arr(s.keepers);who.forEach(k=>{const o=kst[k]=kst[k]||{n:new Set(),min:0,r:[]};o.n.add(s.id);o.min+=t.dg?partMin(t):(+t.dauer||0);const v=s.fb&&s.fb[i]&&s.fb[i][k];if(v&&v.r)o.r.push(+v.r);});});});
@@ -1721,7 +1725,8 @@ $('#dayDlg').onclick=e=>{if(e.target.id==='dayDlg'){closeDay();return;}
  const pf=e.target.closest('[data-daypdf]');if(pf){const x=sessions.find(v=>v.id===pf.dataset.daypdf);closeDay();if(x)pdfPreview(x);return;}
  const op=e.target.closest('[data-dayopen]');if(op){const x=sessions.find(v=>v.id===op.dataset.dayopen);closeDay();if(x){location.hash='einheiten';tpLoad(x);scrollTo({top:0});}return;}};
 $('#dayNew').onclick=()=>{closeDay();location.hash='einheiten';tpLoad(null);tp.date=dayIso;tpFill();scrollTo({top:0});};
-function mnOpen(e){if(dayMobile()){const d=e.target.closest('[data-mday]');if(d){const iso=d.dataset.mday;if(sessions.some(x=>x.date===iso)||matches.some(x=>x.date===iso)){e.preventDefault();openDay(iso);return;}}}
+async function toggleFrei(iso){const n=new Set(freiDays);n.has(iso)?n.delete(iso):n.add(iso);freiDays=n;renderMonth();try{await db.doc(TP('meta/frei')).set({days:[...n].sort()});}catch(err){alertBox('Speichern ging nicht: '+(err.code||err.message||err));}}
+function mnOpen(e){const fb=e.target.closest('[data-frei]');if(fb){e.preventDefault();e.stopPropagation();toggleFrei(fb.dataset.frei);return;}if(dayMobile()){const d=e.target.closest('[data-mday]');if(d){const iso=d.dataset.mday;if(sessions.some(x=>x.date===iso)||matches.some(x=>x.date===iso)){e.preventDefault();openDay(iso);return;}}}
  if(e.target.closest('a'))return;
  const mt=e.target.closest('[data-mmatch]');if(mt){const d=mt.closest('[data-mday]');if(d){openDay(d.dataset.mday);return;}}
  if(dayMobile()){const d=e.target.closest('[data-mday]');if(d){const iso=d.dataset.mday;if(sessions.some(x=>x.date===iso)||matches.some(x=>x.date===iso)){openDay(iso);return;}}}
@@ -2712,6 +2717,7 @@ subs.push(db.collection(TP('keepers')).onSnapshot(s=>{clearTimeout(lt);status(ro
 subs.push(db.collection(TP('drills')).onSnapshot(s=>{drills=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));renderLib();renderCov();resolveNames();
   if(libOpen&&!libOpen.startsWith('pp-')&&!drills.some(x=>x.id===libOpen))closeLib();},()=>{}));
 subs.push(db.collection(TP('meta')).onSnapshot(s=>{
+  const fd=s.docs.find(x=>x.id==='frei');freiDays=new Set(fd&&Array.isArray(fd.data().days)?fd.data().days:[]);try{renderMonth();}catch{}
   const tb=s.docs.find(x=>x.id==='tabelle');tabelle=tb?tb.data():null;renderSpielplan();const w=s.docs.find(x=>x.id==='woche');woche=w?w.data():null;if(woche&&document.activeElement!==$('#wDate')&&document.activeElement!==$('#wOpp')){$('#wDate').value=woche.matchDate||'';$('#wOpp').value=woche.opp||'';renderWeek();}},()=>{}));
 subs.push(db.collection(TP('sessions')).onSnapshot(s=>{sessions=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.createdAt||0)-(a.createdAt||0));if(rlState&&rlState.tp&&!tpDirty&&(!tp||!tp.id)){const x=sessions.find(v=>v.id===rlState.tp);if(x)tpLoad(x);rlState.tp='';}renderSessions();renderWeek();renderKeepers();},()=>{}));
 subs.push(db.collection(TP('videos')).onSnapshot(s=>{videos=s.docs.map(d=>({id:d.id,...d.data()}));renderVideos();},()=>{}));
@@ -3172,7 +3178,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215164258";
+window.KD_BUILD="20261215164533";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
