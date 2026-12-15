@@ -384,7 +384,13 @@ textarea{min-height:76px;resize:vertical}
 .gd-t .ic{height:34px;width:100%;display:flex;align-items:center;justify-content:center}.gd-t .ic svg{height:32px;max-width:54px}.gd-t.on{border-color:var(--k-acc,#ffd400);background:rgba(255,212,0,.14)}
 .gd-work{flex:1;display:flex;flex-direction:column;min-width:0;padding:12px;gap:10px}
 .gd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.gd-stage svg{max-width:100%;max-height:100%;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:12px;cursor:crosshair}
-.gd-hint{font-size:13px;text-align:center;min-height:18px}.gd-abl label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}.gd-abl textarea{width:100%;min-height:64px;resize:vertical;font-size:14px}
+.gd-hint{font-size:13px;text-align:center;min-height:18px}.gd-rowset{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}.gd-rowset select,.gd-rowset input{width:auto;padding:5px 8px}
+.gd-tplw{position:relative}.gd-tpl{position:absolute;top:calc(100% + 6px);left:0;z-index:70;width:320px;background:#1c1d20;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.gd-tplh{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin-bottom:6px}.gd-tplr{display:flex;align-items:center;gap:8px;padding:2px 0}.gd-tplr button{background:none;border:0;color:inherit;font:600 14px inherit;cursor:pointer;text-align:left;padding:6px 4px;flex:1}.gd-tplr button:hover{color:var(--k-acc,#ffd400)}.gd-tplr .x{flex:0 0 auto;color:#ef4444}
+.gd-tpls{display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(255,255,255,.12);margin-top:8px;padding-top:8px}.gd-tpls input{width:100%;padding:7px 9px}
+#gdPlay.on{background:var(--k-acc,#ffd400);color:#111}
+.gd-svg .gd-new{animation:gdIn .9s ease-out}@keyframes gdIn{from{opacity:0}to{opacity:1}}
+.gd-abl label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}.gd-abl textarea{width:100%;min-height:64px;resize:vertical;font-size:14px}
 .gd-side{width:290px;overflow:auto;padding:12px 14px 24px;border-left:1px solid rgba(255,255,255,.12);display:none}.gd-side.on{display:block}
 .gd-side h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin:14px 0 7px}.gd-side h3{font-size:16px;margin:2px 0 4px}
 .gd-ps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gd-pt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 5px;border-radius:10px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font-size:10px;line-height:1.1;cursor:pointer;text-align:center;min-height:84px}
@@ -501,7 +507,7 @@ textarea{min-height:76px;resize:vertical}
  <div class="actions"><button type="submit" class="btn pri" id="exSave">Speichern</button><span class="muted" id="exMsg" style="font-size:14px"></span></div>
 </form></div>
 <div class="gd-dlg" id="gdDlg" role="dialog" aria-modal="true" aria-label="Grafik zeichnen">
- <div class="gd-top"><b class="gd-ti">Grafik zeichnen</b><select id="gdField" aria-label="Spielfeld" hidden></select><button type="button" class="btn sm" id="gdUndo" title="Rückgängig (Cmd+Z)">↶</button><button type="button" class="btn sm" id="gdRedo" title="Wiederholen">↷</button><button type="button" class="btn sm gd-tg" id="gdNum" title="Nummern an den Pfeilen">① Nummern</button><span class="gd-sz" title="Größe aller Personen">Personen <button type="button" class="btn sm" id="gdPsM" aria-label="Personen kleiner">−</button><button type="button" class="btn sm" id="gdPsP" aria-label="Personen größer">+</button></span><button type="button" class="btn sm" id="gdClear">Alles löschen</button><span class="gd-sp"></span><span class="muted" id="gdMsg" style="font-size:13px"></span><button type="button" class="btn" id="gdCancel">Abbrechen</button><button type="button" class="btn pri" id="gdOk">Übernehmen</button></div>
+ <div class="gd-top"><b class="gd-ti">Grafik zeichnen</b><select id="gdField" aria-label="Spielfeld" hidden></select><button type="button" class="btn sm" id="gdUndo" title="Rückgängig (Cmd+Z)">↶</button><button type="button" class="btn sm" id="gdRedo" title="Wiederholen">↷</button><button type="button" class="btn sm gd-tg" id="gdNum" title="Nummern an den Pfeilen">① Nummern</button><span class="gd-sz" title="Größe aller Personen">Personen <button type="button" class="btn sm" id="gdPsM" aria-label="Personen kleiner">−</button><button type="button" class="btn sm" id="gdPsP" aria-label="Personen größer">+</button></span><span class="gd-tplw"><button type="button" class="btn sm" id="gdTplB" aria-expanded="false">Vorlagen ▾</button><div class="gd-tpl" id="gdTpl" hidden></div></span><button type="button" class="btn sm" id="gdPlay" title="Pfeile Schritt für Schritt einblenden">▶ Ablauf</button><button type="button" class="btn sm" id="gdShare" title="Grafik als Bild herunterladen oder teilen">⬇ Bild</button><button type="button" class="btn sm" id="gdClear">Alles löschen</button><span class="gd-sp"></span><span class="muted" id="gdMsg" style="font-size:13px"></span><button type="button" class="btn" id="gdCancel">Abbrechen</button><button type="button" class="btn pri" id="gdOk">Übernehmen</button></div>
  <div class="gd-main"><div class="gd-pal" id="gdPal"></div><div class="gd-work"><div class="gd-stage" id="gdStage"></div><div class="gd-hint muted" id="gdHint"></div><div class="gd-abl"><label for="gdAbl">Ablauf der Übung <span class="muted">(ein Schritt pro Zeile – wird beim Übernehmen ins Feld „Ablauf“ der Übung eingetragen)</span></label><textarea id="gdAbl" rows="3" placeholder="1) TW Gelb steht im Tor, Trainer schießt flach ins Eck&#10;2) TW Gelb hechtet und steht schnell wieder auf"></textarea></div></div><aside class="gd-side" id="gdSide" aria-label="Eigenschaften"><div id="gdProps"></div></aside></div>
 </div>
 <section class="view" id="v-heute">
@@ -1858,14 +1864,16 @@ function figure2(e,X,Y,s){
 /* ---------- Grafik-Editor (selbst zeichnen) ---------- */
 const GD_F={elf:{n:'Tor bis Elfmeterpunkt',y1:27.5,x0:27,x1:73,goal:1},box:{n:'Strafraum (16er)',y1:35.5,x0:18,x1:82,goal:1},half:{n:'Halbes Feld',y1:86,x0:-4,x1:104,goal:1},free:{n:'Freie Fläche',y1:60,x0:0,x1:100,goal:0}};
 const GD_P=[['tw','gelb','TW 1'],['tw','blau','TW 2'],['tw','gruen','TW 3'],['tw','orange','TW 4'],['tw','lila','TW 5'],['sp','rot','Spieler'],['sp','blau','Spieler blau'],['sp','weiss','Spieler weiß'],['tr','','Trainer']];
-const GD_M=[['ba','Ball'],['mb','Medizinball'],['hu','Hütchen'],['mh','Kleine Hütchen'],['pl','Plättchen'],['st','Stange'],['hd','Hürde'],['ri','Ring'],['du','Dummy'],['sd','Steckdummy'],['rb','Rebounder'],['hr','Hand-Rebounder'],['pw','Prallwand'],['mt','Minitor'],['gt','Großtor'],['tx','Text'],['zo','Zone']];
-const GD_L=[['pass','Pass'],['schuss','Schuss'],['flanke','Flanke / Flugball'],['lauf','Laufweg'],['dribb','Dribbling']];
+const GD_M=[['ba','Ball'],['bh','Ballhaufen'],['tb','Tennisball'],['mb','Medizinball'],['hu','Hütchen'],['mh','Kleine Hütchen'],['pl','Plättchen'],['st','Stange'],['stt','Stangentor'],['kl','Koordinationsleiter'],['pb','Plyo-Box'],['hd','Hürde'],['ri','Ring'],['du','Dummy'],['sd','Steckdummy'],['rb','Rebounder'],['hr','Hand-Rebounder'],['pw','Prallwand'],['mt','Minitor'],['gt','Großtor'],['tx','Text'],['zo','Zone']];
+const GD_L=[['pass','Pass'],['schuss','Schuss'],['flanke','Flanke / Flugball'],['lauf','Laufweg'],['dribb','Dribbling'],['mass','Maßlinie']];
+const GD_FLY=['pass','schuss','flanke'];const gdFly=l=>l.fl!=null?+l.fl:(l.t==='flanke'?2:l.t==='schuss'?1:0);
+const gdMeters=l=>Math.hypot((l.x2-l.x)*.672,(l.y2-l.y)*.55);
 const GD_POSE=[['ready','Grundstellung'],['upright','Grundstellung aufrecht'],['stand','Stehen'],['sidestep','Sidestep'],['back','Rückwärts'],['sprint','Sprint'],['catchMid','Fangen halbhoch'],['catchW','Fangen vor dem Kopf'],['high','Fangen hoch (Sprung)'],['pickFront','Aufnehmen frontal'],['pickSide','Aufnehmen seitlich'],['collapse','Fallen seitlich'],['diveMid','Hechten halbhoch'],['diveHigh','Hechten hoch'],['tip','Ablenken / Übergreifen'],['punch','Fausten'],['block','Blockstellung'],['kblock','K-Block'],['spread','Spreizblock / Stern'],['smother','Abtauchen an die Füße'],['roll','Ausrollen'],['overarm','Abwurf über Kopf'],['javelin','Schlagwurf'],['volley','Abschlag Volley'],['dropkick','Dropkick'],['kick','Schuss'],['pass','Pass Innenseite'],['cross','Flanke'],['feed','Anwerfen aus der Hand'],['rebHold','Hand-Rebounder halten'],['kneel','Knien'],['lie','Liegen']];
 const GD_POSE_SP=['rebHold','stand','ready','sprint','sidestep','back','kick','pass','cross','feed','volley','kneel','lie'];
 const P3MAP={dive:'diveMid',jump:'high',throw:'javelin',low:'pickFront'};
 let F3=null,F3load=null;
 function f3Load(){if(F3||F3===false||F3load)return F3load;F3load=import('./vendor3d/fig3d.js?v='+(window.KD_BUILD||'')).then(m=>{try{m.sprite({kind:'tw',pose:'ready',angle:0,size:64});F3=m;}catch(err){F3=false;}if(gd){gdPalette();gdDraw();}}).catch(()=>{F3=false;});return F3load;}
-const EQD={sd:[.55,1.8],mh:[.22,.08],pl:[.24,.03],hr:[.66,.5],ba:[.22,.22],mb:[.28,.28],hu:[.26,.3],st:[.2,1.66],hd:[.75,.36],ri:[.68,.12],du:[.5,1.66],rb:[1.1,1.05],pw:[2.4,.62],mt:[1.6,1.0],gt:[7.4,2.5]};
+const EQD={tb:[.08,.08],bh:[.6,.6],kl:[1.0,.5],stt:[1.7,1.66],pb:[.8,.55],sd:[.55,1.8],mh:[.22,.08],pl:[.24,.03],hr:[.66,.5],ba:[.22,.22],mb:[.28,.28],hu:[.26,.3],st:[.2,1.66],hd:[.75,.36],ri:[.68,.12],du:[.5,1.66],rb:[1.1,1.05],pw:[2.4,.62],mt:[1.6,1.0],gt:[7.4,2.5]};
 function eq3(e,X,Y,k,size){if(!F3||!F3.equipSprite||!EQD[e.t])return null;try{const sp=F3.equipSprite({t:e.t,angle:-(+e.r||0),size:size||256,color:GD_CCOL.includes(e.t)&&e.c?JC[e.c]:undefined});const w=sp.fr*sp.f*k;
  return `<image href="${sp.url}" x="${(X-sp.fx*w).toFixed(2)}" y="${(Y-sp.fy*w).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}"/>`;}catch(err){return null;}}
 function fig3(e,X,Y,k,size){if(!F3){f3Load();return null;}
@@ -1874,8 +1882,8 @@ function fig3(e,X,Y,k,size){if(!F3){f3Load();return null;}
   const H=4.3*k,w=H*F3.FR/1.85,lie=['collapse','smother','lie','diveMid','diveHigh'].includes(pose);
   return `<image href="${sp.url}" x="${(X-sp.fx*w).toFixed(2)}" y="${(Y-sp.fy*w).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}"/>`;}catch(err){F3=false;return null;}}
 const GD_COL=[['gelb','Gelb'],['blau','Blau'],['rot','Rot'],['weiss','Weiß'],['gruen','Grün'],['orange','Orange'],['lila','Lila'],['pink','Pink'],['schwarz','Schwarz']];
-const GD_CCOL=['hu','mh','pl','sd','ri','hr'],GD_MC=[['gelb','Gelb'],['orange','Orange'],['rot','Rot'],['blau','Blau'],['gruen','Grün'],['weiss','Weiß'],['pink','Pink'],['lila','Lila'],['schwarz','Schwarz']];
-const GD_ROT=['mt','gt','rb','hd','pw','zo'];
+const GD_CCOL=['tb','kl','stt','pb','hu','mh','pl','sd','ri','hr'],GD_MC=[['gelb','Gelb'],['orange','Orange'],['rot','Rot'],['blau','Blau'],['gruen','Grün'],['weiss','Weiß'],['pink','Pink'],['lila','Lila'],['schwarz','Schwarz']];
+const GD_ROT=['mt','gt','rb','hd','pw','zo','kl','stt','pb','hr','sd'];
 /* 3D-Material: in Weltkoordinaten gedreht und perspektivisch gezeichnet */
 function gd3D(e,id){const z=+e.s||1,a=(+e.r||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
  const W=(lx,ly)=>[e.x+(lx*ca-ly*sa)*z,e.y+(lx*sa+ly*ca)*z];
@@ -1903,7 +1911,7 @@ function gdView(f){const F=GD_F[f];let vx0=Math.min(PX(F.x0,F.y1),PX(F.x0,0)),vx
 function gdPts(l){const n=l.t==='dribb'?60:24,dx=l.x2-l.x,dy=l.y2-l.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,b=+l.b||0,pts=[];
  for(let i=0;i<n;i++){const u=i/(n-1),bu=b*4*u*(1-u);let wx=l.x+dx*u+nx*bu,wy=l.y+dy*u+ny*bu;
   if(l.t==='dribb'&&u>.04&&u<.9){const w=Math.sin(u*len*1.1)*.9;wx+=nx*w;wy+=ny*w;}
-  const lift=l.t==='flanke'?Math.min(9,len*.18)*Math.sin(Math.PI*u):l.t==='schuss'?Math.min(2,len*.04)*Math.sin(Math.PI*u):0;
+  const fl=GD_FLY.includes(l.t)?gdFly(l):0,lift=(fl===2?Math.min(9,len*.18):fl===1?Math.min(3.2,len*.07):0)*Math.sin(Math.PI*u);
   const [X,Y]=P(wx,wy);pts.push([X,+(Y-lift*sc(wy)*.9).toFixed(2)]);}
  return pts;}
 function gdGoal(cx,y,id){const [gl,gy]=P(cx-9,y),[gr]=P(cx+9,y),k=sc(y),gh=6.2*k,bk=2.2*k,o=1.2*k;
@@ -1926,10 +1934,13 @@ function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,
   const cn=[[-hx,-hy],[hx,-hy],[hx,hy],[-hx,hy]].map(([a,b])=>[cx+a*c-b*sn,cy+a*sn+b*c]);
   s+=`<g data-id="${z.id}"><polygon points="${poly(cn)}" fill="${JC[z.c||'gelb']||JC.gelb}" fill-opacity=".28" stroke="${JC[z.c||'gelb']||JC.gelb}" stroke-width=".35" stroke-dasharray="1 .6"/></g>`;}
  let badges='';
- let nI=0;lines.forEach((l,i0)=>{const pts=gdPts(l),i=(S.num!==false&&l.nn!==0)?nI++:0,d='M'+pts.map(p=>p.join(' ')).join('L');
+ let nI=0;lines.forEach((l,i0)=>{const pts=gdPts(l),i=(S.num!==false&&l.nn!==0&&l.t!=='mass')?nI++:0,d='M'+pts.map(p=>p.join(' ')).join('L');
   const st=l.t==='pass'?`stroke="#fff" stroke-width=".2" stroke-dasharray=".8 .45" marker-end="url(#${id('aw')})"`:l.t==='lauf'?`stroke="#ffe14d" stroke-width=".22" stroke-dasharray=".2 .4" stroke-linecap="round" marker-end="url(#${id('ay')})"`:l.t==='schuss'?`stroke="#151515" stroke-width=".22" marker-end="url(#${id('ah')})"`:l.t==='dribb'?`stroke="#fff" stroke-width=".18" marker-end="url(#${id('aw')})"`:`stroke="#ff5a1f" stroke-width=".24" marker-end="url(#${id('ao')})"`;
-  s+=`<path data-id="${l.id}" d="${d}" fill="none" ${st}/>`;
-  if(S.num!==false&&l.nn!==0){const m=pts[Math.floor(pts.length/2)],bc=l.t==='pass'||l.t==='dribb'?['#fff','#111']:l.t==='lauf'?['#ffe14d','#111']:l.t==='schuss'?['#151515','#fff']:['#ff5a1f','#fff'];
+  if(l.t==='mass'){const a=pts[0],b=pts[pts.length-1],vx=b[0]-a[0],vy=b[1]-a[1],L=Math.hypot(vx,vy)||1,nx=-vy/L*.7,ny=vx/L*.7,m=pts[Math.floor(pts.length/2)],txt=esc(l.l||gdMeters(l).toFixed(1).replace('.',',')+' m'),w=txt.length*.62+1.2;
+   s+=`<g data-id="${l.id}"><path d="${d}" fill="none" stroke="#fff" stroke-width=".14"/><path d="M${a[0]-nx} ${a[1]-ny}L${a[0]+nx} ${a[1]+ny}M${b[0]-nx} ${b[1]-ny}L${b[0]+nx} ${b[1]+ny}" stroke="#fff" stroke-width=".16"/><rect x="${(m[0]-w/2).toFixed(2)}" y="${(m[1]-.75).toFixed(2)}" width="${w.toFixed(2)}" height="1.5" rx=".5" fill="rgba(20,20,20,.78)"/><text x="${m[0].toFixed(2)}" y="${(m[1]+.4).toFixed(2)}" font-size="1.05" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="700">${txt}</text></g>`;return;}
+  if(S.play!=null&&(S.num===false||l.nn===0||i+1>S.play))return;
+  s+=`<path data-id="${l.id}" d="${d}" fill="none" ${st}${S.play!=null&&i+1===S.play?' class="gd-new"':''}/>`;
+  if(S.num!==false&&l.nn!==0&&l.t!=='mass'){const m=pts[Math.floor(pts.length/2)],bc=l.t==='pass'||l.t==='dribb'?['#fff','#111']:l.t==='lauf'?['#ffe14d','#111']:l.t==='schuss'?['#151515','#fff']:['#ff5a1f','#fff'];
    badges+=`<g><circle cx="${m[0].toFixed(2)}" cy="${m[1].toFixed(2)}" r=".78" fill="${bc[0]}" stroke="rgba(0,0,0,.5)" stroke-width=".1"/><text x="${m[0].toFixed(2)}" y="${(m[1]+.38).toFixed(2)}" font-size="1.05" text-anchor="middle" fill="${bc[1]}" font-family="Archivo" font-weight="800">${i+1}</text></g>`;}});
  const objs=it.filter(e=>!gdIsL(e.t)&&e.t!=='zo').sort((a,b)=>a.y-b.y);
  for(const e of objs){const [X,Y]=P(e.x,e.y),k=sc(e.y),z=+e.s||1;let g;
@@ -1947,6 +1958,10 @@ function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,
    const hx=c[0]-R*Math.sin(a),hy=c[1]+R*Math.cos(a),[X1,Y1]=P(hx,hy),[X0,Y0]=P(c[0],c[1]);
    s+=`<polyline points="${ring.join(' ')}" fill="none" stroke="#ff9f1a" stroke-width=".14" stroke-dasharray=".6 .4" pointer-events="none"/><path d="M${X0} ${Y0}L${X1} ${Y1}" stroke="#ff9f1a" stroke-width=".14" pointer-events="none"/><g class="gd-h" data-h="rot"><circle cx="${X1}" cy="${Y1}" r="1.3" fill="transparent"/><circle cx="${X1}" cy="${Y1}" r=".6" fill="#ff9f1a" stroke="#fff" stroke-width=".16"/></g>`;}
   if(e.t!=='zo'&&!gdIsL(e.t)){const b=gdBox(e);s+=`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="none" stroke="#1e88e5" stroke-width=".15" stroke-dasharray=".7 .45" rx=".4" pointer-events="none"/>`;}}}
+ if(edit&&S.multi&&S.multi.length){for(const idm of S.multi){const e=it.find(x=>x.id===idm);if(!e)continue;let b;if(gdIsL(e.t)||e.t==='zo'){const a=P(e.x,e.y),c=P(e.x2,e.y2);b=[Math.min(a[0],c[0])-.6,Math.min(a[1],c[1])-.6,Math.abs(a[0]-c[0])+1.2,Math.abs(a[1]-c[1])+1.2];}else b=gdBox(e);
+  s+=`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="rgba(30,136,229,.08)" stroke="#1e88e5" stroke-width=".15" stroke-dasharray=".7 .45" rx=".4" pointer-events="none"/>`;}}
+ if(edit&&S.mq){const [a,b,c,d]=S.mq;s+=`<rect x="${Math.min(a,c)}" y="${Math.min(b,d)}" width="${Math.abs(c-a)}" height="${Math.abs(d-b)}" fill="rgba(30,136,229,.12)" stroke="#1e88e5" stroke-width=".15" pointer-events="none"/>`;}
+ if(edit&&S.rowPrev){const R=S.rowPrev,n=Math.max(2,R.n);for(let i=0;i<n;i++){const u=i/(n-1),[X,Y]=P(R.x+(R.x2-R.x)*u,R.y+(R.y2-R.y)*u);s+=`<circle cx="${X}" cy="${Y}" r=".45" fill="#ff9f1a" stroke="#fff" stroke-width=".12" pointer-events="none"/>`;}const [X0,Y0]=P(R.x,R.y),[X1,Y1]=P(R.x2,R.y2);s+=`<path d="M${X0} ${Y0}L${X1} ${Y1}" stroke="#ff9f1a" stroke-width=".12" stroke-dasharray=".5 .4" pointer-events="none"/>`;}
  return s+'</svg>';}
 const gdRotOK=e=>GD_ROT.includes(e.t)||gdIsP(e.t);
 const gdCen=e=>e.t==='zo'?[(e.x+e.x2)/2,(e.y+e.y2)/2]:[e.x,e.y];
@@ -1972,19 +1987,22 @@ function gdIcon(kind,a,b){const n=++skN,id=s=>'i'+s+n;let vb,inner;
  else if(kind==='m'){if(F3&&F3.equipSprite&&EQD[a]){try{const sp=F3.equipSprite({t:a,angle:-25,size:128});return `<span style="display:block;width:50px;height:38px;background:url(${sp.url}) center/contain no-repeat"></span>`;}catch(err){}}if(a==='tx')return '<b style="font:800 16px Archivo,sans-serif">Aa</b>';if(a==='zo')return '<svg viewBox="0 0 10 7"><rect x="1" y="1.5" width="8" height="4" fill="#f6d40c" fill-opacity=".35" stroke="#f6d40c" stroke-width=".5" stroke-dasharray="1 .6"/></svg>';
   if(a==='gt'){vb='-10.5 -9 21 10';inner=`<path d="M-9 0V-6.2H9V0" fill="url(#${id('net')})" stroke="#fff" stroke-width=".7"/>`;}
   else{vb={pw:'-6 -4 12.5 5',rb:'-3 -6.2 6 6.8',mt:'-3.4 -4 6.8 4.6',du:'-2 -9.6 4 10.2',st:'-1.2 -7 2.4 7.6',hd:'-2.6 -3 5.2 3.6',ri:'-2.6 -1.3 5.2 2.6',hu:'-1.4 -3 2.8 3.6',ba:'-1.1 -1.4 2.2 2.2',mb:'-1.5 -2 3 2.8'}[a]||'-3 -3 6 6';inner=equip({t:a},0,0,1,id);}}
- else{const st={pass:'stroke="#fff" stroke-dasharray="1.5 .9"',lauf:'stroke="#ffe14d" stroke-dasharray=".45 .85" stroke-linecap="round"',schuss:'stroke="#151515"',flanke:'stroke="#ff5a1f"',dribb:'stroke="#fff"'}[a];
+ else{const st={pass:'stroke="#fff" stroke-dasharray="1.5 .9"',lauf:'stroke="#ffe14d" stroke-dasharray=".45 .85" stroke-linecap="round"',schuss:'stroke="#151515"',flanke:'stroke="#ff5a1f"',dribb:'stroke="#fff"',mass:''}[a];if(a==='mass')return `<svg viewBox="0 0 10 7" style="background:#4f9c42;border-radius:4px"><path d="M1.5 3.5H8.5M1.5 2.3V4.7M8.5 2.3V4.7" fill="none" stroke="#fff" stroke-width=".45"/><text x="5" y="2.6" font-size="1.8" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700">5 m</text></svg>`;
   const d=a==='flanke'?'M1 5Q5 -1 9 4':a==='dribb'?'M1 3.5Q2 2 3 3.5T5 3.5T7 3.5L9 3.5':'M1 3.5L9 3.5';
   return `<svg viewBox="0 0 10 7" style="background:#4f9c42;border-radius:4px"><path d="${d}" fill="none" stroke-width=".7" ${st}/></svg>`;}
  return `<svg viewBox="${vb}"><defs><pattern id="${id('net')}" width=".9" height=".9" patternUnits="userSpaceOnUse"><path d="M0 0L.9 .9M.9 0L0 .9" stroke="rgba(255,255,255,.7)" stroke-width=".12"/></pattern></defs>${inner}</svg>`;}
 const GD_FTH={};
 function gdFieldThumb(f){if(GD_FTH[f]&&GD_FTH[f].f3===!!F3)return GD_FTH[f].s;const sv=gdSvg({f,it:[],num:true},false);GD_FTH[f]={s:sv,f3:!!F3};return sv;}
 function gdPalette(){const b=(k,t,lab,icon,extra)=>`<button type="button" class="gd-t${gd.tool===k?' on':''}" data-tool="${k}"${extra||''} title="${esc(lab)}"><span class="ic">${icon}</span><span>${esc(lab)}</span></button>`;
- $('#gdPal').innerHTML=`<div class="gd-g"><h4>Spielfeld</h4><div class="gd-fts">${Object.entries(GD_F).map(([k,v])=>`<button type="button" class="gd-ft${gd.f===k?' on':''}" data-field="${k}" title="${esc(v.n)}">${gdFieldThumb(k)}<span>${esc(v.n)}</span></button>`).join('')}</div></div><div class="gd-g"><h4>Werkzeug</h4>${b('sel','','Auswählen / Verschieben','<b style="font-size:18px">✋</b>')}</div>
+ $('#gdPal').innerHTML=`<div class="gd-g"><h4>Spielfeld</h4><div class="gd-fts">${Object.entries(GD_F).map(([k,v])=>`<button type="button" class="gd-ft${gd.f===k?' on':''}" data-field="${k}" title="${esc(v.n)}">${gdFieldThumb(k)}<span>${esc(v.n)}</span></button>`).join('')}</div></div><div class="gd-g"><h4>Werkzeug</h4>${b('sel','','Auswählen / Verschieben','<b style="font-size:18px">✋</b>')}${b('row','','Reihe setzen','<svg viewBox="0 0 10 7"><g fill="#ff7a12">'+[1.5,3.5,5.5,7.5].map(x=>`<path d="M${x} 5.2l.8-2.6.8 2.6z"/>`).join('')+'</g></svg>')}</div>
 <div class="gd-g"><h4>Personen</h4>${GD_P.map(([t,c,l])=>b('p:'+t+':'+c,'',l,gdIcon('p',t,c))).join('')}</div>
 <div class="gd-g"><h4>Material</h4>${GD_M.map(([t,l])=>b('m:'+t,'',l,gdIcon('m',t))).join('')}</div>
 <div class="gd-g"><h4>Pfeile <span class="muted">(ziehen)</span></h4>${GD_L.map(([t,l])=>b('l:'+t,'',l,gdIcon('l',t))).join('')}</div>`;}
 function gdPoseThumb(e,p){if(!F3)return '';try{const sp=F3.sprite({kind:e.t==='tr'?'tr':e.t==='tw'?'tw':'sp',color:e.t==='tr'?null:(JC[e.c]||(e.t==='tw'?JC.gelb:JC.rot)),pose:p,angle:-25,size:140});return sp.url;}catch(err){return '';}}
-function gdProps(){const el=$('#gdProps'),side=$('#gdSide'),e=gd.sel&&gd.it.find(x=>x.id===gd.sel);
+const GD_ROWT=[['hu','Hütchen'],['mh','Kleine Hütchen'],['pl','Plättchen'],['st','Stangen'],['sd','Steckdummys'],['du','Dummys'],['ba','Bälle'],['tb','Tennisbälle'],['ri','Ringe'],['hd','Hürden']];
+function gdProps(){const el=$('#gdProps'),side=$('#gdSide'),e=gd.sel&&gd.it.find(x=>x.id===gd.sel),mm=(gd.multi||[]).length>1;
+ if(mm){side.classList.add('on');requestAnimationFrame(gdFit);$('#gdHint').textContent='';el.innerHTML=`<h3>${gd.multi.length} Elemente ausgewählt</h3><p class="muted" style="font-size:13px">Ziehen verschiebt alle zusammen. Mit gedrückter Umschalt- oder Cmd-Taste antippen = hinzufügen/entfernen.</p>${gd.multi.every(id=>{const q=gd.it.find(x=>x.id===id);return q&&GD_CCOL.includes(q.t);})?'<h4>Farbe</h4><div class="gd-sws">'+GD_MC.map(([k,n])=>`<button type="button" class="gd-sw" data-mc="${k}" title="${esc(n)}" style="background:${JC[k]}"></button>`).join('')+'</div>':''}<h4>Alle</h4><div class="gd-row2"><button type="button" class="btn sm" data-ma="dup">Duplizieren</button><button type="button" class="btn sm" data-ma="tpl">Als Vorlage speichern</button><button type="button" class="btn sm" data-ma="del" style="color:#ef4444">Löschen</button><button type="button" class="btn sm" data-ma="none">Auswahl aufheben</button></div>`;return;}
+ if(gd.tool==='row'){side.classList.remove('on');requestAnimationFrame(gdFit);el.innerHTML='';$('#gdHint').innerHTML=`<span class="gd-rowset">Reihe aus <select data-row="t">${GD_ROWT.map(([k,n])=>`<option value="${k}"${(gd.rowT||'hu')===k?' selected':''}>${n}</option>`).join('')}</select> Anzahl <input type="number" min="2" max="20" value="${gd.rowN||5}" data-row="n" style="width:64px"> – auf dem Feld vom ersten zum letzten Teil ziehen.</span>`;return;}
  $('#gdHint').textContent=e?'':gd.tool==='sel'?'Element antippen zum Auswählen und Verschieben.':gd.tool.startsWith('l:')||gd.tool==='m:zo'?'Auf dem Feld ziehen: vom Start zum Ziel.':'Aufs Feld tippen, um es zu platzieren.';
  const was=side.classList.contains('on');side.classList.toggle('on',!!e);if(was!==!!e)requestAnimationFrame(gdFit);
  if(!e){el.innerHTML='';return;}
@@ -1999,7 +2017,7 @@ function gdProps(){const el=$('#gdProps'),side=$('#gdSide'),e=gd.sel&&gd.it.find
  if(e.t==='tx')h+=`<h4>Text</h4><input type="text" maxlength="40" data-pr="l" value="${esc(e.l||'')}"><h4>Farbe</h4>`+sw([['weiss','Weiß'],['schwarz','Schwarz']],e.c||'weiss');
  if(e.t==='zo')h+=`<h4>Farbe</h4>`+sw(GD_COL,e.c||'gelb');
  if(GD_CCOL.includes(e.t))h+=`<h4>Farbe</h4>`+sw(GD_MC,e.c||'');
- if(gdIsL(e.t))h+=`<h4>Art</h4><div class="gd-lts">${GD_L.map(([k,n])=>`<button type="button" class="gd-pt${k===e.t?' on':''}" data-lt="${k}" title="${esc(n)}"><span class="ic" style="width:44px;height:30px;display:block">${gdIcon('l',k)}</span><span>${esc(n)}</span></button>`).join('')}</div><div class="gd-row2" style="margin-top:8px"><button type="button" class="btn sm" data-pa="straight">Gerade</button><button type="button" class="btn sm${e.nn!==0?' on':''}" data-pa="nn" title="Nummer an dieser Linie ein/aus">${e.nn!==0?'① Nummer an':'Nummer aus'}</button></div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Blauen Punkt in der Mitte ziehen = Kurve.</p>`;
+ if(gdIsL(e.t))h+=`<h4>Art</h4><div class="gd-lts">${GD_L.map(([k,n])=>`<button type="button" class="gd-pt${k===e.t?' on':''}" data-lt="${k}" title="${esc(n)}"><span class="ic" style="width:44px;height:30px;display:block">${gdIcon('l',k)}</span><span>${esc(n)}</span></button>`).join('')}</div>${GD_FLY.includes(e.t)?`<h4>Ballflug</h4><div class="gd-row2">${[['0','flach'],['1','halbhoch'],['2','hoch']].map(([v,n])=>`<button type="button" class="btn sm${String(gdFly(e))===v?' on':''}" data-pa="fl${v}">${n}</button>`).join('')}</div>`:''}${e.t==='mass'?`<h4>Beschriftung</h4><input type="text" maxlength="16" data-pr="l" value="${esc(e.l||'')}" placeholder="${gdMeters(e).toFixed(1).replace('.',',')} m (automatisch)">`:''}<div class="gd-row2" style="margin-top:8px"><button type="button" class="btn sm" data-pa="straight">Gerade</button><button type="button" class="btn sm${e.nn!==0?' on':''}" data-pa="nn" title="Nummer an dieser Linie ein/aus">${e.nn!==0?'① Nummer an':'Nummer aus'}</button></div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Blauen Punkt in der Mitte ziehen = Kurve.</p>`;
  if(!gdIsL(e.t)&&e.t!=='zo')h+=`<h4>Größe</h4><div class="gd-row2"><button type="button" class="btn sm" data-pa="smaller" aria-label="kleiner">−</button><button type="button" class="btn sm" data-pa="bigger" aria-label="größer">+</button></div>`;
  if(GD_ROT.includes(e.t)||gdIsP(e.t))h+=`<h4>Drehen</h4><div class="gd-row2"><button type="button" class="btn sm" data-pa="rl" title="45° nach links">⟲</button><input type="range" min="-180" max="180" step="5" data-pr="r" value="${+e.r||0}" aria-label="Drehung"><button type="button" class="btn sm" data-pa="rr" title="45° nach rechts">⟳</button></div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Oder den orangen Griff auf dem Feld ziehen.</p>`;
  h+=`<h4>Element</h4><div class="gd-row2"><button type="button" class="btn sm" data-pa="dup">Duplizieren</button><button type="button" class="btn sm" data-pa="del" style="color:#ef4444">Löschen</button></div>`;
@@ -2009,28 +2027,40 @@ window.addEventListener('resize',()=>{if(gd)gdFit();});
 function gdDraw(){if(!gd)return;$('#gdStage').innerHTML=gdSvg(gd,true);gdFit();$('#gdUndo').disabled=!gd.hist.length;$('#gdRedo').disabled=!gd.fut.length;$('#gdNum').classList.toggle('on',gd.num!==false);$('#gdField').value=gd.f;}
 function gdSnap(){return JSON.stringify({f:gd.f,num:gd.num,ps:gd.ps,it:gd.it});}
 function gdPush(){gd.hist.push(gdSnap());if(gd.hist.length>80)gd.hist.shift();gd.fut=[];}
-function gdLoad(j){const o=JSON.parse(j);gd.f=o.f;gd.num=o.num;gd.ps=o.ps;gd.it=o.it;if(!gd.it.some(x=>x.id===gd.sel))gd.sel=null;}
+function gdLoad(j){gd&&(gd.multi=[]);const o=JSON.parse(j);gd.f=o.f;gd.num=o.num;gd.ps=o.ps;gd.it=o.it;if(!gd.it.some(x=>x.id===gd.sel))gd.sel=null;}
 function gdClamp(e){const F=GD_F[gd.f];const c=(v,a,b)=>Math.max(a,Math.min(b,v));e.x=c(e.x,F.x0,F.x1);e.y=c(e.y,gdIsP(e.t)?1:0,F.y1);if(e.x2!=null){e.x2=c(e.x2,F.x0,F.x1);e.y2=c(e.y2,0,F.y1);}}
 const gdId=()=>Math.random().toString(36).slice(2,9);
 function gdPt(ev){const svg=$('#gdStage svg');const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return {X:q.x,Y:q.y,...gdW(q.x,q.y)};}
 let gdDrag=null;
-function gdDown(ev){if(!gd||!ev.target.closest('svg'))return;ev.preventDefault();const pt=gdPt(ev);
+function gdDown(ev){if(!gd||!ev.target.closest('svg'))return;ev.preventDefault();if(gd.play!=null){gdStop();return;}const pt=gdPt(ev);
  const h=ev.target.closest('.gd-h');
  if(h&&gd.sel){gdPush();gdDrag={mode:'h',h:h.dataset.h,id:gd.sel};return;}
  const t=gd.tool;
- if(t==='sel'){const e=gdHit(pt.X,pt.Y);gd.sel=e?e.id:null;if(e){gdPush();gdDrag={mode:'mv',id:e.id,sx:pt.x,sy:pt.y,o:{x:e.x,y:e.y,x2:e.x2,y2:e.y2},moved:false};}gdDraw();gdProps();return;}
+ if(t==='sel'){const e=gdHit(pt.X,pt.Y);gd.multi=gd.multi||[];
+  if(e&&(ev.shiftKey||ev.metaKey||ev.ctrlKey)){const L=new Set(gd.multi.length?gd.multi:(gd.sel?[gd.sel]:[]));L.has(e.id)?L.delete(e.id):L.add(e.id);gd.multi=[...L];gd.sel=gd.multi.length===1?gd.multi[0]:null;if(gd.multi.length<2)gd.multi=[];gdDraw();gdProps();return;}
+  if(e&&gd.multi.includes(e.id)){gdPush();gdDrag={mode:'mvm',sx:pt.x,sy:pt.y,o:gd.multi.map(id=>{const q=gd.it.find(x=>x.id===id);return q?{id,x:q.x,y:q.y,x2:q.x2,y2:q.y2}:null;}).filter(Boolean),moved:false};return;}
+  gd.multi=[];gd.sel=e?e.id:null;if(e){gdPush();gdDrag={mode:'mv',id:e.id,sx:pt.x,sy:pt.y,o:{x:e.x,y:e.y,x2:e.x2,y2:e.y2},moved:false};}else{gdDrag={mode:'mq',X:pt.X,Y:pt.Y};gd.mq=[pt.X,pt.Y,pt.X,pt.Y];}gdDraw();gdProps();return;}
+ if(t==='row'){gd.rowPrev={x:pt.x,y:pt.y,x2:pt.x,y2:pt.y,n:gd.rowN||5};gdDrag={mode:'row'};gdDraw();return;}
  gdPush();
  if(t.startsWith('l:')||t==='m:zo'){const e={id:gdId(),t:t.slice(2),x:pt.x,y:pt.y,x2:pt.x,y2:pt.y};if(e.t==='zo')e.c='gelb';gdClamp(e);gd.it.push(e);gd.sel=e.id;gdDrag={mode:'new',id:e.id};gdDraw();return;}
  let e;if(t.startsWith('p:')){const [,pt2,c]=t.split(':');e={id:gdId(),t:pt2,x:pt.x,y:pt.y,p:pt2==='tw'?'ready':'stand'};if(c)e.c=c;}
  else{const mt=t.slice(2);e={id:gdId(),t:mt,x:pt.x,y:pt.y};if(mt==='tx'){e.l='Text';gd._focusTx=1;}}
  gdClamp(e);gd.it.push(e);gd.sel=e.id;gdDrag={mode:'mv',id:e.id,sx:pt.x,sy:pt.y,o:{x:e.x,y:e.y},moved:false};gdDraw();gdProps();}
-function gdMove(ev){if(!gdDrag||!gd)return;ev.preventDefault();const pt=gdPt(ev),e=gd.it.find(x=>x.id===gdDrag.id);if(!e)return;
+function gdMove(ev){if(!gdDrag||!gd)return;ev.preventDefault();const pt=gdPt(ev);
+ if(gdDrag.mode==='mq'){gd.mq=[gdDrag.X,gdDrag.Y,pt.X,pt.Y];gdDraw();return;}
+ if(gdDrag.mode==='row'){gd.rowPrev.x2=pt.x;gd.rowPrev.y2=pt.y;gdClamp(gd.rowPrev);gdDraw();return;}
+ if(gdDrag.mode==='mvm'){const dx=pt.x-gdDrag.sx,dy=pt.y-gdDrag.sy;if(Math.abs(dx)+Math.abs(dy)>.3)gdDrag.moved=true;for(const o of gdDrag.o){const q=gd.it.find(x=>x.id===o.id);if(!q)continue;q.x=o.x+dx;q.y=o.y+dy;if(o.x2!=null){q.x2=o.x2+dx;q.y2=o.y2+dy;}gdClamp(q);}gdDraw();return;}
+ const e=gd.it.find(x=>x.id===gdDrag.id);if(!e)return;
  if(gdDrag.mode==='new'){e.x2=pt.x;e.y2=pt.y;}
  else if(gdDrag.mode==='h'){if(gdDrag.h==='a'){e.x=pt.x;e.y=pt.y;}else if(gdDrag.h==='b'){e.x2=pt.x;e.y2=pt.y;}else if(gdDrag.h==='rot'){const c=gdCen(e);let a=Math.atan2(-(pt.x-c[0]),pt.y-c[1])*180/Math.PI;a=Math.round(a/5)*5;if(a>180)a-=360;e.r=a;const rg=$('#gdProps input[data-pr=r]');if(rg)rg.value=a;}
  else{const mx=(e.x+e.x2)/2,my=(e.y+e.y2)/2,dx=e.x2-e.x,dy=e.y2-e.y,len=Math.hypot(dx,dy)||1;e.b=+(((pt.x-mx)*(-dy/len)+(pt.y-my)*(dx/len))).toFixed(2);}}
  else{const dx=pt.x-gdDrag.sx,dy=pt.y-gdDrag.sy;if(Math.abs(dx)+Math.abs(dy)>.3)gdDrag.moved=true;e.x=gdDrag.o.x+dx;e.y=gdDrag.o.y+dy;if(gdDrag.o.x2!=null){e.x2=gdDrag.o.x2+dx;e.y2=gdDrag.o.y2+dy;}}
  gdClamp(e);gdDraw();}
-function gdUp(){if(!gdDrag||!gd)return;const d=gdDrag;gdDrag=null;const e=gd.it.find(x=>x.id===d.id);
+function gdUp(){if(!gdDrag||!gd)return;const d=gdDrag;gdDrag=null;
+ if(d.mode==='mq'){const [a,b,c,dd]=gd.mq||[0,0,0,0];gd.mq=null;const x0=Math.min(a,c),x1=Math.max(a,c),y0=Math.min(b,dd),y1=Math.max(b,dd);if(x1-x0>.8||y1-y0>.8){const ids=gd.it.filter(e=>{const pp=gdIsL(e.t)||e.t==='zo'?P((e.x+e.x2)/2,(e.y+e.y2)/2):P(e.x,e.y);return pp[0]>=x0&&pp[0]<=x1&&pp[1]>=y0&&pp[1]<=y1;}).map(e=>e.id);gd.multi=ids.length>1?ids:[];gd.sel=ids.length===1?ids[0]:null;}gdDraw();gdProps();return;}
+ if(d.mode==='row'){const R=gd.rowPrev;gd.rowPrev=null;if(R&&Math.hypot(R.x2-R.x,R.y2-R.y)>1.5){gdPush();const n=Math.max(2,Math.min(20,gd.rowN||5)),ids=[];for(let i=0;i<n;i++){const u=i/(n-1),q={id:gdId(),t:gd.rowT||'hu',x:R.x+(R.x2-R.x)*u,y:R.y+(R.y2-R.y)*u};gdClamp(q);gd.it.push(q);ids.push(q.id);}gd.multi=ids;gd.sel=null;}gdDraw();gdProps();return;}
+ if(d.mode==='mvm'){if(!d.moved)gd.hist.pop();gdDraw();gdProps();return;}
+ const e=gd.it.find(x=>x.id===d.id);
  if(d.mode==='new'&&e&&Math.hypot(e.x2-e.x,e.y2-e.y)<2){gd.it=gd.it.filter(x=>x!==e);gd.sel=null;gd.hist.pop();}
  else if(d.mode==='mv'&&!d.moved&&gd.tool==='sel')gd.hist.pop();
  if(gd.tool!=='sel'&&e){gd.tool='sel';gdPalette();}
@@ -2045,13 +2075,18 @@ async function gdExport(S){let svg=gdSvg({...S,sel:null},false).replace(/font-fa
  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#5aa648';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);
  let q=.86,u=c.toDataURL('image/jpeg',q);while(u.length>380000&&q>.45){q-=.08;u=c.toDataURL('image/jpeg',q);}return u;}
-$('#gdPal').onclick=e=>{const fb=e.target.closest('[data-field]');if(fb&&gd){if(fb.dataset.field!==gd.f){gdPush();gd.f=fb.dataset.field;gd.it.forEach(gdClamp);gdDraw();gdPalette();}return;}const b=e.target.closest('[data-tool]');if(!b||!gd)return;gd.tool=b.dataset.tool;if(gd.tool!=='sel')gd.sel=null;gdPalette();gdDraw();gdProps();};
+$('#gdPal').onclick=e=>{const fb=e.target.closest('[data-field]');if(fb&&gd){if(fb.dataset.field!==gd.f){gdPush();gd.f=fb.dataset.field;gd.it.forEach(gdClamp);gdDraw();gdPalette();}return;}const b=e.target.closest('[data-tool]');if(!b||!gd)return;gd.tool=b.dataset.tool;gd.multi=[];if(gd.tool!=='sel')gd.sel=null;gdPalette();gdDraw();gdProps();};
 $('#gdProps').oninput=e=>{const k=e.target.dataset.pr;if(!k||!gd)return;const it=gd.it.find(x=>x.id===gd.sel);if(!it)return;if(!gd._pi){gdPush();gd._pi=1;}it[k]=k==='r'?+e.target.value:e.target.value;gdDraw();};
 $('#gdProps').onchange=e=>{if(!gd)return;gd._pi=0;if(e.target.dataset.pr==='t')gdProps();};
 $('#gdProps').addEventListener('click',ev=>{if(!gd)return;const b=ev.target.closest('[data-pv],[data-pc],[data-lt]');if(!b)return;const it=gd.it.find(x=>x.id===gd.sel);if(!it)return;gdPush();
  if(b.dataset.pv)it.p=b.dataset.pv;else if(b.dataset.pc)it.c=b.dataset.pc;else it.t=b.dataset.lt;gdDraw();gdProps();});
+$('#gdProps').addEventListener('click',ev=>{if(!gd)return;const b=ev.target.closest('[data-ma],[data-mc]');if(!b)return;const L=gd.multi||[];if(!L.length)return;
+ if(b.dataset.mc){gdPush();L.forEach(id=>{const q=gd.it.find(x=>x.id===id);if(q)q.c=b.dataset.mc;});}
+ else{const A=b.dataset.ma;if(A==='none'){gd.multi=[];}else if(A==='del'){gdPush();gd.it=gd.it.filter(x=>!L.includes(x.id));gd.multi=[];gd.sel=null;}else if(A==='dup'){gdPush();const nw=[];L.forEach(id=>{const q=gd.it.find(x=>x.id===id);if(!q)return;const c={...q,id:gdId(),x:q.x+4,y:q.y+2};if(c.x2!=null){c.x2+=4;c.y2+=2;}gdClamp(c);gd.it.push(c);nw.push(c.id);});gd.multi=nw;}else if(A==='tpl'){gdTplSave(gd.it.filter(x=>L.includes(x.id)));return;}}
+ gdDraw();gdProps();});
+$('#gdHint').addEventListener('change',e=>{if(!gd)return;const k=e.target.dataset.row;if(k==='t')gd.rowT=e.target.value;if(k==='n')gd.rowN=Math.max(2,Math.min(20,+e.target.value||5));});
 $('#gdProps').onclick=e=>{const a=e.target.closest('[data-pa]');if(!a||!gd)return;const it=gd.it.find(x=>x.id===gd.sel);if(!it)return;gdPush();const A=a.dataset.pa;
- if(A==='flip'){it.m=it.m?0:1;it.d=it.d<0?1:-1;}else if(A==='ball')it.bh=it.bh?0:1;else if(A==='nn')it.nn=it.nn===0?1:0;else if(A==='rl'||A==='rr'){let v=(+it.r||0)+(A==='rr'?45:-45);if(v>180)v-=360;if(v<-180)v+=360;it.r=v;}else if(A==='straight')it.b=0;else if(A==='bigger')it.s=Math.min(2.5,+((+it.s||1)+.15).toFixed(2));else if(A==='smaller')it.s=Math.max(.4,+((+it.s||1)-.15).toFixed(2));
+ if(A==='flip'){it.m=it.m?0:1;it.d=it.d<0?1:-1;}else if(A==='ball')it.bh=it.bh?0:1;else if(A==='nn')it.nn=it.nn===0?1:0;else if(/^fl[012]$/.test(A))it.fl=+A[2];else if(A==='rl'||A==='rr'){let v=(+it.r||0)+(A==='rr'?45:-45);if(v>180)v-=360;if(v<-180)v+=360;it.r=v;}else if(A==='straight')it.b=0;else if(A==='bigger')it.s=Math.min(2.5,+((+it.s||1)+.15).toFixed(2));else if(A==='smaller')it.s=Math.max(.4,+((+it.s||1)-.15).toFixed(2));
  else if(A==='del'){gd.it=gd.it.filter(x=>x!==it);gd.sel=null;}
  else if(A==='dup'){const c={...it,id:gdId(),x:it.x+4,y:it.y+2};if(c.x2!=null){c.x2+=4;c.y2+=2;}gdClamp(c);gd.it.push(c);gd.sel=c.id;}
  gdDraw();gdProps();};
@@ -2062,12 +2097,35 @@ $('#gdPsP').onclick=()=>{if(!gd)return;gdPush();gd.ps=Math.min(1.6,+((+gd.ps||1)
 $('#gdNum').onclick=()=>{if(!gd)return;gdPush();gd.num=gd.num===false;gdDraw();};
 $('#gdField').onchange=e=>{if(!gd)return;gdPush();gd.f=e.target.value;gd.it.forEach(gdClamp);gdDraw();};
 $('#gdClear').onclick=()=>{if(!gd||!gd.it.length)return;gdPush();gd.it=[];gd.sel=null;gdDraw();gdProps();};
-$('#gdCancel').onclick=gdClose;
+$('#gdCancel').onclick=()=>{gdStop();gdClose();};
+/* Vorlagen */
+let gdTplList=null;
+async function gdTplLoad(){try{const d=await db.doc(TP('meta/gdvorlagen')).get();gdTplList=d.exists&&Array.isArray(d.data().list)?d.data().list:[];}catch{gdTplList=gdTplList||[];}}
+function gdTplRender(){const el=$('#gdTpl');const L=gdTplList||[];el.innerHTML=`<div class="gd-tplh">Vorlagen</div>${L.length?L.map((t,i)=>`<div class="gd-tplr"><button type="button" data-tins="${i}">＋ ${esc(t.n)}</button><small class="muted">${arr(t.it).length} Teile</small>${ro()?'':`<button type="button" class="x" data-tdel="${i}" title="Vorlage löschen">✕</button>`}</div>`).join(''):'<p class="muted" style="font-size:13px;margin:4px 2px">Noch keine Vorlagen.</p>'}${ro()?'':`<div class="gd-tpls"><input type="text" id="gdTplN" maxlength="40" placeholder="Name, z. B. TW im Tor + 2 Minitore"><button type="button" class="btn sm pri" data-tsave>${(gd&&(gd.multi||[]).length>1)?'Auswahl':'Ganze Grafik'} als Vorlage speichern</button></div>`}`;}
+async function gdTplSave(items,name){if(ro())return;let n=(name||'').trim();if(!n){if($('#gdTpl').hidden){if(gdTplList===null)await gdTplLoad();gdTplRender();$('#gdTpl').hidden=false;}const i=$('#gdTplN');if(i){i.focus();i.placeholder='Bitte erst einen Namen eingeben';}return;}
+ await gdTplLoad();const it=JSON.parse(JSON.stringify(items));gdTplList=[...gdTplList,{n:n.slice(0,40),f:gd.f,it}];
+ try{await db.doc(TP('meta/gdvorlagen')).set({list:gdTplList});status('Vorlage gespeichert');}catch(err){alertBox('Speichern ging nicht: '+(err.code||err.message||err));}if(!$('#gdTpl').hidden)gdTplRender();}
+$('#gdTplB').onclick=async()=>{const el=$('#gdTpl');if(!el.hidden){el.hidden=true;return;}if(gdTplList===null)await gdTplLoad();gdTplRender();el.hidden=false;};
+function gdConfirm(b){if(b.dataset.sure==='1')return true;b.dataset.sure='1';b.textContent='Löschen?';setTimeout(()=>{b.dataset.sure='';b.textContent='✕';},2500);return false;}
+$('#gdTpl').addEventListener('click',async e=>{if(!gd)return;const ins=e.target.closest('[data-tins]'),del=e.target.closest('[data-tdel]'),sv=e.target.closest('[data-tsave]');
+ if(ins){const t=gdTplList[+ins.dataset.tins];if(!t)return;gdPush();const nw=arr(t.it).map(q=>({...q,id:gdId()}));nw.forEach(gdClamp);gd.it.push(...nw);gd.multi=nw.length>1?nw.map(q=>q.id):[];gd.sel=nw.length===1?nw[0].id:null;gd.tool='sel';$('#gdTpl').hidden=true;gdPalette();gdDraw();gdProps();}
+ else if(del){if(!gdConfirm(del))return;gdTplList=gdTplList.filter((_,i)=>i!==+del.dataset.tdel);try{await db.doc(TP('meta/gdvorlagen')).set({list:gdTplList});}catch{}gdTplRender();}
+ else if(sv){const L=(gd.multi||[]).length>1?gd.it.filter(x=>gd.multi.includes(x.id)):gd.it;if(!L.length)return;await gdTplSave(L,$('#gdTplN').value);}});
+document.addEventListener('click',e=>{const el=$('#gdTpl');if(el&&!el.hidden&&!e.target.closest('.gd-tplw')&&!e.target.closest('[data-ma]'))el.hidden=true;});
+/* Abspielen */
+let gdPlayT=null;
+function gdStop(){if(gdPlayT){clearTimeout(gdPlayT);gdPlayT=null;}if(gd&&gd.play!=null){gd.play=null;gdDraw();}$('#gdPlay').textContent='▶ Ablauf';$('#gdPlay').classList.remove('on');}
+$('#gdPlay').onclick=()=>{if(!gd)return;if(gd.play!=null){gdStop();return;}const n=gd.it.filter(x=>gdIsL(x.t)&&x.t!=='mass'&&x.nn!==0).length;if(gd.num===false||!n){$('#gdMsg').textContent='Keine nummerierten Pfeile zum Abspielen.';setTimeout(()=>{$('#gdMsg').textContent='';},2500);return;}
+ gd.sel=null;gd.multi=[];gdProps();$('#gdPlay').textContent='■ Stopp';$('#gdPlay').classList.add('on');let k=0;const step=()=>{if(!gd)return;k++;gd.play=k;gdDraw();if(k<n)gdPlayT=setTimeout(step,1500);else gdPlayT=setTimeout(gdStop,2600);};gd.play=0;gdDraw();gdPlayT=setTimeout(step,700);};
+/* Bild teilen */
+$('#gdShare').onclick=async()=>{if(!gd||!gd.it.length)return;const m=$('#gdMsg');m.textContent='Bild wird erstellt …';try{if(F3===null&&F3load)await F3load;const u=await gdExport({f:gd.f,num:gd.num,ps:gd.ps||1,it:gd.it,_exp:1});const bl=await (await fetch(u)).blob();const name=(($('#exTitel')&&$('#exTitel').value.trim())||'Torwart-Grafik').replace(/[^\wäöüÄÖÜß -]/g,'').slice(0,50)+'.jpg';const file=new File([bl],name,{type:'image/jpeg'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(hover:none)').matches){await navigator.share({files:[file],title:name});}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}m.textContent='';}catch(err){m.textContent=err&&err.name==='AbortError'?'':'Bild konnte nicht erstellt werden.';}};
+
 $('#gdStage').addEventListener('pointerdown',gdDown);window.addEventListener('pointermove',e=>{if(gdDrag)gdMove(e);},{passive:false});window.addEventListener('pointerup',e=>{if(gdDrag)gdUp(e);});window.addEventListener('pointercancel',e=>{if(gdDrag)gdUp(e);});
 document.addEventListener('keydown',e=>{if(!gd||!$('#gdDlg').classList.contains('on'))return;if(e.target.closest('input,select,textarea'))return;
- if((e.key==='Delete'||e.key==='Backspace')&&gd.sel){e.preventDefault();gdPush();gd.it=gd.it.filter(x=>x.id!==gd.sel);gd.sel=null;gdDraw();gdProps();}
+ if((e.key==='Delete'||e.key==='Backspace')&&((gd.multi||[]).length||gd.sel)){e.preventDefault();gdPush();const L=(gd.multi||[]).length?gd.multi:[gd.sel];gd.it=gd.it.filter(x=>!L.includes(x.id));gd.sel=null;gd.multi=[];gdDraw();gdProps();}
  else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?$('#gdRedo'):$('#gdUndo')).click();}
- else if(e.key==='Escape'){gd.sel=null;gd.tool='sel';gdPalette();gdDraw();gdProps();}});
+ else if(e.key==='Escape'){gd.sel=null;gd.multi=[];gd.tool='sel';gdPalette();gdDraw();gdProps();}});
 $('#gdOk').onclick=async()=>{if(!gd)return;const m=$('#gdMsg');if(!gd.it.length){m.textContent='Die Grafik ist noch leer.';return;}
  $('#gdOk').disabled=true;m.textContent='Bild wird erstellt …';
  try{if(F3===null&&F3load)await F3load;const S={f:gd.f,num:gd.num,ps:gd.ps||1,it:gd.it};const u=await gdExport({...S,_exp:1});exImgData=u;exGrafik=JSON.parse(JSON.stringify(S));$('#exAblauf').value=$('#gdAbl').value;$('#exImgPrev').src=u;$('#exImgPrev').hidden=false;$('#exImg').value='';$('#exDraw').textContent='✏️ Grafik bearbeiten';gdClose();}
@@ -3216,7 +3274,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215213400";
+window.KD_BUILD="20261215214334";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};

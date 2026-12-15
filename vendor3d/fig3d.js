@@ -189,10 +189,18 @@ export function buildEquip(t,o){o=o||{};const g=new THREE.Group();
   g.add(bar([0,0,-.03],[0,.62,-.03],.014,rod));const tip=new THREE.Mesh(new THREE.ConeGeometry(.018,.08,8),rod);tip.rotation.x=Math.PI;tip.position.set(0,.0,-.03);g.add(tip);}
  else if(t==='mh'){const c=mat(o.color||'#ff7a12');const pr=[[.105,0],[.1,.012],[.075,.04],[.05,.058],[.036,.062],[.034,.05]].map(([r,y])=>new THREE.Vector2(r,y));const m=new THREE.Mesh(new THREE.LatheGeometry(pr,28),c);m.material.side=THREE.DoubleSide;g.add(m);}
  else if(t==='pl'){const c=mat(o.color||'#ffd21a');const d=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.008,28),c);d.position.y=.004;g.add(d);}
+ else if(t==='tb'){const b=new THREE.Mesh(new THREE.SphereGeometry(.034,18,14),mat(o.color||'#d7ef3a'));b.position.y=.034;g.add(b);const sm=new THREE.Mesh(new THREE.TorusGeometry(.034,.003,6,24),mat('#ffffff'));sm.position.y=.034;sm.rotation.set(.9,.4,0);g.add(sm);}
+ else if(t==='bh'){const bm=new THREE.MeshToonMaterial({map:ballTex(),gradientMap:GM});const P=[[0,0],[.22,.05],[-.21,.08],[.08,-.2],[-.12,-.18],[.15,.21],[-.2,.2]];P.forEach(([x,z],i)=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.11,20,14),bm);b.position.set(x,.11,z);b.rotation.set(i,i*2,0);g.add(b);});[[.05,.07],[-.08,-.02],[.1,-.08]].forEach(([x,z],i)=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.11,20,14),bm);b.position.set(x,.3,z);b.rotation.set(i*3,i,0);g.add(b);});const b=new THREE.Mesh(new THREE.SphereGeometry(.11,20,14),bm);b.position.set(0,.48,0);g.add(b);}
+ else if(t==='kl'){const y=mat(o.color||'#ffd21a'),L=4,W=.45;for(const sx of[-1,1]){const st=new THREE.Mesh(new THREE.BoxGeometry(.035,.008,L),y);st.position.set(sx*W/2,.004,0);g.add(st);}
+  for(let i=0;i<=9;i++){const r=new THREE.Mesh(new THREE.BoxGeometry(W,.012,.035),y);r.position.set(0,.006,-L/2+i*L/9);g.add(r);}}
+ else if(t==='stt'){const n=8,P=[-.75,.75];for(const px of P){for(let i=0;i<n;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,1.6/n,12),mat(i%2?'#151515':(o.color||'#ffd21a')));c.position.set(px,.06+1.6/n*(i+.5),0);g.add(c);}
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.06,20),mat('#2a2a2a'));base.position.set(px,.03,0);g.add(base);}}
+ else if(t==='pb'){const c=o.color||'#2f6fd6',m=mat(c),top=mat('#1d1d1d');const b=new THREE.Mesh(new THREE.BoxGeometry(.75,.5,.6),m);b.position.y=.25;g.add(b);const tp=new THREE.Mesh(new THREE.BoxGeometry(.76,.03,.61),top);tp.position.y=.505;g.add(tp);
+  for(const sx of[-1,1]){const h=new THREE.Mesh(new THREE.BoxGeometry(.18,.05,.005),top);h.position.set(sx*.2,.36,.302);g.add(h);}}
  else if(t==='mt')g.add(goal(1.5,.95,.8,.035));
  else if(t==='gt')g.add(goal(7.32,2.44,2.0,.06));
  return g;}
-export const EQ={sd:{fr:2.1,f:2.1},mh:{fr:.32,f:3.4},pl:{fr:.3,f:3.4},hr:{fr:.9,f:2.9},ba:{fr:.42,f:3.1},mb:{fr:.5,f:2.9},hu:{fr:.6,f:2.9},st:{fr:2.1,f:2.1},hd:{fr:1.05,f:2.5},ri:{fr:.95,f:2.7},du:{fr:2.1,f:2.1},rb:{fr:1.8,f:2.0},pw:{fr:3.0,f:2.0},mt:{fr:2.4,f:2.0},gt:{fr:9.2,f:1.97}};
+export const EQ={tb:{fr:.16,f:4.2},bh:{fr:1.0,f:2.9},kl:{fr:4.6,f:2.0},stt:{fr:2.4,f:2.1},pb:{fr:1.3,f:2.4},sd:{fr:2.1,f:2.1},mh:{fr:.32,f:3.4},pl:{fr:.3,f:3.4},hr:{fr:.9,f:2.9},ba:{fr:.42,f:3.1},mb:{fr:.5,f:2.9},hu:{fr:.6,f:2.9},st:{fr:2.1,f:2.1},hd:{fr:1.05,f:2.5},ri:{fr:.95,f:2.7},du:{fr:2.1,f:2.1},rb:{fr:1.8,f:2.0},pw:{fr:3.0,f:2.0},mt:{fr:2.4,f:2.0},gt:{fr:9.2,f:1.97}};
 export function equipSprite(o){const size=o.size||256,key=['eq',o.t,Math.round(o.angle||0),size,o.color||''].join('|');if(CACHE.has(key))return CACHE.get(key);
  const Rr=renderer(size),E=EQ[o.t]||{fr:2},h=E.fr/2,cam=new THREE.OrthographicCamera(-h,h,h,-h,.1,60),el=28*D,cy=E.fr*.32;cam.position.set(0,cy+Math.sin(el)*20,Math.cos(el)*20);cam.lookAt(0,cy,0);cam.updateMatrixWorld();
  const g=buildEquip(o.t,o);g.rotation.y=(o.angle||0)*D;Rr.sc.add(g);Rr.fx.render(Rr.sc,cam);const url=Rr.r.domElement.toDataURL('image/png');Rr.sc.remove(g);g.traverse(m=>{if(m.geometry)m.geometry.dispose();});
