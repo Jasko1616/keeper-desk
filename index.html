@@ -384,7 +384,7 @@ textarea{min-height:76px;resize:vertical}
 .gd-t .ic{height:34px;width:100%;display:flex;align-items:center;justify-content:center}.gd-t .ic svg{height:32px;max-width:54px}.gd-t.on{border-color:var(--k-acc,#ffd400);background:rgba(255,212,0,.14)}
 .gd-work{flex:1;display:flex;flex-direction:column;min-width:0;padding:12px;gap:10px}
 .gd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.gd-stage svg{max-width:100%;max-height:100%;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:12px;cursor:crosshair}
-.gd-props{min-height:46px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}.gd-props label{display:flex;align-items:center;gap:6px}.gd-props select,.gd-props input[type=text]{width:auto;padding:6px 8px}.gd-sz{display:flex;align-items:center;gap:4px}
+.gd-props{min-height:46px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}.gd-props label{display:flex;align-items:center;gap:6px}.gd-props select,.gd-props input[type=text]{width:auto;padding:6px 8px}.gd-sz{display:flex;align-items:center;gap:4px}.gd-props .btn.on{background:var(--k-acc,#ffd400);color:#111}
 .gd-h{cursor:grab}
 @media(max-width:820px){.gd-main{flex-direction:column}.gd-pal{width:auto;border-right:0;border-bottom:1px solid rgba(255,255,255,.12);max-height:34vh;display:flex;gap:10px;overflow:auto}.gd-g{flex-wrap:nowrap}.gd-g h4{display:none}.gd-stage{min-height:40vh}}
 .stp{display:flex;align-items:stretch;gap:0}.stp input{text-align:center;border-radius:0!important;min-width:0;-moz-appearance:textfield;appearance:textfield}.stp input::-webkit-inner-spin-button,.stp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -1828,7 +1828,7 @@ let F3=null,F3load=null;
 function f3Load(){if(F3||F3===false||F3load)return F3load;F3load=import('./vendor3d/fig3d.js?v='+(window.KD_BUILD||'')).then(m=>{try{m.sprite({kind:'tw',pose:'ready',angle:0,size:64});F3=m;}catch(err){F3=false;}if(gd){gdPalette();gdDraw();}}).catch(()=>{F3=false;});return F3load;}
 function fig3(e,X,Y,k,size){if(!F3){f3Load();return null;}
  const pose=P3MAP[e.p]||e.p||(e.t==='tw'?'ready':'stand'),col=e.t==='tr'?null:(JC[e.c]||(e.t==='tw'?JC.gelb:JC.rot));
- try{const sp=F3.sprite({kind:e.t==='tr'?'tr':e.t==='tw'?'tw':'sp',color:col,pose,angle:-(+e.r||0),m:e.m?1:0,size:size||256});
+ try{const sp=F3.sprite({kind:e.t==='tr'?'tr':e.t==='tw'?'tw':'sp',color:col,pose,angle:-(+e.r||0),m:e.m?1:0,size:size||256,num:e.l||'',ball:e.bh?1:0});
   const H=6.3*k,w=H*F3.FR/1.85,lie=['collapse','smother','lie','diveMid','diveHigh'].includes(pose);
   return `<ellipse cx="${X.toFixed(2)}" cy="${Y.toFixed(2)}" rx="${((lie?2.6:1.1)*k).toFixed(2)}" ry="${((lie?.7:.36)*k).toFixed(2)}" fill="rgba(0,0,0,.24)"/><image href="${sp.url}" x="${(X-sp.fx*w).toFixed(2)}" y="${(Y-sp.fy*w).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}"/>`;}catch(err){F3=false;return null;}}
 const GD_COL=[['gelb','Gelb'],['blau','Blau'],['rot','Rot'],['weiss','Weiß'],['gruen','Grün'],['orange','Orange'],['lila','Lila'],['pink','Pink'],['schwarz','Schwarz']];
@@ -1939,7 +1939,7 @@ function gdPalette(){const b=(k,t,lab,icon,extra)=>`<button type="button" class=
 function gdProps(){const el=$('#gdProps'),e=gd.sel&&gd.it.find(x=>x.id===gd.sel);
  if(!e){el.innerHTML=`<span class="muted">${gd.tool==='sel'?'Element antippen zum Auswählen und Verschieben.':gd.tool.startsWith('l:')||gd.tool==='m:zo'?'Auf dem Feld ziehen: vom Start zum Ziel.':'Aufs Feld tippen, um es zu platzieren.'}</span>`;return;}
  let h='';const sel=(k,opts,v)=>`<select data-pr="${k}">${opts.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select>`;
- if(gdIsP(e.t)){if(e.t!=='tr')h+=`<label>Farbe ${sel('c',GD_COL,e.c||(e.t==='tw'?'gelb':'rot'))}</label>`;h+=`<label>Haltung ${sel('p',e.t==='tw'?GD_POSE:GD_POSE.filter(x=>GD_POSE_SP.includes(x[0])),P3MAP[e.p]||e.p||(e.t==='tw'?'ready':'stand'))}</label><button type="button" class="btn sm" data-pa="flip" title="Haltung spiegeln (z. B. Hechten nach links/rechts)">⇄ Seite</button><label>Nummer/Text <input type="text" maxlength="3" data-pr="l" value="${esc(e.l||'')}" style="width:62px"></label>`;}
+ if(gdIsP(e.t)){if(e.t!=='tr')h+=`<label>Farbe ${sel('c',GD_COL,e.c||(e.t==='tw'?'gelb':'rot'))}</label>`;h+=`<label>Haltung ${sel('p',e.t==='tw'?GD_POSE:GD_POSE.filter(x=>GD_POSE_SP.includes(x[0])),P3MAP[e.p]||e.p||(e.t==='tw'?'ready':'stand'))}</label><button type="button" class="btn sm" data-pa="flip" title="Haltung spiegeln (z. B. Hechten nach links/rechts)">⇄ Seite</button><button type="button" class="btn sm${e.bh?' on':''}" data-pa="ball" title="Ball in den Händen">⚽ Ball in der Hand</button><label>Nummer/Text <input type="text" maxlength="3" data-pr="l" value="${esc(e.l||'')}" style="width:62px"></label>`;}
  if(e.t==='tx')h+=`<label>Text <input type="text" maxlength="40" data-pr="l" value="${esc(e.l||'')}"></label><label>Farbe ${sel('c',[['weiss','Weiß'],['schwarz','Schwarz']],e.c||'weiss')}</label>`;
  if(e.t==='zo')h+=`<label>Farbe ${sel('c',GD_COL,e.c||'gelb')}</label>`;
  if(gdIsL(e.t))h+=`<label>Art ${sel('t',GD_L,e.t)}</label><button type="button" class="btn sm" data-pa="straight">Gerade</button><span class="muted" style="font-size:13px">Blauen Punkt in der Mitte ziehen = Kurve</span>`;
@@ -1990,7 +1990,7 @@ $('#gdPal').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b||!gd)retur
 $('#gdProps').oninput=e=>{const k=e.target.dataset.pr;if(!k||!gd)return;const it=gd.it.find(x=>x.id===gd.sel);if(!it)return;if(!gd._pi){gdPush();gd._pi=1;}it[k]=k==='r'?+e.target.value:e.target.value;gdDraw();};
 $('#gdProps').onchange=e=>{if(!gd)return;gd._pi=0;if(e.target.dataset.pr==='t')gdProps();};
 $('#gdProps').onclick=e=>{const a=e.target.closest('[data-pa]');if(!a||!gd)return;const it=gd.it.find(x=>x.id===gd.sel);if(!it)return;gdPush();const A=a.dataset.pa;
- if(A==='flip'){it.m=it.m?0:1;it.d=it.d<0?1:-1;}else if(A==='rl'||A==='rr'){let v=(+it.r||0)+(A==='rr'?45:-45);if(v>180)v-=360;if(v<-180)v+=360;it.r=v;}else if(A==='straight')it.b=0;else if(A==='bigger')it.s=Math.min(2.5,+((+it.s||1)+.15).toFixed(2));else if(A==='smaller')it.s=Math.max(.4,+((+it.s||1)-.15).toFixed(2));
+ if(A==='flip'){it.m=it.m?0:1;it.d=it.d<0?1:-1;}else if(A==='ball')it.bh=it.bh?0:1;else if(A==='rl'||A==='rr'){let v=(+it.r||0)+(A==='rr'?45:-45);if(v>180)v-=360;if(v<-180)v+=360;it.r=v;}else if(A==='straight')it.b=0;else if(A==='bigger')it.s=Math.min(2.5,+((+it.s||1)+.15).toFixed(2));else if(A==='smaller')it.s=Math.max(.4,+((+it.s||1)-.15).toFixed(2));
  else if(A==='del'){gd.it=gd.it.filter(x=>x!==it);gd.sel=null;}
  else if(A==='dup'){const c={...it,id:gdId(),x:it.x+4,y:it.y+2};if(c.x2!=null){c.x2+=4;c.y2+=2;}gdClamp(c);gd.it.push(c);gd.sel=c.id;}
  gdDraw();gdProps();};
@@ -3142,7 +3142,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215155727";
+window.KD_BUILD="20261215160244";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
