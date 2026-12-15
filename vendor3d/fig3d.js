@@ -29,9 +29,9 @@ export function buildFigure(o){
  // Becken / Hose
  add(pel,new THREE.Mesh(loft([[-.16,.1,.085,0],[-.12,.138,.095,0],[-.06,.148,.104,.005],[0,.146,.102,.005],[.06,.138,.096,0]]),M.pants));
  const spine=new THREE.Group();spine.position.y=.03;pel.add(spine);
- add(spine,new THREE.Mesh(loft([[-.02,.147,.1,0],[.06,.142,.097,.004],[.14,.142,.096,.006],[.21,.15,.1,.008],[.26,.156,.103,.008]]),M.jer));
- const chest=new THREE.Group();chest.position.y=.2;spine.add(chest);
- add(chest,new THREE.Mesh(loft([[-.03,.157,.105,.008],[.04,.165,.11,.012],[.12,.178,.117,.018],[.2,.196,.115,.015],[.26,.21,.105,.006],[.3,.2,.095,0],[.33,.16,.082,-.004],[.355,.1,.068,-.004],[.375,.055,.05,0]]),M.jer));
+ add(spine,new THREE.Mesh(loft([[-.02,.147,.1,0],[.07,.14,.096,.004],[.16,.141,.096,.006],[.24,.15,.1,.008],[.30,.156,.103,.008]]),M.jer));
+ const chest=new THREE.Group();chest.position.y=.245;spine.add(chest);
+ add(chest,new THREE.Mesh(loft([[-.03,.157,.105,.008],[.04,.165,.11,.012],[.12,.178,.117,.018],[.2,.205,.117,.015],[.26,.225,.107,.006],[.3,.215,.097,0],[.33,.17,.083,-.004],[.355,.1,.068,-.004],[.375,.055,.05,0]]),M.jer));
  const col=add(chest,new THREE.Mesh(new THREE.TorusGeometry(.05,.011,8,20),M.jerD));col.rotation.x=Math.PI/2;col.position.y=.355;col.scale.set(1,.9,1);
  if(!tw&&!tr){const hem=add(spine,new THREE.Mesh(new THREE.TorusGeometry(.137,.007,6,28),M.jerD));hem.rotation.x=Math.PI/2;hem.position.y=.015;hem.scale.set(1.03,.74,1);}
  // Seitenstreifen am Trikot
@@ -41,8 +41,8 @@ export function buildFigure(o){
   for(const [z,w,px,py] of [[1,.093,.07,.16],[-1,.21,0,.13]]){const g=new THREE.PlaneGeometry(w,w,16,1);if(z<0)g.rotateY(Math.PI);const P=g.attributes.position;
    for(let k=0;k<P.count;k++){const x=P.getX(k)+px,u=Math.min(.98,Math.abs(x)/.19);P.setXYZ(k,x,P.getY(k)+py,.016+z*(.116*Math.sqrt(1-u*u)+.004));}g.computeVertexNormals();add(chest,new THREE.Mesh(g,nm));}}
  const neck=new THREE.Group();neck.position.y=.355;chest.add(neck);
- const nk=limb2([.04,.041,.045],.085,M.skin);nk.rotation.x=Math.PI;neck.add(nk);
- const head=new THREE.Group();head.position.y=.125;head.scale.setScalar(.9);neck.add(head);
+ const nk=limb2([.039,.04,.045],.1,M.skin);nk.rotation.x=Math.PI;neck.add(nk);
+ const head=new THREE.Group();head.position.y=.14;head.scale.setScalar(.98);neck.add(head);
  add(head,ell(.1,.92,1.1,1.0,M.skin,0,.005,0));
  add(head,ell(.07,1.05,.85,1.0,M.skin,0,-.055,.02));// Kiefer
  // Haare: Oberkopf, Hinterkopf, Seiten, Pony
@@ -58,24 +58,28 @@ export function buildFigure(o){
  const mo=add(head,new THREE.Mesh(new THREE.BoxGeometry(.03,.006,.006),M.lip));mo.position.set(0,-.05,.092);
  const J={root,pel,spine,chest,neck,head};
  for(const [sd,n] of [[-1,'L'],[1,'R']]){
-  const sh=new THREE.Group();sh.position.set(sd*.18,.27,-.005);chest.add(sh);
-  add(sh,ell(.06,1.0,.95,1.0,M.jer,0,-.012,0));// Deltamuskel
-  if(tw||tr){sh.add(limb2([.05,.052,.047,.043,.039,.037],.29,M.jer));}
+  const sh=new THREE.Group();sh.position.set(sd*.198,.272,-.005);chest.add(sh);
+  add(sh,ell(.066,1.0,.98,1.02,M.jer,0,-.012,0));// Deltamuskel
+  if(tw||tr){sh.add(limb2([.056,.057,.052,.047,.042,.039],.29,M.jer));}
   else{sh.add(limb2([.056,.057,.054],.13,M.jer));const sl=add(sh,new THREE.Mesh(new THREE.TorusGeometry(.054,.007,6,16),M.jerD));sl.rotation.x=Math.PI/2;sl.position.y=-.13;const ar=limb2([.048,.047,.044,.04],.16,M.skin);ar.position.y=-.13;sh.add(ar);}
-  const el=new THREE.Group();el.position.y=-.29;sh.add(el);
+  if(tr){const st=add(sh,new THREE.Mesh(new THREE.BoxGeometry(.01,.28,.016),mat('#f2f2f2')));st.position.set(sd*.052,-.14,0);}
+  const el=new THREE.Group();el.position.y=-.29;sh.add(el);if(tr){const st=add(el,new THREE.Mesh(new THREE.BoxGeometry(.008,.22,.014),mat('#f2f2f2')));st.position.set(sd*.037,-.11,0);}
   el.add(limb2([.038,.041,.039,.034,.03,.027],.26,(tw||tr)?M.jer:M.skin));
   if(tw){const pad=add(el,ell(.028,1.2,.8,1,M.jerD,0,-.01,-.03));}
-  const hand=new THREE.Group();hand.position.y=-.265;el.add(hand);const hs=new THREE.Group();hand.add(hs);if(tw)hs.scale.setScalar(1.22);
-  if(tw){const cuff=add(hs,limb2([.044,.048,.05],.055,M.gloveD));cuff.position.y=.02;
-   add(hs,ell(.05,.7,1.05,1.2,M.glove,0,-.05,.008));
-   const FG=[];for(let f=0;f<4;f++){const fx=(f-1.5)*.016,fg=add(hs,new THREE.Mesh(new THREE.CapsuleGeometry(.0105,.055-Math.abs(f-1.5)*.008,4,8),M.glove));fg.position.set(0,-.115+Math.abs(f-1.5)*.004,fx+.008);fg.rotation.x=(f-1.5)*.08;FG.push(fg);}
-   const th=add(hs,new THREE.Mesh(new THREE.CapsuleGeometry(.012,.04,4,8),M.glove));th.position.set(-sd*.012,-.055,.045);th.rotation.set(.75,0,-sd*.2);J['fist'+n]=[FG,add(hs,ell(.05,.85,.8,1.05,M.glove,0,-.1,.01))];J['fist'+n][1].visible=false;}
-  else{add(hs,ell(.033,.8,1.2,1.05,M.skin,0,-.03,0));const th=add(hs,ell(.012,1,1.6,1,M.skin,0,-.02,.03));}
+  const hand=new THREE.Group();hand.position.y=-.265;el.add(hand);const hs=new THREE.Group();hand.add(hs);hs.scale.setScalar(tw?1.42:1.3);
+  if(tw){const cuff=add(hs,limb2([.044,.048,.05],.055,M.glove));cuff.position.y=.02;const strap=add(hs,new THREE.Mesh(new THREE.TorusGeometry(.049,.008,6,20),mat('#1d1d1d')));strap.rotation.x=Math.PI/2;strap.position.y=-.012;
+   add(hs,ell(.05,.72,1.0,1.18,M.glove,0,-.048,.004));
+   const FG=[];for(let f=0;f<4;f++){const L=[.052,.062,.064,.058][f],fz=(f-1.5)*.02,g=new THREE.Group();g.position.set(0,-.088+Math.abs(f-1.5)*.005,fz);g.rotation.order='XZY';g.rotation.set(-(f-1.5)*.17,0,-sd*.22);
+    const c=new THREE.Mesh(new THREE.CapsuleGeometry(.0118,L,4,10),M.glove);c.position.y=-L/2;g.add(c);hs.add(g);FG.push(g);}
+   const tg=new THREE.Group();tg.position.set(-sd*.014,-.045,.042);tg.rotation.order='XZY';tg.rotation.set(-.85,0,-sd*.35);const tc=new THREE.Mesh(new THREE.CapsuleGeometry(.0135,.042,4,10),M.glove);tc.position.y=-.03;tg.add(tc);hs.add(tg);FG.push(tg);
+   J['fist'+n]=[FG,add(hs,ell(.05,.85,.8,1.05,M.glove,0,-.1,.01))];J['fist'+n][1].visible=false;J['fing'+n]=FG;}
+  else{add(hs,ell(.034,.62,1.15,1.05,M.skin,0,-.035,0));const fi=add(hs,ell(.03,.5,1.05,1.0,M.skin,-sd*.004,-.085,.002));fi.rotation.z=-sd*.15;const th=add(hs,ell(.012,1,1.9,1,M.skin,-sd*.01,-.04,.032));th.rotation.x=.5;}
   // Bein
   const hip=new THREE.Group();hip.position.set(sd*.08,-.045,0);pel.add(hip);
-  if(tw||tr)hip.add(limb2([.078,.08,.076,.07,.062,.054,.05],.44,M.pants,.95));
+  if(tr){const st=add(hip,new THREE.Mesh(new THREE.BoxGeometry(.012,.42,.02),mat('#f2f2f2')));st.position.set(sd*.083,-.21,0);}
+  if(tw||tr)hip.add(limb2([.084,.086,.081,.074,.066,.058,.053],.44,M.pants,.95));
   else{hip.add(limb2([.085,.083,.079],.19,M.pants));const hm2=add(hip,new THREE.Mesh(new THREE.TorusGeometry(.084,.007,6,18),M.pants));hm2.rotation.x=Math.PI/2;hm2.position.y=-.19;const sk=limb2([.072,.066,.058,.051],.25,M.skin,.95);sk.position.y=-.19;hip.add(sk);}
-  const kn=new THREE.Group();kn.position.y=-.44;hip.add(kn);
+  const kn=new THREE.Group();kn.position.y=-.44;hip.add(kn);if(tr){const st=add(kn,new THREE.Mesh(new THREE.BoxGeometry(.01,.36,.018),mat('#f2f2f2')));st.position.set(sd*.05,-.18,0);}
   kn.add(limb2([.048,.056,.055,.047,.039,.033,.031],.43,M.sock,.95));
   if(!tw&&!tr){const band=add(kn,new THREE.Mesh(new THREE.TorusGeometry(.055,.009,6,16),M.strip));band.rotation.x=Math.PI/2;band.position.y=-.07;}
   const an=new THREE.Group();an.position.y=-.43;kn.add(an);
@@ -89,8 +93,8 @@ export function buildFigure(o){
 // Haltungen: Winkel in Grad. arm:[Beugung nach vorn, Abspreizen, Drehung, Ellbogen], leg:[Beugung nach vorn, Abspreizen, Drehung, Knie, Fuß]
 export const POSES={
  stand:{pel:[1,0,0,0],sp:[2,0,0],nk:[-2,0,0],aL:[1,8,-5.5,0,0,0],aR:[1,8,-5.5,0,0,0],lL:[2,3,1.5,0,0],lR:[2,3,1.5,0,0]},
- ready:{pel:[.9,0,0,28],sp:[8,0,0],nk:[-30,0,0],aL:[6,22,2.5,107.5,-75,0,0,80],aR:[6,22,2.5,107.5,-75,0,0,80],lL:[66,32.5,28.5,65.5,-26],lR:[66,32.5,28.5,65.5,-26]},
- upright:{pel:[.9,0,0,12],sp:[6,0,0],nk:[-14,0,0],aL:[7.5,25,-1,102.5,-75,0,0,80],aR:[7.5,25,-1,102.5,-75,0,0,80],lL:[34,11.5,0,38.5,-12],lR:[34,11.5,0,38.5,-12]},
+ ready:{pel:[.9,0,0,26],sp:[10,0,0],nk:[-30,0,0],aL:[8.5,20.5,.5,102.5,-75,0,0,80],aR:[8.5,20.5,.5,102.5,-75,0,0,80],lL:[64.5,28.5,24.5,65.5,-26],lR:[64.5,28.5,24.5,65.5,-26]},
+ upright:{pel:[.9,0,0,8],sp:[6,0,0],nk:[-8,0,0],aL:[2,21,-26.5,71,20,0,0,80],aR:[2,21,-26.5,71,20,0,0,80],lL:[27.5,13.5,14.5,36.5,-12],lR:[27.5,13.5,14.5,36.5,-12]},
  sidestep:{pel:[.9,0,0,24],sp:[8,0,0],nk:[-26,0,0],aL:[7,21.5,1.5,103,-75,0,0,80],aR:[7,21.5,1.5,103,-75,0,0,80],lL:[49.5,44,31.5,50,-20],lR:[59.5,20,20,61.5,-24]},
  back:{pel:[.9,0,0,20],sp:[8,0,0],nk:[-22,0,0],aL:[10,21.5,1.5,99.5,-75,0,0,80],aR:[10,21.5,1.5,99.5,-75,0,0,80],lL:[22.5,9.5,0,55,0],lR:[64.5,9,-.5,62.5,-24]},
  sprint:{pel:[.92,0,-4,0],sp:[22,4,0],nk:[-18,0,0],aL:[62,10,0,98],aR:[-48,10,0,88],lL:[-30,4,0,80,10],lR:[66,4,0,58,-14]},
@@ -100,8 +104,8 @@ export const POSES={
  pickFront:{pel:[.9,0,0,80],sp:[14,0,0],nk:[-50,0,0],aL:[78,-43,-12,0,-20,0,0,80],aR:[78,-43,-12,0,-20,0,0,80],lL:[80.5,1,1.5,21.5,-8],lR:[80.5,1,1.5,21.5,-8]},
  pickSide:{pel:[.6,0,20,24],sp:[40,0,0],nk:[-50,0,0],aL:[54.5,27.5,-9.5,0,-20,0,0,80],aR:[52,-56,6,0,-20,0,0,80],lL:[116,8,0,116,-4,10],lR:[20,8,-30,86,70]},
  collapse:{pel:[.3,82,0,0],sp:[6,0,-6],nk:[0,-6,-10],aL:[69.5,-39,-38.5,74.5,0,0,0,40],aR:[67,-40.5,-39,68,0,0,0,40],lL:[66,9,-.5,89.5,0],lR:[19.5,-14,-10.5,29,0]},
- diveMid:{pel:[.6,80,0,0],sp:[0,0,-12],nk:[0,-10,-14],aL:[160,-.5,-5.5,0,0,0,0,40],aR:[149,17,6.5,12.5,0,0,0,40],lL:[40,12,-.5,81.5,-10],lR:[6.5,-11,-4,10.5,-20],lift:0.45},
- diveHigh:{pel:[.6,62,0,0],sp:[0,0,-10],nk:[0,-10,-14],aL:[164,-13.5,-5,0,0,0,0,40],aR:[154,34.5,30,12.5,0,0,0,40],lL:[33,-27,-26,76.5,-10],lR:[3.5,3,0,0,-20],lift:0.8},
+ diveMid:{pel:[.6,68,0,10],sp:[10,0,-10],nk:[-14,0,20],aL:[150.5,39.5,57,52,-60,0,0,70],aR:[127,25,11.5,53.5,-60,0,0,70],lL:[.5,8,-.5,16,-20],lR:[34,12.5,-.5,79.5,-20],lift:0.5},
+ diveHigh:{pel:[.6,55,0,0],sp:[6,0,-8],nk:[-14,-10,-16],aL:[166.5,-20.5,-15,23,-60,0,0,70],aR:[159.5,48,37,18,-60,0,0,70],lL:[12,-10,3,42.5,-20],lR:[27.5,13,0,56.5,-20],lift:0.85},
  tip:{pel:[1,12,0,0],sp:[-6,0,-10],nk:[-28,0,6],aL:[45,22,-38,81.5,0,0,0,0],aR:[158.5,4,14.5,0,-20,0,0,60],lL:[79.5,-4,.5,111.5,-20],lR:[17,22,1.5,37.5,-30],lift:0.45},
  punch:{pel:[1,0,0,-4],sp:[-4,0,0],nk:[-26,0,0],aL:[135.5,7,-8,0,0,0,0,0],aR:[135.5,7,-8,0,0,0,0,0],lL:[85.5,13.5,8,108.5,-24],lR:[8,5.5,14.5,31.5,-30],lift:0.4,fist:1},
  block:{pel:[.7,0,0,24],sp:[10,0,0],nk:[-30,0,0],aL:[25,37.5,2,9.5,-60,0,0,80],aR:[25,37.5,2,9.5,-60,0,0,80],lL:[53,78,65,71.5,-24],lR:[53,78,65,71.5,-24]},
@@ -120,9 +124,12 @@ export const POSES={
  feed:{pel:[.9,0,0,6],sp:[8,0,0],nk:[-6,0,0],aL:[30,1.5,-19,62,-20,0,0,60],aR:[30,1.5,-19,62,-20,0,0,60],lL:[-12,4,6,14,5],lR:[22,4,6,24,-10]},
  rebHold:{pel:[.9,0,0,6],sp:[6,0,0],nk:[-8,0,0],aL:[47.5,60,32.5,93,0,0,0,70],aR:[47.5,60,32.5,93,0,0,0,70],lL:[29.5,8,1.5,43,-10],lR:[29.5,8,1.5,43,-10]},
  kneel:{pel:[.6,0,0,0],sp:[8,0,0],nk:[-8,0,0],aL:[37.5,8.5,.5,0,0,0],aR:[2.5,-4,5.5,51.5,0,0],lL:[92,6,0,92,-4,10],lR:[-4,4,0,86,70]},
+ kneelBoth:{pel:[.5,0,0,0],sp:[4,0,0],nk:[-4,0,0],aL:[2,21,-26.5,71,20,0,0,80],aR:[2,21,-26.5,71,20,0,0,80],lL:[0,6,0,92,60],lR:[0,6,0,92,60]},
+ sit:{pel:[.2,0,0,-14],sp:[16,0,0],nk:[-10,0,0],aL:[50,12,0,20,-20,0,0,40],aR:[50,12,0,20,-20,0,0,40],lL:[78,6,10,10,-10],lR:[78,6,10,10,-10]},
+ pushup:{pel:[.4,0,0,68],sp:[2,0,0],nk:[-30,0,0],aL:[64,12,0,8,-70],aR:[64,12,0,8,-70],lL:[2,4,0,4,40],lR:[2,4,0,4,40]},
  lie:{pel:[.2,88,0,0],sp:[6,0,0],nk:[-6,0,-12],aL:[95,4,0,40],aR:[30,4,0,40],lL:[35,4,0,60,0],lR:[20,4,0,35,0]}
 };
-export const POSE_NAMES={stand:'Stehen',ready:'Grundstellung',upright:'Grundstellung aufrecht',sidestep:'Sidestep',back:'Rückwärts',sprint:'Sprint',catchMid:'Fangen halbhoch',catchW:'Fangen vor dem Kopf',high:'Fangen hoch (Sprung)',pickFront:'Aufnehmen frontal',pickSide:'Aufnehmen seitlich',collapse:'Fallen seitlich',diveMid:'Hechten halbhoch',diveHigh:'Hechten hoch',tip:'Ablenken / Übergreifen',punch:'Fausten',block:'Blockstellung',kblock:'Kurzer Block',longBlock:'Langer Block',spread:'Spreizblock / Stern',smother:'Abtauchen an die Füße',roll:'Ausrollen',overarm:'Abwurf über Kopf',javelin:'Schlagwurf',volley:'Abschlag Volley',dropkick:'Dropkick',kick:'Schuss',pass:'Pass Innenseite',cross:'Flanke',feed:'Anwerfen aus der Hand',rebHold:'Hand-Rebounder halten',kneel:'Knien',lie:'Liegen'};
+export const POSE_NAMES={stand:'Stehen',ready:'Grundstellung',upright:'Grundstellung aufrecht',sidestep:'Sidestep',back:'Rückwärts',sprint:'Sprint',catchMid:'Fangen halbhoch',catchW:'Fangen vor dem Kopf',high:'Fangen hoch (Sprung)',pickFront:'Aufnehmen frontal',pickSide:'Aufnehmen seitlich',collapse:'Fallen seitlich',diveMid:'Hechten halbhoch',diveHigh:'Hechten hoch',tip:'Ablenken / Übergreifen',punch:'Fausten',block:'Blockstellung',kblock:'Kurzer Block',longBlock:'Langer Block',spread:'Spreizblock / Stern',smother:'Abtauchen an die Füße',roll:'Ausrollen',overarm:'Abwurf über Kopf',javelin:'Schlagwurf',volley:'Abschlag Volley',dropkick:'Dropkick',kick:'Schuss',pass:'Pass Innenseite',cross:'Flanke',feed:'Anwerfen aus der Hand',rebHold:'Hand-Rebounder halten',kneel:'Knien',kneelBoth:'Kniestand',sit:'Sitzen',pushup:'Liegestütz',lie:'Liegen'};
 export function applyPose(fig,P){const J=fig.userData.J;
  J.pel.position.y=P.pel[0];J.pel.rotation.set(0,0,0);J.pel.rotation.z=-(P.pel[1]||0)*D;J.pel.rotation.y=(P.pel[2]||0)*D;J.pel.rotation.x=(P.pel[3]||0)*D;
  const ch=P.ch||[0,0,0];J.spine.rotation.set(P.sp[0]*.55*D,P.sp[1]*.4*D,P.sp[2]*.5*D);J.chest.rotation.set((P.sp[0]*.45+ch[0])*D,(P.sp[1]*.6+ch[1])*D,(P.sp[2]*.5+ch[2])*D);J.neck.rotation.set(P.nk[0]*D,P.nk[1]*D,P.nk[2]*D);J.head.rotation.set((P.hd||[0,0,0])[0]*D,(P.hd||[0,0,0])[1]*D,(P.hd||[0,0,0])[2]*D);
@@ -139,7 +146,7 @@ function down(cv,size){const c=document.createElement('canvas');c.width=c.height
 export function renderer(size){if(!R){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);
  const fx=new OutlineEffect(r,{defaultThickness:.0055,defaultColor:[.05,.05,.05]});
  const sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,1.0));const dl=new THREE.DirectionalLight(0xffffff,1.35);dl.position.set(-2,4,3);sc.add(dl);
- const h=FR/2,cam=new THREE.OrthographicCamera(-h,h,h,-h,.1,20);const el=28*D;cam.position.set(0,1.2+Math.sin(el)*6,Math.cos(el)*6);cam.lookAt(0,1.2,0);cam.updateMatrixWorld();
+ const h=FR/2,cam=new THREE.OrthographicCamera(-h,h,h,-h,.1,20);const el=16*D;cam.position.set(0,1.2+Math.sin(el)*6,Math.cos(el)*6);cam.lookAt(0,1.2,0);cam.updateMatrixWorld();
  R={r,fx,sc,cam,size:0};}
  if(R.size!==size){R.r.setSize(size,size,false);R.size=size;}return R;}
 function mirror(P){const sw=(a)=>a&&a.slice();const Q={...P,aL:sw(P.aR),aR:sw(P.aL),lL:sw(P.lR),lR:sw(P.lL)};
