@@ -383,7 +383,7 @@ textarea{min-height:76px;resize:vertical}
 .gd-t{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;width:66px;padding:6px 3px;border-radius:10px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font-size:10.5px;line-height:1.15;cursor:pointer;text-align:center;touch-action:manipulation}
 .gd-t .ic{height:34px;width:100%;display:flex;align-items:center;justify-content:center}.gd-t .ic svg{height:32px;max-width:54px}.gd-t.on{border-color:var(--k-acc,#ffd400);background:rgba(255,212,0,.14)}
 .gd-work{flex:1;display:flex;flex-direction:column;min-width:0;padding:12px;gap:10px}
-.gd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.gd-stage svg{max-width:100%;max-height:100%;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:12px;cursor:crosshair}
+.gd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.gd-stage svg{max-width:100%;max-height:100%;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:12px;cursor:crosshair}
 .gd-props{min-height:46px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}.gd-props label{display:flex;align-items:center;gap:6px}.gd-props select,.gd-props input[type=text]{width:auto;padding:6px 8px}.gd-sz{display:flex;align-items:center;gap:4px}.gd-props .btn.on{background:var(--k-acc,#ffd400);color:#111}
 .gd-h{cursor:grab}
 @media(max-width:820px){.gd-main{flex-direction:column}.gd-pal{width:auto;border-right:0;border-bottom:1px solid rgba(255,255,255,.12);max-height:34vh;display:flex;gap:10px;overflow:auto}.gd-g{flex-wrap:nowrap}.gd-g h4{display:none}.gd-stage{min-height:40vh}}
@@ -1817,7 +1817,7 @@ function figure2(e,X,Y,s){
  return `<g transform="translate(${X} ${Y}) scale(${s})">${g}</g>`;}
 
 /* ---------- Grafik-Editor (selbst zeichnen) ---------- */
-const GD_F={box:{n:'Strafraum mit Tor',y1:46,x0:8,x1:92,goal:1},half:{n:'Halbes Feld',y1:86,x0:-4,x1:104,goal:1},free:{n:'Freie Fläche',y1:60,x0:0,x1:100,goal:0}};
+const GD_F={elf:{n:'Tor bis Elfmeterpunkt',y1:27.5,x0:27,x1:73,goal:1},box:{n:'Strafraum (16er)',y1:35.5,x0:18,x1:82,goal:1},half:{n:'Halbes Feld',y1:86,x0:-4,x1:104,goal:1},free:{n:'Freie Fläche',y1:60,x0:0,x1:100,goal:0}};
 const GD_P=[['tw','gelb','TW 1'],['tw','blau','TW 2'],['tw','gruen','TW 3'],['tw','orange','TW 4'],['tw','lila','TW 5'],['sp','rot','Spieler'],['sp','blau','Spieler blau'],['sp','weiss','Spieler weiß'],['tr','','Trainer']];
 const GD_M=[['ba','Ball'],['mb','Medizinball'],['hu','Hütchen'],['st','Stange'],['hd','Hürde'],['ri','Ring'],['du','Dummy'],['rb','Rebounder'],['pw','Prallwand'],['mt','Minitor'],['gt','Großtor'],['tx','Text'],['zo','Zone']];
 const GD_L=[['pass','Pass'],['schuss','Schuss'],['flanke','Flanke / Flugball'],['lauf','Laufweg'],['dribb','Dribbling']];
@@ -1859,7 +1859,7 @@ function gd3D(e,id){const z=+e.s||1,a=(+e.r||0)*Math.PI/180,ca=Math.cos(a),sa=Ma
 const gdIsP=t=>['tw','tr','sp','ve'].includes(t),gdIsL=t=>GD_L.some(l=>l[0]===t);
 let gd=null;
 const gdW=(X,Y)=>{const y=260-29120/(Y+104);return {x:50+(X-50)/(sc(y)*.8),y};};
-function gdView(f){const F=GD_F[f];let vx0=Math.min(PX(F.x0,F.y1),PX(F.x0,0)),vx1=Math.max(PX(F.x1,F.y1),PX(F.x1,0)),vy0=PY(0)-(F.goal?9:3),vy1=PY(F.y1)+3.5;return [vx0,vy0,vx1-vx0,vy1-vy0];}
+function gdView(f){const F=GD_F[f];let vx0=Math.min(PX(F.x0,F.y1),PX(F.x0,0)),vx1=Math.max(PX(F.x1,F.y1),PX(F.x1,0)),vy0=PY(0)-(F.goal?4.6:3),vy1=PY(F.y1)+(F.goal&&F.y1<40?1.2:3.5);return [vx0,vy0,vx1-vx0,vy1-vy0];}
 function gdPts(l){const n=l.t==='dribb'?60:24,dx=l.x2-l.x,dy=l.y2-l.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,b=+l.b||0,pts=[];
  for(let i=0;i<n;i++){const u=i/(n-1),bu=b*4*u*(1-u);let wx=l.x+dx*u+nx*bu,wy=l.y+dy*u+ny*bu;
   if(l.t==='dribb'&&u>.04&&u<.9){const w=Math.sin(u*len*1.1)*.9;wx+=nx*w;wy+=ny*w;}
@@ -1870,7 +1870,7 @@ function gdGoal(cx,y,id){const [gl,gy]=P(cx-9,y),[gr]=P(cx+9,y),k=sc(y),gh=6.2*k
  return `<path d="M${gl} ${gy}L${gl+o} ${gy-bk}L${gr-o} ${gy-bk}L${gr} ${gy}Z" fill="url(#${id('net')})"/><path d="M${gl+o} ${gy-bk}V${gy-gh-bk*.5}H${gr-o}V${gy-bk}Z" fill="url(#${id('net')})" opacity=".9"/><path d="M${gl} ${gy}L${gl+o} ${gy-gh-bk*.5}M${gr} ${gy}L${gr-o} ${gy-gh-bk*.5}" stroke="rgba(255,255,255,.55)" stroke-width="${.2*k}"/><path d="M${gl} ${gy}V${gy-gh}H${gr}V${gy}" fill="none" stroke="#fff" stroke-width="${.75*k}" stroke-linejoin="round"/><path d="M${gl} ${gy-gh}L${gl+o} ${gy-gh-bk*.5}H${gr-o}L${gr} ${gy-gh}" fill="none" stroke="#e8e8e8" stroke-width="${.35*k}"/>`;}
 function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,vw,vh]=gdView(S.f);
  const poly=pts=>pts.map(([x,y])=>P(x,y).join(',')).join(' ');
- let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx.toFixed(2)} ${vy.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}"${edit?' class="gd-svg"':''}><defs>`;
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx.toFixed(2)} ${vy.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}" width="${(vw*12).toFixed(0)}" height="${(vh*12).toFixed(0)}"${edit?' class="gd-svg"':''}><defs>`;
  for(const [k,c] of [['ah','#151515'],['aw','#fff'],['ay','#ffe14d'],['ao','#ff5a1f']])s+=`<marker id="${id(k)}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
  s+=`<pattern id="${id('net')}" width=".9" height=".9" patternUnits="userSpaceOnUse"><path d="M0 0L.9 .9M.9 0L0 .9" stroke="rgba(255,255,255,.6)" stroke-width=".1"/></pattern><linearGradient id="${id('sky')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c8f3c"/><stop offset="1" stop-color="#6cbb55"/></linearGradient></defs>`;
  s+=`<rect x="${vx-5}" y="${vy-5}" width="${vw+10}" height="${vh+10}" fill="url(#${id('sky')})"/>`;
@@ -1952,7 +1952,9 @@ function gdProps(){const el=$('#gdProps'),e=gd.sel&&gd.it.find(x=>x.id===gd.sel)
  if(GD_ROT.includes(e.t))h+=`<span class="gd-sz">Drehen <button type="button" class="btn sm" data-pa="rl" title="45° nach links">⟲</button><input type="range" min="-180" max="180" step="5" data-pr="r" value="${+e.r||0}" aria-label="Drehung"><button type="button" class="btn sm" data-pa="rr" title="45° nach rechts">⟳</button></span>`;
  h+=`<button type="button" class="btn sm" data-pa="dup">Duplizieren</button><button type="button" class="btn sm" data-pa="del" style="color:#ef4444">Löschen</button>`;
  el.innerHTML=h;}
-function gdDraw(){if(!gd)return;$('#gdStage').innerHTML=gdSvg(gd,true);$('#gdUndo').disabled=!gd.hist.length;$('#gdRedo').disabled=!gd.fut.length;$('#gdNum').classList.toggle('on',gd.num!==false);$('#gdField').value=gd.f;}
+function gdFit(){const st=$('#gdStage'),sv=st&&st.querySelector('svg');if(!sv)return;const [,,vw,vh]=gdView(gd?gd.f:'box'),R=st.getBoundingClientRect();if(!R.width||!R.height)return;const k=Math.min(R.width/vw,R.height/vh);sv.style.width=(vw*k)+'px';sv.style.height=(vh*k)+'px';}
+window.addEventListener('resize',()=>{if(gd)gdFit();});
+function gdDraw(){if(!gd)return;$('#gdStage').innerHTML=gdSvg(gd,true);gdFit();$('#gdUndo').disabled=!gd.hist.length;$('#gdRedo').disabled=!gd.fut.length;$('#gdNum').classList.toggle('on',gd.num!==false);$('#gdField').value=gd.f;}
 function gdSnap(){return JSON.stringify({f:gd.f,num:gd.num,ps:gd.ps,it:gd.it});}
 function gdPush(){gd.hist.push(gdSnap());if(gd.hist.length>80)gd.hist.shift();gd.fut=[];}
 function gdLoad(j){const o=JSON.parse(j);gd.f=o.f;gd.num=o.num;gd.ps=o.ps;gd.it=o.it;if(!gd.it.some(x=>x.id===gd.sel))gd.sel=null;}
@@ -3147,7 +3149,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215161239";
+window.KD_BUILD="20261215161708";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
