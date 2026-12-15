@@ -1832,8 +1832,8 @@ function eq3(e,X,Y,k,size){if(!F3||!F3.equipSprite||!EQD[e.t])return null;try{co
 function fig3(e,X,Y,k,size){if(!F3){f3Load();return null;}
  const pose=P3MAP[e.p]||e.p||(e.t==='tw'?'ready':'stand'),col=e.t==='tr'?null:(JC[e.c]||(e.t==='tw'?JC.gelb:JC.rot));
  try{const sp=F3.sprite({kind:e.t==='tr'?'tr':e.t==='tw'?'tw':'sp',color:col,pose,angle:-(+e.r||0),m:e.m?1:0,size:size||256,num:e.l||'',ball:e.bh?1:0});
-  const H=6.3*k,w=H*F3.FR/1.85,lie=['collapse','smother','lie','diveMid','diveHigh'].includes(pose);
-  return `<ellipse cx="${X.toFixed(2)}" cy="${Y.toFixed(2)}" rx="${((lie?2.6:1.1)*k).toFixed(2)}" ry="${((lie?.7:.36)*k).toFixed(2)}" fill="rgba(0,0,0,.24)"/><image href="${sp.url}" x="${(X-sp.fx*w).toFixed(2)}" y="${(Y-sp.fy*w).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}"/>`;}catch(err){F3=false;return null;}}
+  const H=4.3*k,w=H*F3.FR/1.85,lie=['collapse','smother','lie','diveMid','diveHigh'].includes(pose);
+  return `<ellipse cx="${X.toFixed(2)}" cy="${Y.toFixed(2)}" rx="${((lie?1.8:.75)*k).toFixed(2)}" ry="${((lie?.5:.25)*k).toFixed(2)}" fill="rgba(0,0,0,.24)"/><image href="${sp.url}" x="${(X-sp.fx*w).toFixed(2)}" y="${(Y-sp.fy*w).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}"/>`;}catch(err){F3=false;return null;}}
 const GD_COL=[['gelb','Gelb'],['blau','Blau'],['rot','Rot'],['weiss','Weiß'],['gruen','Grün'],['orange','Orange'],['lila','Lila'],['pink','Pink'],['schwarz','Schwarz']];
 const GD_ROT=['mt','gt','rb','hd','pw','zo'];
 /* 3D-Material: in Weltkoordinaten gedreht und perspektivisch gezeichnet */
@@ -1871,11 +1871,11 @@ function gdGoal(cx,y,id){const [gl,gy]=P(cx-9,y),[gr]=P(cx+9,y),k=sc(y),gh=6.2*k
 function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,vw,vh]=gdView(S.f);
  const poly=pts=>pts.map(([x,y])=>P(x,y).join(',')).join(' ');
  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx.toFixed(2)} ${vy.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}"${edit?' class="gd-svg"':''}><defs>`;
- for(const [k,c] of [['ah','#151515'],['aw','#fff'],['ay','#ffe14d'],['ao','#ff5a1f']])s+=`<marker id="${id(k)}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
+ for(const [k,c] of [['ah','#151515'],['aw','#fff'],['ay','#ffe14d'],['ao','#ff5a1f']])s+=`<marker id="${id(k)}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
  s+=`<pattern id="${id('net')}" width=".9" height=".9" patternUnits="userSpaceOnUse"><path d="M0 0L.9 .9M.9 0L0 .9" stroke="rgba(255,255,255,.6)" stroke-width=".1"/></pattern><linearGradient id="${id('sky')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c8f3c"/><stop offset="1" stop-color="#6cbb55"/></linearGradient></defs>`;
  s+=`<rect x="${vx-5}" y="${vy-5}" width="${vw+10}" height="${vh+10}" fill="url(#${id('sky')})"/>`;
  for(let b=0;b<F.y1+8;b+=8)s+=`<polygon points="${poly([[-80,b],[180,b],[180,b+4],[-80,b+4]])}" fill="rgba(255,255,255,.05)"/>`;
- if(S.f!=='free'){s+=`<g fill="none" stroke="rgba(255,255,255,.92)" stroke-width=".42" stroke-linejoin="round"><polyline points="${poly([[-80,4],[180,4]])}"/><polygon points="${poly([[20,4],[80,4],[80,34],[20,34]])}"/><polygon points="${poly([[37,4],[63,4],[63,12],[37,12]])}"/>`;
+ if(S.f!=='free'){s+=`<g fill="none" stroke="rgba(255,255,255,.92)" stroke-width=".3" stroke-linejoin="round"><polyline points="${poly([[-80,4],[180,4]])}"/><polygon points="${poly([[20,4],[80,4],[80,34],[20,34]])}"/><polygon points="${poly([[37,4],[63,4],[63,12],[37,12]])}"/>`;
   const arc=[];for(let a=-.92;a<=.92;a+=.08)arc.push([50+12*Math.sin(a),24+12*Math.cos(a)]);s+=`<polyline points="${poly(arc.filter(p=>p[1]>=34))}"/>`;
   if(S.f==='half'){s+=`<polyline points="${poly([[-1,4],[-1,82]])}"/><polyline points="${poly([[101,4],[101,82]])}"/><polyline points="${poly([[-1,82],[101,82]])}"/>`;const cc=[];for(let a=-1.57;a<=1.58;a+=.1)cc.push([50+13.6*Math.sin(a),82-13.6*Math.cos(a)]);s+=`<polyline points="${poly(cc)}"/>`;}
   s+=`</g>`;const [px,py]=P(50,24);s+=`<ellipse cx="${px}" cy="${py}" rx=".55" ry=".25" fill="#fff"/>`;
@@ -1887,13 +1887,13 @@ function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,
   s+=`<g data-id="${z.id}"><polygon points="${poly(cn)}" fill="${JC[z.c||'gelb']||JC.gelb}" fill-opacity=".28" stroke="${JC[z.c||'gelb']||JC.gelb}" stroke-width=".35" stroke-dasharray="1 .6"/></g>`;}
  let badges='';
  lines.forEach((l,i)=>{const pts=gdPts(l),d='M'+pts.map(p=>p.join(' ')).join('L');
-  const st=l.t==='pass'?`stroke="#fff" stroke-width=".48" stroke-dasharray="1.5 .9" marker-end="url(#${id('aw')})"`:l.t==='lauf'?`stroke="#ffe14d" stroke-width=".55" stroke-dasharray=".45 .85" stroke-linecap="round" marker-end="url(#${id('ay')})"`:l.t==='schuss'?`stroke="#151515" stroke-width=".55" marker-end="url(#${id('ah')})"`:l.t==='dribb'?`stroke="#fff" stroke-width=".42" marker-end="url(#${id('aw')})"`:`stroke="#ff5a1f" stroke-width=".6" marker-end="url(#${id('ao')})"`;
+  const st=l.t==='pass'?`stroke="#fff" stroke-width=".2" stroke-dasharray=".8 .45" marker-end="url(#${id('aw')})"`:l.t==='lauf'?`stroke="#ffe14d" stroke-width=".22" stroke-dasharray=".2 .4" stroke-linecap="round" marker-end="url(#${id('ay')})"`:l.t==='schuss'?`stroke="#151515" stroke-width=".22" marker-end="url(#${id('ah')})"`:l.t==='dribb'?`stroke="#fff" stroke-width=".18" marker-end="url(#${id('aw')})"`:`stroke="#ff5a1f" stroke-width=".24" marker-end="url(#${id('ao')})"`;
   s+=`<path data-id="${l.id}" d="${d}" fill="none" ${st}/>`;
   if(S.num!==false){const m=pts[Math.floor(pts.length/2)],bc=l.t==='pass'||l.t==='dribb'?['#fff','#111']:l.t==='lauf'?['#ffe14d','#111']:l.t==='schuss'?['#151515','#fff']:['#ff5a1f','#fff'];
-   badges+=`<g><circle cx="${m[0].toFixed(2)}" cy="${m[1].toFixed(2)}" r="1.25" fill="${bc[0]}" stroke="rgba(0,0,0,.5)" stroke-width=".15"/><text x="${m[0].toFixed(2)}" y="${(m[1]+.6).toFixed(2)}" font-size="1.65" text-anchor="middle" fill="${bc[1]}" font-family="Archivo" font-weight="800">${i+1}</text></g>`;}});
+   badges+=`<g><circle cx="${m[0].toFixed(2)}" cy="${m[1].toFixed(2)}" r=".78" fill="${bc[0]}" stroke="rgba(0,0,0,.5)" stroke-width=".1"/><text x="${m[0].toFixed(2)}" y="${(m[1]+.38).toFixed(2)}" font-size="1.05" text-anchor="middle" fill="${bc[1]}" font-family="Archivo" font-weight="800">${i+1}</text></g>`;}});
  const objs=it.filter(e=>!gdIsL(e.t)&&e.t!=='zo').sort((a,b)=>a.y-b.y);
  for(const e of objs){const [X,Y]=P(e.x,e.y),k=sc(e.y),z=+e.s||1;let g;
-  if(gdIsP(e.t))g=fig3(e,X,Y,k*z*(+S.ps||1),S._exp?512:256)||figure2({...e,p:P3MAP[e.p]||e.p},X,Y,+(.58*k*z*(+S.ps||1)).toFixed(3));
+  if(gdIsP(e.t))g=fig3(e,X,Y,k*z*(+S.ps||1),S._exp?512:256)||figure2({...e,p:P3MAP[e.p]||e.p},X,Y,+(.4*k*z*(+S.ps||1)).toFixed(3));
   else if(F3&&EQD[e.t]&&(g=eq3(e,X,Y,k*z,S._exp?512:256)));
   else if(['mt','gt','rb','hd','pw'].includes(e.t))g=gd3D(e,id);
   else if(e.t==='tx'){const fs=(2.2*z).toFixed(2),t=esc(String(e.l||'Text').slice(0,40));g=`<text x="${X}" y="${Y}" font-size="${fs}" text-anchor="middle" fill="${e.c==='schwarz'?'#151515':'#fff'}" stroke="${e.c==='schwarz'?'rgba(255,255,255,.8)':'rgba(0,0,0,.65)'}" stroke-width="${(.45*z).toFixed(2)}" paint-order="stroke" font-family="Archivo" font-weight="800">${t}</text>`;}
@@ -1910,11 +1910,11 @@ function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,
  return s+'</svg>';}
 const gdRotOK=e=>GD_ROT.includes(e.t)||gdIsP(e.t);
 const gdCen=e=>e.t==='zo'?[(e.x+e.x2)/2,(e.y+e.y2)/2]:[e.x,e.y];
-function gdRR(e){if(gdIsP(e.t))return 4.6*(+e.s||1)*(gd?(+gd.ps||1):1);if(e.t==='zo')return Math.max(Math.abs(e.x2-e.x),Math.abs(e.y2-e.y))/2+2.5;return ({mt:4,gt:12,rb:3.6,hd:3.2,pw:7}[e.t]||4)*(+e.s||1);}
+function gdRR(e){if(gdIsP(e.t))return 3.4*(+e.s||1)*(gd?(+gd.ps||1):1);if(e.t==='zo')return Math.max(Math.abs(e.x2-e.x),Math.abs(e.y2-e.y))/2+2.5;return ({mt:4,gt:12,rb:3.6,hd:3.2,pw:7}[e.t]||4)*(+e.s||1);}
 function gdBox(e){const [X,Y]=P(e.x,e.y),k=sc(e.y)*(+e.s||1)*(gdIsP(e.t)&&gd?(+gd.ps||1):1);
  if(F3&&EQD[e.t]){const f=F3.EQ[e.t].f,[w,h]=EQD[e.t];const ww=Math.max(2.4,w*f*k*(GD_ROT.includes(e.t)?1:1)),hh=Math.max(1.6,h*f*k);return [X-ww/2,Y-hh-.4*k,ww,hh+.8*k];}
  if(['mt','gt','rb','hd','pw'].includes(e.t)){const z=+e.s||1,R={mt:3,gt:10,rb:2.4,hd:2.2,pw:5.4}[e.t]*z,H={mt:2.6,gt:6.6,rb:3.2,hd:1.6,pw:2}[e.t]*z;const a=P(e.x-R,e.y+R*.6),b=P(e.x+R,e.y-R*.9);const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y1=a[1],y0=b[1]-H*sc(e.y);return [x0,y0,x1-x0,y1-y0];}
- if(gdIsP(e.t))return [X-3.4*k,Y-7*k,6.8*k,8*k];
+ if(gdIsP(e.t))return [X-2.4*k,Y-4.9*k,4.8*k,5.6*k];
  if(e.t==='gt')return [X-10*k,Y-8.5*k,20*k,9.5*k];
  if(e.t==='tx'){const w=Math.max(4,String(e.l||'Text').length*1.25)*(+e.s||1);return [X-w/2,Y-2.2*(+e.s||1),w,2.9*(+e.s||1)];}
  const r={pw:[3.8,2.4],rb:[1.8,3.6],mt:[2,2.6],du:[1.3,6],st:[.8,4.3],hd:[1.6,1.9],ri:[1.4,.8],hu:[1,1.8],ba:[.9,1.2],mb:[1,1.4]}[e.t]||[1.5,2];
@@ -3147,7 +3147,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215160600";
+window.KD_BUILD="20261215161239";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};

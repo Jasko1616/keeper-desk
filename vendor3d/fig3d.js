@@ -100,9 +100,9 @@ export const POSES={
  roll:{pel:[.7,0,-20,0],sp:[42,10,0],nk:[-28,0,0],aL:[-20,38,0,20],aR:[38,6,0,6],lL:[72,5,0,92,-18],lR:[-28,5,0,62,40]},
  overarm:{pel:[.92,0,-25,0],sp:[-14,-15,-10],nk:[-6,-10,0],aL:[75,28,0,12],aR:[190,20,0,6],lL:[38,5,0,16,-12],lR:[-24,6,0,24,18]},
  javelin:{pel:[.93,0,-30,0],sp:[-6,20,-8],nk:[0,-15,0],aL:[85,15,0,10],aR:[-30,95,0,95],lL:[28,4,0,8,-8],lR:[-22,6,0,22,12]},
- volley:{pel:[.95,0,-10,0],sp:[-16,0,0],nk:[10,0,0],aL:[25,60,0,20],aR:[10,55,0,20],lL:[4,4,0,16,-5],lR:[88,0,0,12,28]},
+ volley:{pel:[.95,0,-10,0],sp:[-4,0,0],nk:[10,0,0],aL:[25,60,0,20],aR:[10,55,0,20],lL:[4,4,0,16,-5],lR:[88,0,0,12,28]},
  dropkick:{pel:[.95,0,-6,0],sp:[-6,0,0],nk:[16,0,0],aL:[20,55,0,20],aR:[15,50,0,20],lL:[6,4,0,22,-8],lR:[55,0,0,30,22]},
- kick:{pel:[.95,0,-10,0],sp:[-12,0,0],nk:[8,0,0],aL:[20,65,0,20],aR:[10,55,0,20],lL:[5,4,0,18,-5],lR:[75,0,0,25,20]},
+ kick:{pel:[.93,0,-10,0],sp:[14,0,0],nk:[-6,0,0],aL:[30,62,0,25],aR:[-12,52,0,20],lL:[16,4,0,26,-10],lR:[68,0,0,32,25]},
  pass:{pel:[.95,0,-6,0],sp:[0,0,0],nk:[18,0,0],aL:[15,42,0,20],aR:[10,38,0,20],lL:[4,4,0,16,-5],lR:[32,8,62,22,0]},
  cross:{pel:[.95,-10,-25,0],sp:[-10,0,-10],nk:[6,0,0],aL:[15,80,0,15],aR:[0,35,0,20],lL:[6,8,0,20,-5],lR:[70,12,10,30,20]},
  feed:{pel:[.95,0,0,0],sp:[6,0,0],nk:[-4,0,0],aL:[58,-14,0,70],aR:[58,-14,0,70],lL:[-12,4,0,12,5],lR:[22,4,0,22,-10]},
@@ -176,7 +176,7 @@ export function buildEquip(t,o){o=o||{};const g=new THREE.Group();
  else if(t==='mt')g.add(goal(1.5,.95,.8,.035));
  else if(t==='gt')g.add(goal(7.32,2.44,2.0,.06));
  return g;}
-export const EQ={ba:{fr:.42,f:4.4},mb:{fr:.5,f:4.2},hu:{fr:.6,f:4.2},st:{fr:2.1,f:3.0},hd:{fr:1.05,f:3.6},ri:{fr:.95,f:3.8},du:{fr:2.1,f:3.0},rb:{fr:1.8,f:2.6},pw:{fr:3.0,f:2.6},mt:{fr:2.4,f:2.6},gt:{fr:9.2,f:1.97}};
+export const EQ={ba:{fr:.42,f:3.1},mb:{fr:.5,f:2.9},hu:{fr:.6,f:2.9},st:{fr:2.1,f:2.1},hd:{fr:1.05,f:2.5},ri:{fr:.95,f:2.7},du:{fr:2.1,f:2.1},rb:{fr:1.8,f:2.0},pw:{fr:3.0,f:2.0},mt:{fr:2.4,f:2.0},gt:{fr:9.2,f:1.97}};
 export function equipSprite(o){const size=o.size||256,key=['eq',o.t,Math.round(o.angle||0),size,o.color||''].join('|');if(CACHE.has(key))return CACHE.get(key);
  const Rr=renderer(size),E=EQ[o.t]||{fr:2},h=E.fr/2,cam=new THREE.OrthographicCamera(-h,h,h,-h,.1,60),el=28*D,cy=E.fr*.32;cam.position.set(0,cy+Math.sin(el)*20,Math.cos(el)*20);cam.lookAt(0,cy,0);cam.updateMatrixWorld();
  const g=buildEquip(o.t,o);g.rotation.y=(o.angle||0)*D;Rr.sc.add(g);Rr.fx.render(Rr.sc,cam);const url=Rr.r.domElement.toDataURL('image/png');Rr.sc.remove(g);g.traverse(m=>{if(m.geometry)m.geometry.dispose();});
