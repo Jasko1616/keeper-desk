@@ -657,6 +657,9 @@ textarea{min-height:76px;resize:vertical}
 @media(max-width:640px){.abs-r{grid-template-columns:1fr 1fr}.abs-r select,.abs-r input[type=text]{grid-column:1/-1}}
 .kp button .kst{font-size:11.5px;font-weight:800;margin-left:4px}
 #tpAbs:not(:empty){display:grid;gap:6px;margin-top:8px}
+.kst-h{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.kst-per{background:none;border:0;color:var(--acc);font:600 13px inherit;cursor:pointer;padding:4px 2px;text-decoration:underline}.kst-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 10px;border-radius:10px;background:var(--sf2,rgba(255,255,255,.04));border-left:4px solid var(--c)}
+.kst-r>b{min-width:130px}.kst-r select{width:auto;padding:6px 8px}.kst-r .kst-pf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}.kst-r .kst-pf input{width:auto;padding:6px 8px}
 .abs-h{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--k-card));border-radius:8px;padding:6px 10px;font-size:13.5px;color:var(--k-ink)}.abs-h em{color:#f87171;font-style:normal;font-weight:700}
 .tli-w:not(:empty){margin-top:10px;border:1px solid color-mix(in srgb,var(--k-ink) 14%,transparent);border-radius:12px;padding:8px 10px;display:grid;gap:6px;background:var(--k-card2)}
 .tli-h{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--k-mute)}
@@ -1512,6 +1515,8 @@ $('#tpTime').oninput=e=>{tp.time=e.target.value;tpChanged();};
 $('#tpIntro').oninput=e=>{tp.intro=e.target.value;tpChanged();};
 $('#tpVideo').oninput=e=>{tp.video=e.target.value.trim();tpChanged();};
 $('#tpKeepers').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gastIn'){e.preventDefault();addGast();}});
+$('#tpAbs').addEventListener('change',e=>{const t=e.target;if(t.dataset.st){tp.st={...(tp.st||{}),[t.dataset.st]:t.value};tpChanged();tpAbsHint();try{tpLoadHint();}catch{}}});
+$('#tpAbs').addEventListener('click',e=>{const p=e.target.closest('[data-stper]');if(p){tpStOpen=tpStOpen===p.dataset.stper?null:p.dataset.stper;tpAbsHint();return;}const o=e.target.closest('[data-stok]');if(o)tpStSave(o.dataset.stok);});
 $('#tpKeepers').onclick=async e=>{const gd=e.target.closest('[data-gdel]');if(gd){const id=gd.dataset.gdel;if(gastDel!==id){gastDel=id;tpKeepers();setTimeout(()=>{if(gastDel===id){gastDel=null;tpKeepers();}},4000);return;}gastDel=null;try{await db.doc(TP('keepers/')+id).delete();if(tp&&tp.keepers.includes(id)){tp.keepers=tp.keepers.filter(x=>x!==id);tpChanged();}}catch{}tpKeepers();return;}if(e.target.closest('[data-gast]')){gastOpen=true;tpKeepers();setTimeout(()=>$('#gastIn')&&$('#gastIn').focus(),0);return;}if(e.target.closest('[data-gastx]')){gastOpen=false;tpKeepers();return;}if(e.target.closest('[data-gastok]')){addGast();return;}if(e.target.closest('.gast-f'))return;const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;tp.keepers=tp.keepers.includes(k)?tp.keepers.filter(x=>x!==k):[...tp.keepers,k];tpKeepers();tpChanged();tpRenderPlan();};
 $('#tpLoad').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;tp.load=tp.load===b.dataset.l?'':b.dataset.l;tpLoadBtns();tpChanged();};
 $('#tpSearch').oninput=tpLib;document.querySelector('.tp-vw').onclick=e=>{const b=e.target.closest('[data-vw]');if(!b)return;tpView=b.dataset.vw;try{localStorage.setItem('kd-tpview',tpView);}catch{}tpLib();};$('#tpCat').onchange=tpLib;
@@ -2152,7 +2157,7 @@ async function pdfBuild(P,opt={}){const {jsPDF}=await loadJsPdf();const doc=new 
   const T=(x,y,s,b,sz,c,o)=>{font(b,sz);col(c||INK);doc.text(pdfSafe(s),x,y,o);};
   const para=(x,y,w,s,b=false,sz=9,lead=12,c=INK)=>{font(b,sz);col(c);for(const ln of doc.splitTextToSize(pdfSafe(s),w)){doc.text(ln,x,y);y+=lead;}return y;};
   const num=v=>String(Math.round(v*10)/10).replace('.',',');
-  const ks=keepers.filter(k=>P.keepers.includes(k.id)).map(k=>k.name);const ld=LOADS.find(l=>l[0]===P.load);
+  const ks=keepers.filter(k=>P.keepers.includes(k.id)).map(k=>{const v=kSt(k.id,P);return k.name+(v!=='voll'?' ('+kstName(v)+')':'');});const ld=LOADS.find(l=>l[0]===P.load);
   const total=P.teile.reduce((a,t)=>a+partMin(t),0);const title=P.titel||'Trainingsplan';
   const IL=String(P.intro||'').split(/\n/);const reK=/^\s*(keeper|kepper|torhüter|torhueter|tw)\s*[:.\-]\s*/i,reM=/^\s*material\s*[:\-]\s*/i;
   const kLine=IL.find(l=>reK.test(l)),mLines=IL.filter(l=>reM.test(l)).map(l=>l.replace(reM,''));const introRest=IL.filter(l=>!reK.test(l)&&!reM.test(l)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
@@ -2289,20 +2294,36 @@ fetch('pp-drills.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(list=>
 /* ---------- Daten & KI ---------- */
 let subs=[];
 /* ===== Status / Abwesenheit ===== */
-const ABS_T={verletzt:['Verletzt','kein Training','#dc2626'],reha:['Reha','individuelles Reha-Training','#ea580c'],reduziert:['Regeneration','nur Regeneration / reduzierte Belastung','#ca8a04'],abwesend:['Abwesend','Länderspiel, Urlaub, krank','#64748b']};
-const ABS_ICON={verletzt:'🩹',reha:'⟲',reduziert:'◐',abwesend:'✈'};
+const ABS_T={verletzt:['Verletzt','kein Training','#dc2626'],krank:['Krank','kein Training','#7c3aed'],reha:['Reha','individuelles Reha-Training','#ea580c'],teil:['Teilintegriert','teilweise im Training','#0891b2'],reduziert:['Regeneration','nur Regeneration / reduzierte Belastung','#ca8a04'],abwesend:['Abwesend','Länderspiel, Urlaub','#64748b']};
+/* Status pro Einheit */
+const KST=[['voll','Trainiert voll','#16a34a'],['teil','Teilintegriert','#0891b2'],['regen','Regeneration','#ca8a04'],['reha','Reha / individuell','#ea580c'],['verletzt','Verletzt','#dc2626'],['krank','Krank','#7c3aed'],['abw','Abwesend','#64748b']];
+const ABS2ST={verletzt:'verletzt',krank:'krank',reha:'reha',teil:'teil',reduziert:'regen',abwesend:'abw'},ST2ABS={verletzt:'verletzt',krank:'krank',reha:'reha',teil:'teil',regen:'reduziert',abw:'abwesend'};
+function kSt(kid,s){const v=s&&s.st&&s.st[kid];if(v)return v;const k=keepers.find(x=>x.id===kid);const a=k&&absOn(k,s&&s.date);return a?(ABS2ST[a.typ]||'voll'):'voll';}
+const kstName=v=>(KST.find(x=>x[0]===v)||KST[0])[1];
+const ABS_ICON={verletzt:'🩹',krank:'🤒',reha:'⟲',teil:'◑',reduziert:'◐',abwesend:'✈'};
 const shortD=s=>{const d=parseD(s);return d?`${pad2(d.getDate())}.${pad2(d.getMonth()+1)}.`:'';};
 function absOn(k,date){if(!k||!date)return null;return arr(k.abs).filter(a=>a&&a.von&&a.von<=date&&(!a.bis||a.bis>=date)).sort((a,b)=>Object.keys(ABS_T).indexOf(a.typ)-Object.keys(ABS_T).indexOf(b.typ))[0]||null;}
 function absNext(k,date,days){const lim=isoD(new Date(parseD(date).getTime()+days*864e5));return arr(k.abs).filter(a=>a&&a.von>date&&a.von<=lim).sort((a,b)=>a.von.localeCompare(b.von))[0]||null;}
-const absBlocks=a=>a&&(a.typ==='verletzt'||a.typ==='abwesend');
+const absBlocks=a=>a&&(a.typ==='verletzt'||a.typ==='abwesend'||a.typ==='krank');
 function absLabel(a,long){const t=ABS_T[a.typ]||ABS_T.abwesend;return `${t[0]}${long?' – '+t[1]:''}${a.bis?' · bis '+shortD(a.bis):' · offen'}${a.notiz?' · '+a.notiz:''}`;}
 function absRow(a){a=a||{typ:'verletzt',von:isoD(new Date()),bis:'',notiz:''};const r=document.createElement('div');r.className='abs-r';
  r.innerHTML=`<select aria-label="Art">${Object.entries(ABS_T).map(([v,t])=>`<option value="${v}"${a.typ===v?' selected':''}>${t[0]} (${t[1]})</option>`).join('')}</select><input type="date" aria-label="von" value="${esc(a.von||'')}"><input type="date" aria-label="bis (leer = offen)" value="${esc(a.bis||'')}"><input type="text" aria-label="Notiz" placeholder="z. B. Bänderdehnung, Länderspiel" value="${esc(a.notiz||'')}"><button type="button" class="btn" aria-label="Eintrag entfernen">✕</button>`;
  r.querySelector('button').onclick=()=>r.remove();$('#kAbs').appendChild(r);}
 function absCollect(){return [...$('#kAbs').children].map(r=>{const [t,v,b,n]=r.querySelectorAll('select,input');return {typ:t.value,von:v.value,bis:b.value,notiz:n.value.trim()};}).filter(a=>a.von).sort((a,b)=>a.von.localeCompare(b.von));}
 function tpAbsHint(){const el=$('#tpAbs');if(!el||!tp)return;const d=tp.date||isoD(new Date());
- const list=keepers.map(k=>({k,a:absOn(k,d)})).filter(x=>x.a);
- el.innerHTML=list.length?list.map(({k,a})=>{const t=ABS_T[a.typ];const sel=tp.keepers.includes(k.id);return `<div class="abs-h" style="--c:${t[2]}"><b>${ABS_ICON[a.typ]} ${esc(k.name)}: ${esc(t[0])}</b> – ${esc(t[1])}${a.bis?' (bis '+shortD(a.bis)+')':''}${a.notiz?' · '+esc(a.notiz):''}${sel&&absBlocks(a)?' <em>– ist trotzdem für diese Einheit ausgewählt</em>':''}${sel&&a.typ==='reduziert'?' <em>– bitte nur Regeneration einplanen</em>':''}</div>`;}).join(''):'';}
+ const sel=keepers.filter(k=>tp.keepers.includes(k.id));
+ const rows=sel.map(k=>{const v=kSt(k.id,tp),c=(KST.find(x=>x[0]===v)||KST[0])[2],a=absOn(k,d),open=tpStOpen===k.id;
+  return `<div class="kst-r" style="--c:${c}"><b>${esc(k.name)}</b><select data-st="${esc(k.id)}" aria-label="Status ${esc(k.name)}">${KST.map(([x,n])=>`<option value="${x}"${x===v?' selected':''}>${n}</option>`).join('')}</select>${a?`<small class="muted">${esc(absLabel(a))}</small>`:''}${v!=='voll'||a?`<button type="button" class="kst-per" data-stper="${esc(k.id)}" title="Status als Zeitraum speichern, damit die nächsten Einheiten automatisch vorbelegt sind">📅 für mehrere Tage</button>`:''}${open?`<span class="kst-pf">ab ${shortD(d)} bis <input type="date" data-stbis="${esc(k.id)}" value="${esc(a&&a.bis||'')}" aria-label="bis"> <small class="muted">(leer = offen)</small> <button type="button" class="btn sm pri" data-stok="${esc(k.id)}">Übernehmen</button></span>`:''}</div>`;}).join('');
+ const other=keepers.filter(k=>!tp.keepers.includes(k.id)).map(k=>({k,a:absOn(k,d)})).filter(x=>x.a).map(({k,a})=>`<div class="abs-h" style="--c:${ABS_T[a.typ][2]}"><b>${ABS_ICON[a.typ]} ${esc(k.name)}: ${esc(ABS_T[a.typ][0])}</b>${a.bis?' (bis '+shortD(a.bis)+')':''}${a.notiz?' · '+esc(a.notiz):''}</div>`).join('');
+ el.innerHTML=(rows?`<div class="kst-h">Status in dieser Einheit</div>${rows}`:'')+other;}
+let tpStOpen=null;
+async function tpStSave(kid){const k=keepers.find(x=>x.id===kid);if(!k)return;const d=tp.date||isoD(new Date()),v=kSt(kid,tp),bisEl=$(`#tpAbs [data-stbis="${CSS.escape(kid)}"]`),bis=bisEl?bisEl.value:'';
+ const prev=addDays(d,-1);let L=arr(k.abs).map(a=>({...a}));
+ // laufende Einträge an diesem Tag beenden bzw. ersetzen
+ L=L.filter(a=>!(a.von>=d&&(!bis||a.von<=bis))).map(a=>a.von<d&&(!a.bis||a.bis>=d)?{...a,bis:prev}:a);
+ if(v!=='voll')L.push({typ:ST2ABS[v]||'abwesend',von:d,bis,notiz:''});
+ L.sort((a,b)=>a.von.localeCompare(b.von));
+ const {id,...rest}=k;try{await wdoc(TP('keepers/')+kid).set({...rest,abs:L,updatedAt:Date.now()});tpStOpen=null;status('Status gespeichert');}catch(err){alertBox('Speichern ging nicht: '+(err.code||err.message||err));}}
 
 
 /* ===== Leistungsdaten (IMPECT) ===== */
@@ -2530,7 +2551,8 @@ $('#lsBody').addEventListener('click',e=>{const md=e.target.closest('[data-lsmod
 const RPE={regeneration:2,niedrig:3,mittel:5,hoch:7};
 const JUMP=new Set(['Abdruck & Sprungkraft','Sprungkraft','Hechtsprung','Tauchen & Fallen','Schnellkraft & Koordination','Schnellkraft','Doppelparade & Nachreaktion','Hohe Bälle','Flanken & Raumverteidigung']);
 function partAreas(t){const d=t.src?allDrills().find(x=>x.id===t.src):null;return d?arr(d.areas):arr(t.areas);}
-function sessFor(k,s){let min=0,jump=0;arr(s.teile).forEach(t=>{const who=arr(t.kp).length?arr(t.kp):arr(s.keepers);if(!who.includes(k))return;const m=t.dg?partMin(t):(+t.dauer||0);min+=m;if(partAreas(t).some(a=>JUMP.has(a)))jump+=m;});return {min,jump,pts:Math.round(min*(RPE[s.load]||4))};}
+function sessFor(k,s){const st=kSt(k,s);if(['verletzt','krank','reha','abw'].includes(st))return {min:0,jump:0,pts:0,st};const fac=st==='teil'?.5:1;const r0=sessFor0(k,s);const min=Math.round(r0.min*fac),jump=Math.round(r0.jump*fac);return {min,jump,pts:Math.round(min*(st==='regen'?RPE.regeneration:(RPE[s.load]||4))),st};}
+function sessFor0(k,s){let min=0,jump=0;arr(s.teile).forEach(t=>{const who=arr(t.kp).length?arr(t.kp):arr(s.keepers);if(!who.includes(k))return;const m=t.dg?partMin(t):(+t.dauer||0);min+=m;if(partAreas(t).some(a=>JUMP.has(a)))jump+=m;});return {min,jump,pts:Math.round(min*(RPE[s.load]||4))};}
 function allSess(){const L=sessions.filter(s=>!tp||s.id!==tp.id);if(tp&&(tp.teile||[]).length&&tp.date)L.push(tp);return L;}
 const monday=iso=>{const d=parseD(iso);d.setDate(d.getDate()-((d.getDay()+6)%7));return isoD(d);};
 const addDays=(iso,n)=>{const d=parseD(iso);d.setDate(d.getDate()+n);return isoD(d);};
@@ -3178,7 +3200,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215164811";
+window.KD_BUILD="20261215165609";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
