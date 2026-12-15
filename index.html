@@ -1858,15 +1858,15 @@ function figure2(e,X,Y,s){
 /* ---------- Grafik-Editor (selbst zeichnen) ---------- */
 const GD_F={elf:{n:'Tor bis Elfmeterpunkt',y1:27.5,x0:27,x1:73,goal:1},box:{n:'Strafraum (16er)',y1:35.5,x0:18,x1:82,goal:1},half:{n:'Halbes Feld',y1:86,x0:-4,x1:104,goal:1},free:{n:'Freie Fläche',y1:60,x0:0,x1:100,goal:0}};
 const GD_P=[['tw','gelb','TW 1'],['tw','blau','TW 2'],['tw','gruen','TW 3'],['tw','orange','TW 4'],['tw','lila','TW 5'],['sp','rot','Spieler'],['sp','blau','Spieler blau'],['sp','weiss','Spieler weiß'],['tr','','Trainer']];
-const GD_M=[['ba','Ball'],['mb','Medizinball'],['hu','Hütchen'],['st','Stange'],['hd','Hürde'],['ri','Ring'],['du','Dummy'],['rb','Rebounder'],['hr','Hand-Rebounder'],['pw','Prallwand'],['mt','Minitor'],['gt','Großtor'],['tx','Text'],['zo','Zone']];
+const GD_M=[['ba','Ball'],['mb','Medizinball'],['hu','Hütchen'],['mh','Kleine Hütchen'],['pl','Plättchen'],['st','Stange'],['hd','Hürde'],['ri','Ring'],['du','Dummy'],['sd','Steckdummy'],['rb','Rebounder'],['hr','Hand-Rebounder'],['pw','Prallwand'],['mt','Minitor'],['gt','Großtor'],['tx','Text'],['zo','Zone']];
 const GD_L=[['pass','Pass'],['schuss','Schuss'],['flanke','Flanke / Flugball'],['lauf','Laufweg'],['dribb','Dribbling']];
 const GD_POSE=[['ready','Grundstellung'],['upright','Grundstellung aufrecht'],['stand','Stehen'],['sidestep','Sidestep'],['back','Rückwärts'],['sprint','Sprint'],['catchMid','Fangen halbhoch'],['catchW','Fangen vor dem Kopf'],['high','Fangen hoch (Sprung)'],['pickFront','Aufnehmen frontal'],['pickSide','Aufnehmen seitlich'],['collapse','Fallen seitlich'],['diveMid','Hechten halbhoch'],['diveHigh','Hechten hoch'],['tip','Ablenken / Übergreifen'],['punch','Fausten'],['block','Blockstellung'],['kblock','K-Block'],['spread','Spreizblock / Stern'],['smother','Abtauchen an die Füße'],['roll','Ausrollen'],['overarm','Abwurf über Kopf'],['javelin','Schlagwurf'],['volley','Abschlag Volley'],['dropkick','Dropkick'],['kick','Schuss'],['pass','Pass Innenseite'],['cross','Flanke'],['feed','Anwerfen aus der Hand'],['rebHold','Hand-Rebounder halten'],['kneel','Knien'],['lie','Liegen']];
 const GD_POSE_SP=['rebHold','stand','ready','sprint','sidestep','back','kick','pass','cross','feed','volley','kneel','lie'];
 const P3MAP={dive:'diveMid',jump:'high',throw:'javelin',low:'pickFront'};
 let F3=null,F3load=null;
 function f3Load(){if(F3||F3===false||F3load)return F3load;F3load=import('./vendor3d/fig3d.js?v='+(window.KD_BUILD||'')).then(m=>{try{m.sprite({kind:'tw',pose:'ready',angle:0,size:64});F3=m;}catch(err){F3=false;}if(gd){gdPalette();gdDraw();}}).catch(()=>{F3=false;});return F3load;}
-const EQD={hr:[.66,.5],ba:[.22,.22],mb:[.28,.28],hu:[.26,.3],st:[.2,1.66],hd:[.75,.36],ri:[.68,.12],du:[.5,1.66],rb:[1.1,1.05],pw:[2.4,.62],mt:[1.6,1.0],gt:[7.4,2.5]};
-function eq3(e,X,Y,k,size){if(!F3||!F3.equipSprite||!EQD[e.t])return null;try{const sp=F3.equipSprite({t:e.t,angle:-(+e.r||0),size:size||256});const w=sp.fr*sp.f*k;
+const EQD={sd:[.55,1.8],mh:[.22,.08],pl:[.24,.03],hr:[.66,.5],ba:[.22,.22],mb:[.28,.28],hu:[.26,.3],st:[.2,1.66],hd:[.75,.36],ri:[.68,.12],du:[.5,1.66],rb:[1.1,1.05],pw:[2.4,.62],mt:[1.6,1.0],gt:[7.4,2.5]};
+function eq3(e,X,Y,k,size){if(!F3||!F3.equipSprite||!EQD[e.t])return null;try{const sp=F3.equipSprite({t:e.t,angle:-(+e.r||0),size:size||256,color:GD_CCOL.includes(e.t)&&e.c?JC[e.c]:undefined});const w=sp.fr*sp.f*k;
  return `<image href="${sp.url}" x="${(X-sp.fx*w).toFixed(2)}" y="${(Y-sp.fy*w).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}"/>`;}catch(err){return null;}}
 function fig3(e,X,Y,k,size){if(!F3){f3Load();return null;}
  const pose=P3MAP[e.p]||e.p||(e.t==='tw'?'ready':'stand'),col=e.t==='tr'?null:(JC[e.c]||(e.t==='tw'?JC.gelb:JC.rot));
@@ -1874,6 +1874,7 @@ function fig3(e,X,Y,k,size){if(!F3){f3Load();return null;}
   const H=4.3*k,w=H*F3.FR/1.85,lie=['collapse','smother','lie','diveMid','diveHigh'].includes(pose);
   return `<image href="${sp.url}" x="${(X-sp.fx*w).toFixed(2)}" y="${(Y-sp.fy*w).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}"/>`;}catch(err){F3=false;return null;}}
 const GD_COL=[['gelb','Gelb'],['blau','Blau'],['rot','Rot'],['weiss','Weiß'],['gruen','Grün'],['orange','Orange'],['lila','Lila'],['pink','Pink'],['schwarz','Schwarz']];
+const GD_CCOL=['hu','mh','pl','sd','ri','hr'],GD_MC=[['gelb','Gelb'],['orange','Orange'],['rot','Rot'],['blau','Blau'],['gruen','Grün'],['weiss','Weiß'],['pink','Pink'],['lila','Lila'],['schwarz','Schwarz']];
 const GD_ROT=['mt','gt','rb','hd','pw','zo'];
 /* 3D-Material: in Weltkoordinaten gedreht und perspektivisch gezeichnet */
 function gd3D(e,id){const z=+e.s||1,a=(+e.r||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
@@ -1997,6 +1998,7 @@ function gdProps(){const el=$('#gdProps'),side=$('#gdSide'),e=gd.sel&&gd.it.find
   h+=`<h4>Nummer / Text</h4><input type="text" maxlength="3" data-pr="l" value="${esc(e.l||'')}" placeholder="z. B. 1">`;}
  if(e.t==='tx')h+=`<h4>Text</h4><input type="text" maxlength="40" data-pr="l" value="${esc(e.l||'')}"><h4>Farbe</h4>`+sw([['weiss','Weiß'],['schwarz','Schwarz']],e.c||'weiss');
  if(e.t==='zo')h+=`<h4>Farbe</h4>`+sw(GD_COL,e.c||'gelb');
+ if(GD_CCOL.includes(e.t))h+=`<h4>Farbe</h4>`+sw(GD_MC,e.c||'');
  if(gdIsL(e.t))h+=`<h4>Art</h4><div class="gd-lts">${GD_L.map(([k,n])=>`<button type="button" class="gd-pt${k===e.t?' on':''}" data-lt="${k}" title="${esc(n)}"><span class="ic" style="width:44px;height:30px;display:block">${gdIcon('l',k)}</span><span>${esc(n)}</span></button>`).join('')}</div><div class="gd-row2" style="margin-top:8px"><button type="button" class="btn sm" data-pa="straight">Gerade</button><button type="button" class="btn sm${e.nn!==0?' on':''}" data-pa="nn" title="Nummer an dieser Linie ein/aus">${e.nn!==0?'① Nummer an':'Nummer aus'}</button></div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Blauen Punkt in der Mitte ziehen = Kurve.</p>`;
  if(!gdIsL(e.t)&&e.t!=='zo')h+=`<h4>Größe</h4><div class="gd-row2"><button type="button" class="btn sm" data-pa="smaller" aria-label="kleiner">−</button><button type="button" class="btn sm" data-pa="bigger" aria-label="größer">+</button></div>`;
  if(GD_ROT.includes(e.t)||gdIsP(e.t))h+=`<h4>Drehen</h4><div class="gd-row2"><button type="button" class="btn sm" data-pa="rl" title="45° nach links">⟲</button><input type="range" min="-180" max="180" step="5" data-pr="r" value="${+e.r||0}" aria-label="Drehung"><button type="button" class="btn sm" data-pa="rr" title="45° nach rechts">⟳</button></div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Oder den orangen Griff auf dem Feld ziehen.</p>`;
@@ -3214,7 +3216,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215212755";
+window.KD_BUILD="20261215213400";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
