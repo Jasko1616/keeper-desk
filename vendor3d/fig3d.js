@@ -106,10 +106,11 @@ export const POSES={
  pass:{pel:[.95,0,-6,0],sp:[0,0,0],nk:[18,0,0],aL:[15,42,0,20],aR:[10,38,0,20],lL:[4,4,0,16,-5],lR:[32,8,62,22,0]},
  cross:{pel:[.95,-10,-25,0],sp:[-10,0,-10],nk:[6,0,0],aL:[15,80,0,15],aR:[0,35,0,20],lL:[6,8,0,20,-5],lR:[70,12,10,30,20]},
  feed:{pel:[.95,0,0,0],sp:[6,0,0],nk:[-4,0,0],aL:[58,-14,0,70],aR:[58,-14,0,70],lL:[-12,4,0,12,5],lR:[22,4,0,22,-10]},
+ rebHold:{pel:[.93,0,0,0],sp:[8,0,0],nk:[-6,0,0],aL:[78,10,0,30],aR:[78,10,0,30],lL:[14,8,-6,22,-8],lR:[14,8,6,22,-8]},
  kneel:{pel:[.6,0,0,0],sp:[8,0,0],nk:[-8,0,0],aL:[20,10,0,30],aR:[20,10,0,30],lL:[85,8,0,88,-2],lR:[-4,6,0,100,70]},
  lie:{pel:[.2,88,0,0],sp:[6,0,0],nk:[-6,0,-12],aL:[95,4,0,40],aR:[30,4,0,40],lL:[35,4,0,60,0],lR:[20,4,0,35,0]}
 };
-export const POSE_NAMES={stand:'Stehen',ready:'Grundstellung',upright:'Grundstellung aufrecht',sidestep:'Sidestep',back:'Rückwärts',sprint:'Sprint',catchMid:'Fangen halbhoch',catchW:'Fangen vor dem Kopf',high:'Fangen hoch (Sprung)',pickFront:'Aufnehmen frontal',pickSide:'Aufnehmen seitlich',collapse:'Fallen seitlich',diveMid:'Hechten halbhoch',diveHigh:'Hechten hoch',tip:'Ablenken / Übergreifen',punch:'Fausten',block:'Blockstellung',kblock:'K-Block',spread:'Spreizblock / Stern',smother:'Abtauchen an die Füße',roll:'Ausrollen',overarm:'Abwurf über Kopf',javelin:'Schlagwurf',volley:'Abschlag Volley',dropkick:'Dropkick',kick:'Schuss',pass:'Pass Innenseite',cross:'Flanke',feed:'Anwerfen aus der Hand',kneel:'Knien',lie:'Liegen'};
+export const POSE_NAMES={stand:'Stehen',ready:'Grundstellung',upright:'Grundstellung aufrecht',sidestep:'Sidestep',back:'Rückwärts',sprint:'Sprint',catchMid:'Fangen halbhoch',catchW:'Fangen vor dem Kopf',high:'Fangen hoch (Sprung)',pickFront:'Aufnehmen frontal',pickSide:'Aufnehmen seitlich',collapse:'Fallen seitlich',diveMid:'Hechten halbhoch',diveHigh:'Hechten hoch',tip:'Ablenken / Übergreifen',punch:'Fausten',block:'Blockstellung',kblock:'K-Block',spread:'Spreizblock / Stern',smother:'Abtauchen an die Füße',roll:'Ausrollen',overarm:'Abwurf über Kopf',javelin:'Schlagwurf',volley:'Abschlag Volley',dropkick:'Dropkick',kick:'Schuss',pass:'Pass Innenseite',cross:'Flanke',feed:'Anwerfen aus der Hand',rebHold:'Hand-Rebounder halten',kneel:'Knien',lie:'Liegen'};
 export function applyPose(fig,P){const J=fig.userData.J;
  J.pel.position.y=P.pel[0];J.pel.rotation.set(0,0,0);J.pel.rotation.z=-(P.pel[1]||0)*D;J.pel.rotation.y=(P.pel[2]||0)*D;J.pel.rotation.x=(P.pel[3]||0)*D;
  J.spine.rotation.set(P.sp[0]*D,P.sp[1]*D,P.sp[2]*D);J.neck.rotation.set(P.nk[0]*D,P.nk[1]*D,P.nk[2]*D);
@@ -135,6 +136,8 @@ function ballTex(){if(BT)return BT;const cv=document.createElement('canvas');cv.
  BT=new THREE.CanvasTexture(cv);BT.colorSpace=THREE.SRGBColorSpace;return BT;}
 export function sprite(o){const size=o.size||256,key=[o.kind,o.color||'',o.pose,Math.round(o.angle||0),o.m?1:0,size,o.num||'',o.ball?1:0].join('|');if(CACHE.has(key))return CACHE.get(key);
  const Rr=renderer(size);const fig=buildFigure(o);let P=POSES[o.pose]||POSES[o.kind==='tw'?'ready':'stand'];if(o.m)P=mirror(P);applyPose(fig,P);
+ if(o.pose==='rebHold'){const J=fig.userData.J,a=J.handL.localToWorld(new THREE.Vector3(0,-.06,0)),c=J.handR.localToWorld(new THREE.Vector3(0,-.06,0)),m=a.clone().add(c).multiplyScalar(.5);
+  const q=J.spine.getWorldQuaternion(new THREE.Quaternion()),fw=new THREE.Vector3(0,0,1).applyQuaternion(q);const pl=rebPlate();pl.position.copy(m).add(fw.clone().multiplyScalar(.05));pl.quaternion.copy(q);pl.rotateX(-.25);fig.add(pl);}
  if(o.ball){const J=fig.userData.J,a=new THREE.Vector3(),c=new THREE.Vector3();a.copy(J.handL.localToWorld(new THREE.Vector3(0,-.08,0)));c.copy(J.handR.localToWorld(new THREE.Vector3(0,-.08,0)));const m=a.distanceTo(c)>.32?c.clone():a.clone().add(c).multiplyScalar(.5);
   const fw=new THREE.Vector3(0,0,1).applyQuaternion(J.spine.getWorldQuaternion(new THREE.Quaternion()));const bl=new THREE.Mesh(new THREE.SphereGeometry(.11,24,18),new THREE.MeshToonMaterial({map:ballTex(),gradientMap:GM}));
   bl.position.copy(m).add(fw.multiplyScalar(.07));fig.add(bl);}fig.rotation.y=(o.angle||0)*D;Rr.sc.add(fig);
@@ -142,6 +145,12 @@ export function sprite(o){const size=o.size||256,key=[o.kind,o.color||'',o.pose,
  const v=new THREE.Vector3(0,0,0).project(Rr.cam);const res={url,fx:(v.x+1)/2,fy:(1-v.y)/2};if(CACHE.size>600)CACHE.clear();CACHE.set(key,res);return res;}
 
 /* ---------- Material in 3D ---------- */
+export function rebPlate(){const g=new THREE.Group(),W=.62,H=.42,r=.08;const sh=new THREE.Shape();sh.moveTo(-W/2+r,-H/2);sh.lineTo(W/2-r,-H/2);sh.quadraticCurveTo(W/2,-H/2,W/2,-H/2+r);sh.lineTo(W/2,H/2-r);sh.quadraticCurveTo(W/2,H/2,W/2-r,H/2);sh.lineTo(-W/2+r,H/2);sh.quadraticCurveTo(-W/2,H/2,-W/2,H/2-r);sh.lineTo(-W/2,-H/2+r);sh.quadraticCurveTo(-W/2,-H/2,-W/2+r,-H/2);
+ const pl=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.018,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:2,curveSegments:10}),mat('#ff6a00'));pl.position.z=-.009;g.add(pl);
+ const rim=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.004,bevelEnabled:false,curveSegments:10}),mat('#ffffff'));rim.scale.set(.9,.86,1);rim.position.z=.012;g.add(rim);
+ const inner=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.005,bevelEnabled:false,curveSegments:10}),mat('#ff6a00'));inner.scale.set(.84,.78,1);inner.position.z=.014;g.add(inner);
+ const hm=mat('#1b1b1b');for(const sx of[-1,1]){const h=new THREE.Mesh(new THREE.TorusGeometry(.055,.014,8,16,Math.PI),hm);h.rotation.set(0,sx>0?Math.PI/2:-Math.PI/2,Math.PI/2);h.position.set(sx*(W/2-.07),0,-.012);g.add(h);}
+ return g;}
 let NT=null;function netTex(){if(NT)return NT;const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');x.fillStyle='rgba(255,255,255,.10)';x.fillRect(0,0,64,64);x.strokeStyle='rgba(255,255,255,1)';x.lineWidth=5;
  x.beginPath();x.moveTo(0,0);x.lineTo(64,64);x.moveTo(64,0);x.lineTo(0,64);x.stroke();NT=new THREE.CanvasTexture(cv);NT.wrapS=NT.wrapT=THREE.RepeatWrapping;NT.colorSpace=THREE.SRGBColorSpace;return NT;}
 function netMat(rx,ry){const t=netTex().clone();t.needsUpdate=true;t.repeat.set(rx,ry);const m=new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,depthWrite:false,opacity:.9});m.userData.outlineParameters={visible:false};return m;}
@@ -173,10 +182,11 @@ export function buildEquip(t,o){o=o||{};const g=new THREE.Group();
   const m=netMat(9,9);m.map.image&&0;g.add(quad([-W/2,.05,0],[W/2,.05,0],tr,tl,new THREE.MeshBasicMaterial({map:netMat(9,9).map,color:'#bbbbbb',transparent:true,side:THREE.DoubleSide,depthWrite:false})));}
  else if(t==='pw'){const wood=mat('#b07d52'),dark=mat('#8d6040');const b=new THREE.Mesh(new THREE.BoxGeometry(2.4,.55,.18),wood);b.position.y=.3;b.rotation.x=-.12;g.add(b);
   for(const sx of[-1,1]){const l=new THREE.Mesh(new THREE.BoxGeometry(.06,.5,.4),dark);l.position.set(sx*1.1,.25,-.12);g.add(l);}}
+ else if(t==='hr'){const p=rebPlate();p.position.y=.23;p.rotation.x=-.35;g.add(p);}
  else if(t==='mt')g.add(goal(1.5,.95,.8,.035));
  else if(t==='gt')g.add(goal(7.32,2.44,2.0,.06));
  return g;}
-export const EQ={ba:{fr:.42,f:3.1},mb:{fr:.5,f:2.9},hu:{fr:.6,f:2.9},st:{fr:2.1,f:2.1},hd:{fr:1.05,f:2.5},ri:{fr:.95,f:2.7},du:{fr:2.1,f:2.1},rb:{fr:1.8,f:2.0},pw:{fr:3.0,f:2.0},mt:{fr:2.4,f:2.0},gt:{fr:9.2,f:1.97}};
+export const EQ={hr:{fr:.9,f:2.9},ba:{fr:.42,f:3.1},mb:{fr:.5,f:2.9},hu:{fr:.6,f:2.9},st:{fr:2.1,f:2.1},hd:{fr:1.05,f:2.5},ri:{fr:.95,f:2.7},du:{fr:2.1,f:2.1},rb:{fr:1.8,f:2.0},pw:{fr:3.0,f:2.0},mt:{fr:2.4,f:2.0},gt:{fr:9.2,f:1.97}};
 export function equipSprite(o){const size=o.size||256,key=['eq',o.t,Math.round(o.angle||0),size,o.color||''].join('|');if(CACHE.has(key))return CACHE.get(key);
  const Rr=renderer(size),E=EQ[o.t]||{fr:2},h=E.fr/2,cam=new THREE.OrthographicCamera(-h,h,h,-h,.1,60),el=28*D,cy=E.fr*.32;cam.position.set(0,cy+Math.sin(el)*20,Math.cos(el)*20);cam.lookAt(0,cy,0);cam.updateMatrixWorld();
  const g=buildEquip(o.t,o);g.rotation.y=(o.angle||0)*D;Rr.sc.add(g);Rr.fx.render(Rr.sc,cam);const url=Rr.r.domElement.toDataURL('image/png');Rr.sc.remove(g);g.traverse(m=>{if(m.geometry)m.geometry.dispose();});
