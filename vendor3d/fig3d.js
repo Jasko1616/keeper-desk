@@ -34,19 +34,18 @@ export function buildFigure(o){
  const spine=new THREE.Group();spine.position.y=.03;pel.add(spine);
  add(spine,new THREE.Mesh(loft([[-.02,.147,.1,0],[.07,.14,.096,.004],[.16,.141,.096,.006],[.24,.15,.1,.008],[.30,.156,.103,.008]]),M.jer));
  const chest=new THREE.Group();chest.position.y=.245;spine.add(chest);
- add(chest,new THREE.Mesh(loft([[-.03,.157,.105,.008],[.04,.165,.11,.012],[.12,.178,.117,.018],[.2,.205,.117,.015],[.26,.225,.107,.006],[.3,.215,.097,0],[.33,.17,.083,-.004],[.355,.1,.068,-.004],[.375,.055,.05,0]]),M.jer));
+ add(chest,new THREE.Mesh(loft([[-.07,.13,.088,.006],[-.03,.142,.096,.008],[.04,.165,.11,.012],[.12,.178,.117,.018],[.2,.205,.117,.015],[.26,.225,.107,.006],[.3,.215,.097,0],[.33,.17,.083,-.004],[.355,.1,.068,-.004],[.375,.055,.05,0]]),M.jer));
  if(tr){const yk=add(chest,new THREE.Mesh(loft([[.19,.2,.117,.016],[.26,.222,.109,.007],[.3,.217,.099,0],[.33,.172,.085,-.004],[.355,.102,.07,-.004]]),mat('#16261a')));yk.scale.set(1.012,1,1.03);}
  const col=add(chest,new THREE.Mesh(new THREE.TorusGeometry(.05,.011,8,20),M.jerD));col.rotation.x=Math.PI/2;col.position.y=.355;col.scale.set(1,.9,1);
  if(!tw&&!tr){const hem=add(spine,new THREE.Mesh(new THREE.TorusGeometry(.137,.007,6,28),M.jerD));hem.rotation.x=Math.PI/2;hem.position.y=.015;hem.scale.set(1.03,.74,1);}
  // Seitenstreifen am Trikot
- for(const sx of[-1,1]){const st=add(chest,ell(.012,1,9,1,M.jerD,sx*.185,.12,0));}
  if(o.num){const fg=tw||o.color==='#f3f3f1'||o.color==='#f6d40c'?'#151515':'#ffffff';const tex=numTex(String(o.num).slice(0,2),fg,jer);
   const nm=new THREE.MeshToonMaterial({map:tex,gradientMap:GM,transparent:true,alphaTest:.4,depthWrite:false});nm.userData.outlineParameters={visible:false};
   for(const [z,w,px,py] of [[1,.093,.07,.16],[-1,.21,0,.13]]){const g=new THREE.PlaneGeometry(w,w,16,1);if(z<0)g.rotateY(Math.PI);const P=g.attributes.position;
    for(let k=0;k<P.count;k++){const x=P.getX(k)+px,u=Math.min(.98,Math.abs(x)/.19);P.setXYZ(k,x,P.getY(k)+py,.016+z*(.116*Math.sqrt(1-u*u)+.004));}g.computeVertexNormals();add(chest,new THREE.Mesh(g,nm));}}
  const neck=new THREE.Group();neck.position.y=.355;chest.add(neck);
  const nk=limb2([.039,.04,.045],.1,M.skin);nk.rotation.x=Math.PI;neck.add(nk);
- const head=new THREE.Group();head.position.y=.14;head.scale.setScalar(.98);neck.add(head);
+ const head=new THREE.Group();head.position.y=.152;head.scale.setScalar(.98);neck.add(head);
  add(head,ell(.1,.92,1.1,1.0,M.skin,0,.005,0));
  add(head,ell(.07,1.05,.85,1.0,M.skin,0,-.055,.02));// Kiefer
  // Haare: Oberkopf, Hinterkopf, Seiten, Pony
@@ -62,14 +61,12 @@ export function buildFigure(o){
  const mo=add(head,new THREE.Mesh(new THREE.BoxGeometry(.03,.006,.006),M.lip));mo.position.set(0,-.05,.092);
  const J={root,pel,spine,chest,neck,head};
  for(const [sd,n] of [[-1,'L'],[1,'R']]){
-  const sh=new THREE.Group();sh.position.set(sd*.198,.272,-.005);chest.add(sh);
-  add(sh,ell(.066,1.0,.98,1.02,M.jer,0,-.012,0));// Deltamuskel
+  const sh=new THREE.Group();sh.position.set(sd*.19,.268,-.005);chest.add(sh);
   if(tw||tr){sh.add(limb2([.056,.057,.052,.047,.042,.039],.29,M.jer));}
   else{sh.add(limb2([.056,.057,.054],.13,M.jer));const sl=add(sh,new THREE.Mesh(new THREE.TorusGeometry(.054,.007,6,16),M.jerD));sl.rotation.x=Math.PI/2;sl.position.y=-.13;const ar=limb2([.048,.047,.044,.04],.16,M.skin);ar.position.y=-.13;sh.add(ar);}
   if(tr){const st=add(sh,new THREE.Mesh(new THREE.BoxGeometry(.01,.28,.016),mat('#f2f2f2')));st.position.set(sd*.052,-.14,0);}
   const el=new THREE.Group();el.position.y=-.29;sh.add(el);if(tr){const st=add(el,new THREE.Mesh(new THREE.BoxGeometry(.008,.22,.014),mat('#f2f2f2')));st.position.set(sd*.037,-.11,0);}
   el.add(limb2(tw?[.038,.041,.039,.035,.032,.031]:[.038,.041,.039,.034,.03,.027],tw?.272:.26,(tw||tr)?M.jer:M.skin));
-  if(tw){const pad=add(el,ell(.028,1.2,.8,1,M.jerD,0,-.01,-.03));}
   const hand=new THREE.Group();hand.position.y=-.265;el.add(hand);const hs=new THREE.Group();hand.add(hs);
   if(tw){const cuff=add(hs,limb2([.033,.035,.038],.034,M.glove));cuff.position.y=-.006;
    const strap=add(hs,new THREE.Mesh(new THREE.TorusGeometry(.034,.0065,6,22),mat('#1d1d1d')));strap.rotation.x=Math.PI/2;strap.position.y=-.008;
