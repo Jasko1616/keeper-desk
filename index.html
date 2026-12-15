@@ -960,7 +960,7 @@ $('#genForm').onsubmit=e=>{e.preventDefault();generate();};
 
 /* ---------- Skizze 2.0: Perspektive, Figuren mit Posen, nummerierte Abläufe, Animation ---------- */
 const cl=v=>Math.max(1,Math.min(99,Number(v)||50));
-const JC={gelb:'#f6d40c',blau:'#25b4dd',weiss:'#f3f3f1',rot:'#e3392d',gruen:'#3c9f4a',schwarz:'#2a2a2a'};
+const JC={gelb:'#f6d40c',blau:'#25b4dd',weiss:'#f3f3f1',rot:'#e3392d',gruen:'#3c9f4a',schwarz:'#2a2a2a',orange:'#ff8a1f',lila:'#8e5bd6',pink:'#ff5fa2'};
 const LINE=['pass','lauf','schuss','flanke'];
 let skN=0;
 function norm(e){if(Array.isArray(e)){const t=e[0];return LINE.includes(t)?{t,x:e[1],y:e[2],x2:e[3],y2:e[4]}:{t,x:e[1],y:e[2],c:e[3],l:e[4]};}return e&&typeof e==='object'?{...e}:null;}
@@ -1797,7 +1797,7 @@ function figure2(e,X,Y,s){
  const shorts=longP?'':`<path d="M${(hipA[0]+px*.1).toFixed(2)} ${(hipA[1]+py*.1).toFixed(2)}L${(hipB[0]-px*.1).toFixed(2)} ${(hipB[1]-py*.1).toFixed(2)}L${add(hp,nk,-.12)[0].toFixed(2)} ${add(hp,nk,-.12)[1].toFixed(2)}Z" fill="${pants}" stroke="${OL}" stroke-width=".12"/>`;
  const hd=J('hd'),hx=hd[0],hy=hd[1];
  const neck=seg(nk,add(nk,hd,.45),skinD,.42);
- const head=`<ellipse cx="${hx.toFixed(2)}" cy="${hy.toFixed(2)}" rx=".72" ry=".84" fill="${skin}" stroke="${OL}" stroke-width=".16"/><path d="M${(hx-.74).toFixed(2)} ${(hy-.05).toFixed(2)}C${(hx-.8).toFixed(2)} ${(hy-1.08).toFixed(2)} ${(hx+.8).toFixed(2)} ${(hy-1.12).toFixed(2)} ${(hx+.74).toFixed(2)} ${(hy-.05).toFixed(2)}C${(hx+.55).toFixed(2)} ${(hy-.55).toFixed(2)} ${(hx-.45*dr).toFixed(2)} ${(hy-.6).toFixed(2)} ${(hx-.74).toFixed(2)} ${(hy-.05).toFixed(2)}Z" fill="${hair}"/><circle cx="${(hx+.42*dr).toFixed(2)}" cy="${(hy+.05).toFixed(2)}" r=".1" fill="#3a2a20"/>`;
+ const head=`<ellipse cx="${hx.toFixed(2)}" cy="${hy.toFixed(2)}" rx=".72" ry=".84" fill="${skin}" stroke="${OL}" stroke-width=".16"/><path d="M${(hx-.74).toFixed(2)} ${(hy-.05).toFixed(2)}C${(hx-.8).toFixed(2)} ${(hy-1.08).toFixed(2)} ${(hx+.8).toFixed(2)} ${(hy-1.12).toFixed(2)} ${(hx+.74).toFixed(2)} ${(hy-.05).toFixed(2)}C${(hx+.55).toFixed(2)} ${(hy-.55).toFixed(2)} ${(hx-.45*dr).toFixed(2)} ${(hy-.6).toFixed(2)} ${(hx-.74).toFixed(2)} ${(hy-.05).toFixed(2)}Z" fill="${hair}"/>${e.bk?'':`<circle cx="${(hx+.42*dr).toFixed(2)}" cy="${(hy+.05).toFixed(2)}" r=".1" fill="#3a2a20"/>`}`+(e.bk?`<ellipse cx="${hx.toFixed(2)}" cy="${(hy-.12).toFixed(2)}" rx=".7" ry=".74" fill="${hair}"/>`:'');
  const lie=e.p==='lie'||e.p==='dive';
  let g=`<ellipse cx="${lie?(hp[0]).toFixed(2):'0'}" cy=".15" rx="${lie?4.4:2.3}" ry=".62" fill="rgba(0,0,0,.26)"/>`;
  g+=arm('sl','el','hl',true)+leg(hL,kl,'fl',true)+torso+shorts+leg(hR,kr,'fr',false)+neck+head+arm('sr','er','hr',false);
@@ -1806,11 +1806,11 @@ function figure2(e,X,Y,s){
 
 /* ---------- Grafik-Editor (selbst zeichnen) ---------- */
 const GD_F={box:{n:'Strafraum mit Tor',y1:46,x0:8,x1:92,goal:1},half:{n:'Halbes Feld',y1:86,x0:-4,x1:104,goal:1},free:{n:'Freie Fläche',y1:60,x0:0,x1:100,goal:0}};
-const GD_P=[['tw','gelb','Torhüter'],['tw','blau','TW 2'],['sp','rot','Spieler'],['sp','blau','Spieler blau'],['sp','weiss','Spieler weiß'],['tr','','Trainer']];
+const GD_P=[['tw','gelb','TW 1'],['tw','blau','TW 2'],['tw','gruen','TW 3'],['tw','orange','TW 4'],['tw','lila','TW 5'],['sp','rot','Spieler'],['sp','blau','Spieler blau'],['sp','weiss','Spieler weiß'],['tr','','Trainer']];
 const GD_M=[['ba','Ball'],['mb','Medizinball'],['hu','Hütchen'],['st','Stange'],['hd','Hürde'],['ri','Ring'],['du','Dummy'],['rb','Rebounder'],['pw','Prallwand'],['mt','Minitor'],['gt','Großtor'],['tx','Text'],['zo','Zone']];
 const GD_L=[['pass','Pass'],['schuss','Schuss'],['flanke','Flanke / Flugball'],['lauf','Laufweg'],['dribb','Dribbling']];
 const GD_POSE=[['ready','Grundstellung'],['stand','Stehen'],['sprint','Laufen'],['dive','Hechten'],['jump','Springen'],['high','Fangen hoch'],['low','Ball aufnehmen'],['kneel','Knien'],['lie','Liegen'],['throw','Abwurf'],['kick','Schuss'],['pass','Pass']];
-const GD_COL=[['gelb','Gelb'],['blau','Blau'],['rot','Rot'],['weiss','Weiß'],['gruen','Grün'],['schwarz','Schwarz']];
+const GD_COL=[['gelb','Gelb'],['blau','Blau'],['rot','Rot'],['weiss','Weiß'],['gruen','Grün'],['orange','Orange'],['lila','Lila'],['pink','Pink'],['schwarz','Schwarz']];
 const GD_ROT=['mt','gt','rb','hd','pw','zo'];
 /* 3D-Material: in Weltkoordinaten gedreht und perspektivisch gezeichnet */
 function gd3D(e,id){const z=+e.s||1,a=(+e.r||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
@@ -1878,13 +1878,14 @@ function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,
  if(edit&&S.sel){const e=it.find(x=>x.id===S.sel);if(e){const hd=(x,y,k,c)=>{const [X,Y]=P(x,y);return `<circle class="gd-h" data-h="${k}" cx="${X}" cy="${Y}" r="1.3" fill="${c||'#fff'}" stroke="#1e88e5" stroke-width=".4"/>`;};
   if(gdIsL(e.t)){const pts=gdPts(e),m=pts[Math.floor(pts.length/2)];s+=hd(e.x,e.y,'a')+hd(e.x2,e.y2,'b')+`<circle class="gd-h" data-h="m" cx="${m[0]}" cy="${m[1]}" r="1.1" fill="#1e88e5" stroke="#fff" stroke-width=".35"/>`;}
   else if(e.t==='zo')s+=hd(e.x,e.y,'a')+hd(e.x2,e.y2,'b');
-  if(GD_ROT.includes(e.t)){const c=gdCen(e),R=gdRR(e),a=(+e.r||0)*Math.PI/180,ring=[];for(let t=0;t<=6.30;t+=.2)ring.push(P(c[0]+R*Math.cos(t),c[1]+R*Math.sin(t)).join(','));
+  if(gdRotOK(e)){const c=gdCen(e),R=gdRR(e),a=(+e.r||0)*Math.PI/180,ring=[];for(let t=0;t<=6.30;t+=.2)ring.push(P(c[0]+R*Math.cos(t),c[1]+R*Math.sin(t)).join(','));
    const hx=c[0]-R*Math.sin(a),hy=c[1]+R*Math.cos(a),[X1,Y1]=P(hx,hy),[X0,Y0]=P(c[0],c[1]);
    s+=`<polyline points="${ring.join(' ')}" fill="none" stroke="#ff9f1a" stroke-width=".3" stroke-dasharray=".8 .5" pointer-events="none"/><path d="M${X0} ${Y0}L${X1} ${Y1}" stroke="#ff9f1a" stroke-width=".3" pointer-events="none"/><g class="gd-h" data-h="rot"><circle cx="${X1}" cy="${Y1}" r="1.9" fill="transparent"/><circle cx="${X1}" cy="${Y1}" r="1.25" fill="#ff9f1a" stroke="#fff" stroke-width=".35"/><path d="M${X1-.6} ${Y1+.1}A.62 .62 0 1 1 ${X1+.35} ${Y1+.5}" fill="none" stroke="#fff" stroke-width=".22"/></g>`;}
   if(e.t!=='zo'&&!gdIsL(e.t)){const b=gdBox(e);s+=`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="none" stroke="#1e88e5" stroke-width=".35" stroke-dasharray="1 .6" rx=".6" pointer-events="none"/>`;}}}
  return s+'</svg>';}
+const gdRotOK=e=>GD_ROT.includes(e.t)||gdIsP(e.t);
 const gdCen=e=>e.t==='zo'?[(e.x+e.x2)/2,(e.y+e.y2)/2]:[e.x,e.y];
-function gdRR(e){if(e.t==='zo')return Math.max(Math.abs(e.x2-e.x),Math.abs(e.y2-e.y))/2+2.5;return ({mt:4,gt:12,rb:3.6,hd:3.2,pw:7}[e.t]||4)*(+e.s||1);}
+function gdRR(e){if(gdIsP(e.t))return 4.6*(+e.s||1)*(gd?(+gd.ps||1):1);if(e.t==='zo')return Math.max(Math.abs(e.x2-e.x),Math.abs(e.y2-e.y))/2+2.5;return ({mt:4,gt:12,rb:3.6,hd:3.2,pw:7}[e.t]||4)*(+e.s||1);}
 function gdBox(e){const [X,Y]=P(e.x,e.y),k=sc(e.y)*(+e.s||1)*(gdIsP(e.t)&&gd?(+gd.ps||1):1);
  if(['mt','gt','rb','hd','pw'].includes(e.t)){const z=+e.s||1,R={mt:3,gt:10,rb:2.4,hd:2.2,pw:5.4}[e.t]*z,H={mt:2.6,gt:6.6,rb:3.2,hd:1.6,pw:2}[e.t]*z;const a=P(e.x-R,e.y+R*.6),b=P(e.x+R,e.y-R*.9);const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y1=a[1],y0=b[1]-H*sc(e.y);return [x0,y0,x1-x0,y1-y0];}
  if(gdIsP(e.t))return [X-3.4*k,Y-7*k,6.8*k,8*k];
@@ -1944,7 +1945,7 @@ function gdDown(ev){if(!gd||!ev.target.closest('svg'))return;ev.preventDefault()
  gdClamp(e);gd.it.push(e);gd.sel=e.id;gdDrag={mode:'mv',id:e.id,sx:pt.x,sy:pt.y,o:{x:e.x,y:e.y},moved:false};gdDraw();gdProps();}
 function gdMove(ev){if(!gdDrag||!gd)return;ev.preventDefault();const pt=gdPt(ev),e=gd.it.find(x=>x.id===gdDrag.id);if(!e)return;
  if(gdDrag.mode==='new'){e.x2=pt.x;e.y2=pt.y;}
- else if(gdDrag.mode==='h'){if(gdDrag.h==='a'){e.x=pt.x;e.y=pt.y;}else if(gdDrag.h==='b'){e.x2=pt.x;e.y2=pt.y;}else if(gdDrag.h==='rot'){const c=gdCen(e);let a=Math.atan2(-(pt.x-c[0]),pt.y-c[1])*180/Math.PI;a=Math.round(a/5)*5;if(a>180)a-=360;e.r=a;const rg=$('#gdProps input[data-pr=r]');if(rg)rg.value=a;}
+ else if(gdDrag.mode==='h'){if(gdDrag.h==='a'){e.x=pt.x;e.y=pt.y;}else if(gdDrag.h==='b'){e.x2=pt.x;e.y2=pt.y;}else if(gdDrag.h==='rot'){const c=gdCen(e);let a=Math.atan2(-(pt.x-c[0]),pt.y-c[1])*180/Math.PI;a=Math.round(a/5)*5;if(a>180)a-=360;e.r=a;if(gdIsP(e.t)){const sn=Math.sin(a*Math.PI/180);if(Math.abs(sn)>.05)e.d=sn>0?-1:1;e.bk=Math.abs(a)>120?1:0;}const rg=$('#gdProps input[data-pr=r]');if(rg)rg.value=a;}
  else{const mx=(e.x+e.x2)/2,my=(e.y+e.y2)/2,dx=e.x2-e.x,dy=e.y2-e.y,len=Math.hypot(dx,dy)||1;e.b=+(((pt.x-mx)*(-dy/len)+(pt.y-my)*(dx/len))).toFixed(2);}}
  else{const dx=pt.x-gdDrag.sx,dy=pt.y-gdDrag.sy;if(Math.abs(dx)+Math.abs(dy)>.3)gdDrag.moved=true;e.x=gdDrag.o.x+dx;e.y=gdDrag.o.y+dy;if(gdDrag.o.x2!=null){e.x2=gdDrag.o.x2+dx;e.y2=gdDrag.o.y2+dy;}}
  gdClamp(e);gdDraw();}
@@ -1967,7 +1968,7 @@ $('#gdPal').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b||!gd)retur
 $('#gdProps').oninput=e=>{const k=e.target.dataset.pr;if(!k||!gd)return;const it=gd.it.find(x=>x.id===gd.sel);if(!it)return;if(!gd._pi){gdPush();gd._pi=1;}it[k]=k==='r'?+e.target.value:e.target.value;gdDraw();};
 $('#gdProps').onchange=e=>{if(!gd)return;gd._pi=0;if(e.target.dataset.pr==='t')gdProps();};
 $('#gdProps').onclick=e=>{const a=e.target.closest('[data-pa]');if(!a||!gd)return;const it=gd.it.find(x=>x.id===gd.sel);if(!it)return;gdPush();const A=a.dataset.pa;
- if(A==='flip')it.d=it.d<0?1:-1;else if(A==='rl'||A==='rr'){let v=(+it.r||0)+(A==='rr'?45:-45);if(v>180)v-=360;if(v<-180)v+=360;it.r=v;}else if(A==='straight')it.b=0;else if(A==='bigger')it.s=Math.min(2.5,+((+it.s||1)+.15).toFixed(2));else if(A==='smaller')it.s=Math.max(.4,+((+it.s||1)-.15).toFixed(2));
+ if(A==='flip'){it.d=it.d<0?1:-1;if(it.r)it.r=-it.r;}else if(A==='rl'||A==='rr'){let v=(+it.r||0)+(A==='rr'?45:-45);if(v>180)v-=360;if(v<-180)v+=360;it.r=v;}else if(A==='straight')it.b=0;else if(A==='bigger')it.s=Math.min(2.5,+((+it.s||1)+.15).toFixed(2));else if(A==='smaller')it.s=Math.max(.4,+((+it.s||1)-.15).toFixed(2));
  else if(A==='del'){gd.it=gd.it.filter(x=>x!==it);gd.sel=null;}
  else if(A==='dup'){const c={...it,id:gdId(),x:it.x+4,y:it.y+2};if(c.x2!=null){c.x2+=4;c.y2+=2;}gdClamp(c);gd.it.push(c);gd.sel=c.id;}
  gdDraw();gdProps();};
@@ -3119,7 +3120,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215153158";
+window.KD_BUILD="20261215153824";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
