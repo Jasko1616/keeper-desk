@@ -384,9 +384,19 @@ textarea{min-height:76px;resize:vertical}
 .gd-t .ic{height:34px;width:100%;display:flex;align-items:center;justify-content:center}.gd-t .ic svg{height:32px;max-width:54px}.gd-t.on{border-color:var(--k-acc,#ffd400);background:rgba(255,212,0,.14)}
 .gd-work{flex:1;display:flex;flex-direction:column;min-width:0;padding:12px;gap:10px}
 .gd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.gd-stage svg{max-width:100%;max-height:100%;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:12px;cursor:crosshair}
-.gd-props{min-height:46px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}.gd-props label{display:flex;align-items:center;gap:6px}.gd-props select,.gd-props input[type=text]{width:auto;padding:6px 8px}.gd-sz{display:flex;align-items:center;gap:4px}.gd-props .btn.on{background:var(--k-acc,#ffd400);color:#111}
+.gd-hint{font-size:13px;text-align:center;min-height:18px}
+.gd-side{width:290px;overflow:auto;padding:12px 14px 24px;border-left:1px solid rgba(255,255,255,.12);display:none}.gd-side.on{display:block}
+.gd-side h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin:14px 0 7px}.gd-side h3{font-size:16px;margin:2px 0 4px}
+.gd-ps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gd-pt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 5px;border-radius:10px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font-size:10px;line-height:1.1;cursor:pointer;text-align:center;min-height:84px}
+.gd-pt.on,.gd-ft.on,.gd-sw.on{border-color:var(--k-acc,#ffd400)}.gd-pt.on{background:rgba(255,212,0,.14)}
+.gd-pt .th{width:100%;height:60px;background-repeat:no-repeat;background-position:50% 62%;background-size:104px}
+.gd-sws{display:flex;flex-wrap:wrap;gap:7px}.gd-sw{width:30px;height:30px;border-radius:50%;border:2.5px solid rgba(255,255,255,.25);cursor:pointer;padding:0}
+.gd-row2{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gd-side input[type=text]{width:100%;padding:8px 10px}.gd-side input[type=range]{flex:1;min-width:0}
+.gd-lts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gd-lts .gd-pt{min-height:0}
+.gd-fts{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.gd-ft{display:flex;flex-direction:column;gap:3px;padding:4px;border-radius:10px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font-size:10.5px;cursor:pointer;line-height:1.15}.gd-ft svg{width:100%;height:auto;display:block;border-radius:6px;pointer-events:none}
+.gd-props{font-size:14px}.gd-props label{display:flex;align-items:center;gap:6px}.gd-props select,.gd-props input[type=text]{width:auto;padding:6px 8px}.gd-sz{display:flex;align-items:center;gap:4px}.gd-props .btn.on{background:var(--k-acc,#ffd400);color:#111}
 .gd-h{cursor:grab}
-@media(max-width:820px){.gd-main{flex-direction:column}.gd-pal{width:auto;border-right:0;border-bottom:1px solid rgba(255,255,255,.12);max-height:34vh;display:flex;gap:10px;overflow:auto}.gd-g{flex-wrap:nowrap}.gd-g h4{display:none}.gd-stage{min-height:40vh}}
+@media(max-width:820px){.gd-side{width:auto;border-left:0;border-top:1px solid rgba(255,255,255,.12);max-height:42vh}.gd-fts{display:flex;width:auto}.gd-ft{width:110px;flex:0 0 auto}.gd-main{flex-direction:column}.gd-pal{width:auto;border-right:0;border-bottom:1px solid rgba(255,255,255,.12);max-height:34vh;display:flex;gap:10px;overflow:auto}.gd-g{flex-wrap:nowrap}.gd-g h4{display:none}.gd-stage{min-height:40vh}}
 .stp{display:flex;align-items:stretch;gap:0}.stp input{text-align:center;border-radius:0!important;min-width:0;-moz-appearance:textfield;appearance:textfield}.stp input::-webkit-inner-spin-button,.stp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 @media(max-width:560px){.tp-part .tp-nums{grid-template-columns:1fr!important}.tp-part .tp-nums>div{display:grid;grid-template-columns:minmax(0,1fr) 170px;align-items:center;gap:8px}.tp-part .tp-nums label{margin:0}}
 .stp button{flex:0 0 42px;min-height:46px;font-size:22px;font-weight:700;line-height:1;border:1.5px solid rgba(255,255,255,.45);background:var(--sf2);color:inherit;cursor:pointer;touch-action:manipulation;user-select:none}.stp button:first-child{border-radius:12px 0 0 12px;border-right:0}.stp button:last-child{border-radius:0 12px 12px 0;border-left:0}.stp button:active{background:var(--k-acc,#ffd400);color:#111}
@@ -487,8 +497,8 @@ textarea{min-height:76px;resize:vertical}
  <div class="actions"><button type="submit" class="btn pri" id="exSave">Speichern</button><span class="muted" id="exMsg" style="font-size:14px"></span></div>
 </form></div>
 <div class="gd-dlg" id="gdDlg" role="dialog" aria-modal="true" aria-label="Grafik zeichnen">
- <div class="gd-top"><b class="gd-ti">Grafik zeichnen</b><select id="gdField" aria-label="Spielfeld"></select><button type="button" class="btn sm" id="gdUndo" title="Rückgängig (Cmd+Z)">↶</button><button type="button" class="btn sm" id="gdRedo" title="Wiederholen">↷</button><button type="button" class="btn sm gd-tg" id="gdNum" title="Nummern an den Pfeilen">① Nummern</button><span class="gd-sz" title="Größe aller Personen">Personen <button type="button" class="btn sm" id="gdPsM" aria-label="Personen kleiner">−</button><button type="button" class="btn sm" id="gdPsP" aria-label="Personen größer">+</button></span><button type="button" class="btn sm" id="gdClear">Alles löschen</button><span class="gd-sp"></span><span class="muted" id="gdMsg" style="font-size:13px"></span><button type="button" class="btn" id="gdCancel">Abbrechen</button><button type="button" class="btn pri" id="gdOk">Übernehmen</button></div>
- <div class="gd-main"><div class="gd-pal" id="gdPal"></div><div class="gd-work"><div class="gd-stage" id="gdStage"></div><div class="gd-props" id="gdProps"></div></div></div>
+ <div class="gd-top"><b class="gd-ti">Grafik zeichnen</b><select id="gdField" aria-label="Spielfeld" hidden></select><button type="button" class="btn sm" id="gdUndo" title="Rückgängig (Cmd+Z)">↶</button><button type="button" class="btn sm" id="gdRedo" title="Wiederholen">↷</button><button type="button" class="btn sm gd-tg" id="gdNum" title="Nummern an den Pfeilen">① Nummern</button><span class="gd-sz" title="Größe aller Personen">Personen <button type="button" class="btn sm" id="gdPsM" aria-label="Personen kleiner">−</button><button type="button" class="btn sm" id="gdPsP" aria-label="Personen größer">+</button></span><button type="button" class="btn sm" id="gdClear">Alles löschen</button><span class="gd-sp"></span><span class="muted" id="gdMsg" style="font-size:13px"></span><button type="button" class="btn" id="gdCancel">Abbrechen</button><button type="button" class="btn pri" id="gdOk">Übernehmen</button></div>
+ <div class="gd-main"><div class="gd-pal" id="gdPal"></div><div class="gd-work"><div class="gd-stage" id="gdStage"></div><div class="gd-hint muted" id="gdHint"></div></div><aside class="gd-side" id="gdSide" aria-label="Eigenschaften"><div id="gdProps"></div></aside></div>
 </div>
 <section class="view" id="v-heute">
  <div class="vh"><div><h1 id="hdT">Heute</h1><p id="hdSub"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="hdWb">Wochenbericht (PDF)</button><a class="btn pri" href="#einheiten" id="hdPlan">+ Training planen</a></div></div>
@@ -1936,21 +1946,32 @@ function gdIcon(kind,a,b){const n=++skN,id=s=>'i'+s+n;let vb,inner;
   const d=a==='flanke'?'M1 5Q5 -1 9 4':a==='dribb'?'M1 3.5Q2 2 3 3.5T5 3.5T7 3.5L9 3.5':'M1 3.5L9 3.5';
   return `<svg viewBox="0 0 10 7" style="background:#4f9c42;border-radius:4px"><path d="${d}" fill="none" stroke-width=".7" ${st}/></svg>`;}
  return `<svg viewBox="${vb}"><defs><pattern id="${id('net')}" width=".9" height=".9" patternUnits="userSpaceOnUse"><path d="M0 0L.9 .9M.9 0L0 .9" stroke="rgba(255,255,255,.7)" stroke-width=".12"/></pattern></defs>${inner}</svg>`;}
+const GD_FTH={};
+function gdFieldThumb(f){if(GD_FTH[f]&&GD_FTH[f].f3===!!F3)return GD_FTH[f].s;const sv=gdSvg({f,it:[],num:true},false);GD_FTH[f]={s:sv,f3:!!F3};return sv;}
 function gdPalette(){const b=(k,t,lab,icon,extra)=>`<button type="button" class="gd-t${gd.tool===k?' on':''}" data-tool="${k}"${extra||''} title="${esc(lab)}"><span class="ic">${icon}</span><span>${esc(lab)}</span></button>`;
- $('#gdPal').innerHTML=`<div class="gd-g"><h4>Werkzeug</h4>${b('sel','','Auswählen / Verschieben','<b style="font-size:18px">✋</b>')}</div>
+ $('#gdPal').innerHTML=`<div class="gd-g"><h4>Spielfeld</h4><div class="gd-fts">${Object.entries(GD_F).map(([k,v])=>`<button type="button" class="gd-ft${gd.f===k?' on':''}" data-field="${k}" title="${esc(v.n)}">${gdFieldThumb(k)}<span>${esc(v.n)}</span></button>`).join('')}</div></div><div class="gd-g"><h4>Werkzeug</h4>${b('sel','','Auswählen / Verschieben','<b style="font-size:18px">✋</b>')}</div>
 <div class="gd-g"><h4>Personen</h4>${GD_P.map(([t,c,l])=>b('p:'+t+':'+c,'',l,gdIcon('p',t,c))).join('')}</div>
 <div class="gd-g"><h4>Material</h4>${GD_M.map(([t,l])=>b('m:'+t,'',l,gdIcon('m',t))).join('')}</div>
 <div class="gd-g"><h4>Pfeile <span class="muted">(ziehen)</span></h4>${GD_L.map(([t,l])=>b('l:'+t,'',l,gdIcon('l',t))).join('')}</div>`;}
-function gdProps(){const el=$('#gdProps'),e=gd.sel&&gd.it.find(x=>x.id===gd.sel);
- if(!e){el.innerHTML=`<span class="muted">${gd.tool==='sel'?'Element antippen zum Auswählen und Verschieben.':gd.tool.startsWith('l:')||gd.tool==='m:zo'?'Auf dem Feld ziehen: vom Start zum Ziel.':'Aufs Feld tippen, um es zu platzieren.'}</span>`;return;}
- let h='';const sel=(k,opts,v)=>`<select data-pr="${k}">${opts.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select>`;
- if(gdIsP(e.t)){if(e.t!=='tr')h+=`<label>Farbe ${sel('c',GD_COL,e.c||(e.t==='tw'?'gelb':'rot'))}</label>`;h+=`<label>Haltung ${sel('p',e.t==='tw'?GD_POSE:GD_POSE.filter(x=>GD_POSE_SP.includes(x[0])),P3MAP[e.p]||e.p||(e.t==='tw'?'ready':'stand'))}</label><button type="button" class="btn sm" data-pa="flip" title="Haltung spiegeln (z. B. Hechten nach links/rechts)">⇄ Seite</button><button type="button" class="btn sm${e.bh?' on':''}" data-pa="ball" title="Ball in den Händen">⚽ Ball in der Hand</button><label>Nummer/Text <input type="text" maxlength="3" data-pr="l" value="${esc(e.l||'')}" style="width:62px"></label>`;}
- if(e.t==='tx')h+=`<label>Text <input type="text" maxlength="40" data-pr="l" value="${esc(e.l||'')}"></label><label>Farbe ${sel('c',[['weiss','Weiß'],['schwarz','Schwarz']],e.c||'weiss')}</label>`;
- if(e.t==='zo')h+=`<label>Farbe ${sel('c',GD_COL,e.c||'gelb')}</label>`;
- if(gdIsL(e.t))h+=`<label>Art ${sel('t',GD_L,e.t)}</label><button type="button" class="btn sm" data-pa="straight">Gerade</button><span class="muted" style="font-size:13px">Blauen Punkt in der Mitte ziehen = Kurve</span>`;
- if(!gdIsL(e.t)&&e.t!=='zo')h+=`<span class="gd-sz">Größe <button type="button" class="btn sm" data-pa="smaller">−</button><button type="button" class="btn sm" data-pa="bigger">+</button></span>`;
- if(GD_ROT.includes(e.t))h+=`<span class="gd-sz">Drehen <button type="button" class="btn sm" data-pa="rl" title="45° nach links">⟲</button><input type="range" min="-180" max="180" step="5" data-pr="r" value="${+e.r||0}" aria-label="Drehung"><button type="button" class="btn sm" data-pa="rr" title="45° nach rechts">⟳</button></span>`;
- h+=`<button type="button" class="btn sm" data-pa="dup">Duplizieren</button><button type="button" class="btn sm" data-pa="del" style="color:#ef4444">Löschen</button>`;
+function gdPoseThumb(e,p){if(!F3)return '';try{const sp=F3.sprite({kind:e.t==='tr'?'tr':e.t==='tw'?'tw':'sp',color:e.t==='tr'?null:(JC[e.c]||(e.t==='tw'?JC.gelb:JC.rot)),pose:p,angle:-25,size:140});return sp.url;}catch(err){return '';}}
+function gdProps(){const el=$('#gdProps'),side=$('#gdSide'),e=gd.sel&&gd.it.find(x=>x.id===gd.sel);
+ $('#gdHint').textContent=e?'':gd.tool==='sel'?'Element antippen zum Auswählen und Verschieben.':gd.tool.startsWith('l:')||gd.tool==='m:zo'?'Auf dem Feld ziehen: vom Start zum Ziel.':'Aufs Feld tippen, um es zu platzieren.';
+ const was=side.classList.contains('on');side.classList.toggle('on',!!e);if(was!==!!e)requestAnimationFrame(gdFit);
+ if(!e){el.innerHTML='';return;}
+ const sw=(opts,v)=>`<div class="gd-sws">${opts.map(([k,n])=>`<button type="button" class="gd-sw${k===v?' on':''}" data-pc="${k}" title="${esc(n)}" aria-label="${esc(n)}" style="background:${JC[k]||'#fff'}"></button>`).join('')}</div>`;
+ const name=gdIsP(e.t)?(e.t==='tw'?'Torhüter':e.t==='tr'?'Trainer':'Spieler'):gdIsL(e.t)?(GD_L.find(l=>l[0]===e.t)||[,'Pfeil'])[1]:(GD_M.find(m=>m[0]===e.t)||[,'Element'])[1];
+ let h=`<h3>${esc(name)}</h3>`;
+ if(gdIsP(e.t)){const cur=P3MAP[e.p]||e.p||(e.t==='tw'?'ready':'stand'),list=e.t==='tw'?GD_POSE:GD_POSE.filter(x=>GD_POSE_SP.includes(x[0]));
+  h+=`<h4>Haltung</h4>`+(F3?`<div class="gd-ps">${list.map(([k,n])=>`<button type="button" class="gd-pt${k===cur?' on':''}" data-pv="${k}" title="${esc(n)}"><span class="th" style="background-image:url(${gdPoseThumb(e,k)})"></span><span>${esc(n)}</span></button>`).join('')}</div>`:`<select data-pr="p">${list.map(([k,n])=>`<option value="${k}"${k===cur?' selected':''}>${esc(n)}</option>`).join('')}</select>`);
+  h+=`<div class="gd-row2" style="margin-top:8px"><button type="button" class="btn sm" data-pa="flip" title="Haltung spiegeln (z. B. Hechten nach links/rechts)">⇄ Seite</button><button type="button" class="btn sm${e.bh?' on':''}" data-pa="ball">⚽ Ball in der Hand</button></div>`;
+  if(e.t!=='tr')h+=`<h4>Farbe</h4>`+sw(GD_COL,e.c||(e.t==='tw'?'gelb':'rot'));
+  h+=`<h4>Nummer / Text</h4><input type="text" maxlength="3" data-pr="l" value="${esc(e.l||'')}" placeholder="z. B. 1">`;}
+ if(e.t==='tx')h+=`<h4>Text</h4><input type="text" maxlength="40" data-pr="l" value="${esc(e.l||'')}"><h4>Farbe</h4>`+sw([['weiss','Weiß'],['schwarz','Schwarz']],e.c||'weiss');
+ if(e.t==='zo')h+=`<h4>Farbe</h4>`+sw(GD_COL,e.c||'gelb');
+ if(gdIsL(e.t))h+=`<h4>Art</h4><div class="gd-lts">${GD_L.map(([k,n])=>`<button type="button" class="gd-pt${k===e.t?' on':''}" data-lt="${k}" title="${esc(n)}"><span class="ic" style="width:44px;height:30px;display:block">${gdIcon('l',k)}</span><span>${esc(n)}</span></button>`).join('')}</div><div class="gd-row2" style="margin-top:8px"><button type="button" class="btn sm" data-pa="straight">Gerade</button></div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Blauen Punkt in der Mitte ziehen = Kurve.</p>`;
+ if(!gdIsL(e.t)&&e.t!=='zo')h+=`<h4>Größe</h4><div class="gd-row2"><button type="button" class="btn sm" data-pa="smaller" aria-label="kleiner">−</button><button type="button" class="btn sm" data-pa="bigger" aria-label="größer">+</button></div>`;
+ if(GD_ROT.includes(e.t)||gdIsP(e.t))h+=`<h4>Drehen</h4><div class="gd-row2"><button type="button" class="btn sm" data-pa="rl" title="45° nach links">⟲</button><input type="range" min="-180" max="180" step="5" data-pr="r" value="${+e.r||0}" aria-label="Drehung"><button type="button" class="btn sm" data-pa="rr" title="45° nach rechts">⟳</button></div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Oder den orangen Griff auf dem Feld ziehen.</p>`;
+ h+=`<h4>Element</h4><div class="gd-row2"><button type="button" class="btn sm" data-pa="dup">Duplizieren</button><button type="button" class="btn sm" data-pa="del" style="color:#ef4444">Löschen</button></div>`;
  el.innerHTML=h;}
 function gdFit(){const st=$('#gdStage'),sv=st&&st.querySelector('svg');if(!sv)return;const [,,vw,vh]=gdView(gd?gd.f:'box'),R=st.getBoundingClientRect();if(!R.width||!R.height)return;const k=Math.min(R.width/vw,R.height/vh);sv.style.width=(vw*k)+'px';sv.style.height=(vh*k)+'px';}
 window.addEventListener('resize',()=>{if(gd)gdFit();});
@@ -1993,9 +2014,11 @@ async function gdExport(S){let svg=gdSvg({...S,sel:null},false).replace(/font-fa
  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#5aa648';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);
  let q=.86,u=c.toDataURL('image/jpeg',q);while(u.length>380000&&q>.45){q-=.08;u=c.toDataURL('image/jpeg',q);}return u;}
-$('#gdPal').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b||!gd)return;gd.tool=b.dataset.tool;if(gd.tool!=='sel')gd.sel=null;gdPalette();gdDraw();gdProps();};
+$('#gdPal').onclick=e=>{const fb=e.target.closest('[data-field]');if(fb&&gd){if(fb.dataset.field!==gd.f){gdPush();gd.f=fb.dataset.field;gd.it.forEach(gdClamp);gdDraw();gdPalette();}return;}const b=e.target.closest('[data-tool]');if(!b||!gd)return;gd.tool=b.dataset.tool;if(gd.tool!=='sel')gd.sel=null;gdPalette();gdDraw();gdProps();};
 $('#gdProps').oninput=e=>{const k=e.target.dataset.pr;if(!k||!gd)return;const it=gd.it.find(x=>x.id===gd.sel);if(!it)return;if(!gd._pi){gdPush();gd._pi=1;}it[k]=k==='r'?+e.target.value:e.target.value;gdDraw();};
 $('#gdProps').onchange=e=>{if(!gd)return;gd._pi=0;if(e.target.dataset.pr==='t')gdProps();};
+$('#gdProps').addEventListener('click',ev=>{if(!gd)return;const b=ev.target.closest('[data-pv],[data-pc],[data-lt]');if(!b)return;const it=gd.it.find(x=>x.id===gd.sel);if(!it)return;gdPush();
+ if(b.dataset.pv)it.p=b.dataset.pv;else if(b.dataset.pc)it.c=b.dataset.pc;else it.t=b.dataset.lt;gdDraw();gdProps();});
 $('#gdProps').onclick=e=>{const a=e.target.closest('[data-pa]');if(!a||!gd)return;const it=gd.it.find(x=>x.id===gd.sel);if(!it)return;gdPush();const A=a.dataset.pa;
  if(A==='flip'){it.m=it.m?0:1;it.d=it.d<0?1:-1;}else if(A==='ball')it.bh=it.bh?0:1;else if(A==='rl'||A==='rr'){let v=(+it.r||0)+(A==='rr'?45:-45);if(v>180)v-=360;if(v<-180)v+=360;it.r=v;}else if(A==='straight')it.b=0;else if(A==='bigger')it.s=Math.min(2.5,+((+it.s||1)+.15).toFixed(2));else if(A==='smaller')it.s=Math.max(.4,+((+it.s||1)-.15).toFixed(2));
  else if(A==='del'){gd.it=gd.it.filter(x=>x!==it);gd.sel=null;}
@@ -3149,7 +3172,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215161708";
+window.KD_BUILD="20261215162742";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
