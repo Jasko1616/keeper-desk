@@ -2650,7 +2650,7 @@ $('#penSave').onclick=async()=>{if(!db){$('#penMsg').textContent='Speichern ist 
 
 function kStatus(k){const t=isoD(new Date());const a=absOn(k,t);if(a){const T=ABS_T[a.typ];return `<div class="kst-b" style="--c:${T[2]}">${ABS_ICON[a.typ]} <b>${esc(T[0])}</b> – ${esc(T[1])}${a.bis?' · bis '+shortD(a.bis):''}${a.notiz?'<br><small>'+esc(a.notiz)+'</small>':''}</div>`;}
  const n=absNext(k,t,14);if(n){const T=ABS_T[n.typ];return `<div class="kst-b soon" style="--c:${T[2]}">ab ${shortD(n.von)}: ${ABS_ICON[n.typ]} ${esc(T[0])}${n.bis?' bis '+shortD(n.bis):''}</div>`;}return '';}
-function absDots(iso){const L=keepers.map(k=>({k,a:absOn(k,iso)})).filter(x=>x.a);return L.length?`<span class="mn-ab">${L.map(({k,a})=>`<b style="background:${ABS_T[a.typ][2]}" title="${esc(k.name)}: ${esc(ABS_T[a.typ][0])}"></b>`).join('')}</span>`:'';}
+function absDots(iso){return '';const L=keepers.map(k=>({k,a:absOn(k,iso)})).filter(x=>x.a);return L.length?`<span class="mn-ab">${L.map(({k,a})=>`<b style="background:${ABS_T[a.typ][2]}" title="${esc(k.name)}: ${esc(ABS_T[a.typ][0])}"></b>`).join('')}</span>`:'';}
 {const _tpC=tpChanged;tpChanged=function(){_tpC.apply(this,arguments);try{tpKeepers();}catch{}};}
 
 /* ===== Neu laden: Knopf + automatisch alle 10 s, aber nur wenn nichts angefangen ist ===== */
@@ -3172,7 +3172,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261215163901";
+window.KD_BUILD="20261215164258";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
