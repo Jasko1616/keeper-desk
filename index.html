@@ -2538,6 +2538,10 @@ async function pdfBuild(P,opt={}){const {jsPDF}=await loadJsPdf();const doc=new 
    if(t.notiz){by+=12;T(M,by,'Notiz: '+t.notiz,true,8.5);}
    const who=arr(t.kp).map(keeperName);if(who.length){by+=12;T(M,by,'Torhüter: '+who.join(', '),false,8,MUTE);}
    by+=8;doc.setDrawColor(...LINE);doc.line(M,by,W-M,by);y=by+12;}
+  if(String(P.nach||'').trim()){font(false,9.5);const nl=doc.splitTextToSize(pdfSafe(String(P.nach).trim()),W-2*M-14);const nh=26+nl.length*13+10;
+   if(y+nh>H-42){foot(page);doc.addPage();bgPage();page++;y=M;}
+   y+=6;T(M,y,'Nach dem Training',true,12,INK);y+=5;doc.setDrawColor(...ACC);doc.setLineWidth(1.5);doc.line(M,y,M+28,y);doc.setLineWidth(.5);y+=15;
+   fill(ACC);doc.rect(M,y-10,3,nl.length*13+2,'F');nl.forEach(l=>{T(M+12,y,l,false,9.5,INK);y+=13;});}
   foot(page);
  return doc;}
 function pdfName(P){return (String(P.titel||'Trainingsplan').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,50)||'Trainingsplan')+' '+(P.date||'')+'.pdf';}
@@ -3530,7 +3534,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261216215717";
+window.KD_BUILD="20261216220051";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
