@@ -365,7 +365,8 @@ textarea{min-height:76px;resize:vertical}
 .li .th>img,.li .th>svg{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
 .li .th img.miss{display:none}
 .li .th{position:relative}
-.th>.gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255}.ytb{position:absolute;right:8px;bottom:8px;display:flex;filter:drop-shadow(0 1px 2px rgb(0 0 0/.45))}.yt{width:30px;height:21px;display:block}
+.th>.gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255}
+.cut-dlg{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}.cut-p{background:var(--k-card,#17171b);color:var(--k-ink,#f2f2f4);border:1px solid var(--k-line,rgba(255,255,255,.12));border-radius:16px;padding:16px 18px;width:min(560px,96vw)}.cut-p h3{margin:0 0 4px}.cut-p .muted{font-size:13px;margin:0 0 10px}.cut-f{aspect-ratio:4/3;border-radius:12px;overflow:hidden;cursor:grab;touch-action:none;outline:2px solid var(--k-acc,#ffd200);outline-offset:2px}.cut-f:active{cursor:grabbing}.cut-f .gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255;pointer-events:none}.cut-z{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.cut-z input{flex:1}.cut-z b{min-width:52px;text-align:right}.ytb{position:absolute;right:8px;bottom:8px;display:flex;filter:drop-shadow(0 1px 2px rgb(0 0 0/.45))}.yt{width:30px;height:21px;display:block}
 .liw{position:relative;display:flex}.liw>.li{flex:1}.li.hv .tx{padding-bottom:40px}
 .ytl{position:absolute;right:12px;bottom:12px;display:flex;padding:6px;border-radius:10px;min-width:44px;min-height:36px;align-items:center;justify-content:center}.ytl:hover,.ytl:focus-visible{background:var(--sf2)}
 .vid{padding:12px 0 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -504,7 +505,7 @@ textarea{min-height:76px;resize:vertical}
  <label class="f" for="exCoach">Coaching-Punkte <span class="muted">(einer pro Zeile)</span></label><textarea id="exCoach"></textarea>
  <label class="f" for="exVar">Variationen <span class="muted">(eine pro Zeile, z. B. „Ball von der schwachen Seite“)</span></label><textarea id="exVar" placeholder="Variation 1&#10;Variation 2"></textarea>
  <label class="f" for="exMat">Material <span class="muted">(mit Komma getrennt)</span></label><input type="text" id="exMat" placeholder="Hütchen, 2 Stangen, Bälle">
- <label class="f" for="exImg">Grafik <span class="muted">(selbst zeichnen oder Bild hochladen, z. B. aus easy Sports-Graphics)</span></label><div class="gd-row"><button type="button" class="btn pri" id="exDraw">✏️ Grafik zeichnen</button><input type="file" id="exImg" accept="image/*"></div><img id="exImgPrev" alt="" hidden>
+ <label class="f" for="exImg">Grafik <span class="muted">(selbst zeichnen oder Bild hochladen, z. B. aus easy Sports-Graphics)</span></label><div class="gd-row"><button type="button" class="btn pri" id="exDraw">✏️ Grafik zeichnen</button><button type="button" class="btn" id="exCutBtn" title="Festlegen, welcher Ausschnitt auf der Karte zu sehen ist">🔍 Karten-Ausschnitt</button><input type="file" id="exImg" accept="image/*"></div><img id="exImgPrev" alt="" hidden>
  <div class="actions"><button type="submit" class="btn pri" id="exSave">Speichern</button><span class="muted" id="exMsg" style="font-size:14px"></span></div>
 </form></div>
 <div class="gd-dlg" id="gdDlg" role="dialog" aria-modal="true" aria-label="Grafik zeichnen">
@@ -1408,7 +1409,7 @@ const allDrills=()=>{const have=new Set(drills.filter(d=>d.ppIndex!=null).map(d=
 const libSel=new Set();let libCat='';
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(String(u||''))?String(u):'');};
 const YT_ICON='<svg class="yt" viewBox="0 0 28 20" aria-hidden="true"><rect class="yb" width="28" height="20" rx="5" fill="#ff0000"/><path class="yp" d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
-const thumb=d=>hasImg(d)?(d.grafik&&d.grafik.it&&okImg(d.img)?gdThumb(d):ppImg(d,'',1)):(arr(d.skizze).length?sketchFlat(d.skizze,d.titel):'');
+const thumb=d=>hasImg(d)?(okImg(d.img)&&d.ausschnitt&&d.ausschnitt.w?cutThumb(d.img,d.ausschnitt,d.titel):d.grafik&&d.grafik.it&&okImg(d.img)?gdThumb(d):ppImg(d,'',1)):(arr(d.skizze).length?sketchFlat(d.skizze,d.titel):'');
 function dHaupt(d){const A=arr(d.areas);return d.haupt&&A.includes(d.haupt)?d.haupt:A[0]||'';}
 function dCustomTitle(d){const t=String(d.titel||'').trim();if(!t)return false;const A=arr(d.areas);return !t.split(/\s*\+\s*/).every(x=>A.includes(x));}
 function dHead(d,n,mid){const A=arr(d.areas),hp=dHaupt(d),rest=A.filter(a=>a!==hp),ct=dCustomTitle(d);return `<b data-open="${esc(d.id)}">${esc(hp||d.titel)}</b>${hp&&ct?`<span class="tt" data-open="${esc(d.id)}">${esc(d.titel)}</span>`:''}${mid||''}${rest.length?`<span class="sps">${rest.slice(0,n).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}${rest.length>n?`<span class="tag" title="${esc(rest.slice(n).join(', '))}">+${rest.length-n}</span>`:''}</span>`:''}`;}
@@ -1795,12 +1796,12 @@ $('#pvDl').onclick=async()=>{const msg=$('#pvMsg');let dl=null;try{dl=await clau
 $('#mnCal').onclick=mnOpen;$('#mnCal').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-mday]')){e.preventDefault();mnOpen(e);}};$('#mnList').onclick=mnOpen;
 
 /* ---------- Eigene Übung anlegen / bearbeiten ---------- */
-const exAreas=new Set();let exEdit=null,exImgData=null,exAuto='',exGrafik=null;
+const exAreas=new Set();let exEdit=null,exImgData=null,exAuto='',exGrafik=null,exCut=null;
 let exHauptV='';
 function exHauptFill(){const sel=$('#exHaupt'),l=[...exAreas];if(!l.includes(exHauptV))exHauptV=l[0]||'';sel.innerHTML=l.length?l.map(a=>`<option${a===exHauptV?' selected':''}>${esc(a)}</option>`).join(''):'<option value="">Erst Schwerpunkte wählen</option>';sel.disabled=!l.length;}
 $('#exHaupt').onchange=e=>{exHauptV=e.target.value;};
 function exSpTitle(){exHauptFill();const t=$('#exTitel'),v=[...exAreas].join(' + ');if(!t.value.trim()||t.value===exAuto){t.value=v;exAuto=v;}}
-function exOpen(d){exEdit=d&&d.id&&!d.pp?d:null;exImgData=exEdit&&okImg(exEdit.img)?exEdit.img:null;exGrafik=exEdit&&exEdit.grafik&&exEdit.grafik.it?exEdit.grafik:null;$('#exDraw').textContent=exGrafik?'✏️ Grafik bearbeiten':'✏️ Grafik zeichnen';
+function exOpen(d){exEdit=d&&d.id&&!d.pp?d:null;exImgData=exEdit&&okImg(exEdit.img)?exEdit.img:null;exGrafik=exEdit&&exEdit.grafik&&exEdit.grafik.it?exEdit.grafik:null;exCut=exEdit&&exEdit.ausschnitt&&exEdit.ausschnitt.w?exEdit.ausschnitt:null;$('#exDraw').textContent=exGrafik?'✏️ Grafik bearbeiten':'✏️ Grafik zeichnen';
  $('#exT').textContent=exEdit?'Übung bearbeiten':'Neue Übung';$('#exTitel').value=exEdit?exEdit.titel||'':'';$('#exTw').value=String((exEdit&&exEdit.tw)||'2');$('#exVid').value=exEdit&&ytId(exEdit.video)?'https://youtu.be/'+ytId(exEdit.video):'';
  $('#exZiel').value=exEdit?exEdit.ziel||'':'';$('#exAufbau').value=exEdit?exEdit.aufbau||'':'';$('#exAblauf').value=exEdit?arr(exEdit.ablauf).join('\n'):'';$('#exCoach').value=exEdit?arr(exEdit.coaching).join('\n'):'';$('#exVar').value=exEdit?arr(exEdit.variationen).join('\n'):'';$('#exMat').value=exEdit?arr(exEdit.material).join(', '):'';
  $('#exImg').value='';$('#exImgPrev').hidden=!exImgData;if(exImgData)$('#exImgPrev').src=exImgData;
@@ -1809,10 +1810,11 @@ $('#exNew').onclick=()=>exOpen(null);
 $('#exClose').onclick=()=>$('#exDlg').classList.remove('on');
 $('#exDlg').onclick=e=>{if(e.target.id==='exDlg')$('#exDlg').classList.remove('on');};
 async function imgToData(f){const bmp=await createImageBitmap(f);const w=Math.min(900,bmp.width),h=Math.round(bmp.height*w/bmp.width);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bmp,0,0,w,h);let q=.78,u=c.toDataURL('image/jpeg',q);while(u.length>380000&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q);}return u;}
-$('#exImg').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const u=await imgToData(f);exImgData=u;exGrafik=null;$('#exDraw').textContent='✏️ Grafik zeichnen';$('#exImgPrev').src=u;$('#exImgPrev').hidden=false;}catch{$('#exMsg').textContent='Bild konnte nicht gelesen werden.';}};
+$('#exCutBtn').onclick=cutEdit;
+$('#exImg').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const u=await imgToData(f);exImgData=u;exGrafik=null;exCut=null;$('#exDraw').textContent='✏️ Grafik zeichnen';$('#exImgPrev').src=u;$('#exImgPrev').hidden=false;}catch{$('#exMsg').textContent='Bild konnte nicht gelesen werden.';}};
 $('#exForm').onsubmit=async e=>{e.preventDefault();const m=$('#exMsg');if(!db){m.textContent='Speichern ist hier nicht möglich.';return;}
  const lines=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);
- const hpv=exAreas.has(exHauptV)?exHauptV:[...exAreas][0]||'';const d={titel:$('#exTitel').value.trim(),areas:[...exAreas],haupt:hpv,tw:$('#exTw').value,video:ytId($('#exVid').value),ziel:$('#exZiel').value.trim(),aufbau:$('#exAufbau').value.trim(),ablauf:lines($('#exAblauf').value),coaching:lines($('#exCoach').value),variationen:lines($('#exVar').value),material:$('#exMat').value.split(',').map(x=>x.trim()).filter(Boolean),img:exImgData||'',grafik:exGrafik||null,skizze:exEdit?arr(exEdit.skizze):[],belastung:exEdit?exEdit.belastung||{}:{},source:exEdit?(exEdit.source||'Eigene'):'Eigene'};
+ const hpv=exAreas.has(exHauptV)?exHauptV:[...exAreas][0]||'';const d={titel:$('#exTitel').value.trim(),areas:[...exAreas],haupt:hpv,tw:$('#exTw').value,video:ytId($('#exVid').value),ziel:$('#exZiel').value.trim(),aufbau:$('#exAufbau').value.trim(),ablauf:lines($('#exAblauf').value),coaching:lines($('#exCoach').value),variationen:lines($('#exVar').value),material:$('#exMat').value.split(',').map(x=>x.trim()).filter(Boolean),img:exImgData||'',grafik:exGrafik||null,ausschnitt:exImgData&&exCut?exCut:null,skizze:exEdit?arr(exEdit.skizze):[],belastung:exEdit?exEdit.belastung||{}:{},source:exEdit?(exEdit.source||'Eigene'):'Eigene'};
  if(!d.titel){m.textContent='Bitte einen Titel eingeben.';return;}if(!d.areas.length){m.textContent='Bitte mindestens einen Schwerpunkt wählen.';return;}
  $('#exSave').disabled=true;try{if(exEdit)await wdoc(TP('drills/')+exEdit.id).update(d);else await wdoc(TP('drills/')+crypto.randomUUID()).set({...d,createdBy:me||'',createdAt:Date.now()});$('#exDlg').classList.remove('on');}catch{m.textContent='Speichern fehlgeschlagen.';}finally{$('#exSave').disabled=false;}};
 
@@ -2002,6 +2004,32 @@ function gdCrop(G){try{const [vx,vy,vw,vh]=gdView(G.f);let x0=1e9,y0=1e9,x1=-1e9
  if(cw>vw){cw=vw;ch=cw*.75;}
  let cx=(x0+x1)/2-cw/2,cy=(y0+y1)/2-ch/2;cx=Math.max(vx,Math.min(vx+vw-cw,cx));cy=ch>=vh?vy:Math.max(vy,Math.min(vy+vh-ch,cy));
  return {vx,vy,vw,vh,cx,cy,cw,ch};}catch(err){return null;}}
+/* Eigener Karten-Ausschnitt: x,y = linke obere Ecke (Anteil), w = Breite (Anteil), r = Bildhöhe/Bildbreite */
+function cutStyle(url,c){const w=Math.max(.05,Math.min(1,+c.w||1)),hf=w*.75/(+c.r||.5),bs=(100/w).toFixed(2),px=w<.999?(c.x/(1-w)*100).toFixed(2):0,py=hf<.999?(c.y/(1-hf)*100).toFixed(2):0;return `background-image:url('${url}');background-size:${bs}% auto;background-position:${px}% ${py}%`;}
+function cutThumb(url,c,t){return `<span class="gdcrop" role="img" aria-label="${esc('Grafik: '+(t||''))}" style="${cutStyle(url,c)}"></span>`;}
+function cutClamp(c){const hf=c.w*.75/c.r;c.w=Math.max(.15,Math.min(1,c.w));c.x=Math.max(0,Math.min(1-c.w,c.x));c.y=hf>=1?0:Math.max(0,Math.min(1-hf,c.y));return c;}
+async function cutEdit(){if(!exImgData){$('#exMsg').textContent='Erst eine Grafik zeichnen oder ein Bild hochladen.';return;}
+ const im=new Image();im.src=exImgData;try{await im.decode();}catch{}const r=(im.naturalHeight||1)/(im.naturalWidth||2);
+ let c=exCut?{...exCut,r}:null;
+ if(!c&&exGrafik){const g=gdCrop(exGrafik);if(g)c={x:(g.cx-g.vx)/g.vw,y:(g.cy-g.vy)/g.vh,w:g.cw/g.vw,r};}
+ if(!c)c={x:0,y:0,w:1,r};cutClamp(c);
+ const o=document.createElement('div');o.className='cut-dlg';o.innerHTML=`<div class="cut-p"><h3>Karten-Ausschnitt</h3><p class="muted">Bild ziehen = verschieben · Regler, Mausrad oder zwei Finger = zoomen</p><div class="cut-f"><span class="gdcrop"></span></div><div class="cut-z"><span>−</span><input type="range" min="100" max="600" step="1"><span>+</span><b></b></div><div class="actions"><button type="button" class="btn pri" data-c="ok">Übernehmen</button><button type="button" class="btn" data-c="auto">Automatisch</button><button type="button" class="btn" data-c="x">Abbrechen</button></div></div>`;document.body.appendChild(o);
+ const f=o.querySelector('.cut-f'),sp=f.firstElementChild,rg=o.querySelector('input'),lb=o.querySelector('.cut-z b');
+ const draw=()=>{cutClamp(c);sp.setAttribute('style',cutStyle(exImgData,c));rg.value=Math.round(100/c.w);lb.textContent=Math.round(100/c.w)+' %';};
+ const zoomTo=(w,fx=.5,fy=.5)=>{const hf0=c.w*.75/c.r,ax=c.x+fx*c.w,ay=c.y+fy*hf0;c.w=Math.max(.15,Math.min(1,w));const hf=c.w*.75/c.r;c.x=ax-fx*c.w;c.y=ay-fy*hf;draw();};
+ rg.oninput=()=>zoomTo(100/+rg.value);
+ f.addEventListener('wheel',e=>{e.preventDefault();const b=f.getBoundingClientRect();zoomTo(c.w*(e.deltaY>0?1.08:1/1.08),(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height);},{passive:false});
+ const P2=new Map();let d0=null,w0=null;
+ f.addEventListener('pointerdown',e=>{f.setPointerCapture(e.pointerId);P2.set(e.pointerId,[e.clientX,e.clientY]);if(P2.size===2){const [a,b]=[...P2.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);w0=c.w;}});
+ f.addEventListener('pointermove',e=>{if(!P2.has(e.pointerId))return;const pr=P2.get(e.pointerId),b=f.getBoundingClientRect();P2.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P2.size===2&&d0){const [a,q]=[...P2.values()];zoomTo(w0*d0/Math.max(10,Math.hypot(a[0]-q[0],a[1]-q[1])));return;}
+  const hf=c.w*.75/c.r;c.x-=(e.clientX-pr[0])/b.width*c.w;c.y-=(e.clientY-pr[1])/b.height*hf;draw();});
+ const up=e=>{P2.delete(e.pointerId);if(P2.size<2)d0=null;};f.addEventListener('pointerup',up);f.addEventListener('pointercancel',up);
+ o.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b&&e.target!==o)return;const k=b?b.dataset.c:'x';
+  if(k==='ok'){exCut={x:+c.x.toFixed(4),y:+c.y.toFixed(4),w:+c.w.toFixed(4),r:+c.r.toFixed(4)};$('#exMsg').textContent='Ausschnitt übernommen – mit „Speichern“ sichern.';}
+  else if(k==='auto'){exCut=null;$('#exMsg').textContent='Ausschnitt wieder automatisch – mit „Speichern“ sichern.';}
+  o.remove();});
+ draw();}
 function gdThumb(d){const c=gdCrop(d.grafik);if(!c||c.cw/c.ch>1.34||c.cw/c.ch<1.32)return ppImg(d,'',1);
  const bs=(c.vw/c.cw*100).toFixed(2),px=c.vw-c.cw>.01?((c.cx-c.vx)/(c.vw-c.cw)*100).toFixed(2):0,py=c.vh-c.ch>.01?((c.cy-c.vy)/(c.vh-c.ch)*100).toFixed(2):0;/* Bild höher als nötig? sonst oben ausrichten, unten läuft der Rasen weiter */
  return `<span class="gdcrop" role="img" aria-label="${esc('Grafik: '+(d.titel||''))}" style="background-image:url('${d.img}');background-size:${bs}% auto;background-position:${px}% ${py}%"></span>`;}
@@ -3344,7 +3372,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261216145329";
+window.KD_BUILD="20261216150824";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
