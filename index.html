@@ -291,7 +291,7 @@ textarea{min-height:76px;resize:vertical}
 </div>
 <div class="dlg" id="wbDlg" role="dialog" aria-modal="true" aria-labelledby="wbT">
  <div class="panel pv"><div class="pvh"><h2 id="wbT">Wochenbericht</h2><div class="pvb"><button class="btn" type="button" id="wbPrev">◀ Vorwoche</button><button class="btn" type="button" id="wbNext">Nächste Woche ▶</button><button class="btn pri" type="button" id="wbDl">PDF herunterladen</button><button class="btn" type="button" id="wbPr">Drucken</button><button class="btn" type="button" id="wbX" aria-label="Schließen">✕</button></div></div>
- <div class="hint muted" id="wbMsg"></div><div id="wbPages"></div></div>
+ <div class="wb-ki" id="wbKiBar"></div><div class="hint muted" id="wbMsg"></div><div id="wbPages"></div></div>
 </div>
 <div class="ch-ts" id="chToasts" aria-live="polite"></div>
 <button type="button" class="ch-btn" id="chBtn" aria-label="Chat öffnen" hidden>💬 Chat<b id="chBadge" hidden>0</b></button>
@@ -378,6 +378,7 @@ textarea{min-height:76px;resize:vertical}
 .pe-ft{display:flex;gap:8px;margin-top:14px;align-items:center}
 .tp-pe{border:1px solid var(--line);border-left:5px solid var(--pc);border-radius:10px;padding:8px 11px;margin:10px 0 2px;font-size:13.5px}.tp-pe div{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.tp-pe .chip{font-size:12px;padding:4px 9px;min-height:0}
 @media(max-width:560px){.pe-g{grid-template-columns:1fr 1fr}.pe-g>div:first-child{grid-column:1/-1}.mn-pw{font-size:9px}}
+.tp-nb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}#tpNach{width:100%;min-height:70px}.btn.rec{background:#e3392d;color:#fff;border-color:#e3392d}.tli-sug{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.08);font-size:13px}.tli-sug .btn{margin-top:6px;padding:5px 10px;min-height:0;font-size:13px}#tpLoadSug ul{margin:6px 0 0;padding-left:18px}#tpLoadSug{margin-top:4px}.wb-ki{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 4px}
 .th>.gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255}
 .cut-dlg{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}.cut-p{background:var(--k-card,#17171b);color:var(--k-ink,#f2f2f4);border:1px solid var(--k-line,rgba(255,255,255,.12));border-radius:16px;padding:16px 18px;width:min(560px,96vw)}.cut-p h3{margin:0 0 4px}.cut-p .muted{font-size:13px;margin:0 0 10px}.cut-f{aspect-ratio:4/3;border-radius:12px;overflow:hidden;cursor:grab;touch-action:none;outline:2px solid var(--k-acc,#ffd200);outline-offset:2px}.cut-f:active{cursor:grabbing}.cut-f .gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255;pointer-events:none}.cut-z{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.cut-z input{flex:1}.cut-z b{min-width:52px;text-align:right}.ytb{position:absolute;right:8px;bottom:8px;display:flex;filter:drop-shadow(0 1px 2px rgb(0 0 0/.45))}.yt{width:30px;height:21px;display:block}
 .liw{position:relative;display:flex}.liw>.li{flex:1}.li.hv .tx{padding-bottom:40px}
@@ -774,7 +775,7 @@ textarea{min-height:76px;resize:vertical}
     <div id="tpPerio"></div><label class="f">Torhüter</label><div class="kp" id="tpKeepers"></div><div id="tpAbs"></div><div id="tpLoadInfo" class="tli-w"></div>
     <label class="f">Belastung</label><div class="load" id="tpLoad" role="group" aria-label="Belastung"></div>
    </div>
-   <div class="tp-intro"><label class="f" for="tpIntro" style="margin-top:0">Einleitung / Hinweise</label><textarea id="tpIntro" placeholder="Schwerpunkt, Hinweise an die Torhüter …"></textarea><div class="tp-mat" id="tpMat"></div><label class="f" for="tpVideo">Video der Einheit <span class="muted" style="font-weight:400">(YouTube-Link, kann auch später nachgetragen werden)</span></label><input type="url" id="tpVideo" placeholder="https://youtu.be/…"></div>
+   <div class="tp-intro"><label class="f" for="tpIntro" style="margin-top:0">Einleitung / Hinweise</label><textarea id="tpIntro" placeholder="Schwerpunkt, Hinweise an die Torhüter …"></textarea><div class="tp-mat" id="tpMat"></div><label class="f" for="tpVideo">Video der Einheit <span class="muted" style="font-weight:400">(YouTube-Link, kann auch später nachgetragen werden)</span></label><input type="url" id="tpVideo" placeholder="https://youtu.be/…"><label class="f" for="tpNach">Nach dem Training <span class="muted" style="font-weight:400">(wie lief die Einheit? einsprechen – die KI formuliert es sauber)</span></label><textarea id="tpNach" rows="3" placeholder="z. B. Hoffmann sehr wach, Uphoff beim Abdruck noch zu langsam …"></textarea><div class="tp-nb"><button type="button" class="btn" id="tpNachMic">🎙 Sprechen</button><button type="button" class="btn" id="tpNachKi">✦ Sauber formulieren</button><button type="button" class="btn ghost" id="tpNachUndo" hidden>↶ Original</button><span class="muted" id="tpNachMsg" style="font-size:13px"></span></div></div>
   </div>
  </div>
  <div class="tp-main">
@@ -1336,7 +1337,7 @@ function renderDrill(el,d,fromGen){const b=d.belastung||{};
   <div><h3>Ablauf</h3><ol>${arr(d.ablauf).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div></div>
  <div class="facts"><div><h3>Coaching-Punkte</h3><ul class="coach">${arr(d.coaching).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${arr(d.variationen).length?`<div><h3>Variationen</h3><ol>${arr(d.variationen).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}
   ${d.leichter||d.schwerer?`<div class="var"><div><h3>Leichter</h3>${esc(d.leichter)}</div><div><h3>Schwerer</h3>${esc(d.schwerer)}</div></div>`:''}</div>
- <div class="dact">${hasImg(d)?'':'<button class="btn" data-act="platz">Platz-Ansicht</button>'}${!hasImg(d)&&fromGen===false&&!d.pp&&d.id&&!ro()?'<button class="btn pri" data-act="img">Eigenes Bild hochladen</button><input type="file" accept="image/*" data-imgin hidden>':''}${fromGen?`<button class="btn pri" data-act="save" ${d.saved||!db?'disabled':''}>${d.saved?'Gespeichert':'In Trainingsformen speichern'}</button>`:''}<button class="btn" data-act="vars">Varianten erzeugen</button>${fromGen===true?'<button class="btn" data-act="again">Andere Übung</button>':ro()?'<button class="btn pri" data-act="mine">In meinen Katalog übernehmen</button>':fromGen||d.pp?'':'<button class="btn" data-act="edit">Bearbeiten</button><button class="btn ghost" data-act="del">Löschen</button>'}<button class="btn" data-act="esg">Für easy Sports-Graphics</button><button class="btn ghost" data-act="copy">Als Text kopieren</button><span class="muted" data-msg style="font-size:14px"></span></div>
+ <div class="dact">${hasImg(d)?'':'<button class="btn" data-act="platz">Platz-Ansicht</button>'}${!hasImg(d)&&fromGen===false&&!d.pp&&d.id&&!ro()?'<button class="btn pri" data-act="img">Eigenes Bild hochladen</button><input type="file" accept="image/*" data-imgin hidden>':''}${fromGen?`<button class="btn pri" data-act="save" ${d.saved||!db?'disabled':''}>${d.saved?'Gespeichert':'In Trainingsformen speichern'}</button>`:''}<button class="btn" data-act="vars">Varianten erzeugen</button><button class="btn" data-act="v-leichter">Leichter</button><button class="btn" data-act="v-schwerer">Schwerer</button><button class="btn" data-act="v-tw2">Mit 2 TW</button>${fromGen===true?'<button class="btn" data-act="again">Andere Übung</button>':ro()?'<button class="btn pri" data-act="mine">In meinen Katalog übernehmen</button>':fromGen||d.pp?'':'<button class="btn" data-act="edit">Bearbeiten</button><button class="btn ghost" data-act="del">Löschen</button>'}<button class="btn" data-act="esg">Für easy Sports-Graphics</button><button class="btn ghost" data-act="copy">Als Text kopieren</button><span class="muted" data-msg style="font-size:14px"></span></div>
  </article><div class="vars"></div>`;
  {const pb=el.querySelector('[data-play]');if(pb)pb.onclick=e=>playSketch(el.querySelector('.sketch'),e.currentTarget);}
  {const sm=el.querySelector('.skmode');if(sm)sm.onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||b.dataset.mode===skMode)return;skMode=b.dataset.mode;try{localStorage.setItem('skMode',skMode);localStorage.setItem('skModeSet','1');}catch{}const vars=el.querySelector('.vars').innerHTML;renderDrill(el,d,fromGen);el.querySelector('.vars').innerHTML='';};}
@@ -1345,6 +1346,7 @@ function renderDrill(el,d,fromGen){const b=d.belastung||{};
   if(a==='again')generate(d.titel);
   if(a==='platz')openPlatz(d);
   if(a==='vars')variants(d,el.querySelector('.vars'),btn);
+  if(a&&a.startsWith('v-'))variants(d,el.querySelector('.vars'),btn,a.slice(2));
   if(a==='esg')esgSave(d,m);
   if(a==='copy'){try{await navigator.clipboard.writeText(asText(d));m.textContent='Kopiert.';}catch{m.textContent='Kopieren nicht möglich.';}}
   if(a==='save'){btn.disabled=true;if(await saveDrill(d)){d.saved=true;btn.textContent='Gespeichert';}else{btn.disabled=false;m.textContent='Speichern fehlgeschlagen – evtl. fehlt die Schreibberechtigung.';}}
@@ -1358,10 +1360,10 @@ function asText(d){const t=asText0(d),id=ytId(d.video);return id?t+'\n\nVideo: h
 function asText0(d){const b=d.belastung||{};return `${d.titel}\n${arr(d.areas).join(' + ')} · ${d.age} · ${d.phase} · ${d.dur} min\n\nZiel: ${d.ziel}\n${d.bezug&&d.keeperName?d.keeperName+': '+d.bezug+'\n':''}\nAufbau: ${d.feld}. ${d.aufbau}\nMaterial: ${arr(d.material).join(', ')}\n\nAblauf:\n${arr(d.ablauf).map((x,i)=>(i+1)+'. '+x).join('\n')}\n\nCoaching:\n${arr(d.coaching).map(x=>'– '+x).join('\n')}\n\nBelastung: ${b.serien||'–'} Serien × ${b.wiederholungen||'–'}, Pause ${b.pause||'–'}, Intensität ${b.intensitaet||'–'}${arr(d.variationen).length?'\n\nVariationen:\n'+arr(d.variationen).map((x,i)=>(i+1)+'. '+x).join('\n'):''}${d.leichter?'\nLeichter: '+d.leichter:''}${d.schwerer?'\nSchwerer: '+d.schwerer:''}`;}
 
 /* ---------- Varianten ---------- */
-async function variants(d,box,btn){
+async function variants(d,box,btn,mode){
  if(!sample){box.innerHTML='<p class="muted">Varianten brauchen den KI-Zugriff.</p>';return;}
- btn.disabled=true;box.innerHTML='<div class="empty loading"><h3 style="font-size:22px">4 Varianten werden erzeugt …</h3></div>';
- try{const r=await sample.json(varPrompt(d),{modelTier:'default'});const vs=arr(r&&r.varianten).filter(v=>v&&v.titel);if(!vs.length)throw {};
+ btn.disabled=true;box.innerHTML=`<div class="empty loading"><h3 style="font-size:22px">${mode?esc(VAR_Q[mode][0])+' – Vorschläge werden erzeugt …':'4 Varianten werden erzeugt …'}</h3></div>`;
+ try{const r=await sample.json(mode?varPrompt1(d,mode):varPrompt(d),{modelTier:'default'});const vs=arr(r&&r.varianten).filter(v=>v&&v.titel);if(!vs.length)throw {};
   box.innerHTML=`<div class="vnav"><h3 class="t" style="margin:0;flex:1">Varianten</h3><button class="btn" data-dir="-1" aria-label="Zurück">‹</button><button class="btn" data-dir="1" aria-label="Weiter">›</button></div><div class="vrow" tabindex="0">${vs.map((v,i)=>`<div class="vc"><div class="mini">${sketchFor(v,'Skizze Variante '+(i+1))}</div><div class="b"><div><span class="tag o">${esc(v.prinzip)}</span></div><h4>${esc(v.titel)}</h4><div style="font-size:14.5px">${esc(v.aenderung)}</div><ol>${arr(v.ablauf).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${arr(v.coaching).length?`<div class="muted" style="font-size:13.5px">Coaching: ${esc(arr(v.coaching).join(' · '))}</div>`:''}</div><div class="ft"><button class="btn" data-sv="${i}" ${db?'':'disabled'}>Speichern</button><span class="muted" style="font-size:13px" data-vm="${i}"></span></div></div>`).join('')}</div>`;
   const row=box.querySelector('.vrow');
   box.querySelector('.vnav').onclick=e=>{const b=e.target.closest('[data-dir]');if(b)row.scrollBy({left:Number(b.dataset.dir)*row.clientWidth*.8,behavior:'smooth'});};
@@ -1511,7 +1513,7 @@ function tpNorm(s){const c=JSON.parse(JSON.stringify(s));c.teile=arr(c.teile).ma
 const partMin=t=>(+t.dg||1)*(+t.dpd||0)+Math.max(0,(+t.dg||1)-1)*(+t.pause||0);
 function tpSync(){tp.teile.forEach(t=>{t.dauer=partMin(t);t.dur=t.dauer;});const n=tp.teile.length;tp.teile.forEach((t,i)=>{if(!t.own)t.teil=i===0?'Aufwärmen':(i===n-1&&n>2?'Abschluss':'Hauptteil');});tp.dur=tp.teile.reduce((a,t)=>a+t.dauer,0);}
 function tpLoad(s){tp=s?tpNorm(s):tpBlank();tpDirty=false;tpFill();tpRenderPlan();tpState();}
-function tpFill(){setTimeout(()=>{try{tpPerioHint();}catch{}},0);$('#tpName').value=tp.titel||'';$('#sDate').value=tp.date||isoD(new Date());$('#sPhase').value=tp.phase||'MD-3';$('#tpTime').value=tp.time||'';$('#tpIntro').value=tp.intro||'';$('#tpVideo').value=tp.video||'';
+function tpFill(){setTimeout(()=>{try{tpPerioHint();}catch{}},0);$('#tpName').value=tp.titel||'';$('#sDate').value=tp.date||isoD(new Date());$('#sPhase').value=tp.phase||'MD-3';$('#tpTime').value=tp.time||'';$('#tpIntro').value=tp.intro||'';$('#tpVideo').value=tp.video||'';tpNachOrig=null;tpNachFill();
  $('#tpPickL').textContent=tp.id?`${tp.titel||'Einheit'} · ${fmtDay(tp.date)}`:'Gespeicherte Einheit auswählen …';$('#tpDel').hidden=!tp.id;tpKeepers();tpLoadBtns();}
 const KST_ICON={teil:'◑',regen:'◐',reha:'⟲',verletzt:'🩹',krank:'🤒',abw:'✈'};
 let tpStMenu=null;
@@ -1743,6 +1745,69 @@ function renderSpielplan(){if(!$('#spTab'))return;const T=tabelle;
   return `<div class="sp-row${x===nx?' next':''}${o?' o-'+o:''}"${x===nx?' id="spNext"':''}><div class="sp-d">${fmtDay(x.date)}<small>${esc(x.time||'')}</small></div><div class="sp-m"><span class="tl r">${esc(clubName(x.home))}${logoImg(x.home)}</span><b>${x.result?esc(x.result):'–'}</b><span class="tl">${logoImg(x.away)}${esc(clubName(x.away))}</span></div><div class="sp-c">${esc(x.round||'')}<small>${esc(x.comp||'')}</small>${rtFor(x.id).map(r=>`<small class="imp-s ${rtCls(rtGes(r))}" title="Eigene Bewertung ${esc(keeperName(r.kid))}">TW ${rtFmt(rtGes(r))}</small>`).join('')}${impMatch(x.date).map(({k,m})=>`<small class="imp-s ${m[5]>80?'top':m[5]<20?'lo':'mid'}" title="IMPECT-Note ${esc(k.name)}: besser als ${m[5]} % der Torhüter">TW ${m[5]} %</small>`).join('')}</div><button type="button" class="sp-pen" data-pen="${esc(oppOf(x))}" title="Elfmeterschützen ${esc(oppOf(x))}">Elfer${penCount(oppOf(x))?' · '+penCount(oppOf(x)):''}</button></div>`;}).join(''):'<p class="muted">Noch kein Spielplan hinterlegt.</p>';
  $('#spNextPen').innerHTML=nx?`<button type="button" class="btn pri" data-pen="${esc(oppOf(nx))}">Elfmeterschützen ${esc(oppOf(nx))}${penCount(oppOf(nx))?' ('+penCount(oppOf(nx))+')':''}</button>`:'';}
 addEventListener('hashchange',()=>{if(location.hash==='#spielplan')setTimeout(()=>{const n=$('#spNext');if(n)n.scrollIntoView({block:'center'});},60);});
+/* ---------- Spracheingabe (gemeinsam) ---------- */
+let kdRec=null;
+function kdDictate(ta,btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alertBox('Spracheingabe geht in diesem Browser nicht – nimm die Diktier-Taste der Tastatur.');return;}
+ if(kdRec){try{kdRec.stop();}catch{}return;}const r=new SR();r.lang='de-DE';r.continuous=true;r.interimResults=true;const base=ta.value?ta.value.trim()+' ':'';let fin='';
+ r.onresult=ev=>{let tmp='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t+' ';else tmp+=t;}ta.value=base+fin+tmp;ta.dispatchEvent(new Event('input',{bubbles:true}));};
+ r.onend=()=>{kdRec=null;btn.classList.remove('rec');btn.textContent='🎙 Sprechen';};r.onerror=r.onend;kdRec=r;btn.classList.add('rec');btn.textContent='⏹ Stopp';try{r.start();}catch{r.onend();}}
+/* ---------- Notiz nach dem Training ---------- */
+let tpNachOrig=null;
+function tpNachFill(){const t=$('#tpNach');if(!t||!tp)return;if(document.activeElement!==t)t.value=tp.nach||'';$('#tpNachUndo').hidden=tpNachOrig==null;$('#tpNachMsg').textContent='';}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='tpNach'&&tp){tp.nach=e.target.value;tpChanged();}});
+document.addEventListener('click',async e=>{const t=e.target;
+ if(t.closest('#tpNachMic')){kdDictate($('#tpNach'),t.closest('#tpNachMic'));return;}
+ if(t.closest('#tpNachUndo')){if(tpNachOrig!=null){tp.nach=tpNachOrig;tpNachOrig=null;$('#tpNach').value=tp.nach;tpChanged();tpNachFill();}return;}
+ if(t.closest('#tpNachKi')){const b=t.closest('#tpNachKi'),m=$('#tpNachMsg'),txt=($('#tpNach').value||'').trim();if(!txt){m.textContent='Erst etwas einsprechen oder schreiben.';return;}if(!sample){m.textContent='Die KI ist hier nicht verfügbar.';return;}
+  if(kdRec){try{kdRec.stop();}catch{}}b.disabled=true;m.textContent='KI formuliert …';
+  try{const r=await sample.json(`Du bist Lektor für einen Torwarttrainer. Formuliere seine gesprochene Notiz zu einer Trainingseinheit in sauberes, grammatikalisch richtiges Deutsch um. Behalte ALLE Inhalte, Bewertungen und Namen, erfinde nichts dazu, lass Füllwörter weg. Ich-Form, sachlich, kurz und klar; bei mehreren Punkten gern kurze Absätze.
+Einheit: ${tp.titel||'Einheit'} am ${fmtDay(tp.date)}; Torhüter: ${arr(tp.keepers).map(keeperName).join(', ')||'–'}; Übungen: ${tp.teile.map(x=>x.titel).filter(Boolean).join(', ')||'–'}.
+Notiz: """${txt}"""
+Antworte NUR mit JSON: {"text":"…"}`,{modelTier:'default'});
+   const out=String(r&&r.text||'').trim();if(!out)throw 0;tpNachOrig=txt;tp.nach=out;$('#tpNach').value=out;tpChanged();tpNachFill();m.textContent='Fertig – gespeichert.';}
+  catch{m.textContent='Das hat nicht geklappt – bitte nochmal versuchen.';}finally{b.disabled=false;}return;}
+ /* Belastungs-Vorschlag */
+ if(t.closest('#tpLoadKi')){const b=t.closest('#tpLoadKi'),box=$('#tpLoadSug');if(!sample){box.textContent='Die KI ist hier nicht verfügbar.';return;}b.disabled=true;box.textContent='KI denkt nach …';
+  const d=tp.date||isoD(new Date()),ks=keepers.filter(k=>tp.keepers.includes(k.id));
+  const st=ks.map(k=>{const i=loadInfo(k,d);return `${k.name}: ${i.cur.n} Einheiten, ${i.cur.min} Min., ${i.cur.pts} Punkte diese Woche${i.avg?` (Ø 4 Wochen ${i.avg})`:''}${i.warn.length?'; Warnungen: '+i.warn.join(' / '):''}`;}).join('\n');
+  try{const r=await sample.json(`Du bist erfahrener Torwarttrainer. Die geplante Einheit führt bei einigen Torhütern zu einer auffälligen Wochenbelastung.
+Einheit am ${fmtDay(d)}, Trainingstag ${tp.phase||'–'}, gewählte Belastung ${tp.load||'–'}, Dauer ${tp.dur} Min.
+Übungen: ${tp.teile.map((x,i)=>`${i+1}. ${x.titel} (${x.dg}× ${x.dpd} Min., Pause ${x.pause})`).join('; ')||'noch keine'}.
+Belastung der Woche (inkl. dieser Einheit):\n${st}
+Gib 2–4 konkrete, kurze Vorschläge, wie die Einheit angepasst werden sollte (z. B. Durchgänge reduzieren, eine Übung tauschen, einen Torhüter entlasten, mehr Pause) – bezogen auf die genannten Übungen und Torhüter. Wenn die Belastung zu niedrig ist, schlage vor, wie man sie sinnvoll steigert.
+Antworte NUR mit JSON: {"punkte":["…","…"]}`,{modelTier:'default'});
+   const p=arr(r&&r.punkte).filter(Boolean);if(!p.length)throw 0;box.innerHTML='<ul>'+p.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';}
+  catch{box.textContent='Das hat nicht geklappt – bitte nochmal versuchen.';}finally{b.disabled=false;}return;}
+ /* Wochenbericht: KI-Zusammenfassung */
+ if(t.closest('#wbKi')){wbKiGen(t.closest('#wbKi'));return;}
+ if(t.closest('#wbKiDel')){const w={...wbKi};delete w[wbMon];wbKi=w;try{await db.doc(TP('meta/wbki')).set({weeks:wbKi});}catch{}wbShow();return;}});
+let wbKi={};
+async function wbKiGen(b){const msg=$('#wbMsg');if(!sample){msg.textContent='Die KI ist hier nicht verfügbar.';return;}const mon=wbMon,end=addDays(mon,6);b.disabled=true;msg.textContent='KI fasst die Woche zusammen …';
+ const ss=sessions.filter(x=>x.date>=mon&&x.date<=end).sort((a,c)=>String(a.date).localeCompare(String(c.date)));
+ const ac={};ss.forEach(s=>arr(s.teile).forEach(t=>arr(t.areas).forEach(a=>ac[a]=(ac[a]||0)+(t.dg?partMin(t):(+t.dauer||0)))));
+ const ks=keepers.filter(k=>k.team!=='Gast');const fbAvg=s=>{const v=[];Object.values(s.fb||{}).forEach(o=>Object.values(o||{}).forEach(x=>fbVal(x)&&v.push(fbVal(x))));return v.length?(v.reduce((a,c)=>a+c,0)/v.length).toFixed(1):null;};
+ const mm=matches.filter(x=>x.date>=mon&&x.date<=end);
+ try{const r=await sample.json(`Du bist Torwarttrainer und schreibst die Zusammenfassung für deinen Wochenbericht (KW ${isoWeek(mon)}, ${shortD(mon)}–${shortD(end)}). Sachlich, konkret, auf Deutsch, Ich-Form, keine Floskeln. Nur auf Basis der Daten – nichts erfinden.
+EINHEITEN:\n${ss.map(s=>`- ${fmtDay(s.date)}: ${s.titel||'Einheit'} · ${sessMin(s)} Min. · Belastung ${s.load||'–'} · Torhüter: ${arr(s.keepers).map(keeperName).join(', ')||'–'} · Übungen: ${arr(s.teile).map(t=>t.titel).filter(Boolean).join(', ')}${fbAvg(s)?' · Ø Feedback '+fbAvg(s)+'/10':''}${s.nach?' · Notiz: '+s.nach:''}`).join('\n')||'keine'}
+MINUTEN PRO BEREICH: ${Object.entries(ac).sort((a,c)=>c[1]-a[1]).map(([a,v])=>a+' '+v).join(', ')||'–'}
+BELASTUNG JE TORHÜTER:\n${ks.map(k=>{const i=loadInfo(k,mon);return `- ${k.name}: ${i.cur.n} Einh., ${i.cur.min} Min.${i.avg?`, ${i.cur.pts} Punkte (Ø ${i.avg})`:''}${i.warn.length?', Warnung: '+i.warn.join(' / '):''}`;}).join('\n')||'–'}
+SPIELE: ${mm.map(x=>`${fmtDay(x.date)} ${clubName(x.home)} – ${clubName(x.away)} ${x.result||''}`).join('; ')||'keine'}
+Antworte NUR mit JSON: {"text":"3–5 Sätze Zusammenfassung","punkte":["2–4 Auffälligkeiten oder Hinweise für die nächste Woche"]}`,{modelTier:'default'});
+  const tx=String(r&&r.text||'').trim();if(!tx)throw 0;wbKi={...wbKi,[mon]:{text:tx,punkte:arr(r.punkte).filter(Boolean).slice(0,5),at:Date.now()}};try{await db.doc(TP('meta/wbki')).set({weeks:wbKi});}catch{}if(mon===wbMon)wbShow();}
+ catch{msg.textContent='Die Zusammenfassung hat nicht geklappt – bitte nochmal versuchen.';}finally{b.disabled=false;}}
+function wbKiBar(){const b=$('#wbKiBar');if(!b)return;const k=wbKi[wbMon];b.innerHTML=ro()?'':`<button class="btn pri" type="button" id="wbKi">✦ ${k?'KI-Zusammenfassung neu':'KI-Zusammenfassung erstellen'}</button>${k?'<button class="btn ghost" type="button" id="wbKiDel">Zusammenfassung entfernen</button>':''}<span class="muted" style="font-size:13px">${k?'Steht oben im Bericht.':'Fasst die Woche in ein paar Sätzen zusammen und kommt oben in den Bericht.'}</span>`;}
+/* ---------- Varianten: leichter / schwerer / 2 TW ---------- */
+const VAR_Q={leichter:['Leichter','Mache die Übung LEICHTER (Regression): z. B. weniger Tempo, kürzere Distanzen, weniger Entscheidungen, mehr Pause, einfachere Bälle. Gleiches Trainingsziel.'],schwerer:['Schwerer','Mache die Übung SCHWERER (Progression): z. B. mehr Tempo, Zusatzaufgabe, Gegnerdruck, weniger Zeit, mehr Entscheidungen. Gleiches Trainingsziel.'],tw2:['Mit 2 Torhütern','Baue die Übung für ZWEI Torhüter um, die gleichzeitig bzw. im Wechsel aktiv sind – möglichst wenig Wartezeit, beide Torhüter klar beschrieben (z. B. TW Gelb / TW Blau).']};
+function varPrompt1(d,mode){const q=VAR_Q[mode];return `Du bist ein erfahrener Torwarttrainer. ${q[1]} Torwartspezifisch und praxisnah. Erzeuge 2 unterschiedliche Vorschläge.
+
+${styleProfile(arr(d.areas))}
+
+Ausgangsübung: ${d.titel}. Ziel: ${d.ziel}. Bereich: ${arr(d.areas).join(' + ')}. Aufbau: ${d.feld||''}. ${d.aufbau||''}. Ablauf: ${arr(d.ablauf).join(' / ')}.
+
+Antworte NUR mit JSON:
+{"varianten":[{"titel":"…","prinzip":"${q[0]}","aenderung":"1 Satz, was anders ist","aufbau":"1-2 Sätze","ablauf":["…","…"],"coaching":["2-3 Punkte"],"skizze":[ELEMENTE]}]}
+
+${SK}`;}
 /* ---------- Periodisierung (Vorbereitung, jeder Tag mit Schwerpunkt) ---------- */
 const PERIO_OB=[
 ["Grundtechniken",["Grundstellung","Fangtechnik","Erster Kontakt","Hohe Bälle","Halbhohe Bälle","Flache Bälle","Aufsetzer","Fausten","Ablenken","Fußabwehr","Tauchen & Fallen","Seitliches Fallen","Fangen im Fallen","Ball sichern am Boden","Bälle unter den Körper ziehen","Hechtsprung","Abrollen","Doppelparade & Nachreaktion","Fußarbeit & Schrittarbeit","Sidestep","Kreuzschritt","Kreuzschritt-Sprint zum Pfosten","Nachstellschritt & Set-Position","Rückwärtsbewegung","Grundtechniken"]],
@@ -2694,6 +2759,7 @@ async function wbBuild(mon){const {jsPDF}=await loadJsPdf();const doc=new jsPDF(
  T(M,O+40,'WOCHENBERICHT TORHÜTER',true,9,ACC);T(M,O+68,'KW '+isoWeek(mon)+' · '+shortD(mon)+' – '+shortD(end)+parseD(end).getFullYear(),true,22,TH.ink,undefined,true);
  T(M,O+88,(area===MALIK?'Maliks Bereich':'Bereich '+nickOf(area))+' · erstellt am '+fmtD(isoD(new Date())),false,9.5,TH.mute);
  y=O+HH+26;
+ {const K=wbKi[mon];if(K&&K.text){sec('Zusammenfassung');font(false,10);const ls=doc.splitTextToSize(pdfSafe(K.text),W-2*M);need(ls.length*13+6);ls.forEach(l=>{T(M,y,l,false,10,INK);y+=13;});y+=4;arr(K.punkte).forEach(p=>{font(false,9.5);const pl=doc.splitTextToSize(pdfSafe(p),W-2*M-14);need(pl.length*12+4);T(M,y,'•',true,10,NUM);pl.forEach(l=>{T(M+12,y,l,false,9.5,INK);y+=12;});y+=3;});y+=6;}}
  // Training
  const ss=sessions.filter(x=>x.date>=mon&&x.date<=end).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||'').localeCompare(String(b.time||'')));
  sec('Training ('+ss.length+(ss.length===1?' Einheit':' Einheiten')+', '+ss.reduce((a,x)=>a+sessMin(x),0)+' Min.)');
@@ -2702,7 +2768,7 @@ async function wbBuild(mon){const {jsPDF}=await loadJsPdf();const doc=new jsPDF(
   font(false,8.5);const pl=parts?doc.splitTextToSize(pdfSafe(parts),W-2*M-110):[];need(30+pl.length*10);
   if(ld){doc.setFillColor(...hexRgb(ld[1]));doc.rect(M,y-9,3,24+pl.length*10,'F');}
   T(M+10,y,fmtDay(x.date)+(x.time?' · '+x.time:''),true,9,MUTE);T(M+100,y,x.titel||'Einheit',true,10.5,INK);T(W-M,y,sessMin(x)+' Min.'+(ld?' · '+ld[2]:''),false,9,MUTE,{align:'right'});y+=12;
-  if(ks){T(M+100,y,ks,false,8.5,MUTE);y+=11;}pl.forEach(l=>{T(M+100,y,l,false,8.5,INK);y+=10;});y+=8;});
+  if(ks){T(M+100,y,ks,false,8.5,MUTE);y+=11;}pl.forEach(l=>{T(M+100,y,l,false,8.5,INK);y+=10;});if(x.nach){font(false,8.5);const nl=doc.splitTextToSize(pdfSafe('Notiz: '+x.nach),W-2*M-110);need(nl.length*10+4);nl.forEach(l=>{T(M+100,y,l,false,8.5,MUTE);y+=10;});}y+=8;});
  // Belastung
  const ks=keepers.filter(k=>k.team!=='Gast');
  const WN=[];if(ks.length){sec('Belastung je Torhüter');font(true,8);col(MUTE);const cx=[M,M+150,M+205,M+255,M+310,M+390];['Torhüter','Einh.','Min.','Punkte','vs. Ø 4 Wo.','Catapult (Woche)'].forEach((h,i)=>doc.text(h,cx[i],y));y+=6;doc.setDrawColor(...LINE);doc.line(M,y,W-M,y);y+=13;
@@ -2726,7 +2792,7 @@ async function wbBuild(mon){const {jsPDF}=await loadJsPdf();const doc=new jsPDF(
  if(top.length){sec('Trainierte Bereiche');const mx=top[0][1];top.slice(0,10).forEach(([a,m])=>{need(14);T(M,y,a,false,9.5);doc.setFillColor(...LINE);doc.rect(M+170,y-7,250,7,'F');doc.setFillColor(...NUM);doc.rect(M+170,y-7,Math.max(3,250*m/mx),7,'F');T(W-M,y,m+' Min.',true,9.5,INK,{align:'right'});y+=14;});y+=4;}
  const g=abdeckung(end).gaps;if(g.length){sec('Lange nicht trainiert (3+ Wochen)');font(false,9.5);doc.splitTextToSize(pdfSafe(g.map(x=>x.a+' ('+(x.days===null?'noch nie':'vor '+x.days+' Tagen')+')').join('  ·  ')),W-2*M).forEach(l=>{need(13);T(M,y,l,false,9.5);y+=13;});}
  foot();return doc;}
-async function wbShow(){const my=++wbSeq;wbDoc=null;$('#wbDl').disabled=true;$('#wbPr').disabled=true;const box=$('#wbPages'),msg=$('#wbMsg');box.innerHTML='';
+async function wbShow(){try{wbKiBar();}catch{}const my=++wbSeq;wbDoc=null;$('#wbDl').disabled=true;$('#wbPr').disabled=true;const box=$('#wbPages'),msg=$('#wbMsg');box.innerHTML='';
  $('#wbT').textContent='Wochenbericht KW '+isoWeek(wbMon)+' · '+shortD(wbMon)+' – '+shortD(addDays(wbMon,6));msg.textContent='PDF wird erstellt …';
  try{const doc=await wbBuild(wbMon);if(my!==wbSeq)return;wbDoc=doc;$('#wbDl').disabled=false;$('#wbPr').disabled=false;
   const lib=await loadPdfJs();const pdf=await lib.getDocument({data:new Uint8Array(doc.output('arraybuffer')),isEvalSupported:false}).promise;if(my!==wbSeq)return;msg.textContent='';
@@ -2867,7 +2933,7 @@ function loadBlock(k){const i=loadInfo(k,isoD(new Date()));const mx=Math.max(1,.
  <div class="ld-bars" title="Belastungspunkte der letzten 5 Wochen">${i.hist.map((w,j)=>`<i style="height:${Math.max(4,Math.round(w.pts/mx*100))}%"${j===4?' class="now"':''} title="${w.pts} Punkte · ${w.min} Min."></i>`).join('')}</div><div class="ld-x"><span>vor 4 Wo.</span><span>Ø ${i.avg.toLocaleString('de-DE')}</span><span>jetzt</span></div>
  ${i.warn.map(w=>`<div class="ld-w">⚠ ${esc(w)}</div>`).join('')}</div>`;}
 function tpLoadHint(){const el=$('#tpLoadInfo');if(!el||!tp)return;const d=tp.date||isoD(new Date());const ks=keepers.filter(k=>tp.keepers.includes(k.id));
- el.innerHTML=ks.length?`<div class="tli-h">Belastung der Woche (inkl. dieser Einheit)</div>`+ks.map(k=>{const i=loadInfo(k,d);const lvl=!i.ratio?'':i.ratio>1.3?'hi':i.ratio<.7?'lo':'ok';return `<div class="tli"><b>${esc(k.name)}</b><span>${i.cur.n} Einh. · ${i.cur.min} Min. · ${i.cur.pts.toLocaleString('de-DE')} P.${i.avg?` (Ø ${i.avg.toLocaleString('de-DE')})`:''}</span>${lvl?`<span class="ld-r ${lvl}">${lvl==='hi'?'↑ hoch':lvl==='lo'?'↓ niedrig':'✓'}</span>`:''}${i.warn.map(w=>`<div class="ld-w">⚠ ${esc(w)}</div>`).join('')}</div>`;}).join(''):'';}
+ el.innerHTML=ks.length?`<div class="tli-h">Belastung der Woche (inkl. dieser Einheit)</div>`+ks.map(k=>{const i=loadInfo(k,d);const lvl=!i.ratio?'':i.ratio>1.3?'hi':i.ratio<.7?'lo':'ok';return `<div class="tli"><b>${esc(k.name)}</b><span>${i.cur.n} Einh. · ${i.cur.min} Min. · ${i.cur.pts.toLocaleString('de-DE')} P.${i.avg?` (Ø ${i.avg.toLocaleString('de-DE')})`:''}</span>${lvl?`<span class="ld-r ${lvl}">${lvl==='hi'?'↑ hoch':lvl==='lo'?'↓ niedrig':'✓'}</span>`:''}${i.warn.map(w=>`<div class="ld-w">⚠ ${esc(w)}</div>`).join('')}</div>`;}).join('')+(()=>{const bad=ks.filter(k=>{const i=loadInfo(k,d);return i.warn.length||(i.ratio&&(i.ratio>1.3||i.ratio<.7));});if(!bad.length)return '';const hi=bad.filter(k=>{const i=loadInfo(k,d);return i.ratio>1.3||i.warn.length;}).map(k=>k.name);return `<div class="tli-sug"><b>⚠ Belastung auffällig</b> – ${hi.length?esc(hi.join(', '))+': eher entlasten (weniger Durchgänge, mehr Pause oder eine intensive Übung tauschen).':'eher wenig Belastung – Intensität kann steigen.'}${ro()?'':' <button type="button" class="btn" id="tpLoadKi">✦ Vorschlag für diese Einheit</button>'}<div id="tpLoadSug"></div></div>`;})():'';}
 
 /* ===== Entwicklungsverlauf ===== */
 const EV_G=KTRAITS.map(g=>g[0]);let evKeeper=null;const evVals={};
@@ -2992,7 +3058,7 @@ subs.push(db.collection(TP('keepers')).onSnapshot(s=>{clearTimeout(lt);status(ro
 subs.push(db.collection(TP('drills')).onSnapshot(s=>{drills=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));renderLib();renderCov();resolveNames();
   if(libOpen&&!libOpen.startsWith('pp-')&&!drills.some(x=>x.id===libOpen))closeLib();},()=>{}));
 subs.push(db.collection(TP('meta')).onSnapshot(s=>{
-  const pd=s.docs.find(x=>x.id==='perio');perio=pd&&Array.isArray(pd.data().plans)?pd.data().plans:[];try{tpPerioHint();}catch{}const fd=s.docs.find(x=>x.id==='frei');freiDays=new Set(fd&&Array.isArray(fd.data().days)?fd.data().days:[]);try{renderMonth();}catch{}
+  const wk=s.docs.find(x=>x.id==='wbki');wbKi=wk&&wk.data().weeks&&typeof wk.data().weeks==='object'?wk.data().weeks:{};const pd=s.docs.find(x=>x.id==='perio');perio=pd&&Array.isArray(pd.data().plans)?pd.data().plans:[];try{tpPerioHint();}catch{}const fd=s.docs.find(x=>x.id==='frei');freiDays=new Set(fd&&Array.isArray(fd.data().days)?fd.data().days:[]);try{renderMonth();}catch{}
   const tb=s.docs.find(x=>x.id==='tabelle');tabelle=tb?tb.data():null;renderSpielplan();const w=s.docs.find(x=>x.id==='woche');woche=w?w.data():null;if(woche&&document.activeElement!==$('#wDate')&&document.activeElement!==$('#wOpp')){$('#wDate').value=woche.matchDate||'';$('#wOpp').value=woche.opp||'';renderWeek();}},()=>{}));
 subs.push(db.collection(TP('sessions')).onSnapshot(s=>{sessions=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.createdAt||0)-(a.createdAt||0));if(rlState&&rlState.tp&&!tpDirty&&(!tp||!tp.id)){const x=sessions.find(v=>v.id===rlState.tp);if(x)tpLoad(x);rlState.tp='';}renderSessions();renderWeek();renderKeepers();},()=>{}));
 subs.push(db.collection(TP('videos')).onSnapshot(s=>{videos=s.docs.map(d=>({id:d.id,...d.data()}));renderVideos();},()=>{}));
@@ -3455,7 +3521,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261216212448";
+window.KD_BUILD="20261216214211";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
