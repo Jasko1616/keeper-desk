@@ -320,7 +320,7 @@ textarea{min-height:76px;resize:vertical}
 <div class="dlg" id="dayDlg" role="dialog" aria-modal="true" aria-labelledby="dayT"><div class="panel" style="width:min(560px,100%)">
  <div class="pathhd"><h2 id="dayT" style="font-size:22px;margin:0;flex:1">Tag</h2><button type="button" class="btn" id="dayX" aria-label="Schließen">✕</button></div>
  <div id="dayBody"></div>
- <div class="actions"><button type="button" class="btn pri" id="dayNew">+ Neue Einheit an diesem Tag</button></div>
+ <div class="actions"><button type="button" class="btn pri" id="dayNew">+ Neue Einheit an diesem Tag</button><button type="button" class="btn" id="dayFrei">Als freien Tag markieren</button></div>
 </div></div>
 <div class="dlg" id="rtDlg" role="dialog" aria-modal="true" aria-labelledby="rtT"><div class="panel" style="width:min(560px,100%)">
  <div class="pathhd"><h2 id="rtT" style="font-size:22px;margin:0;flex:1">Spiel bewerten</h2><button type="button" class="btn" id="rtX" aria-label="Schließen">✕</button></div>
@@ -379,6 +379,13 @@ textarea{min-height:76px;resize:vertical}
 .tp-pe{border:1px solid var(--line);border-left:5px solid var(--pc);border-radius:10px;padding:8px 11px;margin:10px 0 2px;font-size:13.5px}.tp-pe div{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.tp-pe .chip{font-size:12px;padding:4px 9px;min-height:0}
 @media(max-width:560px){.pe-g{grid-template-columns:1fr 1fr}.pe-g>div:first-child{grid-column:1/-1}.mn-pw{font-size:9px}}
 .tp-nb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}#tpNach{width:100%;min-height:70px}.btn.rec{background:#e3392d;color:#fff;border-color:#e3392d}.tli-sug{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.08);font-size:13px}.tli-sug .btn{margin-top:6px;padding:5px 10px;min-height:0;font-size:13px}#tpLoadSug ul{margin:6px 0 0;padding-left:18px}#tpLoadSug{margin-top:4px}.wb-ki{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 4px}
+@media(max-width:560px){.mn-fr{display:none!important}.mn-frl{font-size:10px;letter-spacing:.04em;align-items:flex-end;padding-bottom:6px}
+.mn-pw{display:none}.mn-pts{display:block!important;font-size:0!important;line-height:1;margin-top:2px}.mn-pts::before{content:'⚽';font-size:12px}
+.mn-hb{width:100%}.mn-hb .btn{flex:1;font-size:13px;padding:8px 10px}
+.mn-pe{flex-direction:column;gap:6px}.mn-pe-n{width:100%;display:flex;justify-content:space-between;align-items:baseline;padding:7px 10px}.mn-pe-w button{flex:0 0 86px;font-size:11px;padding:5px 7px}.mn-pe-w button span{font-size:11.5px}
+.pe-p{padding:12px}.pe-wh{gap:6px;padding:8px}.pe-dn{min-width:0;flex:0 0 100%}.pe-wb{padding:0 8px 10px}
+.tp-nb .btn{flex:1}.wb-ki .btn{flex:1}.tli-sug .btn{width:100%}#dayDlg .actions{flex-direction:column;align-items:stretch;gap:8px}#dayDlg .actions .btn{width:100%}}
+.pe-bs{flex-wrap:wrap}
 .th>.gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255}
 .cut-dlg{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}.cut-p{background:var(--k-card,#17171b);color:var(--k-ink,#f2f2f4);border:1px solid var(--k-line,rgba(255,255,255,.12));border-radius:16px;padding:16px 18px;width:min(560px,96vw)}.cut-p h3{margin:0 0 4px}.cut-p .muted{font-size:13px;margin:0 0 10px}.cut-f{aspect-ratio:4/3;border-radius:12px;overflow:hidden;cursor:grab;touch-action:none;outline:2px solid var(--k-acc,#ffd200);outline-offset:2px}.cut-f:active{cursor:grabbing}.cut-f .gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255;pointer-events:none}.cut-z{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.cut-z input{flex:1}.cut-z b{min-width:52px;text-align:right}.ytb{position:absolute;right:8px;bottom:8px;display:flex;filter:drop-shadow(0 1px 2px rgb(0 0 0/.45))}.yt{width:30px;height:21px;display:block}
 .liw{position:relative;display:flex}.liw>.li{flex:1}.li.hv .tx{padding-bottom:40px}
@@ -446,7 +453,7 @@ textarea{min-height:76px;resize:vertical}
 .mn-cal .wd{font-size:12.5px;color:var(--mute);font-weight:700;text-align:center}
 .mn-day{background:var(--sf);border:1px solid var(--line);border-radius:12px;min-height:104px;padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left;font:inherit}
 .mn-day.out{opacity:.35;cursor:default}.mn-day.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
-.mn-day{position:relative}.mn-fr{position:absolute;top:5px;right:6px;font:600 11px/1 inherit;padding:3px 7px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut,#999);opacity:0;cursor:pointer;transition:opacity .15s}
+.mn-day{position:relative}.mn-fr{position:absolute;top:5px;right:6px;font-family:inherit;font-weight:600;font-size:11px;line-height:1;padding:3px 7px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut,#999);opacity:0;cursor:pointer;transition:opacity .15s}
 .mn-day:hover .mn-fr,.mn-day:focus-within .mn-fr{opacity:1}@media(hover:none){.mn-fr{opacity:.55}}
 .mn-day.frei{background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 8px,transparent 8px 16px),var(--sf)}.mn-fr{z-index:2}
 .mn-frl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:22px;color:var(--mut,#9a9a9a);pointer-events:none}
@@ -1901,15 +1908,16 @@ function openDay(iso){dayIso=iso;const ss=sessions.filter(x=>x.date===iso).sort(
  $('#dayBody').innerHTML=mm.map(x=>`<div class="day-m"><div class="t"><span class="dl">${logoImg(x.home,'big')}${esc(clubName(x.home))}</span><b>${x.result?esc(x.result):'–'}</b><span class="dl">${logoImg(x.away,'big')}${esc(clubName(x.away))}</span></div><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.round||''),esc(x.comp||'')].filter(Boolean).join(' · ')}</div>${rtFor(x.id).map(r=>`<div class="i imp-n">Bewertung ${esc(keeperName(r.kid))}: <b class="${rtCls(rtGes(r))}">${rtFmt(rtGes(r))}</b>${r.min?' · '+r.min+' Min.':''}</div>`).join('')}${impMatch(iso).map(({k,m})=>`<div class="i imp-n">IMPECT ${esc(k.name.split(' ').pop())}: <b class="${m[5]>80?'top':m[5]<20?'lo':'mid'}">besser als ${m[5]} %</b> · ${m[4]} Min.</div>`).join('')}<div class="a"><button type="button" data-daypen="${esc(oppOf(x))}">Elfmeterschützen ${esc(oppOf(x))}${penCount(oppOf(x))?' ('+penCount(oppOf(x))+')':''}</button></div></div>`).join('')
   +(ss.length?ss.map(x=>`<div class="day-s" style="border-left-color:${LOADC[x.load]||'#c9c9c9'}"><h3>${esc(x.titel||'Einheit')}</h3><div class="i">${[x.time?esc(x.time)+' Uhr':'',esc(x.phase||''),sessMin(x)+' Min.',arr(x.keepers).length?esc(arr(x.keepers).map(keeperName).join(', ')):''].filter(Boolean).join(' · ')}</div><div class="a"><button type="button" class="btn pri" data-daypdf="${esc(x.id)}">PDF ansehen</button><button type="button" class="btn" data-dayopen="${esc(x.id)}">Öffnen</button>${ytId(x.video)?`<a class="btn" href="https://www.youtube.com/watch?v=${ytId(x.video)}">${YT_ICON} Video</a>`:''}</div></div>`).join(''):(mm.length?'':'<p class="day-e">Keine Einheit an diesem Tag.</p>'))
   +(()=>{const rows=keepers.map(k=>({k,d:catDay(k,iso)})).filter(x=>x.d);return rows.length?`<div class="day-cat"><h3>Catapult</h3>${rows.map(({k,d})=>`<div class="dc-r"><b>${esc(k.name)}</b><span>${fmtN(d.pl)} Player Load · ${d.dv} Dives · ${d.sp} Sprünge${d.sp3?' ('+d.sp3+' über 40 cm)':''} · ${d.ex} Explosive</span></div>`).join('')}</div>`:'';})();
- $('#dayNew').hidden=ro();$('#dayDlg').classList.add('on');}
+ $('#dayNew').hidden=ro();{const fb=$('#dayFrei');fb.hidden=ro();fb.textContent=freiDays.has(iso)?'Frei aufheben':'Als freien Tag markieren';}{const h=perioAt(iso);if(h){const w=h.w;$('#dayBody').insertAdjacentHTML('afterbegin',`<div class="tp-pe b-${w.frei?'frei':esc(w.bel)}" style="margin:0 0 10px"><b>${esc(h.p.name)} · Tag ${h.i+1}/${h.n}</b>${w.frei?' · frei':` · Belastung ${esc(PBL[w.bel]||w.bel)}`}${arr(w.sp).length?`<div>${arr(w.sp).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}${testsOf(w).length?`<div class="tp-pts">${esc(testTxt(w))}</div>`:''}${w.ziel?`<div class="muted" style="font-size:13px">${esc(w.ziel)}</div>`:''}</div>`);}}$('#dayDlg').classList.add('on');}
 const closeDay=()=>$('#dayDlg').classList.remove('on');$('#dayX').onclick=closeDay;
 $('#dayDlg').onclick=e=>{if(e.target.id==='dayDlg'){closeDay();return;}
  const pn=e.target.closest('[data-daypen]');if(pn){closeDay();openPen(pn.dataset.daypen);return;}
  const pf=e.target.closest('[data-daypdf]');if(pf){const x=sessions.find(v=>v.id===pf.dataset.daypdf);closeDay();if(x)pdfPreview(x);return;}
  const op=e.target.closest('[data-dayopen]');if(op){const x=sessions.find(v=>v.id===op.dataset.dayopen);closeDay();if(x){location.hash='einheiten';tpLoad(x);scrollTo({top:0});}return;}};
+$('#dayFrei').onclick=()=>{const iso=dayIso;closeDay();toggleFrei(iso);};
 $('#dayNew').onclick=()=>{closeDay();location.hash='einheiten';tpLoad(null);tp.date=dayIso;tpFill();scrollTo({top:0});};
 async function toggleFrei(iso){const n=new Set(freiDays);n.has(iso)?n.delete(iso):n.add(iso);freiDays=n;renderMonth();try{await db.doc(TP('meta/frei')).set({days:[...n].sort()});}catch(err){alertBox('Speichern ging nicht: '+(err.code||err.message||err));}}
-function mnOpen(e){const fb=e.target.closest('[data-frei]');if(fb){e.preventDefault();e.stopPropagation();toggleFrei(fb.dataset.frei);return;}if(dayMobile()){const d=e.target.closest('[data-mday]');if(d){const iso=d.dataset.mday;if(sessions.some(x=>x.date===iso)||matches.some(x=>x.date===iso)){e.preventDefault();openDay(iso);return;}}}
+function mnOpen(e){const fb=e.target.closest('[data-frei]');if(fb){e.preventDefault();e.stopPropagation();toggleFrei(fb.dataset.frei);return;}if(dayMobile()){const d=e.target.closest('[data-mday]');if(d){e.preventDefault();openDay(d.dataset.mday);return;}}
  if(e.target.closest('a'))return;
  const mt=e.target.closest('[data-mmatch]');if(mt){const d=mt.closest('[data-mday]');if(d){openDay(d.dataset.mday);return;}}
  if(dayMobile()){const d=e.target.closest('[data-mday]');if(d){const iso=d.dataset.mday;if(sessions.some(x=>x.date===iso)||matches.some(x=>x.date===iso)){openDay(iso);return;}}}
@@ -3521,7 +3529,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261216214211";
+window.KD_BUILD="20261216214757";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
