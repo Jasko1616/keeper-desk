@@ -368,6 +368,7 @@ textarea{min-height:76px;resize:vertical}
 .liw{container-type:inline-size}.liw>.cutb{position:absolute;z-index:3;left:8px;top:calc(75cqw - 36px);width:28px;height:28px;border-radius:8px;border:0;background:rgba(12,12,14,.6);color:#fff;cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .15s;pointer-events:auto}.liw:hover>.cutb,.liw>.cutb:focus-visible{opacity:.9}.liw>.cutb:hover{opacity:1;background:var(--k-acc,#ffd200);color:#111}@media(hover:none){.liw>.cutb{opacity:.55}}
 .gd-stage{position:relative}.gd-stage>.gda{background:var(--bg,#111)}.gd-stage>.gda svg{border-radius:12px}.gda{position:absolute;inset:0;z-index:4;background:#68b255;cursor:pointer}.gda svg{width:100%;height:100%;display:block}.gda-b{position:absolute;right:8px;top:8px;z-index:3;width:30px;height:30px;border-radius:50%;background:rgba(12,12,14,.62);color:#fff;font-style:normal;font-size:13px;display:grid;place-items:center;pointer-events:none}.th[data-anim]{position:relative;cursor:pointer}
 .gd-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;background:rgba(255,210,0,.08);border:1px solid rgba(255,210,0,.25);border-radius:12px}.gd-sl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.75;margin-right:4px}.gd-sb{border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:inherit;border-radius:9px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;min-height:34px}.gd-sb.on{background:var(--k-acc,#ffd200);color:#111;border-color:var(--k-acc,#ffd200)}.gd-sb.add{border-style:dashed}.gd-sb:disabled{opacity:.4;cursor:default}.gd-sh{font-size:12px;margin-left:6px}
+.gd-sb.ai{background:linear-gradient(135deg,#ffd200,#ffb300);color:#111;border-color:#ffd200;margin-right:6px}.gd-ai{border:1px solid rgba(255,210,0,.35);border-radius:12px;background:rgba(255,255,255,.04);padding:8px 10px;display:flex;flex-direction:column;gap:6px;max-height:34vh}.gd-ai[hidden]{display:none}.gd-ah{display:flex;align-items:center;gap:6px}.gd-ah .gd-sp{flex:1}.gd-alog{overflow:auto;display:flex;flex-direction:column;gap:5px;min-height:24px}.gd-am{font-size:13px;line-height:1.35;padding:6px 9px;border-radius:10px;max-width:92%;white-space:pre-wrap}.gd-am.u{align-self:flex-end;background:rgba(255,210,0,.18)}.gd-am.a{align-self:flex-start;background:rgba(255,255,255,.08)}.gd-ain{display:flex;gap:8px;align-items:flex-end}.gd-ain textarea{flex:1;font-size:15px;min-height:44px;resize:vertical}.gd-abt{display:flex;flex-direction:column;gap:5px}#gdAiMic.on{background:#e3392d;color:#fff;border-color:#e3392d}
 .th>.gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255}
 .cut-dlg{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}.cut-p{background:var(--k-card,#17171b);color:var(--k-ink,#f2f2f4);border:1px solid var(--k-line,rgba(255,255,255,.12));border-radius:16px;padding:16px 18px;width:min(560px,96vw)}.cut-p h3{margin:0 0 4px}.cut-p .muted{font-size:13px;margin:0 0 10px}.cut-f{aspect-ratio:4/3;border-radius:12px;overflow:hidden;cursor:grab;touch-action:none;outline:2px solid var(--k-acc,#ffd200);outline-offset:2px}.cut-f:active{cursor:grabbing}.cut-f .gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255;pointer-events:none}.cut-z{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.cut-z input{flex:1}.cut-z b{min-width:52px;text-align:right}.ytb{position:absolute;right:8px;bottom:8px;display:flex;filter:drop-shadow(0 1px 2px rgb(0 0 0/.45))}.yt{width:30px;height:21px;display:block}
 .liw{position:relative;display:flex}.liw>.li{flex:1}.li.hv .tx{padding-bottom:40px}
@@ -513,7 +514,7 @@ textarea{min-height:76px;resize:vertical}
 </form></div>
 <div class="gd-dlg" id="gdDlg" role="dialog" aria-modal="true" aria-label="Grafik zeichnen">
  <div class="gd-top"><b class="gd-ti">Grafik zeichnen</b><select id="gdField" aria-label="Spielfeld" hidden></select><button type="button" class="btn sm" id="gdUndo" title="Rückgängig (Cmd+Z)">↶</button><button type="button" class="btn sm" id="gdRedo" title="Wiederholen">↷</button><button type="button" class="btn sm gd-tg" id="gdNum" title="Nummern an den Pfeilen">① Nummern</button><span class="gd-sz" title="Größe aller Personen">Personen <button type="button" class="btn sm" id="gdPsM" aria-label="Personen kleiner">−</button><button type="button" class="btn sm" id="gdPsP" aria-label="Personen größer">+</button></span><span class="gd-tplw"><button type="button" class="btn sm" id="gdTplB" aria-expanded="false">Vorlagen ▾</button><div class="gd-tpl" id="gdTpl" hidden></div></span><button type="button" class="btn sm" id="gdPlay" title="Pfeile Schritt für Schritt einblenden">▶ Ablauf</button><button type="button" class="btn sm" id="gdShare" title="Grafik als Bild herunterladen oder teilen">⬇ Bild</button><button type="button" class="btn sm" id="gdClear">Alles löschen</button><span class="gd-sp"></span><span class="muted" id="gdMsg" style="font-size:13px"></span><button type="button" class="btn" id="gdCancel">Abbrechen</button><button type="button" class="btn pri" id="gdOk">Übernehmen</button></div>
- <div class="gd-main"><div class="gd-pal" id="gdPal"></div><div class="gd-work"><div class="gd-steps" id="gdSteps"></div><div class="gd-stage" id="gdStage"></div><div class="gd-hint muted" id="gdHint"></div><div class="gd-abl"><label for="gdAbl">Ablauf der Übung <span class="muted">(ein Schritt pro Zeile – wird beim Übernehmen ins Feld „Ablauf“ der Übung eingetragen)</span></label><textarea id="gdAbl" rows="3" placeholder="1) TW Gelb steht im Tor, Trainer schießt flach ins Eck&#10;2) TW Gelb hechtet und steht schnell wieder auf"></textarea></div></div><aside class="gd-side" id="gdSide" aria-label="Eigenschaften"><div id="gdProps"></div></aside></div>
+ <div class="gd-main"><div class="gd-pal" id="gdPal"></div><div class="gd-work"><div class="gd-steps" id="gdSteps"></div><div class="gd-ai" id="gdAi" hidden><div class="gd-ah"><b>✨ KI zeichnet den Ablauf</b><span class="gd-sp"></span><button type="button" class="gd-sb" id="gdAiNew" title="Neues Gespräch">Neu</button><button type="button" class="gd-sb" id="gdAiX" aria-label="Schließen">✕</button></div><div class="gd-alog" id="gdAiLog"></div><div class="gd-ain"><textarea id="gdAiIn" rows="2" placeholder="Ablauf sprechen oder schreiben … (oder sagen, was geändert werden soll)"></textarea><div class="gd-abt"><button type="button" class="gd-sb" id="gdAiMic">🎙 Sprechen</button><button type="button" class="btn pri sm" id="gdAiGo">Senden</button></div></div></div><div class="gd-stage" id="gdStage"></div><div class="gd-hint muted" id="gdHint"></div><div class="gd-abl"><label for="gdAbl">Ablauf der Übung <span class="muted">(ein Schritt pro Zeile – wird beim Übernehmen ins Feld „Ablauf“ der Übung eingetragen)</span></label><textarea id="gdAbl" rows="3" placeholder="1) TW Gelb steht im Tor, Trainer schießt flach ins Eck&#10;2) TW Gelb hechtet und steht schnell wieder auf"></textarea></div></div><aside class="gd-side" id="gdSide" aria-label="Eigenschaften"><div id="gdProps"></div></aside></div>
 </div>
 <section class="view" id="v-heute">
  <div class="vh"><div><h1 id="hdT">Heute</h1><p id="hdSub"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="hdWb">Wochenbericht (PDF)</button><a class="btn pri" href="#einheiten" id="hdPlan">+ Training planen</a></div></div>
@@ -2248,7 +2249,7 @@ function gdStepFinal(keep){const st=gd.step||1;gdStepCommit();gdStepLoad(1);cons
  if((gd.steps||1)<=1)it.forEach(e=>{delete e.k;delete e.st;});else it.forEach(e=>{if(e.k)Object.keys(e.k).forEach(j=>{if(+j>gd.steps)delete e.k[j];});});
  const S={f:gd.f,num:gd.num,ps:gd.ps||1,it};if(gd.steps>1){S.steps=gd.steps;S.show=Math.min(gd.show||1,gd.steps);}return S;}
 function gdStepBar(){const b=$('#gdSteps');if(!b||!gd)return;const n=gd.steps||1;
- b.innerHTML=`<span class="gd-sl">Schritte</span>${Array.from({length:n},(_,i)=>`<button type="button" class="gd-sb${gd.step===i+1?' on':''}" data-step="${i+1}">${n>1&&gd.show===i+1?'★ ':''}Schritt ${i+1}</button>`).join('')}<button type="button" class="gd-sb add" data-step="add" title="Neuen Schritt anlegen: Figuren übernehmen die Position aus diesem Schritt">+ Schritt</button>${n>1?`<button type="button" class="gd-sb" data-step="show" title="Dieser Schritt wird als Bild auf der Karte gezeigt"${gd.show===gd.step?' disabled':''}>★ Als Kartenbild</button><button type="button" class="gd-sb" data-step="del" title="Diesen Schritt löschen">🗑 Schritt löschen</button><span class="gd-sh muted">Verschieben und Haltung ändern gilt nur für Schritt ${gd.step}.</span>`:'<span class="gd-sh muted">Mit „+ Schritt“ zeichnest du den Ablauf: gleiche Figur, neue Position und Haltung.</span>'}`;}
+ b.innerHTML=`<button type="button" class="gd-sb ai" id="gdAiTog">✨ KI zeichnet</button><span class="gd-sl">Schritte</span>${Array.from({length:n},(_,i)=>`<button type="button" class="gd-sb${gd.step===i+1?' on':''}" data-step="${i+1}">${n>1&&gd.show===i+1?'★ ':''}Schritt ${i+1}</button>`).join('')}<button type="button" class="gd-sb add" data-step="add" title="Neuen Schritt anlegen: Figuren übernehmen die Position aus diesem Schritt">+ Schritt</button>${n>1?`<button type="button" class="gd-sb" data-step="show" title="Dieser Schritt wird als Bild auf der Karte gezeigt"${gd.show===gd.step?' disabled':''}>★ Als Kartenbild</button><button type="button" class="gd-sb" data-step="del" title="Diesen Schritt löschen">🗑 Schritt löschen</button><span class="gd-sh muted">Verschieben und Haltung ändern gilt nur für Schritt ${gd.step}.</span>`:'<span class="gd-sh muted">Mit „+ Schritt“ zeichnest du den Ablauf: gleiche Figur, neue Position und Haltung.</span>'}`;}
 document.addEventListener('click',e=>{const b=e.target.closest('#gdSteps [data-step]');if(!b||!gd)return;const a=b.dataset.step;
  if(a==='add'){gdPush();if((gd.steps||1)<=1){gd.steps=1;gd.it.forEach(x=>{if(gdKfOk(x)){x.k={};}});}
   gdStepCommit(1);const from=gd.step;gd.steps++;
@@ -2261,6 +2262,69 @@ document.addEventListener('click',e=>{const b=e.target.closest('#gdSteps [data-s
   gd.steps--;if(gd.show>=d&&gd.show>1)gd.show--;gdStepLoad(Math.min(d,gd.steps));}
  else{const n=+a;if(n===gd.step)return;gdStepCommit();gdStepLoad(n);}
  gd.sel=null;gd.multi=[];gdDraw();gdProps();});
+/* ---------- KI zeichnet den Ablauf (Gespräch in Runden) ---------- */
+let gdAiLog=[],gdAiLast=null,gdAiRec=null;
+function gdAiPrompt(){const pose=GD_POSE.map(([k,l])=>k+'='+l).join(', '),mat=GD_M.filter(m=>!['tx','zo'].includes(m[0])).map(([k,l])=>k+'='+l).join(', ');
+ return `Du bist Torwarttrainer-Assistent und baust eine Trainingsgrafik für den Keeper-Desk-Editor. Antworte NUR mit JSON.
+
+SPIELFELD (Einheiten, nicht Meter): Torlinie y=4, Tor in der Mitte x=50, Pfosten bei x=41 und x=59. Torraum x 37–63, y 4–12. Strafraum x 20–80, y 4–34. Elfmeterpunkt (50,24). y wird größer vom Tor weg. 1 Einheit ≈ 0,6 m.
+Felder "f": "elf" = Tor bis Elfmeterpunkt (x 27–73, y bis 27), "box" = Strafraum (x 18–82, y bis 35), "half" = halbes Feld (x -4–104, y bis 86). Nimm das kleinste Feld, auf das alles passt.
+Torwart steht mittig im Tor bei ca. (50,5). Ein Schuss ins Tor endet bei y≈4 (links unten z.B. x 43, rechts x 57).
+
+FIGUREN: t "tw" (Torwart; Farben c: gelb = übender TW, blau, gruen, orange, lila), "sp" (Feldspieler; c: rot, blau, weiss), "tr" (Trainer).
+HALTUNGEN p: ${pose}. Feldspieler/Trainer zusätzlich: ${GD_POSE_SP.join(', ')} (shotBack=Ausholen, shotFollow=nach dem Schuss, pass1/pass2, feed=Zuwerfen, cross=Flanke).
+Blickrichtung r in Grad: 0 = schaut ins Feld (vom Tor weg), 180 = schaut zum Tor, -90 = schaut nach rechts (größeres x), 90 = schaut nach links.
+MATERIAL t: ${mat}.
+PFEILE t: "schuss", "pass", "flanke" (Ball hoch), "lauf" (Laufweg), "dribb" (Dribbling). Mit x,y (Start) und x2,y2 (Ende), optional b (Krümmung, -6…6).
+
+SCHRITTE: Der Ablauf wird in Schritte zerlegt. Jede Figur gibt es nur EINMAL und sie hat pro Schritt eine Position + Haltung (Liste "s", ein Eintrag pro Schritt). Beispiel: Schritt 1 Grundstellung im Tor, Schritt 2 Sidestep nach links, Schritt 3 Hechten. Pfeile gehören zu dem Schritt "st", in dem sie passieren (der Ball fliegt, während die Figuren sich in diesem Schritt bewegen). Bälle liegen beim Schützen und können ebenfalls "s" haben.
+Haltungen müssen zur Aktion passen (Schütze: shotBack beim Ausholen; TW beim Abwehren: diveMid/diveHigh/smother/catchMid/catchOver/high/block…; Rückkehr: ready). Die Hechtrichtung ergibt sich aus der Blickrichtung r und der Position.
+
+ANTWORT-FORMAT:
+- Fehlt etwas Wichtiges, das du nicht sinnvoll annehmen kannst: {"fragen":["kurze Frage", …]} (höchstens 3). Sonst sinnvolle Standards annehmen und NICHT fragen.
+- Sonst: {"f":"box","steps":3,"show":2,"figuren":[{"t":"tw","c":"gelb","s":[{"x":50,"y":5,"p":"ready","r":0},…]}],"material":[{"t":"ba","x":50,"y":20,"s":[…optional…]}],"pfeile":[{"t":"schuss","st":2,"x":50,"y":20,"x2":44,"y2":4}],"ablauf":["1) …","2) …"],"hinweis":"ein kurzer Satz, was du angenommen hast"}
+"show" = der Schritt, der als Kartenbild am aussagekräftigsten ist. Höchstens 8 Schritte.
+${gdAiLast?`\nAKTUELLE GRAFIK (vom letzten Mal, ändere sie gemäß der neuesten Nachricht und gib sie komplett zurück):\n${JSON.stringify(gdAiLast)}\n`:''}
+GESPRÄCH:
+${gdAiLog.map(m=>(m.r==='u'?'Trainer: ':'Du: ')+m.t).join('\n')}`;}
+function gdAiBuild(o){const steps=Math.max(1,Math.min(8,Math.round(+o.steps||1))),F=GD_F[o.f]?o.f:'box',FF=GD_F[F];
+ const n=v=>Math.round((+v||0)*100)/100,cx=v=>Math.max(FF.x0,Math.min(FF.x1,n(v))),cy=(v,p)=>Math.max(p?1:0,Math.min(FF.y1,n(v)));
+ const poses=new Set(GD_POSE.map(p=>p[0]).concat(GD_POSE_SP)),mats=new Set(GD_M.map(m=>m[0])),it=[];
+ const keyed=(src,isP,def)=>{const S=arr(src.s).length?arr(src.s):[src];let last=null;const k={};
+  for(let i=0;i<steps;i++){const q=S[i]||null;if(!q&&!last)continue;const b=q||last;const st={x:cx(b.x!=null?b.x:last.x),y:cy(b.y!=null?b.y:last.y,isP),p:isP?(poses.has(b.p)?b.p:(last?last.p:def)):null,r:b.r!=null&&b.r!==''?n(b.r):(last?last.r:null),d:null,m:null};k[i+1]=st;last=st;}
+  return k;};
+ arr(o.figuren).forEach(fg=>{if(!fg)return;const t=['tw','sp','tr'].includes(fg.t)?fg.t:'tw',k=keyed(fg,1,t==='tw'?'ready':'stand'),b=k[1]||Object.values(k)[0];if(!b)return;
+  const e={id:gdId(),t,x:b.x,y:b.y,p:b.p};if(t!=='tr')e.c=fg.c||(t==='tw'?'gelb':'rot');if(b.r!=null)e.r=b.r;if(steps>1)e.k=k;it.push(e);});
+ arr(o.material).forEach(m=>{if(!m||!mats.has(m.t))return;const k=keyed(m,0,null),b=k[1]||Object.values(k)[0];if(!b)return;const e={id:gdId(),t:m.t,x:b.x,y:b.y};if(b.r!=null)e.r=b.r;if(steps>1&&m.s&&gdKfOk(e)){Object.values(k).forEach(q=>{delete q.p;});e.k=k;}it.push(e);});
+ arr(o.pfeile).forEach(l=>{if(!l||!['schuss','pass','flanke','lauf','dribb','strich'].includes(l.t))return;const e={id:gdId(),t:l.t,x:cx(l.x),y:cy(l.y),x2:cx(l.x2),y2:cy(l.y2)};if(l.b)e.b=Math.max(-8,Math.min(8,n(l.b)));const st=Math.round(+l.st||1);if(steps>1&&st>1)e.st=Math.min(steps,st);it.push(e);});
+ return {f:F,it,steps,show:Math.max(1,Math.min(steps,Math.round(+o.show||1)))};}
+function gdAiRender(){const b=$('#gdAi');if(!b)return;const log=$('#gdAiLog');log.innerHTML=gdAiLog.map(m=>`<div class="gd-am ${m.r}">${esc(m.t)}</div>`).join('')||'<div class="muted" style="font-size:13px">Sprich oder schreib den Ablauf, z. B.: „TW in Grundstellung. Trainer schießt von der Strafraumgrenze flach links. TW hechtet, steht auf, zweiter Ball hoch rechts, er fängt.“ Danach kannst du sagen, was geändert werden soll.</div>';log.scrollTop=log.scrollHeight;}
+async function gdAiSend(){const ta=$('#gdAiIn'),txt=ta.value.trim();if(!txt||!gd)return;if(gdAiRec){try{gdAiRec.stop();}catch{}}
+ if(!sample){gdAiLog.push({r:'a',t:'Die KI ist hier gerade nicht verfügbar.'});gdAiRender();return;}
+ gdAiLog.push({r:'u',t:txt});ta.value='';gdAiRender();const btn=$('#gdAiGo');btn.disabled=true;btn.textContent='KI zeichnet …';
+ try{const o=await sample.json(gdAiPrompt(),{modelTier:'default'});
+  if(o&&arr(o.fragen).length){gdAiLog.push({r:'a',t:arr(o.fragen).join('\n')});}
+  else if(o&&arr(o.figuren).length){const G=gdAiBuild(o);if(!G.it.length)throw new Error('leer');gdAiLast=o;
+   gdPush();if(gdAnimCur)gdAnimCur.stop();gd.f=G.f;gd.it=G.it;gd.steps=G.steps;gd.show=G.show;gdStepLoad(1);gd.sel=null;gd.multi=[];gd.tool='sel';
+   if(arr(o.ablauf).length)$('#gdAbl').value=arr(o.ablauf).join('\n');
+   gdPalette();gdDraw();gdProps();gdAiLog.push({r:'a',t:`Fertig: ${G.steps} Schritt${G.steps>1?'e':''}.${o.hinweis?' '+o.hinweis:''} Ich spiel's dir vor – sag mir, was ich ändern soll, oder schieb die Figuren selbst.`});
+   setTimeout(()=>{if(gd&&!gdAnimCur)gdAnimate($('#gdStage'),{grafik:gdStepFinal(true),_full:1});},350);}
+  else throw new Error('Antwort unklar');}
+ catch(err){gdAiLog.push({r:'a',t:'Das hat nicht geklappt ('+(err.message||'Fehler')+'). Versuch es nochmal oder formulier es etwas anders.'});}
+ finally{btn.disabled=false;btn.textContent='Senden';gdAiRender();}}
+function gdAiMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('#gdAiMic');if(!SR){alertBox('Spracheingabe geht in diesem Browser nicht. Tipp: Auf dem Handy die Diktier-Taste der Tastatur nutzen.');return;}
+ if(gdAiRec){try{gdAiRec.stop();}catch{}return;}
+ const r=new SR();r.lang='de-DE';r.continuous=true;r.interimResults=true;const ta=$('#gdAiIn'),base=ta.value?ta.value.trim()+' ':'';let fin='';
+ r.onresult=ev=>{let tmp='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t+' ';else tmp+=t;}ta.value=base+fin+tmp;};
+ r.onend=()=>{gdAiRec=null;b.classList.remove('on');b.textContent='🎙 Sprechen';};r.onerror=r.onend;
+ gdAiRec=r;b.classList.add('on');b.textContent='⏹ Stopp';try{r.start();}catch{r.onend();}}
+document.addEventListener('click',e=>{if(!gd)return;
+ if(e.target.closest('#gdAiTog')){const b=$('#gdAi');b.hidden=!b.hidden;if(!b.hidden){gdAiRender();$('#gdAiIn').focus();}return;}
+ if(e.target.closest('#gdAiX')){$('#gdAi').hidden=true;if(gdAiRec){try{gdAiRec.stop();}catch{}}return;}
+ if(e.target.closest('#gdAiNew')){gdAiLog=[];gdAiLast=null;gdAiRender();return;}
+ if(e.target.closest('#gdAiGo')){gdAiSend();return;}
+ if(e.target.closest('#gdAiMic')){gdAiMic();return;}});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='gdAiIn'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();gdAiSend();}});
 /* ---------- Animation der Grafik auf der Karte ---------- */
 const gdNumL=G=>arr(G&&G.it).filter(e=>gdIsL(e.t)&&e.t!=='mass'&&e.t!=='strich'&&e.nn!==0);
 const gdAnimOk=d=>!!(d&&d.grafik&&d.grafik.it&&(+d.grafik.steps>1||d.grafik.num!==false&&gdNumL(d.grafik).length));
@@ -3460,7 +3524,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261216200102";
+window.KD_BUILD="20261216202543";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
