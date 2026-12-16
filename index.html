@@ -1768,7 +1768,7 @@ async function perioSave(list){perio=list;try{renderMonth();}catch{}try{tpPerioH
 function perioOpen(id){const old=perio.find(p=>p.id===id);const nx=()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return isoD(d);};
  const P=old?{id:old.id,name:old.name,start:old.start,tage:JSON.parse(JSON.stringify(perioTage(old)))}:{id:crypto.randomUUID(),name:'Vorbereitung',start:nx(),tage:Array.from({length:14},()=>({sp:[],bel:'mittel',ziel:''}))};
  const RO=ro();const o=document.createElement('div');o.className='pe-dlg2';document.body.appendChild(o);let open=-1;
- const draw=()=>{const n=P.tage.length;
+ const draw=()=>{const n=P.tage.length,sc0=o.querySelector('.pe-p')?o.querySelector('.pe-p').scrollTop:0;
   o.innerHTML=`<div class="pe-p" role="dialog" aria-modal="true" aria-label="Periodisierung"><div class="pe-hd"><h3>Periodisierung</h3><span style="flex:1"></span><button type="button" class="btn" data-pa="x" aria-label="Schließen">✕</button></div>
   ${perio.length&&!old?`<div class="pe-ex">${perio.map(p=>`<button type="button" class="chip" data-pa="load" data-id="${esc(p.id)}">${esc(p.name)} · ab ${fmtS(p.start)}</button>`).join('')}</div>`:''}
   <div class="pe-g"><div><label class="f">Name</label><input type="text" data-pf="name" value="${esc(P.name)}"${RO?' disabled':''}></div><div><label class="f">Start</label><input type="date" data-pf="start" value="${esc(P.start)}"${RO?' disabled':''}></div><div><label class="f">Tage</label><div class="pe-n"><button type="button" class="btn" data-pa="minus"${RO||n<=1?' disabled':''}>−</button><b>${n}</b><button type="button" class="btn" data-pa="plus"${RO||n>=60?' disabled':''}>+</button></div></div></div>
@@ -1778,7 +1778,7 @@ function perioOpen(id){const old=perio.find(p=>p.id===id);const nx=()=>{const d=
    ${fr?'':`<label class="f">Ziel / Notiz</label><input type="text" data-pf="ziel" data-i="${i}" value="${esc(w.ziel||'')}" placeholder="z. B. Grundtechniken, viele Wiederholungen"${RO?' disabled':''}>
    <label class="f">Schwerpunkte <span class="muted" style="font-weight:400">(1–3)</span></label><div class="pe-gr pe-ob">${PERIO_OB.map(([x])=>`<button type="button" class="chip" aria-pressed="${arr(w.sp).includes(x)}" data-pa="sp" data-i="${i}" data-v="${esc(x)}"${RO||(!arr(w.sp).includes(x)&&arr(w.sp).length>=3)?' disabled':''}>${esc(x)}</button>`).join('')}</div>`}
    <div style="margin-top:8px"><button type="button" class="btn" data-pa="tog" data-i="${i}">Fertig</button>${i<n-1?` <button type="button" class="btn" data-pa="next" data-i="${i}">Nächster Tag ›</button>`:''}</div></div>`:''}</div>`;}).join('')}</div>
-  <div class="pe-ft">${old&&!RO?`<button type="button" class="btn ghost" data-pa="del">Löschen</button>`:''}<span style="flex:1"></span><button type="button" class="btn" data-pa="x">Abbrechen</button>${RO?'':`<button type="button" class="btn pri" data-pa="save">Speichern</button>`}</div></div>`;};
+  <div class="pe-ft">${old&&!RO?`<button type="button" class="btn ghost" data-pa="del">Löschen</button>`:''}<span style="flex:1"></span><button type="button" class="btn" data-pa="x">Abbrechen</button>${RO?'':`<button type="button" class="btn pri" data-pa="save">Speichern</button>`}</div></div>`;const pp=o.querySelector('.pe-p');if(pp)pp.scrollTop=sc0;};
  const close=()=>o.remove();
  o.addEventListener('input',e=>{const f=e.target.dataset.pf;if(!f)return;if(f==='ziel')P.tage[+e.target.dataset.i].ziel=e.target.value;else P[f]=e.target.value;if(f==='start')draw();});
  o.addEventListener('click',async e=>{if(e.target===o){close();return;}const b=e.target.closest('[data-pa]');if(!b)return;e.stopPropagation();const a=b.dataset.pa,i=+b.dataset.i;
@@ -3451,7 +3451,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261216210909";
+window.KD_BUILD="20261216212219";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
