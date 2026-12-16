@@ -1378,7 +1378,7 @@ function renderKeepers(){const f=$('#kFilter').value;const ks=keepers.filter(k=>
  <details class="kx s"><summary><span class="kn">${arr(k.str).length}</span><b>Stärken</b><span class="kp">${esc(arr(k.str).slice(0,3).join(' · '))}${arr(k.str).length>3?' …':''}</span></summary><div>${arr(k.str).map(a=>`<span class="pill">${esc(a)}</span>`).join('')||'<span class="muted">–</span>'}</div></details>
  <details class="kx w"><summary><span class="kn">${arr(k.weak).length}</span><b>Schwächen</b><span class="kp">${esc(arr(k.weak).slice(0,3).join(' · '))}${arr(k.weak).length>3?' …':''}</span></summary><div>${arr(k.weak).map(a=>`<span class="pill w">${esc(a)}</span>`).join('')||'<span class="muted">–</span>'}</div></details>
  ${k.notes?`<div class="muted" style="font-size:14px">${esc(k.notes)}</div>`:''}
- ${(()=>{const f=typeof feedbackOf==='function'?feedbackOf(k.id):{n:0};return f.n?`<div style="font-size:14px"><b>Feedback:</b> Ø ${f.avg.toFixed(1)} / 10 aus ${f.n} Bewertungen${f.liked.length?` · mag: ${esc(f.liked.slice(-2).join(', '))}`:''}</div>`:'';})()}
+ ${fbDaysHtml(k.id)}
  ${loadBlock(k)}${evBlock(k)}
  <div class="act"><button class="btn pri" data-gen="${esc(k.id)}">Übung für Schwächen</button><button class="btn" data-edit="${esc(k.id)}">Bearbeiten</button></div></div>`).join('')
  :`<div class="empty" style="grid-column:1/-1"><h2 style="font-size:26px">${db?'Noch keine Torhüter angelegt':'Daten werden geladen …'}</h2></div>`;}
@@ -1460,6 +1460,9 @@ function fbVal(v){if(!v||!v.r)return 0;return v.s===10?+v.r:+v.r*2;}
 function feedbackOf(keeperId){const liked=[],disliked=[];let sum=0,n=0;
  for(const s of sessions||[]){const fb=s.fb||{};arr(s.teile).forEach((t,i)=>{const r=fb[i]&&fb[i][keeperId];const rv=fbVal(r);if(!rv)return;sum+=rv;n++;const tt=(t.titel||'')+(r.c?` („${r.c}“)`:'');if(rv>=7)liked.push(tt);else if(rv<=4)disliked.push(tt);});}
  return {avg:n?sum/n:0,n,liked:liked.slice(-6),disliked:disliked.slice(-6)};}
+function fbDaysHtml(kid){const by={};for(const x of sessions||[]){const fb=x.fb||{};let sum=0,n=0;arr(x.teile).forEach((t,i)=>{const v=fbVal(fb[i]&&fb[i][kid]);if(v){sum+=v;n++;}});if(n&&x.date){const d=by[x.date]||(by[x.date]={s:0,n:0});d.s+=sum;d.n+=n;}}
+ const ds=Object.keys(by).sort().reverse().slice(0,3);if(!ds.length)return '';const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+ return `<div style="font-size:14px"><b>Feedback:</b> ${ds.map(d=>{const t=new Date(d+'T12:00');return `${WD[t.getDay()]} ${t.getDate()}.${t.getMonth()+1}. <b>Ø ${(by[d].s/by[d].n).toFixed(1).replace('.',',')}</b>`;}).join(' · ')}</div>`;}
 function feedbackText(ids){return arr(ids).map(id=>{const f=feedbackOf(id);if(!f.n)return '';
  return `Feedback von ${keeperName(id)} (Ø ${f.avg.toFixed(1)} von 10): kam gut an: ${f.liked.join('; ')||'–'}; kam schlecht an: ${f.disliked.join('; ')||'–'}. Berücksichtige das (mehr vom Beliebten, Unbeliebtes anders gestalten).`;}).filter(Boolean).join('\n');}
 
@@ -3376,7 +3379,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261216151203";
+window.KD_BUILD="20261216182339";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
