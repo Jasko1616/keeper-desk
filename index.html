@@ -888,10 +888,13 @@ const SCHWERPUNKTE=[
 const ALL_SP=[...new Set(SCHWERPUNKTE.flatMap(g=>g[1]))];
 function spRow(el,set,max,onChange){const extra=[...set].filter(a=>!ALL_SP.includes(a));
  const groups=extra.length?[...SCHWERPUNKTE,["Weitere",extra]]:SCHWERPUNKTE;
- el.innerHTML=groups.map(([g,l])=>`<div class="tg"><span class="tgh">${esc(g)}</span>${l.map(a=>`<button type="button" class="chip" aria-pressed="${set.has(a)}" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>`).join('');
- el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const a=b.dataset.a;
+ let cl;try{cl=new Set(JSON.parse(localStorage.getItem('kdSpZu')||'[]'));}catch{cl=new Set();}
+ const cnt=g=>{const l=(groups.find(x=>x[0]===g)||[,[]])[1];const n=l.filter(a=>set.has(a)).length;return n?n+' gewählt':'';};
+ el.innerHTML=groups.map(([g,l])=>`<div class="tg${cl.has(g)?' cl':''}" data-g="${esc(g)}"><button type="button" class="tgh tgt" aria-expanded="${!cl.has(g)}"><span class="tga">▾</span>${esc(g)}<small class="tgn">${cnt(g)}</small></button>${l.map(a=>`<button type="button" class="chip" aria-pressed="${set.has(a)}" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>`).join('');
+ el.onclick=e=>{const h=e.target.closest('.tgt');if(h){const t=h.parentElement,g=t.dataset.g,on=!t.classList.contains('cl');t.classList.toggle('cl',on);h.setAttribute('aria-expanded',!on);if(on)cl.add(g);else cl.delete(g);try{localStorage.setItem('kdSpZu',JSON.stringify([...cl]));}catch{}return;}
+  const b=e.target.closest('.chip');if(!b)return;const a=b.dataset.a;
   if(set.has(a))set.delete(a);else{if(max&&set.size>=max)set.delete([...set][0]);set.add(a);}
-  el.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',set.has(c.dataset.a)));onChange&&onChange();};}
+  el.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',set.has(c.dataset.a)));el.querySelectorAll('.tg').forEach(t=>{const n=t.querySelector('.tgn');if(n)n.textContent=cnt(t.dataset.g);});onChange&&onChange();};}
 function traitRow(el,set,cls){const all=new Set(KTRAITS.flatMap(g=>g[1]));const extra=[...set].filter(a=>!all.has(a));
  const groups=extra.length?[...KTRAITS,["Weitere",extra]]:KTRAITS;
  el.innerHTML=groups.map(([g,l])=>`<div class="tg"><span class="tgh">${esc(g)}</span>${l.map(a=>`<button type="button" class="chip ${cls}" aria-pressed="${set.has(a)}" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>`).join('');
@@ -2957,6 +2960,7 @@ a{color:var(--k-ink)}
 .sw2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0 6px}
 .swc{border-radius:12px;padding:14px 14px 4px;border:2px solid}
 #exAreas{margin:6px 0 4px}.spg{gap:10px 16px}.spg .tg{background:var(--k-card2);border:1px solid var(--k-line);border-radius:12px;padding:8px 10px 10px;margin:0;align-content:flex-start}.spg .tgh{font-size:13px;font-weight:800;color:var(--k-ink);border-bottom:1px solid color-mix(in srgb,var(--k-ink) 15%,transparent);padding-bottom:3px;margin:0 0 2px}.spg .chip{background:var(--k-card)!important;color:var(--k-ink)!important;border:1px solid var(--k-line)!important}.spf,.spf summary{color:var(--k-ink)}.spf summary .muted{color:var(--k-mute)}.spg .chip[aria-pressed=true]{background:var(--k-pri)!important;border-color:var(--k-pri)!important;color:var(--k-prif)!important}.spg .chip b{margin-left:6px;font-size:12px;opacity:.65}.spg .chip:disabled{opacity:.35;cursor:default}
+.tgt{background:none;border:0;padding:0 0 4px;cursor:pointer;display:flex;align-items:center;gap:6px;width:100%;text-align:left;font:inherit;color:inherit}.tgt .tga{display:inline-block;transition:transform .15s;font-size:11px;opacity:.7}.tg.cl .tga{transform:rotate(-90deg)}.tgt .tgn{margin-left:auto;font-weight:700;font-size:11px;color:var(--k-acc)}.tg.cl .chip:not([aria-pressed=true]){display:none}.tg.cl .tgt{border-bottom:0!important;padding-bottom:0}.spg .tg.cl{align-self:start}
 .spf{background:var(--k-card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px}.spf summary{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800;list-style:none}.spf summary::-webkit-details-marker{display:none}.spf summary::before{content:'▸';transition:transform .15s}.spf[open] summary::before{transform:rotate(90deg)}.spf summary .muted{font-weight:500;font-size:14px}.spf #lSpClear{margin-left:auto;padding:4px 12px;font-size:13px;background:var(--k-card)!important;color:#fb923c!important;border:1px solid #e2762a!important}.spf #lSpClear[hidden]{display:none!important}.spf .spg{margin-top:12px}
 .swc h3{margin:0;font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
 .swc h3::before{content:"";width:12px;height:12px;border-radius:50%}
@@ -3314,7 +3318,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261216141252";
+window.KD_BUILD="20261216141518";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
