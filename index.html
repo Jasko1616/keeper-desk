@@ -378,6 +378,12 @@ textarea{min-height:76px;resize:vertical}
 .pe-ft{display:flex;gap:8px;margin-top:14px;align-items:center}
 .tp-pe{border:1px solid var(--line);border-left:5px solid var(--pc);border-radius:10px;padding:8px 11px;margin:10px 0 2px;font-size:13.5px}.tp-pe div{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.tp-pe .chip{font-size:12px;padding:4px 9px;min-height:0}
 @media(max-width:560px){.pe-g{grid-template-columns:1fr 1fr}.pe-g>div:first-child{grid-column:1/-1}.mn-pw{font-size:9px}}
+.pd-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pd-min{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}.pd-min select{width:auto;min-height:36px}
+.pd-list{display:flex;flex-direction:column;gap:6px}.pd-d{display:grid;grid-template-columns:190px 1fr;gap:10px;border:1px solid var(--line);border-left:5px solid var(--pc);border-radius:10px;padding:8px 10px;align-items:start}.pd-d.off{opacity:.55}
+.pd-dt b{display:block;font-size:14px}.pd-dt small{color:var(--pc);font-weight:800}.pd-ctl{display:flex;gap:5px;margin-top:5px}.pd-ctl .chip{font-size:12px;padding:3px 10px;min-height:0}
+.pd-us{display:flex;flex-direction:column;gap:5px}.pd-u{display:block;width:100%;text-align:left;background:var(--sf);border:1px solid var(--line);border-radius:9px;padding:7px 10px;color:inherit;cursor:pointer;font-size:13px;line-height:1.35}.pd-u:hover{border-color:var(--turf)}.pd-u b{display:block;font-size:14px}.pd-u span{display:block;opacity:.8}.pd-u em{font-style:normal;font-size:12px;font-weight:700;opacity:.75}.pd-u.done{border-color:#3c9f4a}.pd-u.done em{color:#3c9f4a;opacity:1}.pd-u.empty{cursor:default;opacity:.6}
+.tp-draft{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(255,210,0,.12);border:1px solid rgba(255,210,0,.45);border-radius:12px;padding:9px 12px;margin-bottom:12px;font-size:14px}.tp-draft[hidden]{display:none}
+@media(max-width:560px){.pd-d{grid-template-columns:1fr}}
 .th>.gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255}
 .cut-dlg{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}.cut-p{background:var(--k-card,#17171b);color:var(--k-ink,#f2f2f4);border:1px solid var(--k-line,rgba(255,255,255,.12));border-radius:16px;padding:16px 18px;width:min(560px,96vw)}.cut-p h3{margin:0 0 4px}.cut-p .muted{font-size:13px;margin:0 0 10px}.cut-f{aspect-ratio:4/3;border-radius:12px;overflow:hidden;cursor:grab;touch-action:none;outline:2px solid var(--k-acc,#ffd200);outline-offset:2px}.cut-f:active{cursor:grabbing}.cut-f .gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255;pointer-events:none}.cut-z{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.cut-z input{flex:1}.cut-z b{min-width:52px;text-align:right}.ytb{position:absolute;right:8px;bottom:8px;display:flex;filter:drop-shadow(0 1px 2px rgb(0 0 0/.45))}.yt{width:30px;height:21px;display:block}
 .liw{position:relative;display:flex}.liw>.li{flex:1}.li.hv .tx{padding-bottom:40px}
@@ -498,7 +504,7 @@ textarea{min-height:76px;resize:vertical}
  <div class="vh"><div class="mn-h"><button type="button" class="btn" id="mnPrev" aria-label="Voriger Monat">‹</button><h1 id="mnT">Monat</h1><button type="button" class="btn" id="mnNext" aria-label="Nächster Monat">›</button><button type="button" class="btn ghost" id="mnToday">Heute</button></div><span class="mn-hb"><button type="button" class="btn" data-perio="">📅 Periodisierung</button><button type="button" class="btn" id="mnWb">Wochenbericht (PDF)</button></span></div>
  <p class="muted" style="margin-top:-6px">Trainingsdokumentation: alle Einheiten des Monats. Tag antippen = Einheit öffnen oder neu planen.</p>
  <div class="mn-kpi" id="mnKpi"></div>
- <div id="mnPerio"></div><div class="mn-cal" id="mnCal"></div>
+ <div id="mnPerio"></div><div class="mn-cal" id="mnCal"></div><div id="mnPerioDays"></div>
  <div class="mn-two">
   <div class="panel"><h2 style="font-size:20px;margin-top:0">Pro Torhüter</h2><div id="mnKeep"></div></div>
   <div class="panel"><h2 style="font-size:20px;margin-top:0">Trainierte Bereiche</h2><div id="mnAreas"></div></div>
@@ -756,7 +762,7 @@ textarea{min-height:76px;resize:vertical}
 </style>
 <section class="view" id="v-einheiten">
  <div class="panel">
-  <div class="tp-bar" style="position:relative">
+  <div class="tp-draft" id="tpDraft" hidden></div><div class="tp-bar" style="position:relative">
    <button type="button" class="sel" id="tpPick" aria-haspopup="dialog"><span id="tpPickL">Gespeicherte Einheit auswählen …</span><span aria-hidden="true">▾</span></button>
    <button type="button" class="btn" id="tpNew">+ Neuer Plan</button>
    <button type="button" class="btn pri" id="tpKi">✦ KI-Plan</button>
@@ -1511,7 +1517,7 @@ function tpNorm(s){const c=JSON.parse(JSON.stringify(s));c.teile=arr(c.teile).ma
 const partMin=t=>(+t.dg||1)*(+t.dpd||0)+Math.max(0,(+t.dg||1)-1)*(+t.pause||0);
 function tpSync(){tp.teile.forEach(t=>{t.dauer=partMin(t);t.dur=t.dauer;});const n=tp.teile.length;tp.teile.forEach((t,i)=>{if(!t.own)t.teil=i===0?'Aufwärmen':(i===n-1&&n>2?'Abschluss':'Hauptteil');});tp.dur=tp.teile.reduce((a,t)=>a+t.dauer,0);}
 function tpLoad(s){tp=s?tpNorm(s):tpBlank();tpDirty=false;tpFill();tpRenderPlan();tpState();}
-function tpFill(){setTimeout(()=>{try{tpPerioHint();}catch{}},0);$('#tpName').value=tp.titel||'';$('#sDate').value=tp.date||isoD(new Date());$('#sPhase').value=tp.phase||'MD-3';$('#tpTime').value=tp.time||'';$('#tpIntro').value=tp.intro||'';$('#tpVideo').value=tp.video||'';
+function tpFill(){setTimeout(()=>{try{tpPerioHint();tpDraftBar();}catch{}},0);$('#tpName').value=tp.titel||'';$('#sDate').value=tp.date||isoD(new Date());$('#sPhase').value=tp.phase||'MD-3';$('#tpTime').value=tp.time||'';$('#tpIntro').value=tp.intro||'';$('#tpVideo').value=tp.video||'';
  $('#tpPickL').textContent=tp.id?`${tp.titel||'Einheit'} · ${fmtDay(tp.date)}`:'Gespeicherte Einheit auswählen …';$('#tpDel').hidden=!tp.id;tpKeepers();tpLoadBtns();}
 const KST_ICON={teil:'◑',regen:'◐',reha:'⟲',verletzt:'🩹',krank:'🤒',abw:'✈'};
 let tpStMenu=null;
@@ -1528,7 +1534,7 @@ let gastOpen=false,gastDel=null;
 async function addGast(){const i=$('#gastIn');const n=i&&i.value.trim();if(!n)return;const id=crypto.randomUUID();try{await db.doc(TP('keepers/')+id).set({name:n,team:'Gast',year:'',str:[],weak:[],notes:'Gast-Torwart',createdAt:Date.now()});gastOpen=false;if(tp&&!tp.keepers.includes(id)){tp.keepers=[...tp.keepers,id];tpChanged();}tpKeepers();}catch{i.value='';i.placeholder='Fehler – nochmal versuchen';}}
 function tpLoadBtns(){$('#tpLoad').innerHTML=LOADS.map(([v,c,l])=>`<button type="button" data-l="${v}" aria-pressed="${tp.load===v}"><i style="background:${c}"></i>${l}</button>`).join('');}
 function tpState(msg){const b=$('#tpState');b.textContent=msg||(tp.id?(tpDirty?'Speichert …':'Gespeichert'):'Nicht gespeichert');b.classList.toggle('off',!tp.id);$('#tpSave').hidden=!!tp.id;}
-function tpChanged(){if(ro())return;tpDirty=true;tpSync();$('#tpTotal').textContent=tp.dur+' Min.';tpMaterial();if(!tp.id&&db&&!ro()&&((tp.titel||'').trim()||tp.teile.length)){tp.id=crypto.randomUUID();tp.createdBy=me||'';tp.createdAt=Date.now();}if(tp.id){tpState();clearTimeout(tpTimer);tpTimer=setTimeout(tpPersist,700);}}
+function tpChanged(){if(ro())return;tpDirty=true;tpSync();$('#tpTotal').textContent=tp.dur+' Min.';tpMaterial();if(!tp.id&&!tp._draft&&db&&!ro()&&((tp.titel||'').trim()||tp.teile.length)){tp.id=crypto.randomUUID();tp.createdBy=me||'';tp.createdAt=Date.now();}if(tp.id){tpState();clearTimeout(tpTimer);tpTimer=setTimeout(tpPersist,700);}}
 async function tpPersist(){if(!db||!tp.id)return;try{const {id,...rest}=tp;await wdoc(TP('sessions/')+id).set({...rest,updatedAt:Date.now()});tpDirty=false;tpState();}catch{tpState('Speichern fehlgeschlagen');}}
 function tpMaterial(){const m=new Map();tp.teile.forEach(t=>arr(t.material).forEach(x=>{const k=String(x).trim();if(k)m.set(k.toLowerCase(),k);}));$('#tpMat').textContent=m.size?'Material: '+[...m.values()].slice(0,14).join(', '):'';}
 /* Bibliothek links */
@@ -1791,7 +1797,64 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-pecat]');i
  const p=e.target.closest('[data-perio]');if(p){perioOpen(p.dataset.perio||null);}});
 function mnPerioStrip(y,m){const b=$('#mnPerio');if(!b)return;const a=`${y}-${pad2(m+1)}-01`,z=isoD(new Date(y,m+1,0));
  const ps=perio.filter(p=>p.start&&p.start<=z&&addD(p.start,arr(p.wochen).length*7-1)>=a);
+ const pdb=$('#mnPerioDays');if(pdb)pdb.innerHTML=ps.map(perioDayHtml).join('');
  b.innerHTML=ps.map(p=>`<div class="mn-pe"><button type="button" class="mn-pe-n" data-perio="${esc(p.id)}">${esc(p.name)}<small>ab ${fmtS(p.start)} · ${p.wochen.length} Wochen</small></button><div class="mn-pe-w">${p.wochen.map((w,i)=>`<button type="button" class="b-${esc(w.bel)}" data-perio="${esc(p.id)}" title="${esc((w.ziel||'')+' '+arr(w.sp).join(', '))}"><b>W${i+1}</b> ${fmtS(addD(p.start,i*7))}<span>${esc(arr(w.sp).slice(0,2).join(', ')||'–')}</span><i>${esc(w.bel)}</i></button>`).join('')}</div></div>`).join('');}
+/* ---------- Periodisierung: Tagespläne ---------- */
+const PMIN=[30,35,40,45,50,60,75,90];
+function perioDays(P){const out=[],n=arr(P.wochen).length*7,keys=Object.keys(P.plans||{});const set=new Set();
+ for(let d=0;d<n;d++)set.add(addD(P.start,d));keys.forEach(k=>set.add(k.split('#')[0]));
+ [...set].sort().forEach(iso=>{const di=Math.floor((parseD(iso)-parseD(P.start))/864e5),wi=Math.min(arr(P.wochen).length-1,Math.max(0,Math.floor(di/7))),w=P.wochen[wi]||{};
+  const def=matches.some(x=>x.date===iso)||freiDays.has(iso)?0:1;const u=P.days&&P.days[iso]!=null?+P.days[iso]:def;out.push({iso,wi,w,u});});return out;}
+function perioDayHtml(P){const lib=new Map(allDrills().map(d=>[d.id,d])),RO=ro();const days=perioDays(P);const nPl=Object.keys(P.plans||{}).length;
+ return `<div class="panel pd-panel" style="margin-top:14px"><div class="pd-hd"><h2 style="font-size:20px;margin:0">Trainingsplan · ${esc(P.name)}</h2><span style="flex:1"></span>
+ ${RO?'':`<label class="pd-min">Minuten pro Einheit <select data-pdmin="${esc(P.id)}">${PMIN.map(m=>`<option${(+P.min||45)===m?' selected':''}>${m}</option>`).join('')}</select></label><button type="button" class="btn pri" data-pdgen="${esc(P.id)}">✦ ${nPl?'Tagespläne neu erstellen':'Tagespläne erstellen'}</button>`}</div>
+ <p class="muted pd-msg" data-pdmsg="${esc(P.id)}" style="font-size:13px;margin:6px 0 10px">${nPl?'Tag antippen = in „Training planen“ öffnen und anpassen. Wenn die Einheit gelaufen ist, dort „Absolviert“ drücken – dann steht sie in der Übersicht.':'Die KI stellt für jeden Trainingstag eine Einheit aus deinem Katalog zusammen – passend zu Schwerpunkt und Belastung der Woche. Vorher bei jedem Tag einstellen: 1×, 2× oder frei.'}</p>
+ <div class="pd-list">${days.map(({iso,wi,w,u})=>{const units=Math.max(1,u),rows=[];for(let k=1;k<=units;k++){const key=iso+'#'+k,pl=(P.plans||{})[key];if(u===0&&!pl)continue;
+   rows.push(pl?`<button type="button" class="pd-u${pl.done?' done':''}" data-pdopen="${esc(P.id)}|${key}"><b>${u>1?k+'. Einheit · ':''}${esc(pl.titel||'Einheit')}</b><span>${arr(pl.teile).map(t=>{const d=lib.get(t.src);return esc((d&&(dHaupt(d)||d.titel))||t.titel||'Übung')+' '+partMin(t)+'′';}).join(' · ')}</span><em>${pl.done?'✓ absolviert':'Entwurf · '+arr(pl.teile).reduce((a,t)=>a+partMin(t),0)+' Min.'}</em></button>`:`<div class="pd-u empty">${u>1?k+'. Einheit – ':''}noch kein Plan</div>`);}
+  return `<div class="pd-d b-${esc(w.bel||'mittel')}${u===0?' off':''}"><div class="pd-dt"><b>${esc(fmtDay(iso))}</b><small>W${wi+1} · ${esc(w.bel||'')}</small>${RO?'':`<span class="pd-ctl"><button type="button" class="chip" data-pdu="${esc(P.id)}|${iso}" title="Einheiten an diesem Tag: antippen zum Wechseln">${u===0?'frei':u+'×'}</button><button type="button" class="chip" data-pdshift="${esc(P.id)}|${iso}" title="Pläne ab diesem Tag einen Tag nach hinten schieben">↷</button></span>`}</div><div class="pd-us">${rows.join('')||'<span class="muted" style="font-size:13px">frei</span>'}</div></div>`;}).join('')}</div></div>`;}
+function perioDraft(pid,key){const P=perio.find(p=>p.id===pid);const pl=P&&(P.plans||{})[key];if(!pl)return;
+ if(pl.done){const s=sessions.find(x=>x.id===pl.done);if(s){renderSession(s);return;}}
+ const lib=new Map(allDrills().map(d=>[d.id,d]));const iso=key.split('#')[0],h=perioAt(iso);
+ const teile=arr(pl.teile).map(t=>{const d=lib.get(t.src);if(!d)return null;const {id,saved,createdBy,createdAt,teile:_t,...rr}=d;return {...rr,src:t.src,dg:+t.dg||1,dpd:+t.dpd||10,pause:+t.pause||0,notiz:t.notiz||'',kp:[]};}).filter(Boolean);
+ location.hash='einheiten';tpLoad(null);tp.titel=pl.titel||'';tp.intro=pl.intro||'';tp.date=iso;tp.phase='Vorbereitung';tp.load=h&&h.w.bel||'';tp.teile=teile;tp._draft={pid,key};tpFill();tpRenderPlan();tpState();}
+function tpDraftBar(){const b=$('#tpDraft');if(!b)return;const d=tp&&tp._draft;b.hidden=!d;if(!d)return;const P=perio.find(p=>p.id===d.pid);
+ b.innerHTML=`<span>📅 <b>Entwurf aus „${esc(P?P.name:'Periodisierung')}“</b> · wird erst gespeichert, wenn du es sagst.</span><span style="flex:1"></span><button type="button" class="btn" data-dr="keep">Änderungen im Plan merken</button><button type="button" class="btn pri" data-dr="done">✓ Absolviert – in Übersicht übernehmen</button>`;}
+document.addEventListener('click',async e=>{const t=e.target;
+ const dr=t.closest('[data-dr]');if(dr&&tp&&tp._draft){const {pid,key}=tp._draft,P=perio.find(p=>p.id===pid);if(!P)return;const pl=(P.plans||{})[key]||{};
+  pl.titel=tp.titel;pl.intro=tp.intro;pl.teile=tp.teile.filter(x=>x.src).map(x=>({src:x.src,dg:x.dg,dpd:x.dpd,pause:x.pause,notiz:x.notiz||''}));
+  if(dr.dataset.dr==='done'){delete tp._draft;tpChanged();if(tp.id)pl.done=tp.id;status('Einheit übernommen');}else status('Plan gemerkt');
+  P.plans={...(P.plans||{}),[key]:pl};await perioSave(perio.map(p=>p.id===pid?P:p));tpDraftBar();return;}
+ const op=t.closest('[data-pdopen]');if(op){const [pid,key]=op.dataset.pdopen.split('|');perioDraft(pid,key);return;}
+ const uu=t.closest('[data-pdu]');if(uu){const [pid,iso]=uu.dataset.pdu.split('|');const P=perio.find(p=>p.id===pid);if(!P)return;const cur=perioDays(P).find(x=>x.iso===iso);const nx=cur?(cur.u===1?2:cur.u===2?0:1):1;P.days={...(P.days||{}),[iso]:nx};await perioSave([...perio]);return;}
+ const sh=t.closest('[data-pdshift]');if(sh){const [pid,iso]=sh.dataset.pdshift.split('|');const P=perio.find(p=>p.id===pid);if(!P)return;const np={};
+  Object.entries(P.plans||{}).forEach(([k,v])=>{const [d,u]=k.split('#');np[!v.done&&d>=iso?addD(d,1)+'#'+u:k]=v;});P.plans=np;
+  const nd={};Object.entries(P.days||{}).forEach(([d,v])=>{nd[d>=iso?addD(d,1):d]=v;});nd[iso]=0;P.days=nd;await perioSave([...perio]);status('Ab '+fmtDay(iso)+' um einen Tag verschoben');return;}
+ const g=t.closest('[data-pdgen]');if(g){perioGen(g.dataset.pdgen,g);return;}},true);
+document.addEventListener('change',async e=>{const m=e.target.closest('[data-pdmin]');if(!m)return;const P=perio.find(p=>p.id===m.dataset.pdmin);if(!P)return;P.min=+m.value;await perioSave([...perio]);});
+async function perioGen(pid,btn){const P=perio.find(p=>p.id===pid);if(!P)return;const msg=document.querySelector(`[data-pdmsg="${CSS.escape(pid)}"]`);
+ if(!sample){msg.textContent='Die KI ist hier nicht verfügbar.';return;}
+ const done=Object.entries(P.plans||{}).filter(([k,v])=>v.done);if(Object.keys(P.plans||{}).length&&btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='Sicher? Entwürfe werden ersetzt';return;}
+ btn.disabled=true;const lib=new Set(allDrills().map(d=>d.id)),min=+P.min||45,ks=keepers.map(k=>`${k.name}${arr(k.weak).length?' (Entwicklungsfelder: '+arr(k.weak).join(', ')+')':''}`).join(' | ');
+ const plans={};done.forEach(([k,v])=>plans[k]=v);const days=perioDays(P);let used=[];
+ try{for(let wi=0;wi<P.wochen.length;wi++){const w=P.wochen[wi],slots=[];days.filter(d=>d.wi===wi&&d.u>0).forEach(d=>{for(let k=1;k<=d.u;k++){const key=d.iso+'#'+k;if(!plans[key])slots.push({key,tag:fmtDay(d.iso),einheit:k,von:d.u});}});
+   if(!slots.length)continue;msg.textContent=`KI plant Woche ${wi+1} von ${P.wochen.length} …`;
+   const r=await sample.json(`Du bist ein erfahrener Torwarttrainer (UEFA-A-Niveau) und planst die Einheiten einer Trainingswoche in der Periodisierung "${P.name}".
+Woche ${wi+1} von ${P.wochen.length}: Belastung ${w.bel||'mittel'}; Schwerpunkte: ${arr(w.sp).join(', ')||'frei wählbar'}${w.ziel?'; Ziel: '+w.ziel:''}.
+Torhüter: ${ks||'2 Torhüter'}.
+Jede Einheit dauert ca. ${min} Minuten (Summe aus Durchgänge × Dauer + Pausen). Aufbau: Aufwärmen, 1–3 Hauptteile, spielnaher Abschluss.
+Belastung hoch = intensive, explosive Übungen, viele Aktionen; mittel = gemischt; niedrig = Technik, wenige Sprünge, längere Pausen. An Tagen mit 2 Einheiten ist eine davon eher technisch/leichter.
+Abwechslungsreich: innerhalb der Woche Übungen möglichst nicht wiederholen.${used.length?' Bereits in den Vorwochen genutzt (nur sparsam wiederholen): '+[...new Set(used)].slice(-40).join(', ')+'.':''}
+EINHEITEN (key | Tag | Einheit x von y):
+${slots.map(s=>`${s.key} | ${s.tag} | ${s.einheit} von ${s.von}`).join('\n')}
+VORHANDENE ÜBUNGEN (id | Titel | Bereiche | TW | Intensität | Ziel):
+${libCatalog()}
+Antworte NUR mit JSON: {"plaene":[{"key":"<key>","titel":"kurzer Name","intro":"1 Satz","teile":[{"id":"<id aus der Liste>","dg":2,"dpd":6,"pause":1}]}]} – für JEDEN key genau ein Plan. Verwende AUSSCHLIESSLICH ids aus der Liste.`,{modelTier:'default'});
+   arr(r&&r.plaene).forEach(p=>{if(!p||!slots.some(s=>s.key===p.key))return;const teile=arr(p.teile).filter(x=>x&&lib.has(x.id)).map(x=>({src:x.id,dg:Math.max(1,Math.round(+x.dg||1)),dpd:Math.max(1,Math.round(+x.dpd||10)),pause:Math.max(0,Math.round(+x.pause||0)),notiz:''}));if(teile.length){plans[p.key]={titel:String(p.titel||'').slice(0,80),intro:String(p.intro||'').slice(0,300),teile};used.push(...teile.map(x=>x.src));}});
+   P.plans={...plans};await perioSave(perio.map(p=>p.id===pid?P:p));}
+  const miss=days.filter(d=>d.u>0).reduce((a,d)=>{for(let k=1;k<=d.u;k++)if(!plans[d.iso+'#'+k])a++;return a;},0);
+  status(miss?`Tagespläne erstellt – ${miss} Einheit(en) fehlen noch, bitte nochmal tippen`:'Tagespläne erstellt');}
+ catch(err){const m=document.querySelector(`[data-pdmsg="${CSS.escape(pid)}"]`);if(m)m.textContent='Das hat nicht geklappt ('+(err&&err.message||'Fehler')+'). Bereits fertige Wochen sind gespeichert – nochmal tippen.';}
+ finally{const b=document.querySelector(`[data-pdgen="${CSS.escape(pid)}"]`);if(b)b.disabled=false;}}
 function renderMonth(){if(!$('#mnCal'))return;const y=mnMonth.getFullYear(),m=mnMonth.getMonth();
  $('#mnT').textContent=mnMonth.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
  const pre=`${y}-${pad2(m+1)}-`;const ms=sessions.filter(s=>String(s.date||'').startsWith(pre)).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||'').localeCompare(String(b.time||'')));
@@ -3440,7 +3503,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261216204059";
+window.KD_BUILD="20261216204907";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
