@@ -2284,6 +2284,7 @@ ANTWORT-FORMAT:
 - Fehlt etwas Wichtiges, das du nicht sinnvoll annehmen kannst: {"fragen":["kurze Frage", …]} (höchstens 3). Sonst sinnvolle Standards annehmen und NICHT fragen.
 - Sonst: {"f":"box","steps":3,"show":2,"figuren":[{"t":"tw","c":"gelb","s":[{"x":50,"y":5,"p":"ready","r":0},…]}],"material":[{"t":"ba","x":50,"y":20,"s":[…optional…]}],"pfeile":[{"t":"schuss","st":2,"x":50,"y":20,"x2":44,"y2":4}],"ablauf":["1) …","2) …"],"hinweis":"ein kurzer Satz, was du angenommen hast"}
 "show" = der Schritt, der als Kartenbild am aussagekräftigsten ist. Höchstens 8 Schritte.
+Links/rechts immer aus Sicht des Schützen bzw. Betrachters (links = kleineres x). "ablauf" und "hinweis" in Trainersprache, kurz, OHNE Koordinaten oder x/y-Werte.
 ${gdAiLast?`\nAKTUELLE GRAFIK (vom letzten Mal, ändere sie gemäß der neuesten Nachricht und gib sie komplett zurück):\n${JSON.stringify(gdAiLast)}\n`:''}
 GESPRÄCH:
 ${gdAiLog.map(m=>(m.r==='u'?'Trainer: ':'Du: ')+m.t).join('\n')}`;}
@@ -3524,7 +3525,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261216202543";
+window.KD_BUILD="20261216202711";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
