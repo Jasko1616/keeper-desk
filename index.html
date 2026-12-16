@@ -366,6 +366,18 @@ textarea{min-height:76px;resize:vertical}
 .li .th img.miss{display:none}
 .li .th{position:relative}
 .liw{container-type:inline-size}.liw>.cutb{position:absolute;z-index:3;left:8px;top:calc(75cqw - 36px);width:28px;height:28px;border-radius:8px;border:0;background:rgba(12,12,14,.6);color:#fff;cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .15s;pointer-events:auto}.liw:hover>.cutb,.liw>.cutb:focus-visible{opacity:.9}.liw>.cutb:hover{opacity:1;background:var(--k-acc,#ffd200);color:#111}@media(hover:none){.liw>.cutb{opacity:.55}}
+.mn-hb{display:flex;gap:8px;flex-wrap:wrap}
+.b-niedrig{--pc:#3c9f4a}.b-mittel{--pc:#f6b40c}.b-hoch{--pc:#e3392d}
+.mn-day.pw{border-top:3px solid var(--pc)!important;background-image:linear-gradient(color-mix(in srgb,var(--pc) 9%,transparent),color-mix(in srgb,var(--pc) 9%,transparent))}.mn-pw{display:block;font-size:10.5px;font-weight:800;color:var(--pc);line-height:1.15;margin:1px 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mn-pe{display:flex;gap:10px;align-items:stretch;margin:0 0 12px;flex-wrap:wrap}.mn-pe-n{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:inherit;font-weight:800;text-align:left;cursor:pointer;font-size:14px}.mn-pe-n small{display:block;font-weight:500;opacity:.7;font-size:12px}
+.mn-pe-w{display:flex;gap:6px;flex:1;overflow-x:auto;min-width:0}.mn-pe-w button{flex:1 0 120px;text-align:left;border:1px solid var(--line);border-top:4px solid var(--pc);background:var(--sf);color:inherit;border-radius:10px;padding:6px 9px;font-size:12px;cursor:pointer;line-height:1.3}.mn-pe-w button span{display:block;font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn-pe-w i{font-style:normal;color:var(--pc);font-weight:800;font-size:11px}
+.pe-dlg2{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px}.pe-p{background:var(--k-card,#17171b);color:var(--k-ink,#f2f2f4);border:1px solid var(--k-line,rgba(255,255,255,.12));border-radius:16px;padding:16px 18px;width:min(760px,98vw);max-height:94vh;overflow:auto}.pe-hd{display:flex;align-items:center}.pe-hd h3{margin:0;font-size:22px}
+.pe-ex{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pe-g{display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:10px}.pe-g input{width:100%}.pe-n{display:flex;align-items:center;gap:10px}.pe-n b{min-width:22px;text-align:center;font-size:18px}
+.pe-ki{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.pe-ki input{flex:1;min-width:200px}
+.pe-wk{display:flex;flex-direction:column;gap:6px}.pe-w{border:1px solid var(--k-line,rgba(255,255,255,.12));border-left:5px solid var(--pc);border-radius:10px}.pe-wh{display:flex;gap:10px;align-items:center;padding:9px 11px;cursor:pointer;flex-wrap:wrap}.pe-sp{flex:1;display:flex;gap:4px;flex-wrap:wrap}.pe-bel{color:var(--pc);font-weight:800;font-size:13px}.pe-wb{padding:0 11px 11px}.pe-wb input{width:100%}.pe-bs{display:flex;gap:6px}.pe-gr{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.pe-gr small{width:100%;opacity:.65;font-weight:700}.pe-gr .chip{font-size:12px;padding:5px 9px;min-height:0}
+.pe-ft{display:flex;gap:8px;margin-top:14px;align-items:center}
+.tp-pe{border:1px solid var(--line);border-left:5px solid var(--pc);border-radius:10px;padding:8px 11px;margin:10px 0 2px;font-size:13.5px}.tp-pe div{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.tp-pe .chip{font-size:12px;padding:4px 9px;min-height:0}
+@media(max-width:560px){.pe-g{grid-template-columns:1fr 1fr}.pe-g>div:first-child{grid-column:1/-1}.mn-pw{font-size:9px}}
 .th>.gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255}
 .cut-dlg{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}.cut-p{background:var(--k-card,#17171b);color:var(--k-ink,#f2f2f4);border:1px solid var(--k-line,rgba(255,255,255,.12));border-radius:16px;padding:16px 18px;width:min(560px,96vw)}.cut-p h3{margin:0 0 4px}.cut-p .muted{font-size:13px;margin:0 0 10px}.cut-f{aspect-ratio:4/3;border-radius:12px;overflow:hidden;cursor:grab;touch-action:none;outline:2px solid var(--k-acc,#ffd200);outline-offset:2px}.cut-f:active{cursor:grabbing}.cut-f .gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255;pointer-events:none}.cut-z{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.cut-z input{flex:1}.cut-z b{min-width:52px;text-align:right}.ytb{position:absolute;right:8px;bottom:8px;display:flex;filter:drop-shadow(0 1px 2px rgb(0 0 0/.45))}.yt{width:30px;height:21px;display:block}
 .liw{position:relative;display:flex}.liw>.li{flex:1}.li.hv .tx{padding-bottom:40px}
@@ -483,10 +495,10 @@ textarea{min-height:76px;resize:vertical}
  </form>
 </div>
 <section class="view" id="v-monat">
- <div class="vh"><div class="mn-h"><button type="button" class="btn" id="mnPrev" aria-label="Voriger Monat">‹</button><h1 id="mnT">Monat</h1><button type="button" class="btn" id="mnNext" aria-label="Nächster Monat">›</button><button type="button" class="btn ghost" id="mnToday">Heute</button></div><button type="button" class="btn" id="mnWb">Wochenbericht (PDF)</button></div>
+ <div class="vh"><div class="mn-h"><button type="button" class="btn" id="mnPrev" aria-label="Voriger Monat">‹</button><h1 id="mnT">Monat</h1><button type="button" class="btn" id="mnNext" aria-label="Nächster Monat">›</button><button type="button" class="btn ghost" id="mnToday">Heute</button></div><span class="mn-hb"><button type="button" class="btn" data-perio="">📅 Periodisierung</button><button type="button" class="btn" id="mnWb">Wochenbericht (PDF)</button></span></div>
  <p class="muted" style="margin-top:-6px">Trainingsdokumentation: alle Einheiten des Monats. Tag antippen = Einheit öffnen oder neu planen.</p>
  <div class="mn-kpi" id="mnKpi"></div>
- <div class="mn-cal" id="mnCal"></div>
+ <div id="mnPerio"></div><div class="mn-cal" id="mnCal"></div>
  <div class="mn-two">
   <div class="panel"><h2 style="font-size:20px;margin-top:0">Pro Torhüter</h2><div id="mnKeep"></div></div>
   <div class="panel"><h2 style="font-size:20px;margin-top:0">Trainierte Bereiche</h2><div id="mnAreas"></div></div>
@@ -759,7 +771,7 @@ textarea{min-height:76px;resize:vertical}
      <div><label class="f" for="sPhase">Trainingstag</label><select id="sPhase"></select></div>
      <div><label class="f" for="tpTime">Uhrzeit</label><input type="text" id="tpTime" placeholder="10:00" inputmode="numeric"></div>
     </div>
-    <label class="f">Torhüter</label><div class="kp" id="tpKeepers"></div><div id="tpAbs"></div><div id="tpLoadInfo" class="tli-w"></div>
+    <div id="tpPerio"></div><label class="f">Torhüter</label><div class="kp" id="tpKeepers"></div><div id="tpAbs"></div><div id="tpLoadInfo" class="tli-w"></div>
     <label class="f">Belastung</label><div class="load" id="tpLoad" role="group" aria-label="Belastung"></div>
    </div>
    <div class="tp-intro"><label class="f" for="tpIntro" style="margin-top:0">Einleitung / Hinweise</label><textarea id="tpIntro" placeholder="Schwerpunkt, Hinweise an die Torhüter …"></textarea><div class="tp-mat" id="tpMat"></div><label class="f" for="tpVideo">Video der Einheit <span class="muted" style="font-weight:400">(YouTube-Link, kann auch später nachgetragen werden)</span></label><input type="url" id="tpVideo" placeholder="https://youtu.be/…"></div>
@@ -1499,7 +1511,7 @@ function tpNorm(s){const c=JSON.parse(JSON.stringify(s));c.teile=arr(c.teile).ma
 const partMin=t=>(+t.dg||1)*(+t.dpd||0)+Math.max(0,(+t.dg||1)-1)*(+t.pause||0);
 function tpSync(){tp.teile.forEach(t=>{t.dauer=partMin(t);t.dur=t.dauer;});const n=tp.teile.length;tp.teile.forEach((t,i)=>{if(!t.own)t.teil=i===0?'Aufwärmen':(i===n-1&&n>2?'Abschluss':'Hauptteil');});tp.dur=tp.teile.reduce((a,t)=>a+t.dauer,0);}
 function tpLoad(s){tp=s?tpNorm(s):tpBlank();tpDirty=false;tpFill();tpRenderPlan();tpState();}
-function tpFill(){$('#tpName').value=tp.titel||'';$('#sDate').value=tp.date||isoD(new Date());$('#sPhase').value=tp.phase||'MD-3';$('#tpTime').value=tp.time||'';$('#tpIntro').value=tp.intro||'';$('#tpVideo').value=tp.video||'';
+function tpFill(){setTimeout(()=>{try{tpPerioHint();}catch{}},0);$('#tpName').value=tp.titel||'';$('#sDate').value=tp.date||isoD(new Date());$('#sPhase').value=tp.phase||'MD-3';$('#tpTime').value=tp.time||'';$('#tpIntro').value=tp.intro||'';$('#tpVideo').value=tp.video||'';
  $('#tpPickL').textContent=tp.id?`${tp.titel||'Einheit'} · ${fmtDay(tp.date)}`:'Gespeicherte Einheit auswählen …';$('#tpDel').hidden=!tp.id;tpKeepers();tpLoadBtns();}
 const KST_ICON={teil:'◑',regen:'◐',reha:'⟲',verletzt:'🩹',krank:'🤒',abw:'✈'};
 let tpStMenu=null;
@@ -1540,7 +1552,7 @@ function tpRenderPlan(){tpSync();$('#tpTotal').textContent=tp.dur+' Min.';tpMate
  </div>`).join(''):START_HTML;}
 /* Ereignisse */
 $('#tpName').oninput=e=>{tp.titel=e.target.value;tpChanged();};
-$('#sDate').onchange=e=>{tp.date=e.target.value;tpChanged();};
+$('#sDate').onchange=e=>{tp.date=e.target.value;tpChanged();tpPerioHint();};
 $('#sPhase').onchange=e=>{tp.phase=e.target.value;tpChanged();};
 $('#tpTime').oninput=e=>{tp.time=e.target.value;tpChanged();};
 $('#tpIntro').oninput=e=>{tp.intro=e.target.value;tpChanged();};
@@ -1731,6 +1743,55 @@ function renderSpielplan(){if(!$('#spTab'))return;const T=tabelle;
   return `<div class="sp-row${x===nx?' next':''}${o?' o-'+o:''}"${x===nx?' id="spNext"':''}><div class="sp-d">${fmtDay(x.date)}<small>${esc(x.time||'')}</small></div><div class="sp-m"><span class="tl r">${esc(clubName(x.home))}${logoImg(x.home)}</span><b>${x.result?esc(x.result):'–'}</b><span class="tl">${logoImg(x.away)}${esc(clubName(x.away))}</span></div><div class="sp-c">${esc(x.round||'')}<small>${esc(x.comp||'')}</small>${rtFor(x.id).map(r=>`<small class="imp-s ${rtCls(rtGes(r))}" title="Eigene Bewertung ${esc(keeperName(r.kid))}">TW ${rtFmt(rtGes(r))}</small>`).join('')}${impMatch(x.date).map(({k,m})=>`<small class="imp-s ${m[5]>80?'top':m[5]<20?'lo':'mid'}" title="IMPECT-Note ${esc(k.name)}: besser als ${m[5]} % der Torhüter">TW ${m[5]} %</small>`).join('')}</div><button type="button" class="sp-pen" data-pen="${esc(oppOf(x))}" title="Elfmeterschützen ${esc(oppOf(x))}">Elfer${penCount(oppOf(x))?' · '+penCount(oppOf(x)):''}</button></div>`;}).join(''):'<p class="muted">Noch kein Spielplan hinterlegt.</p>';
  $('#spNextPen').innerHTML=nx?`<button type="button" class="btn pri" data-pen="${esc(oppOf(nx))}">Elfmeterschützen ${esc(oppOf(nx))}${penCount(oppOf(nx))?' ('+penCount(oppOf(nx))+')':''}</button>`:'';}
 addEventListener('hashchange',()=>{if(location.hash==='#spielplan')setTimeout(()=>{const n=$('#spNext');if(n)n.scrollIntoView({block:'center'});},60);});
+/* ---------- Periodisierung (z. B. Vorbereitung) ---------- */
+let perio=[];const PB=['niedrig','mittel','hoch'],PB_L={niedrig:'niedrig',mittel:'mittel',hoch:'hoch'};
+const addD=(iso,n)=>{const d=parseD(iso);d.setDate(d.getDate()+n);return isoD(d);};
+const fmtS=iso=>{const d=parseD(iso);return d.getDate()+'.'+(d.getMonth()+1)+'.';};
+function perioAt(iso){for(const p of perio){if(!p.start||iso<p.start)continue;const i=Math.floor((parseD(iso)-parseD(p.start))/864e5/7);if(i<arr(p.wochen).length)return {p,i,w:p.wochen[i]};}return null;}
+async function perioSave(list){perio=list;try{renderMonth();}catch{}try{tpPerioHint();}catch{}try{await db.doc(TP('meta/perio')).set({plans:list});}catch(err){alertBox('Speichern ging nicht: '+(err.code||err.message||err));}}
+function perioOpen(id){const old=perio.find(p=>p.id===id);const nx=()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return isoD(d);};
+ const P=old?JSON.parse(JSON.stringify(old)):{id:crypto.randomUUID(),name:'Vorbereitung',start:nx(),wochen:Array.from({length:5},()=>({sp:[],bel:'mittel',ziel:''}))};
+ const RO=ro();const o=document.createElement('div');o.className='pe-dlg2';document.body.appendChild(o);let open=-1;
+ const draw=()=>{const n=P.wochen.length;
+  o.innerHTML=`<div class="pe-p" role="dialog" aria-modal="true" aria-label="Periodisierung"><div class="pe-hd"><h3>Periodisierung</h3><span style="flex:1"></span><button type="button" class="btn" data-pa="x" aria-label="Schließen">✕</button></div>
+  ${perio.length&&!old?`<div class="pe-ex">${perio.map(p=>`<button type="button" class="chip" data-pa="load" data-id="${esc(p.id)}">${esc(p.name)} · ab ${fmtS(p.start)}</button>`).join('')}</div>`:''}
+  <div class="pe-g"><div><label class="f">Name</label><input type="text" data-pf="name" value="${esc(P.name)}"${RO?' disabled':''}></div><div><label class="f">Start</label><input type="date" data-pf="start" value="${esc(P.start)}"${RO?' disabled':''}></div><div><label class="f">Wochen</label><div class="pe-n"><button type="button" class="btn" data-pa="minus"${RO||n<=1?' disabled':''}>−</button><b>${n}</b><button type="button" class="btn" data-pa="plus"${RO||n>=16?' disabled':''}>+</button></div></div></div>
+  ${RO?'':`<div class="pe-ki"><button type="button" class="btn pri" data-pa="ki">✦ KI-Vorschlag für alle Wochen</button><input type="text" data-pf="kiw" placeholder="optional: Wunsch, z. B. „Woche 1 locker, Fokus Spieleröffnung“" value="${esc(P._kiw||'')}"><span class="muted" data-pm></span></div>`}
+  <div class="pe-wk">${P.wochen.map((w,i)=>{const a=addD(P.start,i*7),b=addD(P.start,i*7+6);return `<div class="pe-w b-${esc(w.bel)}"><div class="pe-wh" data-pa="tog" data-i="${i}"><b>W${i+1}</b><span class="muted">${fmtS(a)}–${fmtS(b)}</span><span class="pe-sp">${arr(w.sp).map(x=>`<span class="tag">${esc(x)}</span>`).join('')||'<span class="muted">Schwerpunkt wählen …</span>'}</span><span class="pe-bel">${esc(PB_L[w.bel]||w.bel)}</span></div>
+   ${open===i?`<div class="pe-wb"><label class="f">Belastung</label><div class="pe-bs">${PB.map(x=>`<button type="button" class="chip" aria-pressed="${w.bel===x}" data-pa="bel" data-i="${i}" data-v="${x}"${RO?' disabled':''}>${x}</button>`).join('')}</div>
+   <label class="f">Ziel / Notiz</label><input type="text" data-pf="ziel" data-i="${i}" value="${esc(w.ziel||'')}" placeholder="z. B. Grundlagen Fangtechnik, viele Wiederholungen"${RO?' disabled':''}>
+   <label class="f">Schwerpunkte</label>${KTRAITS.map(([g,l])=>`<div class="pe-gr"><small>${esc(g)}</small>${l.map(x=>`<button type="button" class="chip" aria-pressed="${arr(w.sp).includes(x)}" data-pa="sp" data-i="${i}" data-v="${esc(x)}"${RO?' disabled':''}>${esc(x)}</button>`).join('')}</div>`).join('')}</div>`:''}</div>`;}).join('')}</div>
+  <div class="pe-ft">${old&&!RO?`<button type="button" class="btn ghost" data-pa="del">Löschen</button>`:''}<span style="flex:1"></span><button type="button" class="btn" data-pa="x">Abbrechen</button>${RO?'':`<button type="button" class="btn pri" data-pa="save">Speichern</button>`}</div></div>`;};
+ const close=()=>o.remove();
+ o.addEventListener('input',e=>{const f=e.target.dataset.pf;if(!f)return;if(f==='ziel')P.wochen[+e.target.dataset.i].ziel=e.target.value;else if(f==='kiw')P._kiw=e.target.value;else P[f]=e.target.value;if(f==='start')draw();});
+ o.addEventListener('click',async e=>{if(e.target===o){close();return;}const b=e.target.closest('[data-pa]');if(!b)return;const a=b.dataset.pa,i=+b.dataset.i;
+  if(a==='x')return close();
+  if(a==='load'){close();perioOpen(b.dataset.id);return;}
+  if(a==='plus'){P.wochen.push({sp:[],bel:'mittel',ziel:''});}
+  else if(a==='minus'){P.wochen.pop();}
+  else if(a==='tog'){open=open===i?-1:i;}
+  else if(a==='bel'){P.wochen[i].bel=b.dataset.v;}
+  else if(a==='sp'){const w=P.wochen[i],v=b.dataset.v;w.sp=arr(w.sp).includes(v)?w.sp.filter(x=>x!==v):[...arr(w.sp),v];}
+  else if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';return;}close();await perioSave(perio.filter(p=>p.id!==P.id));status('Periodisierung gelöscht');return;}
+  else if(a==='save'){if(!P.start)return;const {_kiw,...clean}=P;clean.name=(clean.name||'').trim()||'Periodisierung';const list=perio.filter(p=>p.id!==P.id).concat([clean]).sort((x,y)=>String(x.start).localeCompare(y.start));close();await perioSave(list);status('Periodisierung gespeichert');const d=parseD(clean.start);mnMonth=new Date(d.getFullYear(),d.getMonth(),1);try{renderMonth();}catch{}return;}
+  else if(a==='ki'){const m=o.querySelector('[data-pm]');if(!sample){m.textContent='KI ist hier nicht verfügbar.';return;}b.disabled=true;m.textContent='KI plant …';
+   try{const all=KTRAITS.flatMap(g=>g[1]);const ks=keepers.map(k=>`${k.name}${k.team?' ('+k.team+')':''}${arr(k.str).length?' · Stärken: '+arr(k.str).join(', '):''}${arr(k.weak).length?' · Schwächen: '+arr(k.weak).join(', '):''}`).join('\n');
+    const r=await sample.json(`Du bist erfahrener Torwarttrainer und planst eine Periodisierung: "${P.name}", Start ${P.start}, ${P.wochen.length} Wochen.
+Torhüter:\n${ks||'(keine Angaben)'}
+${P._kiw?'Wunsch des Trainers: '+P._kiw+'\n':''}Plane sinnvoll aufbauend (Belastung steigern, vor dem ersten Pflichtspiel wieder etwas reduzieren), berücksichtige die Schwächen.
+Pro Woche 2–4 Schwerpunkte NUR aus dieser Liste: ${all.join(', ')}.
+Antworte NUR mit JSON: {"wochen":[{"sp":["…"],"bel":"niedrig|mittel|hoch","ziel":"ein kurzer Satz"}]} mit genau ${P.wochen.length} Einträgen.`,{modelTier:'default'});
+    const ws=arr(r&&r.wochen);if(!ws.length)throw 0;P.wochen=P.wochen.map((w,j)=>{const q=ws[j]||{};return {sp:arr(q.sp).filter(x=>all.includes(x)).slice(0,5),bel:PB.includes(q.bel)?q.bel:'mittel',ziel:String(q.ziel||'').slice(0,200)};});open=-1;draw();}
+   catch{m.textContent='Das hat nicht geklappt – bitte nochmal versuchen.';b.disabled=false;}return;}
+  draw();});
+ draw();}
+function tpPerioHint(){const b=$('#tpPerio');if(!b)return;const iso=$('#sDate')&&$('#sDate').value;const h=iso&&perioAt(iso);
+ b.innerHTML=h?`<div class="tp-pe b-${esc(h.w.bel)}"><b>${esc(h.p.name)} · Woche ${h.i+1}/${h.p.wochen.length}</b> · Belastung ${esc(h.w.bel)}${h.w.ziel?` · ${esc(h.w.ziel)}`:''}<div>${arr(h.w.sp).map(x=>`<button type="button" class="chip" data-pecat="${esc(x)}" title="Übungen mit diesem Schwerpunkt anzeigen">${esc(x)}</button>`).join('')}</div></div>`:'';}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-pecat]');if(c){const sel=$('#tpCat');if(sel&&[...sel.options].some(o=>o.value===c.dataset.pecat)){sel.value=c.dataset.pecat;}else{$('#tpSearch').value=c.dataset.pecat;}try{tpLib();}catch{}return;}
+ const p=e.target.closest('[data-perio]');if(p){perioOpen(p.dataset.perio||null);}});
+function mnPerioStrip(y,m){const b=$('#mnPerio');if(!b)return;const a=`${y}-${pad2(m+1)}-01`,z=isoD(new Date(y,m+1,0));
+ const ps=perio.filter(p=>p.start&&p.start<=z&&addD(p.start,arr(p.wochen).length*7-1)>=a);
+ b.innerHTML=ps.map(p=>`<div class="mn-pe"><button type="button" class="mn-pe-n" data-perio="${esc(p.id)}">${esc(p.name)}<small>ab ${fmtS(p.start)} · ${p.wochen.length} Wochen</small></button><div class="mn-pe-w">${p.wochen.map((w,i)=>`<button type="button" class="b-${esc(w.bel)}" data-perio="${esc(p.id)}" title="${esc((w.ziel||'')+' '+arr(w.sp).join(', '))}"><b>W${i+1}</b> ${fmtS(addD(p.start,i*7))}<span>${esc(arr(w.sp).slice(0,2).join(', ')||'–')}</span><i>${esc(w.bel)}</i></button>`).join('')}</div></div>`).join('');}
 function renderMonth(){if(!$('#mnCal'))return;const y=mnMonth.getFullYear(),m=mnMonth.getMonth();
  $('#mnT').textContent=mnMonth.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
  const pre=`${y}-${pad2(m+1)}-`;const ms=sessions.filter(s=>String(s.date||'').startsWith(pre)).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||'').localeCompare(String(b.time||'')));
@@ -1742,8 +1803,8 @@ function renderMonth(){if(!$('#mnCal'))return;const y=mnMonth.getFullYear(),m=mn
  let cells=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="wd">${d}</div>`).join('');
  for(let i=0;i<start;i++)cells+='<div class="mn-day out" aria-hidden="true"></div>';
  for(let n=1;n<=dim;n++){const iso=pre+pad2(n);const list=by[iso]||[];
-  const fr=freiDays.has(iso);cells+=`<div role="button" tabindex="0" class="mn-day${iso===today?' today':''}${fr?' frei':''}" data-mday="${iso}" aria-label="${fmtDay(iso)}: ${fr?'frei':list.length+' Einheiten'}"><i>${n}</i>${ro()?'':`<button type="button" class="mn-fr" data-frei="${iso}" title="${fr?'Freier Tag – antippen zum Aufheben':'Als freien Tag markieren'}">${fr?'✕ aufheben':'frei'}</button>`}${fr?'<span class="mn-frl">Frei</span>':''}${absDots(iso)}${(byM[iso]||[]).map(x=>`<span class="mn-m" data-mmatch="1" title="${esc(clubName(x.home)+' – '+clubName(x.away)+(x.comp?' · '+x.comp:''))}">${matchLine(x)}<small>${x.round?'<b class="md">'+esc(x.round)+'</b>':''}${x.time?esc(x.time)+' · ':''}${esc(x.comp||'')}</small></span>`).join('')}${list.map(s=>`<span class="mn-s" data-msid="${esc(s.id)}" style="border-left-color:${LOADC[s.load]||'#c9c9c9'}">${esc(s.titel||'Einheit')}<small>${s.time?esc(s.time)+' · ':''}${sessMin(s)} Min.${arr(s.keepers).length?' · '+esc(arr(s.keepers).map(keeperName).join(', ')):''}</small>${ytId(s.video)?`<a class="mn-yt" href="https://www.youtube.com/watch?v=${ytId(s.video)}" target="_blank" rel="noopener" title="Video der Einheit öffnen" aria-label="Video der Einheit öffnen">${YT_ICON}</a>`:''}</span>`).join('')}</div>`;}
- $('#mnCal').innerHTML=cells;try{renderCover();}catch{}
+  const fr=freiDays.has(iso),pw=perioAt(iso),pwS=pw&&(n===1||(parseD(iso)-parseD(pw.p.start))/864e5%7===0);cells+=`<div role="button" tabindex="0" class="mn-day${iso===today?' today':''}${fr?' frei':''}${pw?' pw b-'+esc(pw.w.bel):''}" data-mday="${iso}" aria-label="${fmtDay(iso)}: ${fr?'frei':list.length+' Einheiten'}"><i>${n}</i>${pwS?`<span class="mn-pw">W${pw.i+1}${arr(pw.w.sp).length?' · '+esc(arr(pw.w.sp).slice(0,2).join(', ')):''}</span>`:''}${ro()?'':`<button type="button" class="mn-fr" data-frei="${iso}" title="${fr?'Freier Tag – antippen zum Aufheben':'Als freien Tag markieren'}">${fr?'✕ aufheben':'frei'}</button>`}${fr?'<span class="mn-frl">Frei</span>':''}${absDots(iso)}${(byM[iso]||[]).map(x=>`<span class="mn-m" data-mmatch="1" title="${esc(clubName(x.home)+' – '+clubName(x.away)+(x.comp?' · '+x.comp:''))}">${matchLine(x)}<small>${x.round?'<b class="md">'+esc(x.round)+'</b>':''}${x.time?esc(x.time)+' · ':''}${esc(x.comp||'')}</small></span>`).join('')}${list.map(s=>`<span class="mn-s" data-msid="${esc(s.id)}" style="border-left-color:${LOADC[s.load]||'#c9c9c9'}">${esc(s.titel||'Einheit')}<small>${s.time?esc(s.time)+' · ':''}${sessMin(s)} Min.${arr(s.keepers).length?' · '+esc(arr(s.keepers).map(keeperName).join(', ')):''}</small>${ytId(s.video)?`<a class="mn-yt" href="https://www.youtube.com/watch?v=${ytId(s.video)}" target="_blank" rel="noopener" title="Video der Einheit öffnen" aria-label="Video der Einheit öffnen">${YT_ICON}</a>`:''}</span>`).join('')}</div>`;}
+ $('#mnCal').innerHTML=cells;try{mnPerioStrip(y,m);}catch{}try{renderCover();}catch{}
  // pro Torhüter
  const kst={};ms.forEach(s=>{arr(s.teile).forEach((t,i)=>{const who=arr(t.kp).length?arr(t.kp):arr(s.keepers);who.forEach(k=>{const o=kst[k]=kst[k]||{n:new Set(),min:0,r:[]};o.n.add(s.id);o.min+=t.dg?partMin(t):(+t.dauer||0);const v=s.fb&&s.fb[i]&&s.fb[i][k];if(fbVal(v))o.r.push(fbVal(v));});});});
  const ks=Object.keys(kst);$('#mnKeep').innerHTML=ks.length?`<table class="mn-tbl"><thead><tr><th>Torhüter</th><th>Einheiten</th><th>Minuten</th><th>Ø Feedback (1–10)</th></tr></thead><tbody>${ks.sort((a,b)=>kst[b].min-kst[a].min).map(k=>`<tr><td>${esc(keeperName(k))}</td><td>${kst[k].n.size}</td><td>${kst[k].min}</td><td>${kst[k].r.length?(kst[k].r.reduce((a,b)=>a+b,0)/kst[k].r.length).toFixed(1):'–'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Noch keine Einheiten mit Torhütern in diesem Monat.</p>';
@@ -2916,7 +2977,7 @@ subs.push(db.collection(TP('keepers')).onSnapshot(s=>{clearTimeout(lt);status(ro
 subs.push(db.collection(TP('drills')).onSnapshot(s=>{drills=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));renderLib();renderCov();resolveNames();
   if(libOpen&&!libOpen.startsWith('pp-')&&!drills.some(x=>x.id===libOpen))closeLib();},()=>{}));
 subs.push(db.collection(TP('meta')).onSnapshot(s=>{
-  const fd=s.docs.find(x=>x.id==='frei');freiDays=new Set(fd&&Array.isArray(fd.data().days)?fd.data().days:[]);try{renderMonth();}catch{}
+  const pd=s.docs.find(x=>x.id==='perio');perio=pd&&Array.isArray(pd.data().plans)?pd.data().plans:[];try{tpPerioHint();}catch{}const fd=s.docs.find(x=>x.id==='frei');freiDays=new Set(fd&&Array.isArray(fd.data().days)?fd.data().days:[]);try{renderMonth();}catch{}
   const tb=s.docs.find(x=>x.id==='tabelle');tabelle=tb?tb.data():null;renderSpielplan();const w=s.docs.find(x=>x.id==='woche');woche=w?w.data():null;if(woche&&document.activeElement!==$('#wDate')&&document.activeElement!==$('#wOpp')){$('#wDate').value=woche.matchDate||'';$('#wOpp').value=woche.opp||'';renderWeek();}},()=>{}));
 subs.push(db.collection(TP('sessions')).onSnapshot(s=>{sessions=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.createdAt||0)-(a.createdAt||0));if(rlState&&rlState.tp&&!tpDirty&&(!tp||!tp.id)){const x=sessions.find(v=>v.id===rlState.tp);if(x)tpLoad(x);rlState.tp='';}renderSessions();renderWeek();renderKeepers();},()=>{}));
 subs.push(db.collection(TP('videos')).onSnapshot(s=>{videos=s.docs.map(d=>({id:d.id,...d.data()}));renderVideos();},()=>{}));
@@ -3379,7 +3440,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261216203449";
+window.KD_BUILD="20261216204059";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
