@@ -365,7 +365,7 @@ textarea{min-height:76px;resize:vertical}
 .li .th>img,.li .th>svg{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
 .li .th img.miss{display:none}
 .li .th{position:relative}
-.th:has(>.gdbg){position:relative}.th>img.gdth{position:relative;z-index:1;object-fit:contain!important;object-position:center!important}.th>img.gdbg{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(14px) brightness(.85);transform:scale(1.15);z-index:0}.ytb{position:absolute;right:8px;bottom:8px;display:flex;filter:drop-shadow(0 1px 2px rgb(0 0 0/.45))}.yt{width:30px;height:21px;display:block}
+.th>.gdcrop{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#68b255}.ytb{position:absolute;right:8px;bottom:8px;display:flex;filter:drop-shadow(0 1px 2px rgb(0 0 0/.45))}.yt{width:30px;height:21px;display:block}
 .liw{position:relative;display:flex}.liw>.li{flex:1}.li.hv .tx{padding-bottom:40px}
 .ytl{position:absolute;right:12px;bottom:12px;display:flex;padding:6px;border-radius:10px;min-width:44px;min-height:36px;align-items:center;justify-content:center}.ytl:hover,.ytl:focus-visible{background:var(--sf2)}
 .vid{padding:12px 0 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -1408,7 +1408,7 @@ const allDrills=()=>{const have=new Set(drills.filter(d=>d.ppIndex!=null).map(d=
 const libSel=new Set();let libCat='';
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(String(u||''))?String(u):'');};
 const YT_ICON='<svg class="yt" viewBox="0 0 28 20" aria-hidden="true"><rect class="yb" width="28" height="20" rx="5" fill="#ff0000"/><path class="yp" d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
-const thumb=d=>hasImg(d)?(d.grafik&&d.grafik.it&&okImg(d.img)?`<img class="gdbg" src="${d.img}" alt="" aria-hidden="true" loading="lazy">`+ppImg(d,'gdth',1):ppImg(d,'',1)):(arr(d.skizze).length?sketchFlat(d.skizze,d.titel):'');
+const thumb=d=>hasImg(d)?(d.grafik&&d.grafik.it&&okImg(d.img)?gdThumb(d):ppImg(d,'',1)):(arr(d.skizze).length?sketchFlat(d.skizze,d.titel):'');
 function dHaupt(d){const A=arr(d.areas);return d.haupt&&A.includes(d.haupt)?d.haupt:A[0]||'';}
 function dCustomTitle(d){const t=String(d.titel||'').trim();if(!t)return false;const A=arr(d.areas);return !t.split(/\s*\+\s*/).every(x=>A.includes(x));}
 function dHead(d,n,mid){const A=arr(d.areas),hp=dHaupt(d),rest=A.filter(a=>a!==hp),ct=dCustomTitle(d);return `<b data-open="${esc(d.id)}">${esc(hp||d.titel)}</b>${hp&&ct?`<span class="tt" data-open="${esc(d.id)}">${esc(d.titel)}</span>`:''}${mid||''}${rest.length?`<span class="sps">${rest.slice(0,n).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}${rest.length>n?`<span class="tag" title="${esc(rest.slice(n).join(', '))}">+${rest.length-n}</span>`:''}</span>`:''}`;}
@@ -1994,6 +1994,17 @@ function gdSvg(S,edit){const n=++skN,id=s=>'g'+s+n,F=GD_F[S.f]||GD_F.box,[vx,vy,
 const gdRotOK=e=>GD_ROT.includes(e.t)||gdIsP(e.t);
 const gdCen=e=>e.t==='zo'?[(e.x+e.x2)/2,(e.y+e.y2)/2]:[e.x,e.y];
 function gdRR(e){if(gdIsP(e.t))return 3.4*(+e.s||1)*(gd?(+gd.ps||1):1);if(e.t==='zo')return Math.max(Math.abs(e.x2-e.x),Math.abs(e.y2-e.y))/2+2.5;return ({mt:4,gt:12,rb:3.6,hd:3.2,pw:7}[e.t]||4)*(+e.s||1);}
+/* Karten-Vorschau: nur den Bereich zeigen, in dem Spieler, Material und Linien sind (4:3) */
+function gdCrop(G){try{const [vx,vy,vw,vh]=gdView(G.f);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ad=(a,b,c,d)=>{x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,c);y1=Math.max(y1,d);};
+ for(const e0 of arr(G.it)){const e={...e0};if(gdIsL(e.t)){gdPts(e).forEach(([X,Y])=>ad(X,Y,X,Y));}else if(e.t==='zo'){const a=P(e.x,e.y),b=P(e.x2,e.y2);ad(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1]));}else{const b=gdBox(e),ps=gdIsP(e.t)?(+G.ps||1):1;const cx=b[0]+b[2]/2,by=b[1]+b[3];ad(cx-b[2]*ps/2,by-b[3]*ps,cx+b[2]*ps/2,by);}}
+ if(x0>x1)return null;const pad=Math.max(2.5,(x1-x0)*.1);x0-=pad;x1+=pad;y0-=pad;y1+=pad*.6;
+ let cw=Math.max(x1-x0,vw*.3),ch=Math.max(y1-y0,cw*.75);cw=Math.max(cw,ch/.75);ch=cw*.75;
+ if(cw>vw){cw=vw;ch=cw*.75;}
+ let cx=(x0+x1)/2-cw/2,cy=(y0+y1)/2-ch/2;cx=Math.max(vx,Math.min(vx+vw-cw,cx));cy=ch>=vh?vy:Math.max(vy,Math.min(vy+vh-ch,cy));
+ return {vx,vy,vw,vh,cx,cy,cw,ch};}catch(err){return null;}}
+function gdThumb(d){const c=gdCrop(d.grafik);if(!c||c.cw/c.ch>1.34||c.cw/c.ch<1.32)return ppImg(d,'',1);
+ const bs=(c.vw/c.cw*100).toFixed(2),px=c.vw-c.cw>.01?((c.cx-c.vx)/(c.vw-c.cw)*100).toFixed(2):0,py=c.vh-c.ch>.01?((c.cy-c.vy)/(c.vh-c.ch)*100).toFixed(2):0;/* Bild höher als nötig? sonst oben ausrichten, unten läuft der Rasen weiter */
+ return `<span class="gdcrop" role="img" aria-label="${esc('Grafik: '+(d.titel||''))}" style="background-image:url('${d.img}');background-size:${bs}% auto;background-position:${px}% ${py}%"></span>`;}
 function gdBox(e){const [X,Y]=P(e.x,e.y),k=sc(e.y)*(+e.s||1)*(gdIsP(e.t)&&gd?(+gd.ps||1):1);
  if(F3&&EQD[e.t]){const f=F3.EQ[e.t].f,[w,h]=EQD[e.t];const ww=Math.max(2.4,w*f*k*(GD_ROT.includes(e.t)?1:1)),hh=Math.max(1.6,h*f*k);return [X-ww/2,Y-hh-.4*k,ww,hh+.8*k];}
  if(['mt','gt','rb','hd','pw'].includes(e.t)){const z=+e.s||1,R={mt:3,gt:10,rb:2.4,hd:2.2,pw:5.4}[e.t]*z,H={mt:2.6,gt:6.6,rb:3.2,hd:1.6,pw:2}[e.t]*z;const a=P(e.x-R,e.y+R*.6),b=P(e.x+R,e.y-R*.9);const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y1=a[1],y0=b[1]-H*sc(e.y);return [x0,y0,x1-x0,y1-y0];}
@@ -3333,7 +3344,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261216145030";
+window.KD_BUILD="20261216145329";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
