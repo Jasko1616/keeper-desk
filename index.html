@@ -59,6 +59,17 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 .out-btn{margin-left:8px}
 .inv-l{display:grid;gap:8px}.inv-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf2)}.inv-r b{flex:1;min-width:0}.inv-r small{display:block;font-weight:400;color:var(--mute);overflow-wrap:anywhere}.inv-r .st{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--k-card2);color:var(--k-acc)}.inv-r .st.w{background:var(--k-card2);color:#fbbf24}.inv-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px}.inv-c{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:600;cursor:pointer}.inv-c input{width:20px;height:20px;accent-color:var(--k-acc)}.inv-f input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0}@media(max-width:560px){.inv-f{grid-template-columns:1fr}}.teambar button.tm small.inv{font-size:11px;font-weight:600;opacity:.7;margin-left:2px}
 @media(max-width:820px){.rail .rl-btn{font-size:0;padding:0;width:40px;height:40px;margin-left:4px;flex:none;display:grid;place-items:center}.rail .rl-btn::before{content:"⟳";font-size:20px}.rail .out-btn::before{content:"⏻";font-size:18px}}
+
+/* Anmeldeseite im App-Look: dunkler Hintergrund mit Muster, Karte mit Logo */
+#kdGate{background:transparent!important}
+body:has(#kdGate:not([hidden]))>:not(#kdGate):not(script):not(style):not(#kdYt){visibility:hidden}
+.kg{background:color-mix(in srgb,var(--k-card) 88%,transparent)!important;border:1px solid var(--k-line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:left;padding:32px 26px!important}
+.kg-logo{display:block;width:64px;height:64px;margin:0 0 16px}
+.kg h1{font-family:var(--k-fh),var(--k-fb),system-ui,sans-serif!important;font-size:34px!important;line-height:1.1;letter-spacing:.01em}
+.kg p{margin-bottom:22px!important}
+.kg .go{background:var(--k-acc)!important;color:var(--k-accf)!important}
+.kg input:focus{border-color:var(--k-acc)!important}
+.kg .lk{color:var(--k-acc)!important}
 </style>
 <style>html.kd-hold body{opacity:0!important}body{transition:opacity .22s ease}html.kd-out body{opacity:0!important;transition:opacity .15s ease}</style>
 <script>/* Ruhiger Start: Seite erst zeigen, wenn Anmeldung + eigene Übungen da sind */
@@ -68,7 +79,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
  setTimeout(show,4500);})();</script>
 </head>
 <body>
-<div id="kdGate" hidden><form class="kg" id="kgForm"><h1>Keeper Desk</h1><p>Torwarttrainer · Eintracht Braunschweig</p>
+<div id="kdGate" hidden><form class="kg" id="kgForm"><svg class="kg-logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#0c0c0e" stroke="#fff" stroke-width="2"/><g fill="none" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 11.5V28.5M19 11.5L11.8 20L19 28.5" stroke="#fff"/><path d="M22.5 11.5V28.5Q30.5 28.5 30.5 20Q30.5 11.5 22.5 11.5" stroke="#fbe14a"/></g></svg><h1>Keeper Desk</h1><p>Torwarttrainer · Eintracht Braunschweig</p>
 <label for="kgMail">E-Mail</label><input id="kgMail" type="email" autocomplete="username" required>
 <label for="kgPw">Passwort</label><input id="kgPw" type="password" autocomplete="current-password" required minlength="6">
 <button class="go" id="kgGo">Anmelden</button>
@@ -3562,7 +3573,8 @@ function apply(t){t={...DEF,...(t||{})};cur=t;const r=document.documentElement.s
  document.documentElement.style.colorScheme=dark?'dark':'light';
  const l=document.getElementById('kdFontLink');const fs=[...new Set([t.fh,t.fb])];const href='https://fonts.googleapis.com/css2?'+fs.map(fam).join('&')+'&display=swap';if(l&&l.href!==href)l.href=href;
  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t.bg;}
-try{apply(JSON.parse(localStorage.getItem('kdTheme')||'null'));}catch{apply(DEF);}
+const HOUSE={acc:'#ffd200',bg:'#0c0c0e',pat:'ball',op:5,fh:'Permanent Marker',fb:'Oswald',play:'#facc15'};
+try{apply(JSON.parse(localStorage.getItem('kdTheme')||'null')||HOUSE);}catch{apply(HOUSE);}
 let saved={...cur};
 const sub=()=>{try{KD.fs.doc('config/theme').onSnapshot(d=>{const v=d.exists?d.data():null;const t=v&&v.acc?{acc:v.acc,bg:v.bg,pat:v.pat,op:v.op,fh:v.fh,fb:v.fb,play:v.play||''}:DEF;saved={...DEF,...t};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}if(!dlg||!dlg.classList.contains('on'))apply(saved);},()=>{});}catch{}};
 let dlg=null,allLoaded=false;
@@ -3614,7 +3626,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261217234940";
+window.KD_BUILD="20261217235431";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
