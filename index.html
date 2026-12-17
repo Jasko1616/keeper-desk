@@ -3614,7 +3614,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261217234755";
+window.KD_BUILD="20261217234940";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
@@ -3685,7 +3685,9 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 </script>
 <style id="kd-prof-css">
 .rail .out-btn,.m-top .m-out{display:none!important}
-.kd-prof{font:inherit;font-weight:800;font-size:15px;letter-spacing:.02em;color:var(--k-accf)!important;background:var(--k-acc)!important;border:0!important;border-radius:50%!important;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.kd-prof{font-size:0;color:var(--k-ink)!important;background:transparent!important;border:1px solid var(--k-line)!important;border-radius:50%!important;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.kd-prof::after{content:'';width:21px;height:21px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'/%3E%3C/svg%3E") center/contain no-repeat}
+.kd-prof:hover{border-color:var(--k-acc)!important;color:var(--k-acc)!important}
 .rail .kd-prof{width:44px;height:44px;margin-left:8px}
 @media(max-width:820px){.rail .kd-prof{display:none!important}}
 .m-top .kd-prof::before{content:none!important}
@@ -3714,7 +3716,7 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  let ME=null,NM='';const U=async()=>{try{return await window.claude.use('user');}catch{return null;}};
  const myName=()=>{if(NM)return NM;const u=KD.auth.currentUser;return (u&&(u.displayName||String(u.email||'').split('@')[0]))||'';};
  const loadMe=async()=>{const u=await U();if(!u)return;try{ME=await u.id();}catch{}try{if(ME){const p=await u.profiles([ME]);NM=(p[ME]&&p[ME].name)||'';}}catch{}};
- const paint=()=>{const n=myName();document.querySelectorAll('.kd-prof').forEach(b=>b.textContent=ini(n));};
+ const paint=()=>{};
  const cnt=async c=>{try{return (await KD.fs.collection('trainers/'+ME+'/'+c).get()).size;}catch{return '–';}};
  const open=async()=>{if(!ME)await loadMe();if(!ME)return;const u=KD.auth.currentUser,n=myName();$$('#kpAv').textContent=ini(n);$$('#kpName').textContent=n||'Mein Konto';$$('#kpMail').textContent=u?u.email:'';$$('#kpIn').value=n;$$('#kpMsg').textContent='';
   ['#kpD','#kpS','#kpK'].forEach(i=>$$(i).textContent='…');D.classList.add('on');
@@ -3722,7 +3724,7 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  const close=()=>D.classList.remove('on');
  D.addEventListener('click',e=>{if(e.target===D)close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&D.classList.contains('on'))close();});
  $$('#kpX').onclick=close;$$('#kpOut').onclick=()=>KD.signOut();
- $$('#kpSave').onclick=async()=>{const v=$$('#kpIn').value.trim();if(!v){$$('#kpMsg').textContent='Bitte einen Namen eintragen.';return;}try{const DB=await window.claude.use('db');await DB.doc('team/'+ME).update({name:v});NM=v;$$('#kpName').textContent=v;$$('#kpAv').textContent=ini(v);document.querySelectorAll('.kd-prof').forEach(b=>b.textContent=ini(v));$$('#kpMsg').textContent='Name gespeichert.';}catch(e){$$('#kpMsg').textContent='Speichern fehlgeschlagen.';}};
+ $$('#kpSave').onclick=async()=>{const v=$$('#kpIn').value.trim();if(!v){$$('#kpMsg').textContent='Bitte einen Namen eintragen.';return;}try{const DB=await window.claude.use('db');await DB.doc('team/'+ME).update({name:v});NM=v;$$('#kpName').textContent=v;$$('#kpAv').textContent=ini(v);$$('#kpMsg').textContent='Name gespeichert.';}catch(e){$$('#kpMsg').textContent='Speichern fehlgeschlagen.';}};
  $$('#kpPw').onclick=async()=>{const u=KD.auth.currentUser;if(!u)return;try{await KD.auth.sendPasswordResetEmail(u.email,{url:location.origin+location.pathname});$$('#kpMsg').textContent='Wir haben dir eine E-Mail an '+u.email+' geschickt. Über den Link darin legst du dein neues Passwort fest.';}catch(e){$$('#kpMsg').textContent='Das hat nicht geklappt. Bitte später noch einmal versuchen.';}};
  const add=()=>{[['.rail .out-btn'],['.m-top .m-out']].forEach(([sel])=>{const o=document.querySelector(sel);if(!o||o.previousElementSibling&&o.previousElementSibling.classList.contains('kd-prof'))return;const b=document.createElement('button');b.type='button';b.className='kd-prof';b.title='Mein Konto';b.setAttribute('aria-label','Mein Konto');b.onclick=open;o.before(b);});paint();};
  (async()=>{try{await window.claude.use('sample');}catch{}await loadMe();add();})();})();
