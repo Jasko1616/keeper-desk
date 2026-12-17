@@ -2,7 +2,7 @@ import * as THREE from './three.module.min.js';
 import {OutlineEffect} from './OutlineEffect.js';
 import {buildFigure,applyPose,mirror} from './fig3d.js';
 const D=Math.PI/180;
-const LEN={pel:4,sp:3,nk:3,aL:8,aR:8,lL:6,lR:6};
+const LEN={pel:4,sp:3,nk:3,aL:8,aR:8,lL:8,lR:8};
 // L = rechte Körperseite, R = linke Körperseite (Figur schaut nach +z)
 function bake(P,P0,kind,straight){const f=buildFigure({kind:kind||'tw'});const Q=JSON.parse(JSON.stringify(P0));if(straight){delete Q.wb;delete Q.hf;}applyPose(f,Q);const J=f.userData.J;
  for(const [n,sd] of [['L',-1],['R',1]]){if(straight&&straight!==n&&straight!==true)continue;const e=new THREE.Euler().setFromQuaternion(J['hand'+n].quaternion,'XYZ');const a=P['a'+n];
@@ -21,8 +21,8 @@ const GROUPS=[
  {id:'armL',n:'Rechter Arm',side:'L',s:[['Schulter vor / zurück','aL',0,-90,190],['Arm abspreizen','aL',1,-30,180],['Arm drehen','aL',2,-90,90],['Ellbogen beugen','aL',3,0,150]]},
  {id:'handR',n:'Linke Hand',side:'R',hand:1,s:[['Handgelenk vor / zurück knicken','aR',4,-180,180],['Handgelenk seitlich kippen','aR',5,-180,180],['Hand drehen (Daumen)','aR',7,-180,180],['Finger krümmen','grip',null,0,1,.05]]},
  {id:'handL',n:'Rechte Hand',side:'L',hand:1,s:[['Handgelenk vor / zurück knicken','aL',4,-180,180],['Handgelenk seitlich kippen','aL',5,-180,180],['Hand drehen (Daumen)','aL',7,-180,180],['Finger krümmen','grip',null,0,1,.05]]},
- {id:'beinR',n:'Linkes Bein',side:'R',s:[['Hüfte vor / zurück','lR',0,-60,130],['Bein abspreizen','lR',1,-30,90],['Knie / Fuß nach außen drehen','lR',2,-60,90],['Knie beugen','lR',3,0,150],['Fußspitze heben / senken','lR',4,-60,60],['Ganzes Bein drehen','lR',5,-60,60]]},
- {id:'beinL',n:'Rechtes Bein',side:'L',s:[['Hüfte vor / zurück','lL',0,-60,130],['Bein abspreizen','lL',1,-30,90],['Knie / Fuß nach außen drehen','lL',2,-60,90],['Knie beugen','lL',3,0,150],['Fußspitze heben / senken','lL',4,-60,60],['Ganzes Bein drehen','lL',5,-60,60]]},
+ {id:'beinR',n:'Linkes Bein',side:'R',s:[['Hüfte vor / zurück','lR',0,-60,130],['Bein abspreizen','lR',1,-30,90],['Knie / Fuß nach außen drehen','lR',2,-60,90],['Knie beugen','lR',3,0,150],['Fußspitze heben / senken','lR',4,-60,60],['Fuß nach außen / innen drehen','lR',6,-60,60],['Knie nach innen / außen (X-/O-Beine)','lR',7,-30,30],['Ganzes Bein drehen','lR',5,-60,60]]},
+ {id:'beinL',n:'Rechtes Bein',side:'L',s:[['Hüfte vor / zurück','lL',0,-60,130],['Bein abspreizen','lL',1,-30,90],['Knie / Fuß nach außen drehen','lL',2,-60,90],['Knie beugen','lL',3,0,150],['Fußspitze heben / senken','lL',4,-60,60],['Fuß nach außen / innen drehen','lL',6,-60,60],['Knie nach innen / außen (X-/O-Beine)','lL',7,-30,30],['Ganzes Bein drehen','lL',5,-60,60]]},
 ];
 const HANDLES=[['head','kopf','Kopf'],['chest','ruecken','Rücken'],['pel','koerper','Becken'],
  ['elL','armL'],['handL','handL'],['elR','armR'],['handR','handR'],['knL','beinL'],['anL','beinL'],['knR','beinR'],['anR','beinR']];

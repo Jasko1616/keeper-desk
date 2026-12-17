@@ -152,8 +152,8 @@ export function applyPose(fig,P,fast){const J=fig.userData.J;
  for(const [n,sd] of [['L',-1],['R',1]]){const a=P['a'+n],l=P['l'+n];
   const sh=J['sh'+n];sh.rotation.set(0,0,0,'XZY');sh.rotation.order='ZXY';sh.rotation.z=sd*a[1]*D;sh.rotation.x=-a[0]*D;sh.rotation.y=sd*(a[2]||0)*D;
   J['el'+n].rotation.set(-Math.max(8,a[3])*D,0,0);J['hand'+n].rotation.set((a[4]||0)*D,-(a[7]||0)*sd*D,(a[5]||0)*sd*D);
-  const hp=J['hip'+n];hp.rotation.order='ZXY';hp.rotation.set(-l[0]*D,sd*((l[2]!=null&&l[2]!==0)?l[2]:7)*D,sd*l[1]*D);
-  if(l[5])hp.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),sd*l[5]*D));if(a[6])sh.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),sd*a[6]*D));J['kn'+n].rotation.set(Math.max(4,l[3])*D,0,0);J['an'+n].rotation.set((l[4]||0)*D,0,0);}
+  const kv=l[7]||0,hp=J['hip'+n];hp.rotation.order='ZXY';hp.rotation.set(-l[0]*D,sd*((l[2]!=null&&l[2]!==0)?l[2]:7)*D,sd*(l[1]-kv*.6)*D);
+  if(l[5])hp.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),sd*l[5]*D));if(a[6])sh.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),sd*a[6]*D));J['kn'+n].rotation.order='ZXY';J['kn'+n].rotation.set(Math.max(4,l[3])*D,0,sd*kv*D);J['an'+n].rotation.order='YXZ';J['an'+n].rotation.set((l[4]||0)*D,sd*(l[6]||0)*D,0);}
  if(fast){fig.updateMatrixWorld(true);return;}
  if(P.hf){fig.position.set(0,0,0);fig.rotation.set(0,0,0);fig.updateMatrixWorld(true);for(const n of['L','R']){let h=P.hf[n];if(!h)continue;
   if(h==='arm'){const e=J['el'+n].getWorldPosition(new THREE.Vector3()),w=J['hand'+n].getWorldPosition(new THREE.Vector3()),fa=w.sub(e).normalize(),z=new THREE.Vector3(0,0,1),tt=n==='L'?fa.clone().cross(z):z.clone().cross(fa);h=[fa.x,fa.y,fa.z,tt.x,tt.y,tt.z];}
@@ -168,7 +168,7 @@ export function applyPose(fig,P,fast){const J=fig.userData.J;
  let box=new THREE.Box3().setFromObject(fig);fig.position.y=-box.min.y+(P.lift||0);fig.updateMatrixWorld(true);
  if(P.flat!==0&&!(P.lift>.05)){let ch=false;for(const n of['L','R']){const an=J['an'+n],kn=J['kn'+n],w=an.getWorldPosition(new THREE.Vector3());
   const shin=kn.getWorldPosition(new THREE.Vector3()).sub(w).normalize();if(w.y>.2||shin.y<.6)continue;
-  const fw=new THREE.Vector3(0,0,1).applyQuaternion(kn.getWorldQuaternion(new THREE.Quaternion()));fw.y=0;if(fw.lengthSq()<1e-4)continue;fw.normalize();
+  const fw=new THREE.Vector3(0,0,1).applyQuaternion(kn.getWorldQuaternion(new THREE.Quaternion()));fw.y=0;if(fw.lengthSq()<1e-4)continue;fw.normalize();const fy=(P['l'+n]&&P['l'+n][6])||0;if(fy)fw.applyAxisAngle(new THREE.Vector3(0,1,0),(n==='L'?-1:1)*fy*D);
   const tilt=(P.ft&&P.ft[n])||0;const want=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(),fw.clone().negate(),new THREE.Vector3(0,1,0)));
   if(tilt){want.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-tilt*D));}
   const pq=kn.getWorldQuaternion(new THREE.Quaternion());an.quaternion.copy(pq.invert().multiply(want));ch=true;}
