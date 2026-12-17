@@ -2443,6 +2443,12 @@ $('#exDraw').onclick=()=>gdOpen(exGrafik);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-bild]');if(!b||ro()||!db)return;const d=allDrills().find(x=>x.id===b.dataset.id);if(!d)return;const v=b.dataset.bild==='orig'?'orig':null;if((d.bild||null)===v)return;
  d.bild=v;const host=b.closest('article.drill')&&b.closest('article.drill').parentElement;if(host)renderDrill(host,d,false);try{renderLib();}catch{}
  try{await wdoc(TP('drills/')+d.id).update({bild:v});status(v?'Originalbild wird gezeigt':'Eigene Grafik wird gezeigt');}catch(err){alertBox('Speichern ging nicht: '+(err.code||err.message||err));}});
+/* ---------- Grafiken mit aktuellen Figuren neu erzeugen (nur Besitzer, Sicherung in imgPrev) ---------- */
+window.kdRegenGrafiken=async(opt={})=>{if(ro()||!db)return 'kein Zugriff';try{await f3Load();}catch{}const list=allDrills().filter(d=>d.id&&!d.pp&&d.grafik&&arr(d.grafik.it).length&&okImg(d.img));const out=[];
+ for(const d of list){try{const G={...d.grafik,a43:1};const u=await gdExport({...G,_exp:1});if(opt.dry){out.push([d.titel,'ok']);continue;}
+  await wdoc(TP('drills/')+d.id).update({img:u,imgPrev:d.img,grafikPrev:d.grafik,ausschnittPrev:d.ausschnitt||null,grafik:G,ausschnitt:null});out.push([d.titel,'neu']);}catch(err){out.push([d.titel,'Fehler: '+(err.message||err)]);}}
+ return out;};
+window.kdRegenUndo=async()=>{if(ro()||!db)return 'kein Zugriff';const out=[];for(const d of allDrills().filter(d=>okImg(d.imgPrev))){await wdoc(TP('drills/')+d.id).update({img:d.imgPrev,grafik:d.grafikPrev||d.grafik,ausschnitt:d.ausschnittPrev||null,imgPrev:null,grafikPrev:null,ausschnittPrev:null});out.push(d.titel);}return out;};
 /* ---------- Bisherige Daten übernehmen (nur Besitzer) ---------- */
 let legacy=null;
 async function checkLegacy(){try{const mark=await wdoc(TP('meta/migrated')).get();if(mark.exists)return;
@@ -3592,7 +3598,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261217210924";
+window.KD_BUILD="20261217220301";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};

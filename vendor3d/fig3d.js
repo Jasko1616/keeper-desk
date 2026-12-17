@@ -24,8 +24,8 @@ function limb2(pr,len,m,zs){const g=new THREE.Group();const me=new THREE.Mesh(ne
 function ell(r,sx,sy,sz,m,x,y,z){const e=new THREE.Mesh(new THREE.SphereGeometry(r,26,18),m);e.scale.set(sx,sy,sz);e.position.set(x||0,y||0,z||0);return e;}
 export function buildFigure(o){
  const tw=o.kind==='tw',tr=o.kind==='tr';
- const jer=tr?(o.color||'#1f7a3a'):(o.color||(tw?'#f6d40c':'#e3392d'));
- const C={jer,jerD:'#'+shade(jer,-.14).getHexString(),pants:o.pants||(tr?jer:tw?'#1d1d1d':'#f2f2f2'),sock:o.sock||(tr?jer:tw?'#1d1d1d':jer),skin:'#f0c29e',skinD:'#d9a47e',hair:o.hair||'#17110d',shoe:'#141414',sole:'#e9e9e9',glove:'#f6f6f6',gloveD:tw?jer:'#f6f6f6',lip:'#b7705a',strip:tr?'#ffffff':tw?'#151515':'#ffffff'};
+ const jer=tr?(o.color||'#161616'):(o.color||(tw?'#f6d40c':'#e3392d'));
+ const C={jer,jerD:'#'+shade(jer,-.14).getHexString(),pants:o.pants||(tr?'#161616':tw?'#202020':'#f2f2f2'),sock:o.sock||(tr?'#f4f4f4':jer),base:'#151515',skin:'#f0c29e',skinD:'#d9a47e',hair:o.hair||'#17110d',shoe:tr?'#f3f3f3':'#141414',sole:tr?'#1b1b1b':'#e9e9e9',glove:'#f6f6f6',gloveD:tw?jer:'#f6f6f6',lip:'#b7705a',strip:tr?'#ffffff':tw?'#151515':'#ffffff'};
  const M={};for(const k in C)M[k]=matF(C[k]);
  const add=(p,m)=>{p.add(m);return m;};
  const root=new THREE.Group(),pel=new THREE.Group();root.add(pel);pel.position.y=.95;
@@ -35,9 +35,9 @@ export function buildFigure(o){
  add(spine,new THREE.Mesh(loft([[-.02,.147,.1,0],[.07,.14,.096,.004],[.16,.141,.096,.006],[.24,.15,.1,.008],[.30,.156,.103,.008]]),M.jer));
  const chest=new THREE.Group();chest.position.y=.245;spine.add(chest);
  add(chest,new THREE.Mesh(loft([[-.07,.13,.088,.006],[-.03,.142,.096,.008],[.04,.165,.11,.012],[.12,.178,.117,.018],[.2,.205,.117,.015],[.26,.225,.107,.006],[.3,.215,.097,0],[.33,.17,.083,-.004],[.355,.1,.068,-.004],[.375,.055,.05,0]]),M.jer));
- if(tr){const yk=add(chest,new THREE.Mesh(loft([[.19,.2,.117,.016],[.26,.222,.109,.007],[.3,.217,.099,0],[.33,.172,.085,-.004],[.355,.102,.07,-.004]]),mat('#16261a')));yk.scale.set(1.012,1,1.03);}
+ 
  const col=add(chest,new THREE.Mesh(new THREE.TorusGeometry(.05,.011,8,20),M.jerD));col.rotation.x=Math.PI/2;col.position.y=.355;col.scale.set(1,.9,1);
- if(!tw&&!tr){const hem=add(spine,new THREE.Mesh(new THREE.TorusGeometry(.137,.007,6,28),M.jerD));hem.rotation.x=Math.PI/2;hem.position.y=.015;hem.scale.set(1.03,.74,1);}
+ {const hem=add(spine,new THREE.Mesh(new THREE.TorusGeometry(.137,.007,6,28),M.jerD));hem.rotation.x=Math.PI/2;hem.position.y=.015;hem.scale.set(1.03,.74,1);}
  // Seitenstreifen am Trikot
  if(o.num){const fg=tw||o.color==='#f3f3f1'||o.color==='#f6d40c'?'#151515':'#ffffff';const tex=numTex(String(o.num).slice(0,2),fg,jer);
   const nm=new THREE.MeshToonMaterial({map:tex,gradientMap:GM,transparent:true,alphaTest:.4,depthWrite:false});nm.userData.outlineParameters={visible:false};
@@ -62,11 +62,10 @@ export function buildFigure(o){
  const J={root,pel,spine,chest,neck,head};
  for(const [sd,n] of [[-1,'L'],[1,'R']]){
   const sh=new THREE.Group();sh.position.set(sd*.19,.268,-.005);chest.add(sh);
-  if(tw||tr){sh.add(limb2([.056,.057,.052,.047,.042,.039],.29,M.jer));}
+  if(tw){sh.add(limb2([.054,.055,.05,.045,.04,.037],.29,M.base));sh.add(limb2([.062,.063,.06],.15,M.jer));const sl=add(sh,new THREE.Mesh(new THREE.TorusGeometry(.06,.007,6,16),M.jerD));sl.rotation.x=Math.PI/2;sl.position.y=-.15;}
   else{sh.add(limb2([.056,.057,.054],.13,M.jer));const sl=add(sh,new THREE.Mesh(new THREE.TorusGeometry(.054,.007,6,16),M.jerD));sl.rotation.x=Math.PI/2;sl.position.y=-.13;const ar=limb2([.048,.047,.044,.04],.16,M.skin);ar.position.y=-.13;sh.add(ar);}
-  if(tr){const st=add(sh,new THREE.Mesh(new THREE.BoxGeometry(.01,.28,.016),mat('#f2f2f2')));st.position.set(sd*.052,-.14,0);}
-  const el=new THREE.Group();el.position.y=-.29;sh.add(el);if(tr){const st=add(el,new THREE.Mesh(new THREE.BoxGeometry(.008,.22,.014),mat('#f2f2f2')));st.position.set(sd*.037,-.11,0);}
-  el.add(limb2(tw?[.038,.041,.039,.035,.032,.031]:[.038,.041,.039,.034,.03,.027],tw?.272:.26,(tw||tr)?M.jer:M.skin));
+  const el=new THREE.Group();el.position.y=-.29;sh.add(el);
+  el.add(limb2(tw?[.038,.041,.039,.035,.032,.031]:[.038,.041,.039,.034,.03,.027],tw?.272:.26,tw?M.base:M.skin));
   const hand=new THREE.Group();hand.position.y=-.265;el.add(hand);const hs=new THREE.Group();hand.add(hs);
   if(tw){const cuff=add(hs,limb2([.033,.035,.038],.034,M.glove));cuff.position.y=-.006;
    const strap=add(hs,new THREE.Mesh(new THREE.TorusGeometry(.034,.0065,6,22),mat('#1d1d1d')));strap.rotation.x=Math.PI/2;strap.position.y=-.008;
@@ -79,17 +78,18 @@ export function buildFigure(o){
   else{add(hs,ell(.046,.36,1.0,.94,M.skin,0,-.05,0));const fi=add(hs,ell(.037,.3,1.1,.92,M.skin,-sd*.004,-.112,.0));fi.rotation.z=-sd*.12;const th=add(hs,ell(.012,1,2.3,1,M.skin,-sd*.01,-.045,.036));th.rotation.x=.55;}
   // Bein
   const hip=new THREE.Group();hip.position.set(sd*.08,-.045,0);pel.add(hip);
-  if(tr){const st=add(hip,new THREE.Mesh(new THREE.BoxGeometry(.012,.42,.02),mat('#f2f2f2')));st.position.set(sd*.083,-.21,0);}
-  if(tw||tr)hip.add(limb2([.084,.086,.081,.074,.066,.058,.053],.44,M.pants,.95));
+  if(tw){hip.add(limb2([.08,.082,.077,.07,.062,.055,.05],.44,M.base,.95));hip.add(limb2([.092,.092,.088],.21,M.pants));const hm=add(hip,new THREE.Mesh(new THREE.TorusGeometry(.089,.006,6,18),M.pants));hm.rotation.x=Math.PI/2;hm.position.y=-.21;const ss=add(hip,new THREE.Mesh(new THREE.BoxGeometry(.012,.2,.03),M.jer));ss.position.set(sd*.09,-.1,0);}
+  else if(tr)hip.add(limb2([.084,.086,.081,.074,.066,.058,.053],.44,M.pants,.95));
   else{hip.add(limb2([.085,.083,.079],.19,M.pants));const hm2=add(hip,new THREE.Mesh(new THREE.TorusGeometry(.084,.007,6,18),M.pants));hm2.rotation.x=Math.PI/2;hm2.position.y=-.19;const sk=limb2([.072,.066,.058,.051],.25,M.skin,.95);sk.position.y=-.19;hip.add(sk);}
-  const kn=new THREE.Group();kn.position.y=-.44;hip.add(kn);if(tr){const st=add(kn,new THREE.Mesh(new THREE.BoxGeometry(.01,.36,.018),mat('#f2f2f2')));st.position.set(sd*.05,-.18,0);}
+  const kn=new THREE.Group();kn.position.y=-.44;hip.add(kn);if(tr){kn.add(limb2([.055,.062,.06],.13,M.pants));const hm=add(kn,new THREE.Mesh(new THREE.TorusGeometry(.06,.006,6,18),M.pants));hm.rotation.x=Math.PI/2;hm.position.y=-.13;}
   kn.add(limb2([.048,.056,.055,.047,.039,.033,.031],.43,M.sock,.95));
+  if(tw){const band=add(kn,new THREE.Mesh(new THREE.TorusGeometry(.056,.009,6,16),M.base));band.rotation.x=Math.PI/2;band.position.y=-.06;}
   if(!tw&&!tr){const band=add(kn,new THREE.Mesh(new THREE.TorusGeometry(.055,.009,6,16),M.strip));band.rotation.x=Math.PI/2;band.position.y=-.07;}
   const an=new THREE.Group();an.position.y=-.43;kn.add(an);
   const up=[[-.062,.028,.028,.05],[-.045,.035,.044,.042],[-.015,.039,.056,.03],[.025,.041,.045,.043],[.075,.043,.033,.051],[.125,.041,.026,.055],[.165,.034,.02,.055],[.193,.017,.012,.053]];
   const boot=add(an,new THREE.Mesh(loft(up,22),M.shoe));boot.rotation.x=Math.PI/2;
   const so=up.map(([z,w,h,c])=>[z,w*1.06,.0075,z>.12?.073-(z-.12)*.06:.076]);so[0][1]*=.95;const sole=add(an,new THREE.Mesh(loft(so,22),M.sole));sole.rotation.x=Math.PI/2;
-  const sw=add(an,new THREE.Mesh(new THREE.BoxGeometry(.004,.01,.075),mat(tw?'#ffffff':C.jer)));sw.position.set(sd*.043,-.045,.055);sw.rotation.x=.25;
+  const sw=add(an,new THREE.Mesh(new THREE.BoxGeometry(.004,.01,.075),mat(tw?'#ffffff':tr?'#151515':C.jer)));sw.position.set(sd*.043,-.045,.055);sw.rotation.x=.25;
   Object.assign(J,{['sh'+n]:sh,['el'+n]:el,['hand'+n]:hand,['hip'+n]:hip,['kn'+n]:kn,['an'+n]:an});
  }
  root.userData.J=J;return root;}
