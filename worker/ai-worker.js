@@ -10,9 +10,10 @@ const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@sys
 
 // Standards & Wechsel (standards-wechsel.com) darf die KI ebenfalls nutzen – mit eigenem Schlüssel statt Firebase-Login
 const SW_ORIGINS = ['https://standards-wechsel.com', 'https://www.standards-wechsel.com'];
+const KD_ORIGINS = [ORIGIN, 'https://keeper-desk.de', 'https://www.keeper-desk.de'];
 const SW_HASH = '84f05b80c3a8c450b9f041d385f46226eda68b58349ad3a4515c43f065ed7ce5';
 let cors = {};
-const setCors = req => { const o = req.headers.get('origin') || ''; cors = { 'Access-Control-Allow-Origin': SW_ORIGINS.includes(o) ? o : ORIGIN, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'authorization, content-type, x-sw-key', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' }; };
+const setCors = req => { const o = req.headers.get('origin') || ''; cors = { 'Access-Control-Allow-Origin': (SW_ORIGINS.includes(o) || KD_ORIGINS.includes(o)) ? o : ORIGIN, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'authorization, content-type, x-sw-key', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' }; };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', ...cors } });
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
