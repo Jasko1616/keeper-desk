@@ -303,6 +303,16 @@ textarea{min-height:76px;resize:vertical}
 .dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:30;overflow:auto}
 .dlg.on{display:flex}.dlg .panel{width:min(640px,100%)}
 .dlg h2{font-size:28px}
+
+/* Torhüter-Profilfoto */
+.kav{width:56px;height:56px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;background:var(--k-card3,#333);color:var(--k-ink);font-weight:800;font-size:19px;border:2px solid var(--k-acc)}
+.kav-l{width:72px;height:72px;font-size:24px;overflow:hidden}.kav-l img{width:100%;height:100%;object-fit:cover;display:block}
+.kc-hd{display:flex;align-items:center;gap:14px}
+.kf-ph{display:flex;align-items:center;gap:16px;margin:4px 0 8px}.kf-btns{display:flex;gap:8px;flex-wrap:wrap}
+.kf-crop{margin:8px 0 12px}.kf-crop input[type=range]{width:100%;max-width:260px}
+.kf-cv{width:240px;height:240px;border-radius:50%;overflow:hidden;position:relative;background:#111;touch-action:none;cursor:grab;border:2px solid var(--k-acc)}
+.kf-cv img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;transform-origin:0 0}
+@media(max-width:820px){.kav{width:48px;height:48px;font-size:17px}}
 </style>
 <section class="view" id="v-torhueter">
  <div class="vh"><div><h1>Torhüter</h1><p>Stärken und Entwicklungsfelder – der Generator richtet sich danach.</p></div>
@@ -366,6 +376,8 @@ textarea{min-height:76px;resize:vertical}
 <div class="dlg" id="kDlg" role="dialog" aria-modal="true" aria-labelledby="kDlgT">
  <form class="panel" id="kForm">
   <h2 id="kDlgT">Torhüter</h2>
+  <div class="kf-ph"><div class="kav kav-l" id="kFotoP"></div><div class="kf-pb"><label class="f" style="margin-top:0">Profilfoto</label><div class="kf-btns"><button type="button" class="btn" id="kFotoB">Foto hinzufügen</button><button type="button" class="btn" id="kFotoX">Entfernen</button></div><input type="file" id="kFotoIn" accept="image/*" hidden></div></div>
+  <div class="kf-crop" id="kCrop" hidden><div class="kf-cv" id="kCv"><img id="kCi" alt=""></div><p class="muted" style="font-size:13px;margin:6px 0">Bild ziehen = verschieben · Regler, Mausrad oder zwei Finger = zoomen</p><input type="range" id="kCz" min="100" max="400" value="100"><div class="kf-btns"><button type="button" class="btn pri" id="kCok">Übernehmen</button><button type="button" class="btn" id="kCx">Abbrechen</button></div></div>
   <label class="f" for="kName">Name</label><input type="text" id="kName" required>
   <div class="two"><div><label class="f" for="kTeam">Team</label><select id="kTeam"></select></div>
   <div><label class="f" for="kYear">Jahrgang</label><input type="number" id="kYear" min="1980" max="2020" placeholder="z. B. 2008"></div></div>
@@ -1425,8 +1437,11 @@ $('#cov').onclick=e=>{const b=e.target.closest('[data-ga]');if(!b)return;sel.cle
 
 /* ---------- Torhüter ---------- */
 const kStr=new Set(),kWeak=new Set();
+const kIni=n=>String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const kAv=(k,cls)=>okImg(k&&k.foto)?`<img class="kav ${cls||''}" src="${k.foto}" alt="${esc('Foto: '+(k.name||''))}">`:`<span class="kav ${cls||''}" aria-hidden="true">${esc(kIni(k&&k.name))}</span>`;
+let kFoto='';
 function renderKeepers(){const f=$('#kFilter').value;const ks=keepers.filter(k=>!f||k.team===f);
- $('#kList').innerHTML=ks.length?ks.map(k=>`<div class="kc"><div><div class="team">${esc(k.team)}${k.year?' · Jg. '+esc(k.year):''}</div><h3>${esc(k.name)}</h3></div>${kStatus(k)}
+ $('#kList').innerHTML=ks.length?ks.map(k=>`<div class="kc"><div class="kc-hd">${kAv(k)}<div><div class="team">${esc(k.team)}${k.year?' · Jg. '+esc(k.year):''}</div><h3>${esc(k.name)}</h3></div></div>${kStatus(k)}
  <details class="kx s"><summary><span class="kn">${arr(k.str).length}</span><b>Stärken</b><span class="kp">${esc(arr(k.str).slice(0,3).join(' · '))}${arr(k.str).length>3?' …':''}</span></summary><div>${arr(k.str).map(a=>`<span class="pill">${esc(a)}</span>`).join('')||'<span class="muted">–</span>'}</div></details>
  <details class="kx w"><summary><span class="kn">${arr(k.weak).length}</span><b>Schwächen</b><span class="kp">${esc(arr(k.weak).slice(0,3).join(' · '))}${arr(k.weak).length>3?' …':''}</span></summary><div>${arr(k.weak).map(a=>`<span class="pill w">${esc(a)}</span>`).join('')||'<span class="muted">–</span>'}</div></details>
  ${k.notes?`<div class="muted" style="font-size:14px">${esc(k.notes)}</div>`:''}
@@ -1442,6 +1457,7 @@ function openKeeper(id){editId=id;const k=keepers.find(x=>x.id===id)||{};
  $('#kDlgT').textContent=id?'Torhüter bearbeiten':'Torhüter anlegen';$('#kName').value=k.name||'';$('#kTeam').value=k.team||(area===MALIK?'Gast':'U17');$('#kYear').value=k.year||'';$('#kNotes').value=k.notes||'';
  $('#kAbs').innerHTML='';arr(k.abs).forEach(absRow);kStr.clear();arr(k.str).forEach(a=>kStr.add(a));kWeak.clear();arr(k.weak).forEach(a=>kWeak.add(a));
  traitRow($('#kStr'),kStr,'');traitRow($('#kWeak'),kWeak,'weak');$('#kDel').style.display=id?'':'none';$('#kDel').dataset.sure='';$('#kDel').textContent='Löschen';$('#kMsg').textContent='';
+ kFoto=okImg(k.foto)?k.foto:'';kFotoShow();$('#kCrop').hidden=true;
  $('#kDlg').classList.add('on');$('#kName').focus();}
 const closeK=()=>$('#kDlg').classList.remove('on');
 $('#addKeeper').onclick=()=>openKeeper(null);$('#kCancel').onclick=closeK;
@@ -1449,10 +1465,31 @@ $('#kDlg').onclick=e=>{if(e.target.id==='kDlg')closeK();};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeK();});
 $('#kForm').onsubmit=async e=>{e.preventDefault();if(!db){$('#kMsg').textContent='Speichern ist hier nicht verfügbar.';return;}
  const id=editId||crypto.randomUUID();const old=keepers.find(x=>x.id===id)||{};
- const data={name:$('#kName').value.trim(),team:$('#kTeam').value,year:$('#kYear').value,str:[...kStr],weak:[...kWeak],notes:$('#kNotes').value.trim(),abs:absCollect(),evals:arr(old.evals),createdBy:old.createdBy||me||'',updatedAt:Date.now()};
+ const data={name:$('#kName').value.trim(),team:$('#kTeam').value,year:$('#kYear').value,str:[...kStr],weak:[...kWeak],notes:$('#kNotes').value.trim(),abs:absCollect(),foto:kFoto||'',evals:arr(old.evals),createdBy:old.createdBy||me||'',updatedAt:Date.now()};
  if(!data.name)return;try{await wdoc(TP('keepers/')+id).set(data);closeK();}catch{$('#kMsg').textContent='Speichern fehlgeschlagen – evtl. fehlt die Schreibberechtigung.';}};
 $('#kDel').onclick=async e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';return;}
  try{await wdoc(TP('keepers/')+editId).delete();closeK();}catch{$('#kMsg').textContent='Löschen fehlgeschlagen.';}};
+
+/* Profilfoto: quadratisch zuschneiden, rund anzeigen, klein speichern */
+function kFotoShow(){const p=$('#kFotoP');p.innerHTML=kFoto?`<img src="${kFoto}" alt="">`:esc(kIni($('#kName').value));$('#kFotoB').textContent=kFoto?'Foto ändern':'Foto hinzufügen';$('#kFotoX').hidden=!kFoto;}
+$('#kName').addEventListener('input',()=>{if(!kFoto)kFotoShow();});
+$('#kFotoB').onclick=()=>$('#kFotoIn').click();
+$('#kFotoX').onclick=()=>{kFoto='';kFotoShow();};
+(()=>{let im=null,c={x:0,y:0,s:1},base=1;const cv=$('#kCv'),ci=$('#kCi'),rg=$('#kCz');
+ const V=()=>cv.clientWidth||240;
+ const clamp=()=>{const v=V(),w=im.naturalWidth*base*c.s,h=im.naturalHeight*base*c.s;c.x=Math.min(0,Math.max(v-w,c.x));c.y=Math.min(0,Math.max(v-h,c.y));};
+ const draw=()=>{clamp();ci.style.width=(im.naturalWidth*base*c.s)+'px';ci.style.transform=`translate(${c.x}px,${c.y}px)`;rg.value=Math.round(c.s*100);};
+ const zoom=(s,fx=.5,fy=.5)=>{const v=V(),ax=(fx*v-c.x)/c.s,ay=(fy*v-c.y)/c.s;c.s=Math.max(1,Math.min(4,s));c.x=fx*v-ax*c.s;c.y=fy*v-ay*c.s;draw();};
+ $('#kFotoIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{im=new Image();im.onload=()=>{$('#kCrop').hidden=false;requestAnimationFrame(()=>{const v=V();base=v/Math.min(im.naturalWidth,im.naturalHeight);c={s:1,x:(v-im.naturalWidth*base)/2,y:(v-im.naturalHeight*base)/2};ci.src=im.src;draw();$('#kCrop').scrollIntoView({block:'nearest'});});};im.src=r.result;};r.readAsDataURL(f);};
+ rg.oninput=()=>im&&zoom(+rg.value/100);
+ cv.addEventListener('wheel',e=>{if(!im)return;e.preventDefault();const b=cv.getBoundingClientRect();zoom(c.s*(e.deltaY>0?1/1.08:1.08),(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height);},{passive:false});
+ const P=new Map();let d0=0,s0=1;
+ cv.addEventListener('pointerdown',e=>{if(!im)return;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const [a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);s0=c.s;}});
+ cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const pr=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2&&d0){const [a,b]=[...P.values()];zoom(s0*Math.hypot(a[0]-b[0],a[1]-b[1])/d0);return;}c.x+=e.clientX-pr[0];c.y+=e.clientY-pr[1];draw();});
+ const up=e=>{P.delete(e.pointerId);if(P.size<2)d0=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ $('#kCx').onclick=()=>{$('#kCrop').hidden=true;im=null;};
+ $('#kCok').onclick=()=>{if(!im)return;const v=V(),k=base*c.s,o=320,cn=document.createElement('canvas');cn.width=cn.height=o;const g=cn.getContext('2d');g.fillStyle='#222';g.fillRect(0,0,o,o);g.drawImage(im,-c.x/k,-c.y/k,v/k,v/k,0,0,o,o);kFoto=cn.toDataURL('image/jpeg',.85);kFotoShow();$('#kCrop').hidden=true;im=null;};
+})();
 
 /* ---------- Bibliothek ---------- */
 const names={};
@@ -3626,7 +3663,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261217235431";
+window.KD_BUILD="20261218000100";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
