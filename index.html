@@ -1348,7 +1348,7 @@ function renderDrill(el,d,fromGen){const b=d.belastung||{};
   ${hasImg(d)?'':`<div class="legend"><span><i style="border-top-style:dashed"></i>Pass</span><span><i style="border-color:#ffe14d;border-top-style:dotted"></i>Laufweg</span><span><i style="border-color:#1b1b1b"></i>Schuss</span><span><i style="border-color:#ff5a1f"></i>Flanke/Flugball</span><span>Zahlen = Reihenfolge im Ablauf</span>${skMode==='kreise'?'<span>TW (gelb, orange Rand) = übender Torhüter · B/W/R = weitere Torhüter · TR = Trainer</span>':''}</div><button class="btn play" type="button" data-play>▶ Ablauf abspielen</button>`}</div>
  <div class="facts"><div class="kv">${d.dur?`<div><b>${esc(d.dur)} min</b><span>Dauer</span></div>`:''}<div><b>${esc(b.serien||'–')} × ${esc(b.wiederholungen||'–')}</b><span>Serien × Wdh.</span></div><div><b>${esc(b.pause||'–')}</b><span>Pause</span></div><div><b>${esc(b.intensitaet||'–')}</b><span>Intensität</span></div></div>
   <div><h3>Aufbau</h3><div>${esc(d.feld)}${d.feld?'. ':''}${esc(d.aufbau)}</div>${arr(d.material).length?`<div class="muted" style="font-size:14px;margin-top:4px">Material: ${esc(arr(d.material).join(', '))}</div>`:''}</div>
-  <div><h3>Ablauf</h3><ol>${arr(d.ablauf).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div></div>
+  <div><h3>Ablauf</h3><ol>${arr(d.ablauf).map(x=>`<li>${esc(String(x).replace(/^\s*\d+\s*[).:]\s*/,''))}</li>`).join('')}</ol></div></div></div>
  <div class="facts"><div><h3>Coaching-Punkte</h3><ul class="coach">${arr(d.coaching).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${arr(d.variationen).length?`<div><h3>Variationen</h3><ol>${arr(d.variationen).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}
   ${d.leichter||d.schwerer?`<div class="var"><div><h3>Leichter</h3>${esc(d.leichter)}</div><div><h3>Schwerer</h3>${esc(d.schwerer)}</div></div>`:''}</div>
  <div class="dact">${hasImg(d)?'':'<button class="btn" data-act="platz">Platz-Ansicht</button>'}${!hasImg(d)&&fromGen===false&&!d.pp&&d.id&&!ro()?'<button class="btn pri" data-act="img">Eigenes Bild hochladen</button><input type="file" accept="image/*" data-imgin hidden>':''}${fromGen?`<button class="btn pri" data-act="save" ${d.saved||!db?'disabled':''}>${d.saved?'Gespeichert':'In Trainingsformen speichern'}</button>`:''}<button class="btn" data-act="vars">Varianten erzeugen</button><button class="btn" data-act="v-leichter">Leichter</button><button class="btn" data-act="v-schwerer">Schwerer</button><button class="btn" data-act="v-tw2">Mit 2 TW</button>${fromGen===true?'<button class="btn" data-act="again">Andere Übung</button>':ro()?'<button class="btn pri" data-act="mine">In meinen Katalog übernehmen</button>':fromGen||d.pp?'':'<button class="btn" data-act="edit">Bearbeiten</button><button class="btn ghost" data-act="del">Löschen</button>'}<button class="btn" data-act="esg">Für easy Sports-Graphics</button><button class="btn ghost" data-act="copy">Als Text kopieren</button><span class="muted" data-msg style="font-size:14px"></span></div>
@@ -1371,7 +1371,7 @@ function renderDrill(el,d,fromGen){const b=d.belastung||{};
    try{await wdoc(TP('drills/')+d.id).delete();closeLib();}catch{m.textContent='Löschen fehlgeschlagen.';}}};}
 async function saveDrill(d){if(!db)return false;try{const {saved,id,pp:_p,ppIndex:_i,orig:_o,date:_d,...rest}=d;await wdoc(TP('drills/')+crypto.randomUUID()).set({...rest,createdBy:me||'',createdAt:Date.now()});return true;}catch{return false;}}
 function asText(d){const t=asText0(d),id=ytId(d.video);return id?t+'\n\nVideo: https://youtu.be/'+id:t;}
-function asText0(d){const b=d.belastung||{};return `${d.titel}\n${arr(d.areas).join(' + ')} · ${d.age} · ${d.phase} · ${d.dur} min\n\nZiel: ${d.ziel}\n${d.bezug&&d.keeperName?d.keeperName+': '+d.bezug+'\n':''}\nAufbau: ${d.feld}. ${d.aufbau}\nMaterial: ${arr(d.material).join(', ')}\n\nAblauf:\n${arr(d.ablauf).map((x,i)=>(i+1)+'. '+x).join('\n')}\n\nCoaching:\n${arr(d.coaching).map(x=>'– '+x).join('\n')}\n\nBelastung: ${b.serien||'–'} Serien × ${b.wiederholungen||'–'}, Pause ${b.pause||'–'}, Intensität ${b.intensitaet||'–'}${arr(d.variationen).length?'\n\nVariationen:\n'+arr(d.variationen).map((x,i)=>(i+1)+'. '+x).join('\n'):''}${d.leichter?'\nLeichter: '+d.leichter:''}${d.schwerer?'\nSchwerer: '+d.schwerer:''}`;}
+function asText0(d){const b=d.belastung||{};return `${d.titel}\n${arr(d.areas).join(' + ')} · ${d.age} · ${d.phase} · ${d.dur} min\n\nZiel: ${d.ziel}\n${d.bezug&&d.keeperName?d.keeperName+': '+d.bezug+'\n':''}\nAufbau: ${d.feld}. ${d.aufbau}\nMaterial: ${arr(d.material).join(', ')}\n\nAblauf:\n${arr(d.ablauf).map((x,i)=>(i+1)+'. '+String(x).replace(/^\s*\d+\s*[).:]\s*/,'')).join('\n')}\n\nCoaching:\n${arr(d.coaching).map(x=>'– '+x).join('\n')}\n\nBelastung: ${b.serien||'–'} Serien × ${b.wiederholungen||'–'}, Pause ${b.pause||'–'}, Intensität ${b.intensitaet||'–'}${arr(d.variationen).length?'\n\nVariationen:\n'+arr(d.variationen).map((x,i)=>(i+1)+'. '+x).join('\n'):''}${d.leichter?'\nLeichter: '+d.leichter:''}${d.schwerer?'\nSchwerer: '+d.schwerer:''}`;}
 
 /* ---------- Varianten ---------- */
 async function variants(d,box,btn,mode){
@@ -1824,7 +1824,7 @@ Antworte NUR mit JSON:
 ${SK}`;}
 /* ---------- KI: Ablauf sauber formulieren ---------- */
 const kiAblOrig={};
-function kiAblBar(id){return `<div class="tp-nb ki-abl" data-for="${id}"><button type="button" class="btn sm" data-kmic>🎙 Sprechen</button><button type="button" class="btn sm" data-kfix>✦ Ablauf formulieren</button><button type="button" class="btn sm ghost" data-kundo hidden>↶ Original</button><span class="muted" data-kmsg style="font-size:12.5px"></span></div>`;}
+function kiAblBar(id){return `<div class="tp-nb ki-abl" data-for="${id}"><button type="button" class="btn sm" data-kmic>🎙 Sprechen</button><button type="button" class="btn sm" data-kfix>✦ Ablauf verbessern</button><button type="button" class="btn sm ghost" data-kundo hidden>↶ Original</button><span class="muted" data-kmsg style="font-size:12.5px"></span></div>`;}
 function kiAblCtx(id){const L=[];if(id==='gdAbl'&&gd){const nm={tw:'TW',sp:'Spieler',tr:'Trainer'},cn={gelb:'Gelb',blau:'Blau',gruen:'Grün',orange:'Orange',lila:'Lila',rot:'Rot',weiss:'Weiß',schwarz:'Schwarz',pink:'Pink'};
   const ps=gd.it.filter(e=>gdIsP(e.t)).map(e=>e.t==='tr'?'Trainer':nm[e.t]+' '+(cn[e.c]||(e.t==='tw'?'Gelb':'Rot')));if(ps.length)L.push('Figuren in der Grafik: '+[...new Set(ps)].join(', '));
   const ls=gd.it.filter(e=>gdIsL(e.t)&&e.t!=='mass'&&e.t!=='strich').map(e=>(GD_L.find(x=>x[0]===e.t)||[,e.t])[1]+(e.both?' (Doppelpass)':''));if(ls.length)L.push('Pfeile: '+ls.join(', '));}
@@ -1834,13 +1834,18 @@ document.addEventListener('click',async e=>{const bar=e.target.closest('.ki-abl'
  if(e.target.closest('[data-kundo]')){if(kiAblOrig[id]!=null){ta.value=kiAblOrig[id];delete kiAblOrig[id];ta.dispatchEvent(new Event('input',{bubbles:true}));}bar.querySelector('[data-kundo]').hidden=true;m.textContent='';return;}
  const b=e.target.closest('[data-kfix]');if(!b)return;const txt=ta.value.trim();if(!txt){m.textContent='Erst etwas einsprechen oder schreiben.';return;}if(!sample){m.textContent='Die KI ist hier nicht verfügbar.';return;}
  if(kdRec){try{kdRec.stop();}catch{}}b.disabled=true;m.textContent='KI formuliert …';
- try{const r=await sample.json(`Du bist Lektor für einen Torwarttrainer. Formuliere den Ablauf seiner Torwartübung sauber und grammatikalisch richtig auf Deutsch.
-Regeln: Behalte ALLE Inhalte, Reihenfolge, Namen und Farben (z. B. TW Gelb, TW Blau, Trainer). Erfinde nichts dazu. Ein Schritt pro Eintrag, kurz und klar, aktive Sätze, Präsens, Fachsprache eines Torwarttrainers (z. B. Grundposition, langer Block, Doppelpass, verlagern). Keine Nummern am Anfang der Schritte.
+ try{const r=await sample.json(`Du bist ein erfahrener Torwarttrainer (UEFA-A-Niveau) und schreibst den Ablauf einer Torwartübung für die Übungskarte deines Kollegen.
+Er hat den Ablauf schnell eingesprochen oder getippt. Mach daraus einen BESSEREN Ablauf, nicht nur eine Umformulierung:
+- klare, logische Reihenfolge, ein Handlungsschritt pro Punkt (wer macht was, womit, wohin)
+- präzise Torwart-Fachsprache (z. B. Grundposition, Set-Position, langer Block, Doppelpass, verlagern, Abdruck)
+- ergänze, was für einen reibungslosen Ablauf fehlt und sich aus der Übung ergibt: Startsignal/Auslöser, wer beginnt, Rückkehr in die Grundposition, Wechsel bzw. nächster Durchgang
+- Inhalt, Idee, Figuren und Farben (z. B. TW Gelb, TW Blau, Trainer) bleiben – erfinde keine neuen Übungsteile, kein neues Material
+- 3 bis 7 Schritte, jeder ein kurzer, aktiver Satz im Präsens
 ${kiAblCtx(id)}
-Ablauf (gesprochen oder getippt): """${txt}"""
+Ablauf des Trainers: """${txt}"""
 Antworte NUR mit JSON: {"schritte":["…","…"]}`,{modelTier:'default'});
   const st=arr(r&&r.schritte).map(x=>String(x).replace(/^\s*\d+[).:]\s*/,'').trim()).filter(Boolean);if(!st.length)throw 0;
-  kiAblOrig[id]=txt;ta.value=st.join('\n');ta.dispatchEvent(new Event('input',{bubbles:true}));bar.querySelector('[data-kundo]').hidden=false;m.textContent='Fertig.';}
+  kiAblOrig[id]=txt;ta.value=st.map((x,i)=>(i+1)+') '+x).join('\n');ta.dispatchEvent(new Event('input',{bubbles:true}));bar.querySelector('[data-kundo]').hidden=false;m.textContent='Fertig.';}
  catch{m.textContent='Das hat nicht geklappt – bitte nochmal versuchen.';}finally{b.disabled=false;}});
 setTimeout(()=>{const a=$('#exAblKi'),b=$('#gdAblKi');if(a)a.innerHTML=kiAblBar('exAblauf');if(b)b.innerHTML=kiAblBar('gdAbl');},0);
 /* ---------- Periodisierung (Vorbereitung, jeder Tag mit Schwerpunkt) ---------- */
@@ -2583,7 +2588,7 @@ async function pdfBuild(P,opt={}){const {jsPDF}=await loadJsPdf();const doc=new 
    const sub=[t.teil&&String(t.teil).trim().toLowerCase()!==String(t.titel||'').trim().toLowerCase()?t.teil:'',`${t.dg} x ${num(t.dpd)} Min${+t.pause?' · Pause '+num(t.pause)+' Min':''}`,t.tw?t.tw+' TW':''].filter(Boolean).join('  ·  ');T(rx+20,top+21,sub,false,7.5,MUTE);
    let ry=top+34;
    if(t.ziel){ry=para(rx,ry,rw,t.ziel,true,8,10)+3;}
-   if(arr(t.ablauf).length){arr(t.ablauf).forEach((a,k)=>{T(rx,ry,(k+1)+'.',true,8,GREEN);ry=para(rx+11,ry,rw-11,a,false,8,10)+1;});ry+=3;}
+   if(arr(t.ablauf).length){arr(t.ablauf).forEach((a,k)=>{T(rx,ry,(k+1)+'.',true,8,GREEN);ry=para(rx+11,ry,rw-11,String(a).replace(/^\s*\d+\s*[).:]\s*/,''),false,8,10)+1;});ry+=3;}
    if(arr(t.coaching).length){T(rx,ry,'Coaching',true,7.5,GREEN);ry+=10;arr(t.coaching).slice(0,3).forEach(a=>{fill(GREEN);doc.circle(rx+2.5,ry-2.5,1.5,'F');ry=para(rx+9,ry,rw-9,a,false,8,10)+1;});}
    let by=Math.max(top+ih,ry-6)+10;
    const mt=arr(t.material).length?'Material: '+arr(t.material).join(', '):'';if(mt){T(M,by,mt,false,7.5,MUTE);}
@@ -3587,7 +3592,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261217191522";
+window.KD_BUILD="20261217192554";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
