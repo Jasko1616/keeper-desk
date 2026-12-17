@@ -25,7 +25,7 @@ function ell(r,sx,sy,sz,m,x,y,z){const e=new THREE.Mesh(new THREE.SphereGeometry
 export function buildFigure(o){
  const tw=o.kind==='tw',tr=o.kind==='tr';
  const jer=tr?(o.color||'#1f7a3a'):(o.color||(tw?'#f6d40c':'#e3392d'));
- const C={jer,jerD:'#'+shade(jer,-.14).getHexString(),pants:tr?jer:tw?'#1d1d1d':'#f2f2f2',sock:tr?jer:tw?'#1d1d1d':jer,skin:'#f0c29e',skinD:'#d9a47e',hair:o.hair||'#17110d',shoe:'#141414',sole:'#e9e9e9',glove:'#f6f6f6',gloveD:tw?jer:'#f6f6f6',lip:'#b7705a',strip:tr?'#ffffff':tw?'#151515':'#ffffff'};
+ const C={jer,jerD:'#'+shade(jer,-.14).getHexString(),pants:o.pants||(tr?jer:tw?'#1d1d1d':'#f2f2f2'),sock:o.sock||(tr?jer:tw?'#1d1d1d':jer),skin:'#f0c29e',skinD:'#d9a47e',hair:o.hair||'#17110d',shoe:'#141414',sole:'#e9e9e9',glove:'#f6f6f6',gloveD:tw?jer:'#f6f6f6',lip:'#b7705a',strip:tr?'#ffffff':tw?'#151515':'#ffffff'};
  const M={};for(const k in C)M[k]=matF(C[k]);
  const add=(p,m)=>{p.add(m);return m;};
  const root=new THREE.Group(),pel=new THREE.Group();root.add(pel);pel.position.y=.95;

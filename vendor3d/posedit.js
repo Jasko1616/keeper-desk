@@ -44,7 +44,7 @@ export function createEditor(host,opt){
  const sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,1.0));const dl=new THREE.DirectionalLight(0xffffff,1.35);dl.position.set(-2,4,3);sc.add(dl);
  const gnd=new THREE.Mesh(new THREE.CircleGeometry(.75,48),new THREE.MeshBasicMaterial({color:0x4f8f42}));gnd.rotation.x=-Math.PI/2;gnd.position.y=.001;gnd.material.userData.outlineParameters={visible:false};sc.add(gnd);
  const cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,30);
- const fig=buildFigure({kind,color:opt.color||undefined});sc.add(fig);let yaw=(opt.angle||0);const H=2.7;
+ const fig=buildFigure({kind,color:opt.color||undefined,pants:opt.pants||undefined,sock:opt.sock||undefined});sc.add(fig);let yaw=(opt.angle||0);const H=2.7;
  function size(){const w=left.clientWidth||600,h=left.clientHeight||500;r.setSize(w,h,false);const a=w/h,hh=H/2;cam.left=-hh*a;cam.right=hh*a;cam.top=hh;cam.bottom=-hh;
   const el=16*D;cam.position.set(0,1.05+Math.sin(el)*8,Math.cos(el)*8);cam.lookAt(0,1.05,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();}
  function full(){applyPose(fig,P);fig.rotation.y=yaw*D;fig.updateMatrixWorld(true);}

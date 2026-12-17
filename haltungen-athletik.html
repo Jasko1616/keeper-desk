@@ -16,6 +16,7 @@
 select,input[type=text],textarea{background:#22242a;color:#eee;border:1px solid #3a3d44;border-radius:9px;padding:7px 9px;font-size:13px}
 input[type=range]{accent-color:#ff7a00}
 .msg{font-size:13px;opacity:.85}
+label.cl{display:inline-flex;align-items:center;gap:5px;font-size:12px;opacity:.9}label.cl input{width:30px;height:26px;padding:0;border:1px solid #3a3d44;border-radius:6px;background:none;cursor:pointer}
 textarea{width:100%;height:90px;font-family:monospace;font-size:11px}
 @media(max-width:820px){.list{width:150px;flex-basis:150px}}
 @media(max-width:700px){.app{flex-direction:column;height:auto;min-height:100vh}.list{width:auto;flex:none;border-right:0;border-bottom:1px solid #2a2c31;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:8px}.list h2{display:none}#L{display:flex;gap:4px}.it{white-space:nowrap;width:auto;margin:0;flex:none}.list #N{width:auto!important;margin:0!important;flex:none;white-space:nowrap}.main{padding:8px}.host{flex-direction:column!important;height:auto!important;flex:none}.host>div:first-child{flex:none!important;height:56vh}.host>div:last-child{flex:none!important;overflow:visible!important}.bot{position:sticky;bottom:0;background:#17181b;padding:8px 0}}
@@ -24,7 +25,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:11px}
 <div class="app"><div class="list"><h2>Athletik-Haltungen</h2><div id="L"></div><button class="btn sm" id="N" style="width:100%;margin-top:8px">+ Eigene Haltung</button></div>
 <div class="main">
 <div class="top"><b id="T" style="font-size:16px"></b><span style="flex:1"></span>
-<select id="K"><option value="sp">Spieler</option><option value="tr">Trainer</option></select>
+<select id="K"><option value="sp">Spieler</option><option value="tr">Trainer</option></select><label class="cl" title="Trikot">Trikot <input type="color" id="c1" value="#f6d40c"></label><label class="cl" title="Hose">Hose <input type="color" id="c2" value="#1f4fb5"></label><label class="cl" title="Stutzen">Stutzen <input type="color" id="c3" value="#f6d40c"></label>
 <button class="btn sm" id="U">↶ Rückgängig</button><button class="btn sm" id="R">Diese Haltung zurücksetzen</button></div>
 <div class="host" id="H"></div>
 <div class="bot"><button class="btn pri" id="C">Alle Änderungen kopieren</button><span class="msg" id="M"></span><span style="flex:1"></span><button class="btn sm" id="X">Alle Änderungen verwerfen</button></div>
@@ -42,8 +43,10 @@ let cur=LIST[0][0],ed=null;const $=id=>document.getElementById(id);
 function list(){$('L').innerHTML='';for(const [k,n] of LIST){const b=document.createElement('button');b.className='it'+(k===cur?' on':'')+(ch[k]?' ch':'');b.innerHTML='<span></span><i class="d"></i>';b.firstChild.textContent=n;b.onclick=()=>{cur=k;open();};$('L').appendChild(b);}
  const n=Object.keys(ch).length;$('M').textContent=n?n+' Haltung'+(n>1?'en':'')+' geändert (orange markiert). Wird im Browser gespeichert.':'Noch keine Änderungen.';}
 function open(){if(ed)ed.dispose();$('T').textContent=LIST.find(x=>x[0]===cur)[1];
- ed=E.createEditor($('H'),{pose:ch[cur]||BASE[cur]||F.POSES[cur]||F.POSES.stand,kind:$('K').value,angle:25,onChange:P=>{for(const k in P)if(Array.isArray(P[k]))P[k]=P[k].map(x=>Math.round(x*10)/10);ch[cur]=P;store();list();}});list();}
-$('K').onchange=open;$('U').onclick=()=>ed&&ed.undo();
+ ed=E.createEditor($('H'),{...($('K').value==='sp'?{color:$('c1').value,pants:$('c2').value,sock:$('c3').value}:{}),pose:ch[cur]||BASE[cur]||F.POSES[cur]||F.POSES.stand,kind:$('K').value,angle:25,onChange:P=>{for(const k in P)if(Array.isArray(P[k]))P[k]=P[k].map(x=>Math.round(x*10)/10);ch[cur]=P;store();list();}});list();}
+$('K').onchange=open;
+const CK=KEY+'_farben';try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c){$('c1').value=c[0];$('c2').value=c[1];$('c3').value=c[2];}}catch{}
+for(const id of ['c1','c2','c3'])$(id).onchange=()=>{try{localStorage.setItem(CK,JSON.stringify([$('c1').value,$('c2').value,$('c3').value]));}catch{}open();};$('U').onclick=()=>ed&&ed.undo();
 $('R').onclick=()=>{if(NM[cur]&&!confirm('Eigene Haltung „'+NM[cur]+'“ löschen?'))return;delete ch[cur];if(NM[cur]){delete NM[cur];LIST=LIST.filter(x=>x[0]!==cur);cur=LIST[0][0];}store();open();};
 $('N').onclick=()=>{const n=(prompt('Name der neuen Haltung (z. B. Hüftbrücke):')||'').trim();if(!n)return;const k='eigen_'+Date.now().toString(36);NM[k]=n;LIST.push([k,n]);ch[k]=JSON.parse(JSON.stringify(ch[cur]||BASE[cur]||F.POSES[cur]||F.POSES.stand));cur=k;store();open();};
 $('X').onclick=()=>{if(!Object.keys(ch).length)return;if(!confirm('Alle Änderungen verwerfen?'))return;ch={};store();open();};
