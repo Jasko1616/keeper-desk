@@ -257,10 +257,11 @@ export function buildEquip(t,o){o=o||{};const g=new THREE.Group();
   const base=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.06,20),mat('#2a2a2a'));base.position.set(px,.03,0);g.add(base);}}
  else if(t==='pb'){const c=o.color||'#2f6fd6',m=mat(c),top=mat('#1d1d1d');const b=new THREE.Mesh(new THREE.BoxGeometry(.75,.5,.6),m);b.position.y=.25;g.add(b);const tp=new THREE.Mesh(new THREE.BoxGeometry(.76,.03,.61),top);tp.position.y=.505;g.add(tp);
   for(const sx of[-1,1]){const h=new THREE.Mesh(new THREE.BoxGeometry(.18,.05,.005),top);h.position.set(sx*.2,.36,.302);g.add(h);}}
+ else if(t==='sl'){const n=8,c2=o.color||'#ffd21a';for(let i=0;i<n;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.6/n,12),mat(i%2?'#151515':c2));c.rotation.z=Math.PI/2;c.position.set(-.8+1.6/n*(i+.5),.022,0);g.add(c);}}
  else if(t==='mt')g.add(goal(1.5,.95,.8,.035));
  else if(t==='gt')g.add(goal(7.32,2.44,2.0,.06));
  return g;}
-export const EQ={tb:{fr:.16,f:4.2},bh:{fr:1.0,f:2.9},kl:{fr:4.6,f:2.0},stt:{fr:2.4,f:2.1},pb:{fr:1.3,f:2.4},sd:{fr:2.1,f:2.1},mh:{fr:.32,f:3.4},pl:{fr:.3,f:3.4},hr:{fr:.9,f:2.9},ba:{fr:.42,f:3.1},mb:{fr:.5,f:2.9},hu:{fr:.6,f:2.9},st:{fr:2.1,f:2.1},hd:{fr:1.05,f:2.5},ri:{fr:.95,f:2.7},du:{fr:2.1,f:2.1},rb:{fr:1.8,f:2.0},pw:{fr:3.0,f:2.0},mt:{fr:2.4,f:2.0},gt:{fr:9.2,f:1.97}};
+export const EQ={tb:{fr:.16,f:4.2},bh:{fr:1.0,f:2.9},kl:{fr:4.6,f:2.0},stt:{fr:2.4,f:2.1},pb:{fr:1.3,f:2.4},sd:{fr:2.1,f:2.1},mh:{fr:.32,f:3.4},pl:{fr:.3,f:3.4},hr:{fr:.9,f:2.9},ba:{fr:.42,f:3.1},mb:{fr:.5,f:2.9},hu:{fr:.6,f:2.9},st:{fr:2.1,f:2.1},sl:{fr:2.0,f:2.3},hd:{fr:1.05,f:2.5},ri:{fr:.95,f:2.7},du:{fr:2.1,f:2.1},rb:{fr:1.8,f:2.0},pw:{fr:3.0,f:2.0},mt:{fr:2.4,f:2.0},gt:{fr:9.2,f:1.97}};
 export function equipSprite(o){const size=o.size||256,key=['eq',o.t,Math.round(o.angle||0),size,o.color||''].join('|');if(CACHE.has(key))return CACHE.get(key);
  const Rr=renderer(size),E=EQ[o.t]||{fr:2},h=E.fr/2,cam=new THREE.OrthographicCamera(-h,h,h,-h,.1,60),el=28*D,cy=E.fr*.32;cam.position.set(0,cy+Math.sin(el)*20,Math.cos(el)*20);cam.lookAt(0,cy,0);cam.updateMatrixWorld();
  const g=buildEquip(o.t,o);g.rotation.y=(o.angle||0)*D;Rr.sc.add(g);Rr.fx.render(Rr.sc,cam);const url=Rr.r.domElement.toDataURL('image/png');Rr.sc.remove(g);g.traverse(m=>{if(m.geometry)m.geometry.dispose();});
