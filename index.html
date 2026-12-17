@@ -1436,7 +1436,7 @@ const allDrills=()=>{const have=new Set(drills.filter(d=>d.ppIndex!=null).map(d=
 const libSel=new Set();let libCat='';
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(String(u||''))?String(u):'');};
 const YT_ICON='<svg class="yt" viewBox="0 0 28 20" aria-hidden="true"><rect class="yb" width="28" height="20" rx="5" fill="#ff0000"/><path class="yp" d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
-const thumb=d0=>{const d=vis(d0);return hasImg(d)?(okImg(d.img)&&d.ausschnitt&&d.ausschnitt.w?cutThumb(d.img,d.ausschnitt,d.titel):d.grafik&&d.grafik.it&&okImg(d.img)?gdThumb(d):ppImg(d,'',1)):(arr(d.skizze).length?sketchFlat(d.skizze,d.titel):'');};
+const thumb=d0=>{const d=vis(d0);return hasImg(d)?(okImg(d.img)&&d.ausschnitt&&d.ausschnitt.w?cutThumb(d.img,d.ausschnitt,d.titel):d.grafik&&d.grafik.it&&okImg(d.img)?(d.grafik.a43?ppImg(d,'',1):gdThumb(d)):ppImg(d,'',1)):(arr(d.skizze).length?sketchFlat(d.skizze,d.titel):'');};
 function dHaupt(d){const A=arr(d.areas);return d.haupt&&A.includes(d.haupt)?d.haupt:A[0]||'';}
 function dCustomTitle(d){const t=String(d.titel||'').trim();if(!t)return false;const A=arr(d.areas);return !t.split(/\s*\+\s*/).every(x=>A.includes(x));}
 function dHead(d,n,mid){const A=arr(d.areas),hp=dHaupt(d),rest=A.filter(a=>a!==hp),ct=dCustomTitle(d);return `<b data-open="${esc(d.id)}">${esc(hp||d.titel)}</b>${hp&&ct?`<span class="tt" data-open="${esc(d.id)}">${esc(d.titel)}</span>`:''}${mid||''}${rest.length?`<span class="sps">${rest.slice(0,n).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}${rest.length>n?`<span class="tag" title="${esc(rest.slice(n).join(', '))}">+${rest.length-n}</span>`:''}</span>`:''}`;}
@@ -2034,7 +2034,8 @@ function figure2(e,X,Y,s){
  return `<g transform="translate(${X} ${Y}) scale(${s})">${g}</g>`;}
 
 /* ---------- Grafik-Editor (selbst zeichnen) ---------- */
-const GD_F={k1:{n:'Kleinfeld mit Tor',y1:47,x0:16,x1:84,goal:1},k2:{n:'Kleinfeld, 2 Tore',y1:53,x0:16,x1:84,goal:1},side:{n:'Seitliche Ansicht (Flanken)',y1:106,x0:-2,x1:96,goal:0,side:1},elf:{n:'Tor bis Elfmeterpunkt',y1:27.5,x0:27,x1:73,goal:1},box:{n:'Strafraum (16er)',y1:35.5,x0:18,x1:82,goal:1},half:{n:'Halbes Feld',y1:86,x0:-4,x1:104,goal:1},free:{n:'Freie Fläche',y1:60,x0:0,x1:100,goal:0}};
+/* Felder im 4:3-Format (wie die Karten) */
+const GD_F={k1:{n:'Kleinfeld mit Tor',y1:61.75,x0:22.5,x1:77.5,goal:1},k2:{n:'Kleinfeld, 2 Tore',y1:64.75,x0:21.5,x1:78.5,goal:1},side:{n:'Seitliche Ansicht (Flanken)',y1:113.25,x0:3,x1:91,goal:0,side:1},elf:{n:'Tor bis Elfmeterpunkt',y1:39.75,x0:31.5,x1:68.5,goal:1},box:{n:'Strafraum (16er)',y1:69.75,x0:20,x1:80,goal:1},half:{n:'Halbes Feld',y1:104.25,x0:8.25,x1:91.75,goal:1},free:{n:'Freie Fläche',y1:85.25,x0:15.5,x1:84.5,goal:0}};
 const GD_P=[['tw','gelb','TW 1'],['tw','blau','TW 2'],['tw','gruen','TW 3'],['tw','orange','TW 4'],['tw','lila','TW 5'],['sp','rot','Spieler'],['sp','blau','Spieler blau'],['sp','weiss','Spieler weiß'],['tr','','Trainer']];
 const GD_M=[['ba','Ball'],['bh','Ballhaufen'],['tb','Tennisball'],['mb','Medizinball'],['hu','Hütchen'],['mh','Kleine Hütchen'],['pl','Plättchen'],['st','Stange'],['stt','Stangentor'],['kl','Koordinationsleiter'],['pb','Plyo-Box'],['hd','Hürde'],['ri','Ring'],['du','Dummy'],['sd','Steckdummy'],['rb','Rebounder'],['hr','Hand-Rebounder'],['pw','Prallwand'],['mt','Minitor'],['gt','Großtor'],['tx','Text'],['zo','Zone']];
 const GD_L=[['pass','Pass'],['schuss','Schuss'],['flanke','Flanke / Flugball'],['lauf','Laufweg'],['dribb','Dribbling'],['strich','Linie gestrichelt'],['mass','Maßlinie']];
@@ -2388,7 +2389,7 @@ document.addEventListener('keydown',e=>{if(!gd||!$('#gdDlg').classList.contains(
  else if(e.key==='Escape'){gd.sel=null;gd.multi=[];gd.tool='sel';gdPalette();gdDraw();gdProps();}});
 $('#gdOk').onclick=async()=>{if(!gd)return;const m=$('#gdMsg');if(!gd.it.length){m.textContent='Die Grafik ist noch leer.';return;}
  $('#gdOk').disabled=true;m.textContent='Bild wird erstellt …';
- try{if(F3===null&&F3load)await F3load;const S={f:gd.f,num:gd.num,ps:gd.ps||1,it:gd.it};const u=await gdExport({...S,_exp:1});exImgData=u;exGrafik=JSON.parse(JSON.stringify(S));$('#exAblauf').value=$('#gdAbl').value;$('#exImgPrev').src=u;$('#exImgPrev').hidden=false;$('#exImg').value='';$('#exDraw').textContent='✏️ Grafik bearbeiten';gdClose();}
+ try{if(F3===null&&F3load)await F3load;const S={f:gd.f,num:gd.num,ps:gd.ps||1,it:gd.it,a43:1};const u=await gdExport({...S,_exp:1});exImgData=u;exGrafik=JSON.parse(JSON.stringify(S));exCut=null;$('#exAblauf').value=$('#gdAbl').value;$('#exImgPrev').src=u;$('#exImgPrev').hidden=false;$('#exImg').value='';$('#exDraw').textContent='✏️ Grafik bearbeiten';gdClose();}
  catch(err){m.textContent='Bild konnte nicht erstellt werden.';}finally{$('#gdOk').disabled=false;}};
 $('#exDraw').onclick=()=>gdOpen(exGrafik);
 
@@ -3544,7 +3545,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261217182425";
+window.KD_BUILD="20261217183240";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
