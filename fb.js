@@ -46,7 +46,7 @@ window.KD={auth:AUTH,fs:FS,boss:BOSS,signOut:()=>AUTH.signOut().then(()=>locatio
 
 /* ---------- Anmeldung ---------- */
 const $=s=>document.querySelector(s);
-function gate(msg){const g=$('#kdGate');g.hidden=false;if(msg)$('#kgMsg').textContent=msg;}
+function gate(msg){const g=$('#kdGate');g.hidden=false;try{kdShow();}catch(_){}if(msg)$('#kgMsg').textContent=msg;}
 async function resolveMember(u){
   const em=String(u.email||'').toLowerCase();
   if(em===BOSS)return BOSS_ID;

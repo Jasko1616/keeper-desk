@@ -38,7 +38,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";</script>
-<script src="fb.js?v=3"></script>
+<script src="fb.js?v=4"></script>
 <style>
 #kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:grid;place-items:center;padding:20px}
 #kdGate[hidden],#kdYt[hidden]{display:none}
@@ -60,6 +60,12 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 .inv-l{display:grid;gap:8px}.inv-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf2)}.inv-r b{flex:1;min-width:0}.inv-r small{display:block;font-weight:400;color:var(--mute);overflow-wrap:anywhere}.inv-r .st{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--k-card2);color:var(--k-acc)}.inv-r .st.w{background:var(--k-card2);color:#fbbf24}.inv-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px}.inv-c{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:600;cursor:pointer}.inv-c input{width:20px;height:20px;accent-color:var(--k-acc)}.inv-f input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0}@media(max-width:560px){.inv-f{grid-template-columns:1fr}}.teambar button.tm small.inv{font-size:11px;font-weight:600;opacity:.7;margin-left:2px}
 @media(max-width:820px){.rail .rl-btn{font-size:0;padding:0;width:40px;height:40px;margin-left:4px;flex:none;display:grid;place-items:center}.rail .rl-btn::before{content:"⟳";font-size:20px}.rail .out-btn::before{content:"⏻";font-size:18px}}
 </style>
+<style>html.kd-hold body{opacity:0!important}body{transition:opacity .22s ease}html.kd-out body{opacity:0!important;transition:opacity .15s ease}</style>
+<script>/* Ruhiger Start: Seite erst zeigen, wenn Anmeldung + eigene Übungen da sind */
+(function(){var h=document.documentElement,w={drills:0,fonts:0},done=false;h.classList.add('kd-hold');
+ function show(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){try{if(window.kdRlY!=null)scrollTo(0,window.kdRlY);}catch(e){}h.classList.remove('kd-hold');});});}
+ window.kdShow=show;window.kdReady=function(k){if(done||k!=='drills')return;var go=function(){setTimeout(show,60);};try{Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,1200);})]).then(go);}catch(e){go();}};
+ setTimeout(show,4500);})();</script>
 </head>
 <body>
 <div id="kdGate" hidden><form class="kg" id="kgForm"><h1>Keeper Desk</h1><p>Torwarttrainer · Eintracht Braunschweig</p>
@@ -3089,12 +3095,12 @@ function absDots(iso){return '';const L=keepers.map(k=>({k,a:absOn(k,iso)})).fil
 /* ===== Neu laden: Knopf + automatisch alle 10 s, aber nur wenn nichts angefangen ist ===== */
 let lastAct=Date.now();['pointerdown','keydown','input','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now();},{passive:true,capture:true}));
 function rlSave(){try{sessionStorage.setItem('kd-rl',JSON.stringify({y:scrollY,m:+mnMonth,tp:tp&&tp.id||'',t:Date.now()}));}catch{}}
-function rlNow(){rlSave();location.reload();}
+function rlNow(){rlSave();document.documentElement.classList.add('kd-out');setTimeout(()=>location.reload(),160);}
 function rlBusy(){if(document.querySelector('.dlg.on'))return true;if(!$('#chPanel').hidden)return true;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;if(typeof tpDirty!=='undefined'&&tpDirty)return true;if(Date.now()-lastAct<10000)return true;if(document.querySelector('details[open].kx textarea:focus'))return true;return false;}
 $('#rlBtn').onclick=rlNow;
 setInterval(()=>{if(rlBusy())return;try{renderMonth();renderSpielplan();renderKeepers();chRender();}catch{}},10000);
 let rlState=null;try{rlState=JSON.parse(sessionStorage.getItem('kd-rl')||'null');sessionStorage.removeItem('kd-rl');}catch{}
-if(rlState&&Date.now()-rlState.t<60000){if(rlState.m){mnMonth=new Date(rlState.m);}setTimeout(()=>scrollTo(0,rlState.y||0),400);setTimeout(()=>scrollTo(0,rlState.y||0),1500);}
+if(rlState&&Date.now()-rlState.t<60000){window.kdRlY=rlState.y||0;if(rlState.m){mnMonth=new Date(rlState.m);}setTimeout(()=>scrollTo(0,rlState.y||0),400);setTimeout(()=>scrollTo(0,rlState.y||0),1500);}
 
 /* ===== Chat ===== */
 let chat=[],chRoom='group',chSeen={};try{chSeen=JSON.parse(localStorage.getItem('kd-chat-seen')||'{}')||{};}catch{}
@@ -3142,7 +3148,7 @@ async function subscribeArea(uid){subs.forEach(u=>{try{typeof u==='function'&&u(
  document.body.classList.toggle('ro',ro());renderTeam();
  const lt=setTimeout(()=>status('Daten laden dauert länger …'),10000);
 subs.push(db.collection(TP('keepers')).onSnapshot(s=>{clearTimeout(lt);status(ro()?'Nur ansehen':'Verbunden · Mein Bereich');keepers=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>TEAMS.indexOf(a.team)-TEAMS.indexOf(b.team)||String(a.name).localeCompare(b.name));renderKeepers();if(typeof renderVideos==="function")renderVideos();keeperOptions();sessionKeeperChecks();$('#aKeeper').innerHTML='<option value="">–</option>'+keepers.map(k=>opt(k.id,k.name)).join('');renderSessions();renderAnalyses();},()=>status('Torhüter konnten nicht geladen werden')));
-subs.push(db.collection(TP('drills')).onSnapshot(s=>{drills=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));renderLib();renderCov();resolveNames();
+subs.push(db.collection(TP('drills')).onSnapshot(s=>{drills=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));renderLib();try{kdReady('drills');}catch{}renderCov();resolveNames();
   if(libOpen&&!libOpen.startsWith('pp-')&&!drills.some(x=>x.id===libOpen))closeLib();},()=>{}));
 subs.push(db.collection(TP('meta')).onSnapshot(s=>{
   const wk=s.docs.find(x=>x.id==='wbki');wbKi=wk&&wk.data().weeks&&typeof wk.data().weeks==='object'?wk.data().weeks:{};const pd=s.docs.find(x=>x.id==='perio');perio=pd&&Array.isArray(pd.data().plans)?pd.data().plans:[];try{tpPerioHint();}catch{}const fd=s.docs.find(x=>x.id==='frei');freiDays=new Set(fd&&Array.isArray(fd.data().days)?fd.data().days:[]);try{renderMonth();}catch{}
@@ -3608,7 +3614,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261217225133";
+window.KD_BUILD="20261217230556";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
