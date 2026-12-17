@@ -1454,6 +1454,7 @@ function renderLib(){const q=$('#lSearch').value.toLowerCase(),src=$('#lSrc').va
  const cnt2={};ds.forEach(d=>arr(d.areas).forEach(a=>cnt2[a]=(cnt2[a]||0)+1));
  $('#lCats').innerHTML=groups.map(([g,l])=>`<div class="tg"><span class="tgh">${esc(g)}</span>${l.map(a=>{const n=libSel.has(a)?ds.length:(cnt2[a]||0);return `<button type="button" class="chip" data-cat="${esc(a)}" aria-pressed="${libSel.has(a)}"${n||libSel.has(a)?'':' disabled'}>${esc(a)}<b>${n}</b></button>`;}).join('')}</div>`).join('');
  $('#lSpSum').textContent=libSel.size?`${[...libSel].join(' + ')} · ${ds.length} Übungen`:`Alle · ${base.length} Übungen`;$('#lSpClear').hidden=!libSel.size;
+ const SY0=window.scrollY;requestAnimationFrame(()=>{if(Math.abs(window.scrollY-SY0)>2&&document.activeElement!==$('#lSearch'))window.scrollTo(0,SY0);});
  $('#lList').innerHTML=ds.length?ds.map(d=>`<div class="liw">${!ro()&&d.id&&!d.pp&&okImg(vis(d).img)?`<button type="button" class="cutb" data-cut="${esc(d.id)}" title="Karten-Ausschnitt anpassen" aria-label="Karten-Ausschnitt anpassen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 2v16h16"/><path d="M2 6h16v16"/></svg></button>`:''}<button class="li${ytId(d.video)?' hv':''}" data-open="${esc(d.id)}"><span class="th">${thumb(d)}</span><span class="tx">${(()=>{const A=arr(d.areas),hp=dHaupt(d),rest=A.filter(a=>a!==hp),ct=dCustomTitle(d);return `<h3>${esc(hp||d.titel)}</h3>${hp&&ct?`<span class="tt">${esc(d.titel)}</span>`:''}${rest.length?`<span class="sps">${rest.slice(0,4).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}${rest.length>4?`<span class="tag more" title="${esc(rest.slice(4).join(', '))}">+${rest.length-4}</span>`:''}</span>`:''}`;})()}${d.beschr?`<span class="bs">${esc(d.beschr)}</span>`:''}<span class="m">${d.pp?'PitchPlanner · ':''}${esc(d.tw)} TW${d.game?' · spielnah':''}${d.keeperName?' · für '+esc(d.keeperName):''}${names[d.createdBy]?' · von '+esc(names[d.createdBy]):''}</span><span class="z">${esc(d.ziel)}</span></span></button>${ytId(d.video)?`<a class="ytl" href="https://www.youtube.com/watch?v=${ytId(d.video)}" target="_blank" rel="noopener" aria-label="Video auf YouTube öffnen" title="Video auf YouTube öffnen">${YT_ICON}</a>`:''}</div>`).join('')
  :`<div class="empty" style="grid-column:1/-1"><h2 style="font-size:24px">${allDrills().length?'Keine Treffer':'Übungen werden geladen …'}</h2><p class="muted">Im Generator erstellte Übungen mit „In Bibliothek speichern“ hier ablegen.</p></div>`;}
 $('#lSearch').oninput=renderLib;$('#lSrc').onchange=renderLib;
@@ -2200,7 +2201,8 @@ function gdCrop(G){try{const [vx,vy,vw,vh]=gdView(G.f);let x0=1e9,y0=1e9,x1=-1e9
 function cutStyle(url,c){const w=Math.max(.05,Math.min(1,+c.w||1)),hf=w*.75/(+c.r||.5),bs=(100/w).toFixed(2),px=w<.999?(c.x/(1-w)*100).toFixed(2):0,py=hf<.999?(c.y/(1-hf)*100).toFixed(2):0;return `background-image:url('${url}');background-size:${bs}% auto;background-position:${px}% ${py}%`;}
 function cutThumb(url,c,t){return `<span class="gdcrop" role="img" aria-label="${esc('Grafik: '+(t||''))}" style="${cutStyle(url,c)}"></span>`;}
 function cutClamp(c){const hf=c.w*.75/c.r;c.w=Math.max(.15,Math.min(1,c.w));c.x=Math.max(0,Math.min(1-c.w,c.x));c.y=hf>=1?0:Math.max(0,Math.min(1-hf,c.y));return c;}
-async function cutEdit(O){O=O&&O.img?O:{img:exImgData,grafik:exGrafik,cut:exCut,done:v=>{exCut=v;$('#exMsg').textContent=v?'Ausschnitt übernommen – mit „Speichern“ sichern.':'Ausschnitt wieder automatisch – mit „Speichern“ sichern.';}};
+function holdScroll(ms){const y=window.scrollY,t=Date.now()+ms;let stop=false;const cancel=()=>{stop=true;};['wheel','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,cancel,{once:true,passive:true}));const f=()=>{if(stop)return;if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);if(Date.now()<t)requestAnimationFrame(f);};requestAnimationFrame(f);}
+async function cutEdit(O){const SY=window.scrollY;O=O&&O.img?O:{img:exImgData,grafik:exGrafik,cut:exCut,done:v=>{exCut=v;$('#exMsg').textContent=v?'Ausschnitt übernommen – mit „Speichern“ sichern.':'Ausschnitt wieder automatisch – mit „Speichern“ sichern.';}};
  if(!O.img){$('#exMsg').textContent='Erst eine Grafik zeichnen oder ein Bild hochladen.';return;}const IMG=O.img;
  const im=new Image();im.src=IMG;try{await im.decode();}catch{}const r=(im.naturalHeight||1)/(im.naturalWidth||2);
  let c=O.cut&&O.cut.w?{...O.cut,r}:null;
@@ -2221,7 +2223,7 @@ async function cutEdit(O){O=O&&O.img?O:{img:exImgData,grafik:exGrafik,cut:exCut,
  o.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b&&e.target!==o)return;const k=b?b.dataset.c:'x';
   if(k==='ok')O.done({x:+c.x.toFixed(4),y:+c.y.toFixed(4),w:+c.w.toFixed(4),r:+c.r.toFixed(4)});
   else if(k==='auto')O.done(null);
-  o.remove();});
+  o.remove();window.scrollTo(0,SY);holdScroll(2500);});
  draw();}
 function gdThumb(d){const c=gdCrop(d.grafik);if(!c||c.cw/c.ch>1.34||c.cw/c.ch<1.32)return ppImg(d,'',1);
  const bs=(c.vw/c.cw*100).toFixed(2),px=c.vw-c.cw>.01?((c.cx-c.vx)/(c.vw-c.cw)*100).toFixed(2):0,py=c.vh-c.ch>.01?((c.cy-c.vy)/(c.vh-c.ch)*100).toFixed(2):0;/* Bild höher als nötig? sonst oben ausrichten, unten läuft der Rasen weiter */
@@ -3599,7 +3601,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261217220950";
+window.KD_BUILD="20261217221833";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
