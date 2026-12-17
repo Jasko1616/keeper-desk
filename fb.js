@@ -42,7 +42,7 @@ if(AI_URL)window.KD_AI={json:async(prompt,opt={})=>{const tok=await AUTH.current
 
 let ready;const readyP=new Promise(r=>ready=r);
 window.claude={use:async cap=>{await readyP;if(cap==='db')return ME?DB:null;if(cap==='user')return ME?USER:null;if(cap==='downloads')return DL;if(cap==='sample')return window.KD_AI||null;throw new Error('nicht verfügbar');}};
-window.KD={auth:AUTH,fs:FS,boss:BOSS,signOut:()=>AUTH.signOut().then(()=>location.reload())};
+window.KD={auth:AUTH,fs:FS,boss:BOSS,signOut:()=>{try{localStorage.removeItem('kd-me');}catch(_){}return AUTH.signOut().then(()=>location.reload());}};
 
 /* ---------- Anmeldung ---------- */
 const $=s=>document.querySelector(s);
@@ -55,10 +55,16 @@ async function resolveMember(u){
 AUTH.onAuthStateChanged(async u=>{
   if(!u){gate();return;}
   if(!u.emailVerified){gate('Bitte bestätige zuerst deine E-Mail-Adresse – wir haben dir einen Link geschickt. Danach hier neu anmelden.');$('#kgResend').hidden=false;return;}
+  const em=String(u.email||'').toLowerCase();let c=null;try{c=JSON.parse(localStorage.getItem('kd-me')||'null');}catch(_){}
+  const fast=c&&c.em===em&&c.id?c.id:'';
+  const team=id=>{(async()=>{try{const t=FS.doc('team/'+id);const s=await t.get();const v=dec(s)||{};if(!v.name||v.email!==u.email||!v.joined)await t.set(enc({...v,email:u.email,name:v.name||u.displayName||'',joined:true}));}catch(_){}})();};
+  if(fast){ME=fast;$('#kdGate').hidden=true;ready();team(fast);
+    try{const id=await resolveMember(u);if(id!==fast){try{if(id)localStorage.setItem('kd-me',JSON.stringify({em,id}));else localStorage.removeItem('kd-me');}catch(_){}location.reload();}}catch(_){}
+    return;}
   let id='';try{id=await resolveMember(u);}catch(e){gate('Kein Zugriff auf die Daten ('+(e.code||'Fehler')+').');return;}
-  if(!id){gate('Diese E-Mail-Adresse ist noch nicht für Keeper Desk freigeschaltet. Bitte Jasi Bescheid geben.');$('#kgOut').hidden=false;return;}
-  ME=id;$('#kdGate').hidden=true;
-  try{const t=FS.doc('team/'+id);const s=await t.get();const v=dec(s)||{};if(!v.name||v.email!==u.email||!v.joined)await t.set(enc({...v,email:u.email,name:v.name||u.displayName||'',joined:true}));}catch(_){}
+  if(!id){try{localStorage.removeItem('kd-me');}catch(_){}gate('Diese E-Mail-Adresse ist noch nicht für Keeper Desk freigeschaltet. Bitte Jasi Bescheid geben.');$('#kgOut').hidden=false;return;}
+  try{localStorage.setItem('kd-me',JSON.stringify({em,id}));}catch(_){}
+  ME=id;$('#kdGate').hidden=true;team(id);
   ready();});
 
 const ERR={'auth/invalid-credential':'E-Mail oder Passwort falsch.','auth/wrong-password':'E-Mail oder Passwort falsch.','auth/user-not-found':'Kein Konto mit dieser E-Mail – unten „Konto anlegen“ wählen.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto – bitte anmelden.','auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.','auth/invalid-email':'Das ist keine gültige E-Mail-Adresse.','auth/too-many-requests':'Zu viele Versuche – bitte kurz warten.','auth/network-request-failed':'Keine Verbindung zum Internet.'};

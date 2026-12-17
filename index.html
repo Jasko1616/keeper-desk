@@ -38,7 +38,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";</script>
-<script src="fb.js?v=4"></script>
+<script src="fb.js?v=5"></script>
 <style>
 #kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:grid;place-items:center;padding:20px}
 #kdGate[hidden],#kdYt[hidden]{display:none}
@@ -64,7 +64,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script>/* Ruhiger Start: Seite erst zeigen, wenn Anmeldung + eigene Übungen da sind */
 (function(){var h=document.documentElement,w={drills:0,fonts:0},done=false;h.classList.add('kd-hold');
  function show(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){try{if(window.kdRlY!=null)scrollTo(0,window.kdRlY);}catch(e){}h.classList.remove('kd-hold');});});}
- window.kdShow=show;window.kdReady=function(k){if(done||k!=='drills')return;var go=function(){setTimeout(show,60);};try{Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,1200);})]).then(go);}catch(e){go();}};
+ window.kdShow=show;window.kdReady=function(k){if(done||k!=='drills')return;var go=function(){show();};try{Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,350);})]).then(go);}catch(e){go();}};
  setTimeout(show,4500);})();</script>
 </head>
 <body>
@@ -3614,7 +3614,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261217230556";
+window.KD_BUILD="20261217230954";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
