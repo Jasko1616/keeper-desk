@@ -25,6 +25,13 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 .btn.ghost{background:transparent}
 .btn:disabled{opacity:.5;cursor:default;box-shadow:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Bilder ohne gelbes Aufblitzen: Fläche neutral, Bild blendet ein */
+.li .th,.tp-card .th,.tp-row .th,.tp-ph .th{background-color:transparent!important}
+.li .th:empty,.tp-card .th:empty,.tp-row .th:empty,.tp-ph .th:empty{background-color:var(--k-pri)!important}
+.th>img,.th>.gdcrop{opacity:0;transition:opacity .22s ease}
+.th>img.ld,.th>.gdcrop.ld{opacity:1}
+.th>.ld.now{transition:none}
 </style>
 <meta name="theme-color" content="#1f5c34"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Keeper Desk"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3601,7 +3608,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261217221833";
+window.KD_BUILD="20261217225133";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
@@ -3658,5 +3665,17 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  .mn-m{padding:4px 2px;gap:0;align-self:start}.mn-m .mt,.mn-m small{display:none}
  .mn-m::before{content:"⚽";font-size:13px;line-height:1.1}.mn-m .mr{font-size:11px}}
 </style>
+<script>
+/* Kartenbilder: erst zeigen, wenn dekodiert; bereits geladene sofort */
+(function(){const seen=new Set(),ok=(el,now)=>{if(now)el.classList.add('now');el.classList.add('ld');};
+ const urlOf=el=>{if(el.tagName==='IMG')return el.currentSrc||el.src;const m=/url\(["']?([^"')]+)/.exec(el.style.backgroundImage||'');return m?m[1]:'';};
+ const prep=el=>{if(el.classList.contains('ld'))return;const u=urlOf(el);if(!u){ok(el,1);return;}if(seen.has(u)){ok(el,1);return;}
+  const done=()=>{seen.add(u);ok(el);};setTimeout(()=>ok(el),4000);
+  if(el.tagName==='IMG'){if(el.complete&&el.naturalWidth){seen.add(u);ok(el,1);return;}el.addEventListener('load',done,{once:true});el.addEventListener('error',()=>ok(el,1),{once:true});}
+  else{const im=new Image();im.src=u;(im.decode?im.decode():Promise.reject()).then(done,()=>{im.complete?done():(im.onload=done,im.onerror=()=>ok(el,1));});}};
+ const scan=r=>{if(r.nodeType!==1)return;if(r.matches&&r.matches('.th>img,.th>.gdcrop'))prep(r);r.querySelectorAll&&r.querySelectorAll('.th>img,.th>.gdcrop').forEach(prep);};
+ new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){const e=m.target;if(e.matches('.th>img,.th>.gdcrop')&&!seen.has(urlOf(e))){e.classList.remove('ld','now');prep(e);}continue;}m.addedNodes.forEach(scan);}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','style']});
+ document.addEventListener('DOMContentLoaded',()=>scan(document.body));})();
+</script>
 </body>
 </html>
