@@ -943,7 +943,7 @@ const fmtD=s=>{if(!s)return '–';const [y,m,d]=String(s).split('-');return d&&m
 const VIEWS=['heute','leistung','monat','spielplan','analysen','generator','woche','einheiten','analyse','uebersicht','torhueter','uebungen'];
 function route(){const v=(location.hash||'#heute').slice(1),ok=VIEWS.includes(v)?v:'heute';
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));
- document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(matchMedia('(max-width:820px)').matches){const c=document.querySelector('.nav a[aria-current=page]');c&&requestAnimationFrame(()=>c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}));}
  scrollTo(0,0);if(ok==='heute')try{renderHeute();}catch{}}
 addEventListener('hashchange',route);route();
 
@@ -3794,7 +3794,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261218222106";
+window.KD_BUILD="20261218222429";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
@@ -3880,6 +3880,15 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 .kp-row{display:flex;gap:8px;align-items:center;margin:10px 0}.kp-row input{flex:1;min-width:0}
 .kp-act{display:flex;flex-direction:column;gap:8px;margin-top:16px}.kp-act .btn{width:100%;justify-content:center}
 .kp-msg{min-height:18px;font-size:13px;color:var(--k-mute);margin:6px 0 0}
+@media(max-width:820px){
+ .nav{overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+ .nav::-webkit-scrollbar{display:none}
+ .nav a{flex:0 0 74px!important;min-width:74px!important;height:64px!important;padding:0 2px!important;scroll-snap-align:center;gap:4px!important}
+ .nav a svg{width:25px!important;height:25px!important}
+ .nav a::after{font-size:12px!important;letter-spacing:0!important}
+ .nav a[data-v=monat]::after,.nav a[data-v=torhueter]::after{letter-spacing:0!important}
+ main{padding-bottom:calc(170px + env(safe-area-inset-bottom))!important}
+}
 </style>
 <div class="dlg" id="kdProf" role="dialog" aria-modal="true" aria-labelledby="kpName"><div class="panel">
  <div class="kp-head"><div class="kp-av" id="kpAv"></div><div><h2 id="kpName">Mein Konto</h2><p id="kpMail"></p></div></div>
