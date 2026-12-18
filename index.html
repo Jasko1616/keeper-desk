@@ -3650,6 +3650,10 @@ a{color:var(--k-acc)}
 .kd-sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .kd-sw.on{border-color:var(--k-ink);transform:scale(1.08)}
 .kd-sws input[type=color]{width:36px;height:32px;padding:0!important;border:0!important;background:none!important;cursor:pointer}
+.kd-pre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kd-pr{position:relative;min-height:84px;border-radius:12px;border:2px solid var(--k-line);cursor:pointer;overflow:hidden;padding:12px 12px 16px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.kd-pr i{position:absolute;inset:0;pointer-events:none}.kd-pr b{position:relative;font-size:17px;line-height:1.1}.kd-pr small{position:relative;font-size:11.5px;opacity:.8}
+.kd-pr-a{position:absolute;left:0;right:0;bottom:0;height:6px}.kd-pr.on{border-color:var(--k-acc);box-shadow:0 0 0 2px var(--k-acc)}
 .kd-pats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kd-pat{position:relative;aspect-ratio:4/3;border-radius:10px;border:2px solid var(--k-line);background:var(--k-bg);cursor:pointer;overflow:hidden;padding:0;color:var(--k-ink)}
 .kd-pat i{position:absolute;inset:0;opacity:.35}
@@ -3675,6 +3679,17 @@ body.kid .nav-ex,body.kid #malBack,body.kid #chBtn,body.kid #chPanel,body.kid #c
 const DEF={acc:'#ffd200',bg:'#0c0c0e',pat:'netz',op:7,fh:'Plus Jakarta Sans',fb:'Plus Jakarta Sans',play:''};
 const ACC=[['Eintracht-Gelb','#ffd200'],['Sonnengelb','#facc15'],['Gold matt','#c9a96e'],['Champagner','#e6d3a3'],['Kupfer','#c98a5a'],['Orange','#f97316'],['Rot','#ef4444'],['Bordeaux','#be123c'],['Pink','#ec4899'],['Violett','#8b5cf6'],['Indigo','#6366f1'],['Royalblau','#2563eb'],['Blau','#3b82f6'],['Himmelblau','#38bdf8'],['Türkis','#22d3ee'],['Petrol','#14b8a6'],['Mint','#34d399'],['Grün','#22c55e'],['Limette','#a3e635'],['Silber','#cbd5e1'],['Weiß','#ffffff']];
 const BG=[['Schwarz','#0c0c0e'],['Anthrazit','#18191d'],['Graphit','#24262c'],['Nachtblau','#0b1426'],['Marine','#10203f'],['Stahlblau','#1b2a3a'],['Petrol','#0b2428'],['Dunkelgrün','#0c1f16'],['Oliv','#1d2114'],['Bordeaux','#2a0e14'],['Aubergine','#1e1028'],['Schoko','#1f1712'],['Kaffee','#2a211a'],['Hellgrau','#eceef2'],['Weiß','#f7f7f5']];
+const PRE=[
+ ['Kreide & Gelb','Dein aktuelles Design',{acc:'#ffd200',bg:'#0c0c0e',pat:'ball',op:5,fh:'Permanent Marker',fb:'Oswald',play:'#facc15'}],
+ ['Flutlicht','Nachtspiel unter Strahlern',{acc:'#38bdf8',bg:'#0b1426',pat:'flutlicht',op:10,fh:'Bebas Neue',fb:'Inter',play:''}],
+ ['Eintracht Blau-Gelb','Vereinsfarben, klar und kräftig',{acc:'#ffd200',bg:'#10203f',pat:'strafraum',op:6,fh:'Anton',fb:'Barlow',play:''}],
+ ['Neon-Rasen','Grell, sportlich, modern',{acc:'#a3e635',bg:'#0c1f16',pat:'rasen',op:8,fh:'Orbitron',fb:'Exo 2',play:''}],
+ ['Gold Edition','Edel in Schwarz und Gold',{acc:'#c9a96e',bg:'#18191d',pat:'netz',op:4,fh:'Big Shoulders Display',fb:'Manrope',play:''}],
+ ['Red Alert','Rot, kantig, Matchday',{acc:'#ef4444',bg:'#0c0c0e',pat:'taktik',op:6,fh:'Black Ops One',fb:'Chakra Petch',play:'#ffffff'}],
+ ['Eiszeit','Kühles Türkis auf Stahl',{acc:'#22d3ee',bg:'#1b2a3a',pat:'tor',op:7,fh:'Teko',fb:'Sora',play:''}],
+ ['Torwart-Lila','Wie das Trikot',{acc:'#a78bfa',bg:'#1e1028',pat:'torwart',op:8,fh:'Righteous',fb:'Outfit',play:''}],
+ ['Handschuh-Orange','Warm und auffällig',{acc:'#f97316',bg:'#1f1712',pat:'handschuhe',op:7,fh:'Bungee',fb:'Space Grotesk',play:''}],
+ ['Bordeaux Classic','Champagner auf Weinrot',{acc:'#e6d3a3',bg:'#2a0e14',pat:'netz',op:5,fh:'Alfa Slab One',fb:'Work Sans',play:''}]];
 const W='400;700';
 const BODY=['Plus Jakarta Sans','Inter','Manrope','Outfit','Sora','DM Sans','Urbanist','Lexend','Figtree','Onest','Poppins','Montserrat','Rubik','Space Grotesk','Archivo','Red Hat Display','Work Sans','IBM Plex Sans','Nunito','Quicksand','Josefin Sans','Exo 2','Saira','Titillium Web','Kanit','Chakra Petch','Barlow','Barlow Condensed','Oswald','Unbounded'];
 const DISP=['Bebas Neue','Anton','Teko','Staatliches','Big Shoulders Display','Russo One','Bungee','Black Ops One','Orbitron','Audiowide','Michroma','Syncopate','Righteous','Graduate','Alfa Slab One','Racing Sans One','Saira Stencil One','Squada One','Fugaz One','Archivo Black','Bowlby One','Rubik Mono One','Bangers','Permanent Marker','Rock Salt','Sedgwick Ave Display','Monoton','Press Start 2P'];
@@ -3714,6 +3729,7 @@ const sub=()=>{try{KD.fs.doc('config/theme').onSnapshot(d=>{const v=d.exists?d.d
 let dlg=null,allLoaded=false;
 function loadAll(){if(allLoaded)return;allLoaded=true;const all=[...BODY,...DISP];for(let i=0;i<all.length;i+=14){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+all.slice(i,i+14).map(fam).join('&')+'&display=swap';document.head.appendChild(l);}}
 function build(){dlg=document.createElement('div');dlg.className='kd-th';dlg.innerHTML=`<div class="kd-tp" role="dialog" aria-label="Design einstellen"><div class="hd"><div><h3>Design</h3><p class="note">Gilt für alle Trainer. Nur du kannst es ändern.</p></div><button class="kd-x" data-x aria-label="Schließen">✕</button></div>
+<h4>Fertige Designs</h4><div class="kd-pre" id="kdPre"></div>
 <h4>Akzentfarbe</h4><div class="kd-sws" id="kdA"></div>
 <h4>Hintergrundfarbe</h4><div class="kd-sws" id="kdB"></div>
 <h4>Farbe Play-Symbol (Videos)</h4><div class="kd-sws" id="kdV"></div>
@@ -3725,13 +3741,14 @@ function build(){dlg=document.createElement('div');dlg.className='kd-th';dlg.inn
 <div class="kd-ft"><button data-r>Standard</button><button data-x>Abbrechen</button><button class="sv" data-s>Speichern</button></div>`;
  document.body.appendChild(dlg);
  const sw=(box,list,key)=>{const el=dlg.querySelector(box);el.innerHTML='';list.forEach(([n,h])=>{const b=document.createElement('button');b.type='button';b.className='kd-sw';b.style.background=h;b.title=n;b.dataset.v=h;b.onclick=()=>set({[key]:h});el.appendChild(b);});const pk=document.createElement('input');pk.type='color';pk.title='Eigene Farbe';pk.oninput=()=>set({[key]:pk.value});el.appendChild(pk);};
+ {const pr=dlg.querySelector('#kdPre');PRE.forEach(([n,sub,p],i)=>{const b=document.createElement('button');b.type='button';b.className='kd-pr';b.dataset.pre=i;const P=PAT[p.pat]||PAT.ohne;const lt=/^#f/i.test(p.bg);b.style.background=p.bg;b.style.color=lt?'#111':'#fff';b.innerHTML=`<i style='background-image:${(P&&P.img||'none').replace(/'/g,"\\'")};background-size:${P&&(P.size==='cover'||String(P.size).startsWith('min'))?'cover':String(P&&P.size||'').replace(/(\d+)px/g,(m,a)=>a/2+'px')};background-repeat:${P?P.rep:'no-repeat'};opacity:${Math.min(.5,(p.op||6)/14)}'></i><b style="font-family:'${p.fh}',system-ui">${n}</b><small style="font-family:'${p.fb}',system-ui">${sub}</small><span class="kd-pr-a" style="background:${p.acc}"></span>`;b.onclick=()=>set({...p});pr.appendChild(b);});}
  sw('#kdA',ACC,'acc');sw('#kdB',BG,'bg');sw('#kdV',[['YouTube-Rot','#ff0000'],...ACC],'play');{const a=document.createElement('button');a.type='button';a.className='kd-sw auto';a.dataset.v='';a.textContent='Wie Akzent';a.title='Gleiche Farbe wie die Akzentfarbe';a.onclick=()=>set({play:''});dlg.querySelector('#kdV').prepend(a);}
  const pe=dlg.querySelector('#kdP');Object.entries(PAT).forEach(([k,p])=>{const b=document.createElement('button');b.type='button';b.className='kd-pat';b.dataset.v=k;b.innerHTML=`<i style='background-image:${p.img.replace(/'/g,"\\'")};background-size:${p.size==='cover'||p.size.startsWith('min')?'cover':p.size.replace(/(\d+)px/g,(m,a)=>a/2+'px')};background-repeat:${p.rep};background-position:center'></i><span>${p.n}</span>`;b.onclick=()=>set({pat:k});pe.appendChild(b);});
  const fe=(box,key)=>{const el=dlg.querySelector(box);[...BODY,...(key==='fh'?DISP:[])].forEach(f=>{const b=document.createElement('button');b.type='button';b.className='kd-f';b.dataset.v=f;b.style.fontFamily=`'${f}',system-ui`;b.innerHTML=`Keeper Desk 1:0<small>${f}${DISP.includes(f)?' · ausgefallen':''}</small>`;b.onclick=()=>set({[key]:f});el.appendChild(b);});};
  fe('#kdFH','fh');fe('#kdFB','fb');
  const o=dlg.querySelector('#kdO');o.oninput=()=>set({op:+o.value});
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]')){apply(saved);close();}else if(e.target.closest('[data-r]'))set({...DEF});else if(e.target.closest('[data-s]'))save();});}
-function sync(){if(!dlg)return;dlg.querySelectorAll('#kdA .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.acc));dlg.querySelectorAll('#kdB .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.bg));dlg.querySelectorAll('#kdV .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===(cur.play||'')));
+function sync(){if(!dlg)return;dlg.querySelectorAll('.kd-pr').forEach(b=>{const p=PRE[+b.dataset.pre][2];b.classList.toggle('on',['acc','bg','pat','fh','fb'].every(k=>p[k]===cur[k]));});dlg.querySelectorAll('#kdA .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.acc));dlg.querySelectorAll('#kdB .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.bg));dlg.querySelectorAll('#kdV .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===(cur.play||'')));
  dlg.querySelectorAll('.kd-pat').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.pat));dlg.querySelectorAll('#kdFH .kd-f').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.fh));dlg.querySelectorAll('#kdFB .kd-f').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.fb));
  const o=dlg.querySelector('#kdO');o.value=cur.op;dlg.querySelector('#kdOv').textContent=cur.op===0?'aus':cur.op<=5?'sehr dezent':cur.op<=10?'dezent':'deutlich';}
 function set(p){apply({...cur,...p});sync();dlg.querySelector('#kdM').textContent='Vorschau – noch nicht gespeichert';}
@@ -3760,7 +3777,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261218200404";
+window.KD_BUILD="20261218203545";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
