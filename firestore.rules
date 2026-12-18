@@ -6,16 +6,19 @@ service cloud.firestore {
     function isBoss() { return signedIn() && em() == 'fejzicjasko372@gmail.com'; }
     function myId() { return isBoss() ? 'u_AuNhXa8EKTCZL_tnnzXsdg' : get(/databases/$(database)/documents/config/members).data.get(em(), ''); }
     function isMember() { return signedIn() && (isBoss() || myId() != ''); }
+    // Malik: eigenes Konto, sieht nur seinen eigenen Bereich
+    function isKid() { return signedIn() && !isBoss() && myId() == 'p_malik'; }
+    function isStaff() { return isMember() && !isKid(); }
 
     match /config/members { allow read: if signedIn(); allow write: if isBoss(); }
-    // Alles außer Trainer-Bereichen: lesen alle Mitglieder, schreiben nur Jasi
-    match /{coll}/{rest=**} { allow read: if isMember() && coll != 'trainers'; allow write: if isBoss(); }
-    // Trainer-Bereiche: lesen alle Mitglieder – außer Maliks privatem Bereich (nur Jasi)
+    // Alles außer Trainer-Bereichen: lesen alle Trainer, schreiben nur Jasi
+    match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers'; allow write: if isBoss(); }
+    // Trainer-Bereiche: lesen alle Trainer – Maliks Bereich nur Jasi und Malik
     match /trainers/{t}/{rest=**} {
-      allow read: if t == 'p_malik' ? isBoss() : isMember();
-      allow write: if isBoss() || (t != 'p_malik' && isMember() && myId() == t);
+      allow read: if t == 'p_malik' ? (isBoss() || isKid()) : isStaff();
+      allow write: if isBoss() || (t == 'p_malik' ? isKid() : (isStaff() && myId() == t));
     }
-    match /team/{t} { allow write: if isMember() && myId() == t; }
-    match /chat/{c} { allow create: if isMember(); }
+    match /team/{t} { allow write: if isStaff() && myId() == t; }
+    match /chat/{c} { allow create: if isStaff(); }
   }
 }

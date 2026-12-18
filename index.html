@@ -38,7 +38,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";</script>
-<script src="fb.js?v=5"></script>
+<script src="fb.js?v=6"></script>
 <style>
 #kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:grid;place-items:center;padding:20px}
 #kdGate[hidden],#kdYt[hidden]{display:none}
@@ -3260,6 +3260,7 @@ subs.push(db.collection(TP('analyses')).onSnapshot(s=>{analyses=s.docs.map(d=>({
  status('Verbunden');
  if(isBoss)checkLegacy();
  db.collection('meta').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='pitchplanner');pp=d?d.data():null;renderCov();drawAreaChips();},()=>{});
+ if(me===MALIK){/* Maliks eigenes Konto: nur sein Bereich */document.body.classList.add('mal','kid');try{$('#malBar b').textContent='Mein Bereich';$('#malBar span').textContent='Deine Trainingsformen, Einheiten und dein Feedback';}catch{}await subscribeArea(me);if(!['heute','monat','uebungen','einheiten','analysen','torhueter'].includes(location.hash.slice(1)))location.hash='monat';route();return;}
  teamInit();
  if(isBoss)document.body.classList.add('kd-boss');
  await subscribeArea(me);
@@ -3610,6 +3611,7 @@ a{color:var(--k-acc)}
 .yt .yb{fill:var(--k-play,#ff0000)}.yt .yp{fill:var(--k-playf,#fff)}
 .kd-sw.auto{width:auto;border-radius:999px;padding:0 10px;font:600 12px system-ui;color:var(--k-ink);background:var(--k-card2)}
 .kd-msg{font-size:13px;color:var(--k-acc);min-height:18px;margin-top:8px}
+body.kid .nav-ex,body.kid #malBack,body.kid #chBtn,body.kid #chPanel,body.kid #chToasts,body.kid [data-v=leistung],body.kid [data-v=spielplan],body.kid #teamBar,body.kid #roBar{display:none!important}
 </style>
 <link id="kdFontLink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
 <script id="kd-theme-js">
@@ -3702,7 +3704,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261218153827";
+window.KD_BUILD="20261218193357";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};

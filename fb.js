@@ -57,7 +57,7 @@ AUTH.onAuthStateChanged(async u=>{
   if(!u.emailVerified){gate('Bitte bestätige zuerst deine E-Mail-Adresse – wir haben dir einen Link geschickt. Danach hier neu anmelden.');$('#kgResend').hidden=false;return;}
   const em=String(u.email||'').toLowerCase();let c=null;try{c=JSON.parse(localStorage.getItem('kd-me')||'null');}catch(_){}
   const fast=c&&c.em===em&&c.id?c.id:'';
-  const team=id=>{(async()=>{try{const t=FS.doc('team/'+id);const s=await t.get();const v=dec(s)||{};if(!v.name||v.email!==u.email||!v.joined)await t.set(enc({...v,email:u.email,name:v.name||u.displayName||'',joined:true}));}catch(_){}})();};
+  const team=id=>{if(id==='p_malik')return;(async()=>{try{const t=FS.doc('team/'+id);const s=await t.get();const v=dec(s)||{};if(!v.name||v.email!==u.email||!v.joined)await t.set(enc({...v,email:u.email,name:v.name||u.displayName||'',joined:true}));}catch(_){}})();};
   if(fast){ME=fast;$('#kdGate').hidden=true;ready();team(fast);
     try{const id=await resolveMember(u);if(id!==fast){try{if(id)localStorage.setItem('kd-me',JSON.stringify({em,id}));else localStorage.removeItem('kd-me');}catch(_){}location.reload();}}catch(_){}
     return;}
