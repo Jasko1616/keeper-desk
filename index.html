@@ -796,7 +796,7 @@ textarea{min-height:76px;resize:vertical}
 .ch-btn b{background:#dc2626;color:var(--k-ink);border-radius:999px;font-size:12px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 6px}
 .ch-p{position:fixed;right:20px;bottom:20px;z-index:41;width:min(400px,calc(100vw - 24px));height:min(600px,calc(100vh - 100px));background:var(--k-card);border-radius:18px;box-shadow:0 12px 40px rgb(0 0 0/.35);display:flex;flex-direction:column;overflow:hidden;color:var(--k-ink)}
 .ch-p[hidden],.ch-btn[hidden]{display:none}
-.ch-h{display:flex;align-items:center;justify-content:space-between;background:var(--k-pri);color:var(--k-prif);padding:12px 16px;font-size:17px}.ch-h button{border:0;background:transparent;color:var(--k-ink);font-size:18px;cursor:pointer}
+.ch-h{display:flex;align-items:center;justify-content:space-between;background:var(--k-pri);color:var(--k-prif);padding:12px 16px;font-size:17px}.ch-h button{border:0;background:color-mix(in srgb,var(--k-prif) 14%,transparent);color:var(--k-prif);font-size:18px;font-weight:900;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
 .ch-rooms{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid color-mix(in srgb,var(--k-ink) 12%,transparent);flex:none}
 .ch-rooms button{border:1.5px solid color-mix(in srgb,var(--k-ink) 20%,transparent);background:var(--k-card);color:var(--k-ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .ch-rooms button[aria-selected=true]{background:var(--k-pri);border-color:var(--k-pri);color:var(--k-prif)}
@@ -815,8 +815,8 @@ textarea{min-height:76px;resize:vertical}
 .ch-f button{border:0;border-radius:12px;background:var(--k-pri);color:var(--k-prif);font-size:18px;width:46px;cursor:pointer}
 @media(max-width:560px){.ch-p{right:0;bottom:0;left:0;top:0;width:100vw;height:100dvh;border-radius:0}.ch-btn{right:12px;bottom:12px}
 .ch-h{padding:calc(10px + env(safe-area-inset-top)) 12px 10px 16px;font-size:19px;min-height:60px}
-.ch-h button{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--k-ink) 14%,transparent);font-size:20px;display:grid;place-items:center;flex:none}
-.ch-h button:active{background:color-mix(in srgb,var(--k-ink) 26%,transparent)}
+.ch-h button{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--k-prif) 16%,transparent);font-size:20px;display:grid;place-items:center;flex:none}
+.ch-h button:active{background:color-mix(in srgb,var(--k-prif) 30%,transparent)}
 .ch-rooms{padding:10px 14px;gap:8px}.ch-rooms button{padding:8px 14px;font-size:14.5px}
 .ch-sub{padding:6px 16px 0}.ch-msgs{padding:12px 14px;gap:8px}
 .ch-m{max-width:86%;font-size:16px;padding:9px 13px}
@@ -3789,7 +3789,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261218221824";
+window.KD_BUILD="20261218221842";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
