@@ -806,6 +806,7 @@ textarea{min-height:76px;resize:vertical}
 .ch-f button{border:0;border-radius:12px;background:var(--k-pri);color:var(--k-prif);font-size:18px;width:46px;cursor:pointer}
 @media(max-width:560px){.ch-p{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}.ch-btn{right:12px;bottom:12px}}
 @media(max-width:820px){.ch-btn{right:12px;bottom:calc(78px + env(safe-area-inset-bottom));padding:9px 14px;font-size:14px}.ch-ts{right:12px;left:12px;bottom:calc(132px + env(safe-area-inset-bottom))}.ch-t{max-width:100%}main{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}}
+.tp-mn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:10px;font-size:13.5px}.tp-mn label{display:flex;align-items:center;gap:6px;cursor:pointer}.tp-mn input{width:18px;height:18px;accent-color:var(--k-acc)}.tp-mn small{color:var(--k-mute)}
 </style>
 <section class="view" id="v-einheiten">
  <div class="panel">
@@ -1639,6 +1640,7 @@ function tpRenderPlan(){tpSync();$('#tpTotal').textContent=fmtMin(tp.dur)+' Min.
   <div class="tp-ph"><span class="tp-n" title="Zum Verschieben ziehen">${i+1}</span>${t.own?'<span class="th" style="display:grid;place-items:center;color:#fff;font-weight:800">✎</span>':`<span class="th" data-pv="${i}">${hasImg(t)?ppImg(t,'',1):(arr(t.skizze).length?sketchFlat(t.skizze,t.titel):'')}</span>`}
   <div>${t.own?`<input type="text" data-own="${i}" value="${esc(t.titel)}" aria-label="Titel">`:`<b data-pv="${i}">${esc(dCustomTitle(t)||!dHaupt(t)?t.titel:dHaupt(t))}</b>`}<div class="m" style="font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:center;margin-top:3px"><span>${esc(t.teil||'')}</span>${t.tw?`<span class="tw">${esc(t.tw)} TW</span>`:''}${ytId(t.video)?`<a href="https://www.youtube.com/watch?v=${ytId(t.video)}" target="_blank" rel="noopener" aria-label="Video">${YT_ICON}</a>`:''}</div></div>
   <div class="tp-ic">${i?`<button type="button" data-mv="up" data-i="${i}" aria-label="Nach oben">↑</button>`:''}${i<tp.teile.length-1?`<button type="button" data-mv="down" data-i="${i}" aria-label="Nach unten">↓</button>`:''}<button type="button" data-rm="${i}" aria-label="Entfernen" style="color:#f87171">✕</button></div></div>
+  <div class="tp-mn"><label><input type="checkbox" data-mann="${i}" ${isMann(t)?'checked':''}> Mannschaftsteil</label>${isMann(t)?`<label><input type="checkbox" data-mannh="${i}" ${t.mannHoch?'checked':''}> belastend für die Torhüter</label><small>${t.mannHoch?'zählt voll wie Torwarttraining':'zählt zur Hälfte'}</small>`:''}</div>
   <div class="tp-nums"><div><label>Durchgänge</label><div class="stp"><button type="button" data-st="-1" data-i="${i}" data-sf="dg" aria-label="Durchgänge weniger">−</button><input type="number" inputmode="decimal" min="1" max="20" data-f="dg" data-i="${i}" value="${t.dg}"><button type="button" data-st="1" data-i="${i}" data-sf="dg" aria-label="Durchgänge mehr">+</button></div></div>${(()=>{const x=Math.round((+t.dpd||0)*60),mm=Math.floor(x/60),ss=x%60;return `<div><label>Min. je Durchgang</label><div class="stp"><button type="button" data-st="-1" data-i="${i}" data-sf="dpdm" aria-label="Minuten weniger">−</button><input type="number" inputmode="numeric" min="0" max="90" data-f="dpdm" data-i="${i}" value="${mm}"><button type="button" data-st="1" data-i="${i}" data-sf="dpdm" aria-label="Minuten mehr">+</button></div></div><div><label>Sek.</label><div class="stp"><button type="button" data-st="-5" data-i="${i}" data-sf="dpds" aria-label="5 Sekunden weniger">−</button><input type="number" inputmode="numeric" min="0" max="55" step="5" data-f="dpds" data-i="${i}" value="${ss}"><button type="button" data-st="5" data-i="${i}" data-sf="dpds" aria-label="5 Sekunden mehr">+</button></div></div>`;})()}<div><label>Pause (Min.)</label><div class="stp"><button type="button" data-st="-0.5" data-i="${i}" data-sf="pause" aria-label="Pause (Min.) weniger">−</button><input type="number" inputmode="decimal" min="0" max="15" step="0.5" data-f="pause" data-i="${i}" value="${t.pause}"><button type="button" data-st="0.5" data-i="${i}" data-sf="pause" aria-label="Pause (Min.) mehr">+</button></div></div></div>
   <div class="tp-foot"><b>Gesamt: ${fmtMin(partMin(t))} Min.</b><input type="text" data-f="notiz" data-i="${i}" value="${esc(t.notiz)}" placeholder="Notiz zu dieser Übung …"></div>
   ${ks.length?`<div class="kp" aria-label="Wer macht diese Übung">${ks.map(k=>`<button type="button" data-kp="${esc(k.id)}" data-i="${i}" aria-pressed="${!t.kp.length||t.kp.includes(k.id)}">${esc(k.name)}</button>`).join('')}</div>`:''}
@@ -1679,6 +1681,7 @@ function tpNum(t,fin){const p=tp.teile[+t.dataset.i];if(!p)return;const f=t.data
 $('#tpPlan').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;e.stopPropagation();const inp=b.parentElement.querySelector('input');const st=+b.dataset.st,mn=+inp.min,mx=+inp.max;
  if(inp.dataset.f==='dpds'){const mi=inp.closest('.tp-nums').querySelector('[data-f=dpdm]');let sec=(+inp.value||0)+st,m=+mi.value||0;if(sec>55){sec=0;m=Math.min(90,m+1);}else if(sec<0){if(m>0){m--;sec=55;}else sec=0;}mi.value=m;inp.value=sec;tpNum(inp,true);return;}
  const v=Math.min(mx,Math.max(mn,Math.round(((+inp.value||0)+st)*2)/2));inp.value=v;tpNum(inp,true);},true);
+$('#tpPlan').addEventListener('change',e=>{const a=e.target.closest('[data-mann]'),h=e.target.closest('[data-mannh]');if(!a&&!h)return;const t=tp.teile[+(a||h).dataset[a?'mann':'mannh']];if(!t)return;if(a){t.mann=a.checked;if(!a.checked)delete t.mannHoch;}else t.mannHoch=h.checked;tpChanged();tpRenderPlan();try{tpLoadHint();}catch{}});
 $('#tpPlan').addEventListener('input',e=>{const t=e.target;if(t.type==='number'&&t.dataset.f)tpNum(t,false);});
 $('#tpPlan').addEventListener('pointerdown',e=>{const pt=e.target.closest('.tp-part');if(!pt)return;pt.draggable=!e.target.closest('input,textarea,select,button,a,summary');});
 $('#tpPlan').onchange=e=>{const t=e.target;if(t.dataset.f){if(t.dataset.f==='notiz'){tp.teile[+t.dataset.i].notiz=t.value;tpChanged();}else tpNum(t,true);return;}
@@ -3033,10 +3036,13 @@ $('#lsBody').addEventListener('click',e=>{const md=e.target.closest('[data-lsmod
 
 /* ===== Belastung ===== */
 const RPE={regeneration:2,niedrig:3,mittel:5,hoch:7};
+/* Mannschaftsteil: eigene Teile ohne Katalog-Übung gelten als Mannschaft (außer Aufwärmen), umstellbar */
+const isMann=t=>t.mann!=null?!!t.mann:!!(t.own&&!t.src&&!/aufw[äa]rm/i.test(String(t.titel||'')));
+const mannFac=t=>isMann(t)?(t.mannHoch?1:.5):1;
 const JUMP=new Set(['Abdruck & Sprungkraft','Sprungkraft','Hechtsprung','Tauchen & Fallen','Schnellkraft & Koordination','Schnellkraft','Doppelparade & Nachreaktion','Hohe Bälle','Flanken & Raumverteidigung']);
 function partAreas(t){const d=t.src?allDrills().find(x=>x.id===t.src):null;return d?arr(d.areas):arr(t.areas);}
-function sessFor(k,s){const st=kSt(k,s);if(['verletzt','krank','reha','abw'].includes(st))return {min:0,jump:0,pts:0,st};const fac=st==='teil'?.5:1;const r0=sessFor0(k,s);const min=Math.round(r0.min*fac),jump=Math.round(r0.jump*fac);return {min,jump,pts:Math.round(min*(st==='regen'?RPE.regeneration:(RPE[s.load]||4))),st};}
-function sessFor0(k,s){let min=0,jump=0;arr(s.teile).forEach(t=>{const who=arr(t.kp).length?arr(t.kp):arr(s.keepers);if(!who.includes(k))return;const m=t.dg?partMin(t):(+t.dauer||0);min+=m;if(partAreas(t).some(a=>JUMP.has(a)))jump+=m;});return {min,jump,pts:Math.round(min*(RPE[s.load]||4))};}
+function sessFor(k,s){const st=kSt(k,s);if(['verletzt','krank','reha','abw'].includes(st))return {min:0,jump:0,pts:0,st};const fac=st==='teil'?.5:1;const r0=sessFor0(k,s);const min=Math.round(r0.min*fac),jump=Math.round(r0.jump*fac);return {min,jump,pts:Math.round(r0.wmin*fac*(st==='regen'?RPE.regeneration:(RPE[s.load]||4))),st};}
+function sessFor0(k,s){let min=0,wmin=0,jump=0;arr(s.teile).forEach(t=>{const who=arr(t.kp).length?arr(t.kp):arr(s.keepers);if(!who.includes(k))return;const m=t.dg?partMin(t):(+t.dauer||0);min+=m;wmin+=m*mannFac(t);if(!isMann(t)&&partAreas(t).some(a=>JUMP.has(a)))jump+=m;});return {min,wmin,jump,pts:Math.round(wmin*(RPE[s.load]||4))};}
 function allSess(){const L=sessions.filter(s=>!tp||s.id!==tp.id);if(tp&&(tp.teile||[]).length&&tp.date)L.push(tp);return L;}
 const monday=iso=>{const d=parseD(iso);d.setDate(d.getDate()-((d.getDay()+6)%7));return isoD(d);};
 const addDays=(iso,n)=>{const d=parseD(iso);d.setDate(d.getDate()+n);return isoD(d);};
@@ -3687,7 +3693,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261218151328";
+window.KD_BUILD="20261218153409";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
