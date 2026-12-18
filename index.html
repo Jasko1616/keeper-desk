@@ -3224,6 +3224,27 @@ $('#chIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.pre
 $('#chForm').onsubmit=async e=>{e.preventDefault();const t=$('#chIn').value.trim();if(!t||!db)return;$('#chIn').value='';$('#chIn').style.height='auto';
  try{await db.doc('chat/'+crypto.randomUUID()).set({room:chRoom,from:me,text:t.slice(0,4000),at:Date.now()});}catch{$('#chIn').value=t;$('#chSub').textContent='Senden fehlgeschlagen – bitte nochmal versuchen.';}};
 
+
+/* Jasis Katalog -> Maliks Bereich immer gleich halten (nur Jasi löst das aus; Kollegen bleiben unberührt) */
+let malSyncT=null,malSyncRun=false,malSyncAgain=false;
+function malSyncSoon(){clearTimeout(malSyncT);malSyncT=setTimeout(malSync,2500);}
+async function malSync(){if(!isBoss||!me||me===MALIK)return;if(malSyncRun){malSyncAgain=true;return;}malSyncRun=true;
+ try{const FS=KD.fs,P=j=>{try{return JSON.parse(j);}catch{return null;}};
+  const [src,dst]=await Promise.all([FS.collection('trainers/'+me+'/drills').get(),FS.collection('trainers/'+MALIK+'/drills').get()]);
+  const key=v=>[v.ppIndex!=null&&v.ppIndex!==''?'pp:'+v.ppIndex:null,v.titel?'t:'+String(v.titel).trim().toLowerCase():null].filter(Boolean);
+  const S=new Map();src.docs.forEach(d=>{const v=P(d.get('j'));if(v)S.set(d.id,v);});
+  const bySrc=new Map(),byKey=new Map(),orphans=[];
+  dst.docs.forEach(d=>{const v=P(d.get('j'));if(!v)return;if(v.srcId){if(bySrc.has(v.srcId))orphans.push(d.id);else bySrc.set(v.srcId,{id:d.id,v,j:d.get('j')});}else key(v).forEach(k=>{if(!byKey.has(k))byKey.set(k,{id:d.id,v,j:d.get('j')});});});
+  const ops=[];const used=new Set();
+  for(const [sid,v] of S){let t=bySrc.get(sid);if(!t){t=key(v).map(k=>byKey.get(k)).find(x=>x&&!used.has(x.id));}
+   const tv={...v,srcId:sid,copiedFrom:me};delete tv.id;const j=JSON.stringify(tv);
+   if(t){used.add(t.id);if(t.j!==j)ops.push(['set',t.id,j]);}else ops.push(['set',crypto.randomUUID(),j]);}
+  for(const [sid,t] of bySrc)if(!S.has(sid))ops.push(['del',t.id]);
+  orphans.forEach(id=>ops.push(['del',id]));
+  let b=FS.batch(),n=0,sz=0;const flush=async()=>{if(n){await b.commit();b=FS.batch();n=0;sz=0;}};
+  for(const o of ops){const len=o[2]?o[2].length:100;if(n>=300||sz+len>7e6)await flush();const r=FS.doc('trainers/'+MALIK+'/drills/'+o[1]);if(o[0]==='del')b.delete(r);else b.set(r,{j:o[2],t:Date.now()});n++;sz+=len;}
+  await flush();if(ops.length)console.info('Malik-Katalog abgeglichen:',ops.length,'Änderungen');}
+ catch(e){console.warn('Malik-Sync',e);}finally{malSyncRun=false;if(malSyncAgain){malSyncAgain=false;malSyncSoon();}}}
 async function enterMalik(){if(!isBoss||!db)return;document.body.classList.add('mal');try{sessionStorage.setItem('kdMal','1');}catch{}await subscribeArea(MALIK);if(!['heute','monat','uebungen','einheiten','analysen','torhueter'].includes(location.hash.slice(1)))location.hash='monat';route();
  try{const ks=await db.collection(TP('keepers')).get();if(!ks.size)await db.doc(TP('keepers/')+crypto.randomUUID()).set({name:'Malik',team:'',year:'',str:[],weak:[],notes:'',createdAt:Date.now()});}catch(e){console.warn(e);}
  try{const m=await db.doc(TP('meta/init')).get();if(!m.exists){status('Trainingsformen werden für Malik kopiert …');const r=await copyCatalog(MALIK,null);await db.doc(TP('meta/init')).set({at:Date.now(),copied:r.n});status('Maliks Bereich');}}catch(e){console.warn(e);}}
@@ -3263,6 +3284,7 @@ subs.push(db.collection(TP('analyses')).onSnapshot(s=>{analyses=s.docs.map(d=>({
  if(me===MALIK){/* Maliks eigenes Konto: nur sein Bereich */document.body.classList.add('mal','kid');try{$('#malBar b').textContent='Mein Bereich';$('#malBar span').textContent='Deine Trainingsformen, Einheiten und dein Feedback';}catch{}await subscribeArea(me);if(!['heute','monat','uebungen','einheiten','analysen','torhueter'].includes(location.hash.slice(1)))location.hash='monat';route();return;}
  teamInit();
  if(isBoss)document.body.classList.add('kd-boss');
+ if(isBoss){try{KD.fs.collection('trainers/'+me+'/drills').onSnapshot(s=>{if(!s.metadata.hasPendingWrites)malSyncSoon();},()=>{});}catch{}}
  await subscribeArea(me);
  try{if(isBoss&&sessionStorage.getItem('kdMal'))await enterMalik();}catch{}
 })();
@@ -3704,7 +3726,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261218193357";
+window.KD_BUILD="20261218194233";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
