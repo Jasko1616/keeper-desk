@@ -3046,14 +3046,21 @@ function sessFor0(k,s){let min=0,wmin=0,jump=0;arr(s.teile).forEach(t=>{const wh
 function allSess(){const L=sessions.filter(s=>!tp||s.id!==tp.id);if(tp&&(tp.teile||[]).length&&tp.date)L.push(tp);return L;}
 const monday=iso=>{const d=parseD(iso);d.setDate(d.getDate()-((d.getDay()+6)%7));return isoD(d);};
 const addDays=(iso,n)=>{const d=parseD(iso);d.setDate(d.getDate()+n);return isoD(d);};
-function weekStats(k,mon,L){const end=addDays(mon,6);const o={n:0,min:0,pts:0,jump:0};(L||allSess()).forEach(s=>{if(!s.date||s.date<mon||s.date>end)return;const r=sessFor(k,s);if(!r.min)return;o.n++;o.min+=r.min;o.pts+=r.pts;o.jump+=r.jump;});return o;}
+function weekStats(k,mon,L,est){const end=addDays(mon,6);const o={n:0,min:0,pts:0,jump:0};(L||allSess()).forEach(s=>{if(!s.date||s.date<mon||s.date>end)return;const r=sessFor(k,s);if(!r.min)return;o.n++;o.min+=r.min;o.pts+=r.pts;o.jump+=r.jump;
+  /* Hochrechnung: vor Beginn der Mannschaftsteil-Einträge den üblichen Mannschaftsanteil dazuschätzen */
+  if(est&&s.date<est.cut&&!arr(s.teile).some(isMann)){const st=r.st,f=st==='teil'?.5:1;o.pts+=Math.round(est.w*f*(st==='regen'?RPE.regeneration:(RPE[s.load]||4)));o.est=1;}});return o;}
+let mannEstC=null,mannEstK='';
+function mannEst(L){const S=L.filter(s=>s.date&&arr(s.teile).some(isMann));const key=S.map(s=>s.id+':'+(s.updatedAt||'')).join('|');if(key===mannEstK)return mannEstC;mannEstK=key;
+ if(!S.length)return mannEstC=null;let sum=0;S.forEach(s=>arr(s.teile).forEach(t=>{if(isMann(t))sum+=(t.dg?partMin(t):(+t.dauer||0))*mannFac(t);}));
+ return mannEstC={cut:S.map(s=>s.date).sort()[0],w:sum/S.length,n:S.length};}
 function loadInfo(k,date){const L=allSess();const mon=monday(date);const cur=weekStats(k.id,mon,L);const prev=[1,2,3,4].map(i=>weekStats(k.id,addDays(mon,-7*i),L));const hist=[...prev].reverse().concat([cur]);
- const avg=prev.reduce((a,w)=>a+w.pts,0)/4;const ratio=avg>0?cur.pts/avg:null;const warn=[];
+ const est=mannEst(L),prevE=est?[1,2,3,4].map(i=>weekStats(k.id,addDays(mon,-7*i),L,est)):prev;
+ const avg=prevE.reduce((a,w)=>a+w.pts,0)/4;const ratio=avg>0?cur.pts/avg:null;const warn=[];
  if(ratio&&ratio>1.3&&cur.pts>300)warn.push(`Belastung ${Math.round((ratio-1)*100)} % über dem Schnitt der letzten 4 Wochen`);
  const mdays=new Set(matches.map(m=>m.date));
  L.forEach(s=>{if(!s.date||s.date<mon||s.date>addDays(mon,6))return;const r=sessFor(k.id,s);if(!r.min)return;if(mdays.has(addDays(s.date,1))){if(s.load==='hoch')warn.push(`${fmtDay(s.date)}: hohe Belastung am Tag vor dem Spiel`);if(r.jump>15)warn.push(`${fmtDay(s.date)}: ${r.jump} Min. Sprung-/Abdruckarbeit am Tag vor dem Spiel`);}
   const a=absOn(k,s.date);if(a&&absBlocks(a))warn.push(`${fmtDay(s.date)}: eingeplant, obwohl ${ABS_T[a.typ][0].toLowerCase()}`);else if(a&&a.typ==='reduziert'&&(s.load==='hoch'||s.load==='mittel'))warn.push(`${fmtDay(s.date)}: Belastung „${s.load}“, obwohl nur Regeneration vorgesehen`);});
- return {cur,avg:Math.round(avg),ratio,hist,warn:[...new Set(warn)]};}
+ return {cur,avg:Math.round(avg),ratio,hist,est,warn:[...new Set(warn)]};}
 let CAT=null;
 /* Catapult: Rohdaten (r) -> Wochen (k). Import aus Catapult-CSV-Export oder Excel */
 const CATF={pl:'Average Player Load (Session)',dist:'Average Distance (Session)',acc:'Accel + Decel Efforts',ex:'Explosive Efforts',dv:'Total Dive Count',dvZ:'Dive Centre Count',dvL:'Dive Left Count',dvR:'Dive Right Count',sp:'Total Jumps',sp1:'IMA Jump Count Low Band',sp2:'IMA Jump Count Med Band',sp3:'IMA Jump Count High Band'};
@@ -3693,7 +3700,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261218153409";
+window.KD_BUILD="20261218153705";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
