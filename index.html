@@ -3712,7 +3712,8 @@ const PRE=[
  ['Eiszeit','Kühles Türkis auf Stahl',{acc:'#22d3ee',bg:'#1b2a3a',pat:'tor',op:7,fh:'Teko',fb:'Sora',play:''}],
  ['Torwart-Lila','Wie das Trikot',{acc:'#a78bfa',bg:'#1e1028',pat:'torwart',op:8,fh:'Righteous',fb:'Outfit',play:''}],
  ['Handschuh-Orange','Warm und auffällig',{acc:'#f97316',bg:'#1f1712',pat:'handschuhe',op:7,fh:'Bungee',fb:'Space Grotesk',play:''}],
- ['Bordeaux Classic','Champagner auf Weinrot',{acc:'#e6d3a3',bg:'#2a0e14',pat:'netz',op:5,fh:'Alfa Slab One',fb:'Work Sans',play:''}]];
+ ['Bordeaux Classic','Champagner auf Weinrot',{acc:'#e6d3a3',bg:'#2a0e14',pat:'netz',op:5,fh:'Alfa Slab One',fb:'Work Sans',play:''}],
+ ['Abendrasen','Schwarz, Oliv und Creme, ruhig und matt',{acc:'#a3ab7e',bg:'#101110',pat:'rasen',op:4,fh:'Staatliches',fb:'Work Sans',play:'#efe7d2'}]];
 const W='400;700';
 const BODY=['Plus Jakarta Sans','Inter','Manrope','Outfit','Sora','DM Sans','Urbanist','Lexend','Figtree','Onest','Poppins','Montserrat','Rubik','Space Grotesk','Archivo','Red Hat Display','Work Sans','IBM Plex Sans','Nunito','Quicksand','Josefin Sans','Exo 2','Saira','Titillium Web','Kanit','Chakra Petch','Barlow','Barlow Condensed','Oswald','Unbounded'];
 const DISP=['Bebas Neue','Anton','Teko','Staatliches','Big Shoulders Display','Russo One','Bungee','Black Ops One','Orbitron','Audiowide','Michroma','Syncopate','Righteous','Graduate','Alfa Slab One','Racing Sans One','Saira Stencil One','Squada One','Fugaz One','Archivo Black','Bowlby One','Rubik Mono One','Bangers','Permanent Marker','Rock Salt','Sedgwick Ave Display','Monoton','Press Start 2P'];
@@ -3800,7 +3801,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261221185427";
+window.KD_BUILD="20261221194329";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
