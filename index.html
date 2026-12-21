@@ -3276,7 +3276,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-wish
  const x=e.target.closest('[data-wdel]');if(x){try{await db.doc(WCOL+'/'+x.dataset.wdel).delete();}catch{}return;}
  const sn=e.target.closest('[data-wseen]');if(sn){const ids=sn.dataset.wseen.split(',');for(const id of ids){try{await db.doc(WCOL+'/'+id).update({seen:true});}catch{}}return;}
  const pl=e.target.closest('[data-wplan]');if(pl){await enterMalik();location.hash='einheiten';}},true);
-function wishHeute(){if(!isBoss)return '';const L=wishes.filter(w=>!w.done);if(!L.length)return '';const nu=L.filter(w=>!w.seen);
+function wishHeute(){if(!isBoss||(area&&area!==me&&area!==MALIK))return '';const L=wishes.filter(w=>!w.done);if(!L.length)return '';const nu=L.filter(w=>!w.seen);
  return `<div class="panel hd-c wpan"><div class="hd-h"><b>♥ Malik wünscht sich</b>${nu.length?`<span class="wnew">${nu.length} neu</span>`:''}</div>${L.map(w=>`<div class="wrow${w.seen?'':' nu'}"><b>${esc(w.titel)}</b>${w.text?`<span>„${esc(w.text)}“</span>`:''}<small class="muted">${fmtDay(isoD(new Date(w.at)))}</small></div>`).join('')}<div class="actions" style="margin-top:10px">${nu.length?`<button type="button" class="btn sm" data-wseen="${nu.map(w=>esc(w.id)).join(',')}">Gesehen</button>`:''}<button type="button" class="btn sm pri" data-wplan="1">Einheit für Malik planen</button></div></div>`;}
 function wishTp(){if(area!==MALIK)return '';const L=wishes.filter(w=>!wishDone(w));if(!L.length)return '';
  return `<div class="wtp"><b>♥ Maliks Wünsche</b>${L.map(w=>`<div class="wtp-r"><span>${esc(w.titel)}${w.text?`<small>„${esc(w.text)}“</small>`:''}</span><button type="button" class="tp-add" data-add="${esc(w.drill)}" aria-label="Zum Plan hinzufügen">+</button></div>`).join('')}</div>`;}
@@ -3800,7 +3800,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261219141403";
+window.KD_BUILD="20261221185427";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
