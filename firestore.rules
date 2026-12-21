@@ -9,13 +9,17 @@ service cloud.firestore {
     // Malik: eigenes Konto, sieht nur seinen eigenen Bereich
     function isKid() { return signedIn() && !isBoss() && myId() == 'p_malik'; }
     function isStaff() { return isMember() && !isKid(); }
+    // Alex: sieht nur Jasis Bereich und seinen eigenen; die anderen sehen ihn nicht
+    function soloIds() { return ['u_d9d4bf7af7bc4b5c91f17b']; }
+    function isSolo() { return isStaff() && !isBoss() && myId() in soloIds(); }
+    function canSeeArea(t) { return isBoss() || myId() == t || (isSolo() ? t == 'u_AuNhXa8EKTCZL_tnnzXsdg' : !(t in soloIds())); }
 
     match /config/members { allow read: if signedIn(); allow write: if isBoss(); }
     // Alles außer Trainer-Bereichen: lesen alle Trainer, schreiben nur Jasi
     match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers'; allow write: if isBoss(); }
     // Trainer-Bereiche: lesen alle Trainer – Maliks Bereich nur Jasi und Malik
     match /trainers/{t}/{rest=**} {
-      allow read: if t == 'p_malik' ? (isBoss() || isKid()) : isStaff();
+      allow read: if t == 'p_malik' ? (isBoss() || isKid()) : (isStaff() && canSeeArea(t));
       allow write: if isBoss() || (t == 'p_malik' ? isKid() : (isStaff() && myId() == t));
     }
     match /team/{t} { allow write: if isStaff() && myId() == t; }

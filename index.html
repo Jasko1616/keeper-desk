@@ -2618,11 +2618,13 @@ async function teamInit(){try{chInit();}catch{}try{const ref=db.doc('team/'+me);
  db.collection('team').onSnapshot(async s=>{team=s.docs.map(d=>({id:d.id,...d.data()}));try{chRender();}catch{}const ids=team.map(t=>t.id);
   try{const ps=await user.profiles(ids);ids.forEach(i=>{const n=(ps[i]&&ps[i].name)||'';teamNames[i]=n.split(' ')[0]||'';});}catch{}
   const a=team.find(t=>t.id===area);areaBoss=!!(a&&a.boss);renderTeam();renderLib();},()=>{});}
+const BOSSID='u_AuNhXa8EKTCZL_tnnzXsdg',SOLO=new Set(['u_d9d4bf7af7bc4b5c91f17b']);
+const canSee=id=>isBoss||id===me||(SOLO.has(me)?id===BOSSID:!SOLO.has(id));
 function renderTeam(){const el=$('#teamBar');if(!el||!me||!db)return;el.hidden=false;
- const others=team.filter(t=>t.id!==me&&!t.removed).sort((a,b)=>nickOf(a.id).localeCompare(nickOf(b.id)));
+ const others=team.filter(t=>t.id!==me&&!t.removed&&canSee(t.id)).sort((a,b)=>nickOf(a.id).localeCompare(nickOf(b.id)));
  el.innerHTML='<span class="l">Bereich:</span>'+`<button type="button" class="tm" data-area="${esc(me)}" aria-pressed="${area===me}"><i>${esc(initials(nickOf(me)))}</i>${esc(nickOf(me))} (ich)</button>`+(nickEdit?`<input type="text" id="nickIn" value="${esc(nickOf(me))}" maxlength="20" aria-label="Mein Name in der App"><button type="button" class="btn" id="nickOk">OK</button>`:`<button type="button" class="ed" id="nickEd" aria-label="Meinen Namen ändern">✎</button>`)
   +others.map(t=>`<button type="button" class="tm" data-area="${esc(t.id)}" aria-pressed="${area===t.id}"><i>${esc(initials(nickOf(t.id)))}</i>${esc(nickOf(t.id))}${t.invited&&!t.joined?'<small class="inv">eingeladen</small>':''}</button>`).join('')+(isBoss?'<button type="button" class="ed" id="tmInv" title="Trainer verwalten">+ Trainer</button>':'')
-  +(()=>{const have=new Set(others.map(t=>nickOf(t.id).toLowerCase()));const miss=TEAM_PLAN.filter(n=>!have.has(n.toLowerCase()));return miss.map(n=>`<button type="button" class="tm wait" disabled title="Noch nicht beigetreten"><i>${esc(initials(n))}</i>${esc(n)}<small>noch nicht beigetreten</small></button>`).join('')+(miss.length?'<span class="hint">Grau = hat die App noch nicht geöffnet. Lade die Trainer über „Teilen“ als Bearbeiter ein.</span>':'');})();
+  +(SOLO.has(me)?'':(()=>{const have=new Set(others.map(t=>nickOf(t.id).toLowerCase()));const miss=TEAM_PLAN.filter(n=>!have.has(n.toLowerCase()));return miss.map(n=>`<button type="button" class="tm wait" disabled title="Noch nicht beigetreten"><i>${esc(initials(n))}</i>${esc(n)}<small>noch nicht beigetreten</small></button>`).join('')+(miss.length?'<span class="hint">Grau = hat die App noch nicht geöffnet. Lade die Trainer über „Teilen“ als Bearbeiter ein.</span>':'');})());
  $('#roTxt').textContent=ro()?`Du schaust bei ${nickOf(area)} – nur ansehen. Übungen und Einheiten kannst du in deinen Bereich übernehmen.`:'';}
 $('#teamBar').onclick=async e=>{const b=e.target.closest('[data-area]');if(b){if(b.dataset.area!==area){const a=team.find(t=>t.id===b.dataset.area);areaBoss=!!(a&&a.boss);await subscribeArea(b.dataset.area);}return;}
  if(e.target.closest('#tmInv')){openInv();return;}
@@ -3224,14 +3226,14 @@ if(rlState&&Date.now()-rlState.t<60000){window.kdRlY=rlState.y||0;if(rlState.m){
 /* ===== Chat ===== */
 let chat=[],chRoom='group',chSeen={};try{chSeen=JSON.parse(localStorage.getItem('kd-chat-seen')||'{}')||{};}catch{}
 const dmId=o=>'dm_'+[me,o].sort().join('_');
-function chMine(m){const r=String(m.room||'');return r==='group'||(r.startsWith('dm_')&&r.includes(me));}
-function chRoomsList(){return [{id:'group',name:'Gruppe'}].concat(team.filter(t=>t.id!==me).map(t=>({id:dmId(t.id),name:nickOf(t.id),uid:t.id})));}
+function chMine(m){const r=String(m.room||'');if(r==='group')return !SOLO.has(me);return (r.startsWith('dm_')&&r.includes(me));}
+function chRoomsList(){return (SOLO.has(me)?[]:[{id:'group',name:'Gruppe'}]).concat(team.filter(t=>t.id!==me&&!t.removed&&canSee(t.id)).map(t=>({id:dmId(t.id),name:nickOf(t.id),uid:t.id})));}
 function chUnread(room){const seen=chSeen[room]||0;return chat.filter(m=>m.room===room&&m.from!==me&&(m.at||0)>seen).length;}
 function chSave(){try{localStorage.setItem('kd-chat-seen',JSON.stringify(chSeen));}catch{}}
 const chOpen=()=>!$('#chPanel').hidden;
 const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
 function chRender(){if(!me||!db)return;$('#chBtn').hidden=chOpen();
- const R=chRoomsList();if(!R.some(r=>r.id===chRoom))chRoom='group';
+ const R=chRoomsList();if(!R.some(r=>r.id===chRoom))chRoom=R.length?R[0].id:'group';
  if(chOpen()){const last=chat.filter(m=>m.room===chRoom).reduce((a,m)=>Math.max(a,m.at||0),0);if(last>(chSeen[chRoom]||0)){chSeen[chRoom]=last;chSave();}}
  const total=R.reduce((a,r)=>a+chUnread(r.id),0);$('#chBadge').hidden=!total;$('#chBadge').textContent=total;$('#chBtn').classList.toggle('new',total>0);$('#chBtn').setAttribute('aria-label',total?`Chat öffnen – ${total} neue Nachricht${total>1?'en':''}`:'Chat öffnen');document.title=(total?'('+total+') ':'')+'Keeper Desk';
  if(!chOpen())return;
@@ -3314,7 +3316,7 @@ function exitMalik(){document.body.classList.remove('mal');try{sessionStorage.re
 document.querySelector('.nav-mal').onclick=e=>{e.preventDefault();enterMalik();};
 document.querySelector('.nav-ex').onclick=e=>{e.preventDefault();exitMalik();};
 $('#malBack').onclick=exitMalik;
-async function subscribeArea(uid){subs.forEach(u=>{try{typeof u==='function'&&u();}catch{}});subs=[];area=uid;ratings=[];lsSel=null;lsM=null;keepers=[];drills=[];sessions=[];analyses=[];matches=[];tabelle=null;videos=[];woche=null;pens={};
+async function subscribeArea(uid){if(uid&&me&&!canSee(uid))uid=me;subs.forEach(u=>{try{typeof u==='function'&&u();}catch{}});subs=[];area=uid;ratings=[];lsSel=null;lsM=null;keepers=[];drills=[];sessions=[];analyses=[];matches=[];tabelle=null;videos=[];woche=null;pens={};
  document.body.classList.toggle('ro',ro());renderTeam();
  const lt=setTimeout(()=>status('Daten laden dauert länger …'),10000);
 subs.push(db.collection(TP('keepers')).onSnapshot(s=>{clearTimeout(lt);status(ro()?'Nur ansehen':'Verbunden · Mein Bereich');keepers=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((a.ord??1e6)-(b.ord??1e6))||TEAMS.indexOf(a.team)-TEAMS.indexOf(b.team)||String(a.name).localeCompare(b.name));renderKeepers();if(typeof renderVideos==="function")renderVideos();keeperOptions();sessionKeeperChecks();$('#aKeeper').innerHTML='<option value="">–</option>'+keepers.map(k=>opt(k.id,k.name)).join('');renderSessions();renderAnalyses();},()=>status('Torhüter konnten nicht geladen werden')));
@@ -3850,7 +3852,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261221200944";
+window.KD_BUILD="20261221203925";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
