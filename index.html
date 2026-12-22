@@ -3366,21 +3366,21 @@ function pfDr(sp){if(!sp||!sp.length)return '';const L=(typeof allDrills==='func
  return `<div class="pf-dr"><span>Passende Übungen aus dem Katalog (${L.length})</span>${L.slice(0,8).map(d=>`<button type="button" data-pfd="${esc(d.id)}">${esc(d.titel||dHaupt(d))}</button>`).join('')}${L.length>8?`<button type="button" data-pfall="${esc(sp[0])}">Alle ${L.length} anzeigen</button>`:''}</div>`;}
 function pfMed(s){const V=arr(s.vid),n=Math.max(0,(s.media||0)-V.length);
  const v=V.map((x,i)=>{const id=ytId(x.u);return id?`<div style="position:relative"><button type="button" class="pf-v" data-pfv="${esc(x.u)}" data-pft="${esc(x.c||s.t)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy">${x.c?`<span>${esc(x.c)}</span>`:''}</button>${isBoss?`<button type="button" class="pf-vx" data-pfrm="${esc(s.id)}|${i}" aria-label="Video entfernen">✕</button>`:''}</div>`:'';}).join('');
- const ph='';
+ const ph=isBoss&&!V.length?`<div class="pf-ph pf-ph1">Beispielszene · YouTube-Link unten einfügen</div>`:'';
  const add=isBoss?`<div class="pf-add"><input type="url" placeholder="YouTube-Link als Beispielszene …" data-pfin="${esc(s.id)}" aria-label="YouTube-Link"><button type="button" class="btn" data-pfadd="${esc(s.id)}">Hinzufügen</button></div>`:'';
  return (v||ph?`<div class="pf-med">${v}${ph}</div>`:'')+add;}
 function pfGr(s){if(!s.gr)return '';const I=PFI[s.id],ok=I&&I.u&&I.h===pfH(s.gr);let inner;
  if(ok)inner=`<img src="${esc(I.u)}" alt="Grafik: ${esc(s.t)}" loading="lazy">`;else if(I&&I.u)inner=`<img src="${esc(I.u)}" alt="">`+(isBoss?'<span class="ld2">Grafik wird aktualisiert …</span>':'');else if(isBoss)inner='<span class="ld2">Grafik wird erstellt …</span>';else{try{inner=gdSvg({...s.gr,sel:null},false);}catch{inner='';}}
  if(isBoss&&!ok)pfQ(s);
  return `<div class="pf-gr">${inner}${isBoss?`<button type="button" class="pf-ged" data-pfged="${esc(s.id)}">✏️ Grafik bearbeiten</button>`:''}</div>`;}
-function pfSec(s){return `<article class="pf-s" id="pf-${esc(s.id)}">${s.k?`<small class="k">${esc(s.k)}</small>`:''}<h3>${esc(s.t)}</h3>${s.ld?`<p class="ld">${esc(s.ld)}</p>`:''}${pfGr(s)}
+function pfSec(s){return `<article class="pf-s" id="pf-${esc(s.id)}">${s.k?`<small class="k">${esc(s.k)}</small>`:''}<h3>${esc(s.t)}</h3>${s.ld?`<p class="ld">${esc(s.ld)}</p>`:''}${pfMed(s)}
  ${s.big?`<div class="pf-big"><b>${esc(s.big[0])}</b><span>${esc(s.big[1])}</span></div>`:''}
  ${s.num?`<ol class="pf-num">${s.num.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
  ${s.cards?`<div class="pf-cards">${s.cards.map(c=>`<div><b>${esc(c[0])}</b><span>${esc(c[1]||'')}</span></div>`).join('')}</div>`:''}
  ${s.pts?`<ul class="pf-pts">${s.pts.map(p=>Array.isArray(p)?`<li><b>${esc(p[0])}:</b> ${esc(p[1])}</li>`:`<li>${esc(p)}</li>`).join('')}</ul>`:''}
  ${s.yes||s.no?`<div class="pf-yn"><ul class="y">${arr(s.yes).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><ul class="n">${arr(s.no).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
- ${s.note?`<div class="pf-note">${esc(s.note)}</div>`:''}${pfMed(s)}${pfDr(s.sp)}</article>`;}
-function renderProfil(){pfVis();pfImgs();const B=document.getElementById('pfBody');if(!B)return;
+ ${s.note?`<div class="pf-note">${esc(s.note)}</div>`:''}${pfDr(s.sp)}</article>`;}
+function renderProfil(){pfVis();const B=document.getElementById('pfBody');if(!B)return;
  if(!pfOk()){B.innerHTML='<p class="muted">Das Torwart-Profil ist noch nicht freigegeben.</p>';document.getElementById('pfToc').innerHTML='';document.getElementById('pfTop').innerHTML='';return;}
  const K=arr(PF.kap);
  document.getElementById('pfTop').innerHTML=isBoss?(PFpub?`<span class="pf-badge pub">Für alle Trainer sichtbar</span><button type="button" class="btn" id="pfPub">Wieder verbergen</button>`:`<span class="pf-badge">Entwurf · nur du siehst das</span><button type="button" class="btn" id="pfPub">Für alle Trainer freigeben</button>`):'';
@@ -3862,7 +3862,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261222175736";
+window.KD_BUILD="20261222181915";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
@@ -4037,7 +4037,7 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 .pf-yn li{border-radius:10px;padding:8px 10px;font-size:14px}.pf-yn .y li{background:color-mix(in srgb,#22c55e 14%,transparent)}.pf-yn .n li{background:color-mix(in srgb,#ef4444 14%,transparent)}
 .pf-yn .y li::before{content:'✓ ';color:#4ade80;font-weight:800}.pf-yn .n li::before{content:'✕ ';color:#f87171;font-weight:800}
 .pf-note{border-left:4px solid var(--k-acc);padding:6px 12px;font-size:14px;color:var(--k-ink);background:var(--sf2);border-radius:0}
-.pf-med{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pf-med{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}.pf-ph1{aspect-ratio:16/9;width:100%}
 .pf-v{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;border:0;padding:0;cursor:pointer}
 .pf-v img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}.pf-v::after{content:'▶';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:26px;text-shadow:0 2px 8px #000}
 .pf-v span{position:absolute;left:6px;bottom:5px;right:6px;font-size:12px;color:#fff;text-shadow:0 1px 4px #000;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
