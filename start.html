@@ -11,8 +11,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0b0d;--c1:#141418;--c2:#1c1c22;--ink:#f4f4f2;--mute:#a1a1aa;--acc:#ffd200;--line:#2a2a31;--e:cubic-bezier(.22,.9,.24,1)}
+:root{--bg:#0c0c0e;--c1:color-mix(in srgb,#0c0c0e,#fff 6%);--c2:color-mix(in srgb,#0c0c0e,#fff 10%);--ink:#f2f2f4;--mute:#a1a1aa;--acc:#c9a96e;--line:rgba(255,255,255,.12);--e:cubic-bezier(.22,.9,.24,1)}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body::before{content:'';position:fixed;inset:0;z-index:-5;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.4'%3E%3Cpath d='M30 0L60 17V52L30 69L0 52V17Z'/%3E%3Cpath d='M30 69V104M0 52L-30 69M60 52L90 69'/%3E%3C/g%3E%3Cpath d='M30 18L45 27V44L30 53L15 44V27Z' fill='%23fff' opacity='.5'/%3E%3C/svg%3E");background-size:60px 104px;opacity:.13}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Oswald,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.mk{font-family:'Permanent Marker',cursive;font-weight:400;letter-spacing:.01em;margin:0}
 a{color:inherit}
@@ -44,7 +45,7 @@ a{color:inherit}
 
 <style>
 .hero{position:relative;min-height:100svh;display:grid;align-items:center;padding:110px 0 70px;overflow:hidden;isolation:isolate}
-.hero::before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse 70% 60% at 70% 40%,rgb(255 210 0/.13),transparent 70%),radial-gradient(circle at 1px 1px,rgb(255 255 255/.06) 1px,transparent 0) 0 0/24px 24px}
+.hero::before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse 70% 60% at 70% 40%,rgb(201 169 110/.14),transparent 70%)}
 .hg{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,60px);align-items:center}
 .kick{display:inline-flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);color:var(--acc);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;margin-bottom:22px}
 .kick::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc);animation:pulse 1.8s infinite}
@@ -58,17 +59,18 @@ a{color:inherit}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .stats{display:flex;gap:clamp(18px,4vw,40px);margin-top:42px;flex-wrap:wrap}
 .stats b.yt svg{width:46px;height:33px;display:block}.stats b{display:block;font-family:'Permanent Marker';font-size:34px;color:var(--acc);line-height:1}.stats span{color:var(--mute);font-size:14px}
-.board{position:relative;aspect-ratio:4/3.3;border-radius:24px;background:#1f5a2a;overflow:hidden;box-shadow:0 30px 80px rgb(0 0 0/.6),0 0 0 1px rgb(255 255 255/.08);transform:perspective(1200px) rotateY(-9deg) rotateX(4deg);transition:transform .6s var(--e)}
-.board:hover{transform:perspective(1200px) rotateY(-3deg) rotateX(1deg)}
-.board svg{width:100%;height:100%;display:block}
-.board .dl{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:draw 1.2s var(--d,1s) var(--e) forwards}
-.board .pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .5s var(--d,1s) var(--e) forwards}
-@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
-.ball{offset-path:path('M150 300 Q 205 120 262 70');offset-rotate:0deg;animation:fly 2.6s 2.2s var(--e) infinite}
-@keyframes fly{0%{offset-distance:0%;opacity:0}8%{opacity:1}70%{offset-distance:100%;opacity:1}100%{offset-distance:100%;opacity:0}}
+.board{position:relative;margin:0;border-radius:22px;overflow:hidden;background:#5aa648;box-shadow:0 30px 80px rgb(0 0 0/.6),0 0 0 1px rgb(255 255 255/.1);transform:perspective(1200px) rotateY(-8deg) rotateX(3deg);transition:transform .6s var(--e)}
+.board:hover{transform:perspective(1200px) rotateY(-2deg) rotateX(1deg)}
+.board img{display:block;width:100%;height:auto;aspect-ratio:1120/525;object-fit:cover;animation:kb 18s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07) translate(-1.5%,1%)}}
+.board figcaption{position:absolute;right:12px;bottom:10px;font-size:12.5px;font-weight:600;color:#fff;background:rgb(0 0 0/.55);backdrop-filter:blur(6px);border-radius:99px;padding:4px 10px}70%{offset-distance:100%;opacity:1}100%{offset-distance:100%;opacity:0}}
 .fl{position:absolute;background:rgb(16 16 20/.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0/.5);font-size:14px;animation:float 6s ease-in-out infinite}
 .fl b{display:block;font-size:15px}.fl small{color:var(--mute)}
-.fl.a{left:-18px;bottom:16%}.fl.b{right:-14px;top:12%;animation-delay:-3s}
+.fl{position:absolute;z-index:2;background:rgb(16 16 20/.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0/.5);font-size:14px;animation:float 6s ease-in-out infinite}
+.fl b{display:block;font-size:15px}.fl small{color:var(--mute)}
+.fl .bar{height:6px;border-radius:9px;background:var(--c2);margin-top:8px;width:150px;overflow:hidden}.fl .bar i{display:block;height:100%;width:78%;background:var(--acc);border-radius:9px}
+@keyframes float{50%{transform:translateY(-10px)}}
+.fl.a{left:-18px;bottom:-26px}.fl.b{right:-14px;top:-48px;animation-delay:-3s}
 .fl .bar{height:6px;border-radius:9px;background:var(--c2);margin-top:8px;width:150px;overflow:hidden}.fl .bar i{display:block;height:100%;width:78%;background:var(--acc);border-radius:9px}
 @keyframes float{50%{transform:translateY(-10px)}}
 .scroll{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:var(--mute);font-size:13px;display:grid;justify-items:center;gap:6px}
@@ -85,26 +87,7 @@ a{color:inherit}
   <div class="stats"><div><b data-n="120">0</b><span>Trainingsformen im Katalog</span></div><div><b data-n="40">0</b><span>Torwart-Haltungen im Editor</span></div><div><b class="yt"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg></b><span>YouTube direkt verknüpft</span></div></div>
  </div>
  <div style="position:relative">
-  <div class="board" aria-label="Animierte Taktiktafel: Flanke, Torwart läuft heraus und fängt">
-   <svg viewBox="0 0 400 330">
-    <defs><pattern id="st" width="40" height="330" patternUnits="userSpaceOnUse"><rect width="20" height="330" fill="#22622e"/></pattern></defs>
-    <rect width="400" height="330" fill="url(#st)"/>
-    <g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2">
-     <path class="dl" style="--l:600;--d:.2s" d="M60 330 V120 H340 V330"/>
-     <path class="dl" style="--l:300;--d:.4s" d="M135 120 V68 H265 V120"/>
-     <path class="dl" style="--l:300;--d:.5s" d="M60 120 H20 M340 120 H380"/>
-     <path class="dl" style="--l:150;--d:.6s" d="M160 330 a40 40 0 0 1 80 0"/>
-    </g>
-    <rect class="pop" style="--d:.7s" x="168" y="40" width="64" height="28" fill="rgb(255 255 255/.18)" stroke="#fff" stroke-width="2"/>
-    <path class="dl" style="--l:300;--d:1.3s" d="M150 300 Q 205 120 262 70" fill="none" stroke="#ffd200" stroke-width="2.5" stroke-dasharray="6 6"/>
-    <path class="dl" style="--l:80;--d:1.7s" d="M205 78 L 252 74" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>
-    <g class="pop" style="--d:1s"><circle cx="150" cy="300" r="11" fill="#e2342f" stroke="#fff" stroke-width="2"/><text x="150" y="304.5" text-anchor="middle" font-size="12" font-family="Oswald" font-weight="700" fill="#fff">9</text></g>
-    <g class="pop" style="--d:1.1s"><circle cx="230" cy="150" r="11" fill="#e2342f" stroke="#fff" stroke-width="2"/><circle cx="190" cy="160" r="11" fill="#2b7de9" stroke="#fff" stroke-width="2"/><circle cx="272" cy="160" r="11" fill="#2b7de9" stroke="#fff" stroke-width="2"/></g>
-    <g class="pop" style="--d:1.2s"><circle cx="205" cy="80" r="13" fill="#ffd200" stroke="#111" stroke-width="2.5"/><text x="205" y="85" text-anchor="middle" font-size="13" font-family="Oswald" font-weight="700" fill="#111">TW</text></g>
-    <circle class="ball" r="6.5" fill="#fff" stroke="#111" stroke-width="1.5"/>
-    <text class="pop" style="--d:2s" x="250" y="262" font-family="Permanent Marker" font-size="19" fill="#fff" transform="rotate(-6 250 262)">Flanke abfangen!</text>
-   </svg>
-  </div>
+  <figure class="board"><img src="start-hero.jpg" alt="Übungsgrafik aus dem Keeper-Desk-Editor: Torwart fängt eine Flanke im Fünfmeterraum" width="1120" height="525"><figcaption>Erstellt mit dem Keeper-Desk-Editor</figcaption></figure>
   <div class="fl a"><b>Torhüter-Feedback</b><small>1 gegen 1 aus der Tiefe · ★ 9,3</small></div>
   <div class="fl b"><b>Belastung diese Woche</b><small>im Rahmen</small><div class="bar"><i></i></div></div>
  </div>
@@ -218,7 +201,7 @@ a{color:inherit}
 
 <style>
 .end{position:relative;text-align:center;padding:clamp(80px,12vw,140px) 0;overflow:hidden;isolation:isolate}
-.end::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 70% at 50% 100%,rgb(255 210 0/.18),transparent 70%)}
+.end::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 70% at 50% 100%,rgb(201 169 110/.18),transparent 70%)}
 .end h2{font-size:clamp(40px,7vw,80px);line-height:1}.end p{color:var(--mute);font-size:19px;max-width:560px;margin:18px auto 30px}
 footer{border-top:1px solid var(--line);padding:26px 0 calc(26px + env(safe-area-inset-bottom));color:var(--mute);font-size:14px}
 footer .w{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
