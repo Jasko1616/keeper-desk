@@ -3862,7 +3862,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261224225530";
+window.KD_BUILD="20261224231412";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
@@ -4050,5 +4050,108 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 .pf-dr button{border:1px solid var(--line);background:var(--sf2);color:var(--k-ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 @media(max-width:600px){.pf-yn{grid-template-columns:1fr}.pf-s{padding:14px}.pf-kh{padding:14px}}
 </style>
+<style id="kd-yt-css">
+.yt-pick{display:inline-flex;align-items:center;gap:6px;margin-top:6px;margin-right:6px;border:1px solid var(--k-line);background:var(--k-card2);color:var(--k-ink);border-radius:99px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer}
+.yt-pick svg{width:20px;height:14px;flex:none}.yt-pick:hover{border-color:#ff0033}
+.yt-dlg .panel{max-width:760px;width:min(760px,calc(100vw - 24px));max-height:min(86vh,860px);display:flex;flex-direction:column}
+.yt-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.yt-hd h2{margin:0;font-size:22px;flex:1}
+.yt-hd svg{width:30px;height:21px}
+.yt-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.yt-tools input{flex:1;min-width:160px;height:44px;border-radius:10px;border:1px solid var(--k-line);background:var(--k-card2);color:var(--k-ink);padding:0 12px;font:inherit;font-size:16px}
+.yt-list{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;padding:2px}
+.yt-it{text-align:left;border:1px solid var(--k-line);background:var(--k-card2);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;color:var(--k-ink);font:inherit;transition:border-color .2s,transform .2s}
+.yt-it:hover{border-color:var(--k-acc);transform:translateY(-2px)}
+.yt-it img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.yt-it div{padding:8px 10px}.yt-it b{display:block;font-size:14px;line-height:1.3;max-height:2.6em;overflow:hidden}.yt-it small{color:var(--k-mute);font-size:12px}
+.yt-st{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;margin-left:4px}
+.yt-st.unlisted{background:color-mix(in srgb,var(--k-acc) 18%,transparent);color:var(--k-acc)}.yt-st.private{background:rgb(239 68 68/.18);color:#f87171}.yt-st.public{background:rgb(34 197 94/.16);color:#4ade80}
+.yt-msg{color:var(--k-mute);font-size:14px;margin:8px 0}
+.yt-ft{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.kp-yt{margin:14px 0 4px;padding:12px;border:1px solid var(--k-line);border-radius:12px;background:var(--k-card2);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kp-yt svg{width:30px;height:21px;flex:none}.kp-yt>div{flex:1;min-width:140px}.kp-yt b{display:block;font-size:14.5px}.kp-yt small{color:var(--k-mute);font-size:12.5px}
+@media(max-width:600px){.yt-list{grid-template-columns:1fr 1fr}.yt-it b{font-size:13px}}
+</style>
+<div class="dlg yt-dlg" id="ytDlg" role="dialog" aria-modal="true" aria-labelledby="ytT"><div class="panel">
+ <div class="yt-hd"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><h2 id="ytT">Video aus YouTube wählen</h2><button type="button" class="btn" id="ytX" aria-label="Schließen">✕</button></div>
+ <div class="yt-tools"><input type="search" id="ytQ" placeholder="In deinen Videos suchen …" aria-label="Videos durchsuchen"><a class="btn" id="ytUp" href="https://www.youtube.com/upload" target="_blank" rel="noopener">Bei YouTube hochladen</a></div>
+ <p class="yt-msg" id="ytMsg" aria-live="polite"></p>
+ <div class="yt-list" id="ytList"></div>
+ <div class="yt-ft"><button type="button" class="btn" id="ytMore" hidden>Mehr laden</button><button type="button" class="btn" id="ytRe">Liste aktualisieren</button></div>
+</div></div>
+<script id="kd-yt">
+/* YouTube-Verknüpfung: Konto verbinden (nur Lesen), eigene Videos auswählen. Upload vorbereitet, aber aus (wartet auf Google-Prüfung). */
+(()=>{
+const CID='197411569388-3bh5sc8mbhgiak4pc9tb6kefsoo0tcp4.apps.googleusercontent.com';
+const SCOPE='https://www.googleapis.com/auth/youtube.readonly';
+const YT_UPLOAD=false;/* erst nach erfolgreicher Google-Prüfung einschalten (+ Scope youtube.upload) */
+const API='https://www.googleapis.com/youtube/v3/';
+const LOGO='<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
+const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tok=null,tokExp=0,tc=null,gisP=null;
+const st=()=>{try{return JSON.parse(localStorage.getItem('kdYt')||'null');}catch{return null;}};
+const setSt=v=>{try{v?localStorage.setItem('kdYt',JSON.stringify(v)):localStorage.removeItem('kdYt');}catch{}};
+try{const t=JSON.parse(sessionStorage.getItem('kdYtTok')||'null');if(t&&t.e>Date.now()+60000){tok=t.t;tokExp=t.e;}}catch{}
+function gis(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();if(gisP)return gisP;
+ gisP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>{gisP=null;rej(new Error('Google-Anmeldung konnte nicht geladen werden'));};document.head.appendChild(s);});return gisP;}
+async function token(interactive){if(tok&&tokExp>Date.now()+60000)return tok;
+ if(!CID||CID.startsWith('__'))throw new Error('YouTube-Verknüpfung ist noch nicht eingerichtet.');
+ await gis();
+ return new Promise((res,rej)=>{tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,prompt:interactive?'':'none',hint:(st()||{}).hint||undefined,
+  callback:r=>{if(r.error){rej(new Error(r.error==='access_denied'?'Zugriff wurde abgelehnt.':r.error));return;}tok=r.access_token;tokExp=Date.now()+(+r.expires_in||3600)*1000;try{sessionStorage.setItem('kdYtTok',JSON.stringify({t:tok,e:tokExp}));}catch{}res(tok);},
+  error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Fenster geschlossen.':'Anmeldung bei Google fehlgeschlagen.'))});
+  tc.requestAccessToken();});}
+async function api(path,interactive){let t=await token(interactive);let r=await fetch(API+path,{headers:{Authorization:'Bearer '+t}});
+ if(r.status===401){tok=null;t=await token(true);r=await fetch(API+path,{headers:{Authorization:'Bearer '+t}});}
+ if(!r.ok){let m='';try{m=(await r.json()).error.message;}catch{}throw new Error('YouTube: '+(m||r.status));}return r.json();}
+async function connect(){const j=await api('channels?part=snippet,contentDetails&mine=true',true);const c=j.items&&j.items[0];
+ if(!c)throw new Error('Zu diesem Google-Konto gibt es keinen YouTube-Kanal.');
+ const v={name:c.snippet.title,thumb:(c.snippet.thumbnails&&c.snippet.thumbnails.default||{}).url||'',up:c.contentDetails.relatedPlaylists.uploads,at:Date.now()};setSt(v);profRender();return v;}
+function disconnect(){try{if(tok&&window.google)google.accounts.oauth2.revoke(tok,()=>{});}catch{}tok=null;try{sessionStorage.removeItem('kdYtTok');}catch{}setSt(null);profRender();}
+/* ---- Konto-Dialog ---- */
+function profRender(){const P=$('#kdProf .panel');if(!P)return;let b=$('#kpYt');if(!b){b=document.createElement('div');b.id='kpYt';b.className='kp-yt';const a=P.querySelector('.kp-act');P.insertBefore(b,a);}
+ const s=st();b.innerHTML=LOGO+(s?`<div><b>YouTube verbunden</b><small>${esc(s.name)}</small></div><button type="button" class="btn" data-yt="dis">Trennen</button>`:`<div><b>YouTube</b><small>Verbinde dein Konto, um Videos direkt auszuwählen.</small></div><button type="button" class="btn" data-yt="con">Mit YouTube verbinden</button>`);}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-yt]');if(!b)return;const m=$('#kpMsg');
+ if(b.dataset.yt==='dis'){disconnect();if(m)m.textContent='YouTube-Verbindung getrennt.';return;}
+ b.disabled=true;b.textContent='Verbinde …';try{const v=await connect();if(m)m.textContent='Verbunden mit '+v.name+'.';}catch(x){if(m)m.textContent=x.message;b.disabled=false;b.textContent='Mit YouTube verbinden';}});
+new MutationObserver(()=>{const d=$('#kdProf');if(d&&d.classList.contains('on')&&!$('#kpYt'))profRender();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+/* ---- Auswahl ---- */
+let target=null,items=[],next='';
+const dlg=$('#ytDlg'),list=$('#ytList'),msg=$('#ytMsg');
+const close=()=>{dlg.classList.remove('on');target=null;};
+$('#ytX').onclick=close;dlg.addEventListener('click',e=>{if(e.target===dlg)close();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.classList.contains('on'))close();});
+const fmtD=s=>{try{return new Date(s).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});}catch{return '';}};
+const stl={unlisted:'nicht gelistet',private:'privat',public:'öffentlich'};
+function draw(){const q=$('#ytQ').value.trim().toLowerCase();const L=items.filter(v=>!q||v.t.toLowerCase().includes(q));
+ list.innerHTML=L.map(v=>`<button type="button" class="yt-it" data-ytv="${esc(v.id)}"><img src="${esc(v.img)}" alt="" loading="lazy"><div><b>${esc(v.t)}</b><small>${esc(fmtD(v.d))}${v.s?`<span class="yt-st ${esc(v.s)}">${esc(stl[v.s]||v.s)}</span>`:''}</small></div></button>`).join('');
+ msg.textContent=!items.length?'In deinem Kanal sind noch keine Videos.':(!L.length?'Kein Video passt zur Suche.':'');$('#ytMore').hidden=!next;}
+async function load(more){const s=st();if(!s)return;msg.textContent='Lade deine Videos …';
+ try{const j=await api(`playlistItems?part=snippet,status,contentDetails&maxResults=50&playlistId=${encodeURIComponent(s.up)}${more&&next?'&pageToken='+encodeURIComponent(next):''}`,false);
+  const L=(j.items||[]).map(i=>({id:i.contentDetails.videoId,t:i.snippet.title,d:i.contentDetails.videoPublishedAt||i.snippet.publishedAt,s:i.status&&i.status.privacyStatus,img:((i.snippet.thumbnails||{}).medium||(i.snippet.thumbnails||{}).default||{}).url||''}));
+  items=more?items.concat(L):L;next=j.nextPageToken||'';draw();}catch(x){msg.textContent=x.message;}}
+$('#ytQ').oninput=draw;$('#ytMore').onclick=()=>load(true);$('#ytRe').onclick=()=>{items=[];next='';load(false);};
+async function open(inp){target=inp;$('#ytQ').value='';dlg.classList.add('on');
+ $('#ytRe').hidden=!st();if(!st()){list.innerHTML='';msg.innerHTML='';const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Mit YouTube verbinden';msg.append('Verbinde zuerst dein YouTube-Konto. ',b);
+  b.onclick=async()=>{b.disabled=true;try{await connect();$('#ytRe').hidden=false;load(false);}catch(x){msg.textContent=x.message;}};return;}
+ if(!items.length)load(false);else draw();}
+list.addEventListener('click',e=>{const b=e.target.closest('[data-ytv]');if(!b||!target)return;const v=items.find(x=>x.id===b.dataset.ytv);const inp=target;
+ inp.value='https://youtu.be/'+b.dataset.ytv;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));
+ const sv=inp.parentElement&&inp.parentElement.querySelector('[data-act="vid"]');close();if(sv)sv.click();
+ if(v&&v.s==='private'){setTimeout(()=>alert('Hinweis: Dieses Video ist auf YouTube „privat“. Deine Kollegen können es nicht abspielen. Stell es in YouTube Studio auf „nicht gelistet“.'),50);}});
+/* Knopf „Aus YouTube wählen“ neben jedem Video-Feld */
+const SEL='#exVid,#tpVideo,input[data-vid]';
+function deco(){document.querySelectorAll(SEL).forEach(inp=>{if(inp.dataset.ytd)return;inp.dataset.ytd='1';const b=document.createElement('button');b.type='button';b.className='yt-pick';b.innerHTML=LOGO+'Aus YouTube wählen';b.onclick=()=>open(inp);
+ const after=inp.nextElementSibling&&inp.nextElementSibling.matches('[data-act="vid"]')?inp.nextElementSibling:inp;after.insertAdjacentElement('afterend',b);});}
+new MutationObserver(deco).observe(document.body,{childList:true,subtree:true});deco();
+/* ---- Upload (vorbereitet; aktiv erst nach Google-Prüfung) ---- */
+async function ytUpload(file,title,onP){if(!YT_UPLOAD)throw new Error('Hochladen ist noch nicht freigeschaltet.');
+ const t=await token(true);const meta={snippet:{title:String(title||file.name).slice(0,100),description:'Hochgeladen mit Keeper Desk',categoryId:'17'},status:{privacyStatus:'unlisted',selfDeclaredMadeForKids:false}};
+ const r=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'video/*','X-Upload-Content-Length':String(file.size)},body:JSON.stringify(meta)});
+ if(!r.ok)throw new Error('Upload konnte nicht starten ('+r.status+')');const loc=r.headers.get('Location');
+ return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('PUT',loc);x.setRequestHeader('Content-Type',file.type||'video/*');x.upload.onprogress=e=>{if(e.lengthComputable&&onP)onP(e.loaded/e.total);};
+  x.onload=()=>{if(x.status>=200&&x.status<300){try{res(JSON.parse(x.responseText).id);}catch(e){rej(e);}}else rej(new Error('Upload fehlgeschlagen ('+x.status+')'));};x.onerror=()=>rej(new Error('Verbindung unterbrochen'));x.send(file);});}
+window.KD_YT={open,connect,disconnect,status:st,upload:ytUpload,uploadEnabled:()=>YT_UPLOAD};
+})();
+</script>
+
 </body>
 </html>
