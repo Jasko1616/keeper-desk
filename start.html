@@ -40,7 +40,7 @@ a{color:inherit}
 </style>
 <header class="top" id="top"><div class="w">
  <a class="lg" href="#"><i>K<b>D</b></i><span class="mk">Keeper Desk</span></a>
- <nav><a href="#funktionen">Funktionen</a><a href="#ablauf">So funktioniert's</a><a href="#youtube">YouTube</a><a href="#team">Für Teams</a><a class="btn p" href="/?login">Anmelden</a></nav>
+ <nav><a href="#funktionen">Funktionen</a><a href="#ablauf">So funktioniert's</a><a href="#details">Im Detail</a><a href="#youtube">YouTube</a><a href="#team">Für Teams</a><a class="btn p" href="/?login">Anmelden</a></nav>
 </div></header>
 
 <style>
@@ -200,6 +200,40 @@ a{color:inherit}
 </div></section>
 
 <style>
+.md{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+.mdl{display:grid;gap:6px;position:sticky;top:90px}
+.mdl button{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid transparent;background:none;color:var(--mute);font:inherit;font-size:17px;font-weight:600;padding:12px 14px;border-radius:14px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.mdl button:hover{color:var(--ink);background:var(--c1)}
+.mdl button[aria-selected=true]{color:var(--ink);background:var(--c1);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.mdl button i{font-style:normal;font-family:'Permanent Marker';color:var(--acc);font-size:15px;width:26px}
+.mdp{background:var(--c1);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3vw,36px);min-height:420px}
+.mdp h3{font-size:clamp(26px,3vw,34px);margin-bottom:8px}.mdp>p{color:var(--mute);margin:0 0 22px;font-size:18px}
+.mdp ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mdp li{background:var(--c2);border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.45}
+.mdp li b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+.mdp.sw{animation:mdIn .35s var(--e)}@keyframes mdIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:900px){.md{grid-template-columns:1fr}.mdl{position:static;display:flex;overflow-x:auto;scrollbar-width:none;gap:8px}.mdl::-webkit-scrollbar{display:none}.mdl button{flex:none;font-size:15px;padding:10px 14px;border-color:var(--line)}.mdl button i{display:none}.mdp ul{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="details" style="padding-top:0"><div class="w">
+ <div class="sh rv"><small>Im Detail</small><h2>Jeder Bereich durchdacht</h2><p>Wähle einen Bereich und sieh, was Keeper Desk dort für dich erledigt.</p></div>
+ <div class="md rv"><div class="mdl" id="mdl" role="tablist" aria-label="Bereiche"></div><div class="mdp" id="mdp" role="tabpanel" aria-live="polite"></div></div>
+</div></section>
+
+<style>
+.faq{display:grid;gap:10px;max-width:860px}
+.faq details{background:var(--c1);border:1px solid var(--line);border-radius:16px;padding:0 20px;transition:border-color .2s}
+.faq details[open]{border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
+.faq summary{list-style:none;cursor:pointer;padding:18px 0;font-size:18px;font-weight:600;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:'+';font-size:24px;color:var(--acc);transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{margin:0 0 18px;color:var(--mute);font-size:16.5px}
+</style>
+<section class="sec" id="fragen" style="padding-top:0"><div class="w">
+ <div class="sh rv"><small>Fragen &amp; Antworten</small><h2>Gut zu wissen</h2></div>
+ <div class="faq rv" id="faq"></div>
+</div></section>
+
+<style>
 .end{position:relative;text-align:center;padding:clamp(80px,12vw,140px) 0;overflow:hidden;isolation:isolate}
 .end::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 70% at 50% 100%,rgb(201 169 110/.18),transparent 70%)}
 .end h2{font-size:clamp(40px,7vw,80px);line-height:1}.end p{color:var(--mute);font-size:19px;max-width:560px;margin:18px auto 30px}
@@ -227,6 +261,23 @@ const S=[['Übung zeichnen','Im Editor skizzieren, Ablauf und Coaching-Punkte da
 document.getElementById('steps').innerHTML=S.map(([t,p],i)=>`<div class="st rv" style="transition-delay:${i*90}ms"><h3>${t}</h3><p>${p}</p></div>`).join('');
 const W=['1 gegen 1','Flanken','Spieleröffnung','Strafraumbeherrschung','Blocktechnik','Abdruck & Sprungkraft','Tiefe Bälle','Umschaltspiel'];
 document.getElementById('mq').innerHTML=[...W,...W].map(w=>`<span><i>●</i>${w}</span>`).join('');
+
+const M=[
+ ['Trainingsformen','Dein Übungskatalog – sortiert, durchsuchbar und mit allem, was du am Platz brauchst.',[['Schwerpunkte','Über 40 Torwart-Schwerpunkte von 1 gegen 1 bis Spieleröffnung, alphabetisch filterbar.'],['Komplette Übungskarte','Aufbau, Ablauf, Coaching-Punkte, Material, Dauer und Anzahl Torhüter.'],['Leichter & schwerer','Varianten direkt an der Übung, damit du schnell anpassen kannst.'],['Feedback der Torhüter','Durchschnittsnote aus den Einheiten direkt auf der Karte.'],['Zuletzt trainiert','Du siehst auf einen Blick, welche Schwerpunkte lange liegen geblieben sind.'],['Video zur Übung','YouTube-Video verknüpfen und direkt in der App abspielen.']]],
+ ['Grafik-Editor','Übungen zeichnen, die jeder Torhüter sofort versteht.',[['Spielfelder','Strafraum, Elfmeterraum, Halbfeld, Seitenansicht oder freie Fläche.'],['Torhüter-Haltungen','Über 40 Haltungen von Grundstellung bis Hechtsprung, frei drehbar.'],['Linien','Pass, Schuss, Flanke, Laufweg, Dribbling und Maßlinie – Flugkurven biegbar.'],['Material','Hütchen, Stangen, Dummys, Minitore, Rebounder, Prallwand, Zonen und Text.'],['Ausschnitt','Bild zuschneiden, damit nur das Wichtige auf der Karte zu sehen ist.'],['Sauberes Bild','Fertige Grafik in hoher Auflösung, auch für das PDF.']]],
+ ['Training planen','Eine Einheit in wenigen Minuten – mit Zeiten, die aufgehen.',[['Aus deinem Katalog','Übungen per Klick in die Einheit holen und in die Reihenfolge ziehen.'],['Runden & Zeiten','Minuten und Sekunden pro Runde, die Gesamtzeit rechnet mit.'],['Mannschaftsteile','Teile mit der Mannschaft eintragen und als belastend markieren.'],['Torhüter wählen','Wer ist dabei? Die Belastung wird automatisch zugeordnet.'],['PDF für den Platz','Ausdrucken oder am Handy öffnen, mit Grafiken und Notizen.'],['Video der Einheit','Aufnahme nachträglich anhängen – ideal für die Nachbesprechung.']]],
+ ['Torhüter & Belastung','Jeder Torhüter mit eigenem Profil und Wochenbelastung.',[['Profil mit Foto','Reihenfolge selbst festlegen, alle Torhüter auf einen Blick.'],['Belastungspunkte','Jede Einheit zählt – Mannschaftsteile werden fair gewichtet.'],['Richtwert & Warnung','Liegt ein Torhüter deutlich über seinem Schnitt, siehst du es sofort.'],['Tracking-Daten','Werte aus dem GPS-Tracking deines Vereins fließen mit ein.'],['Bewertungen','Regelmäßige Einschätzungen zeigen die Entwicklung über die Saison.'],['Leistungsdaten','Spielwerte pro Spieltag mit Note und Kennzahlen.']]],
+ ['Übersicht & Spielplan','Der Monat, die Woche, das nächste Spiel.',[['Heute','Dein Tag auf einen Blick: Training, nächstes und letztes Spiel, Wünsche.'],['Monatsübersicht','Alle Einheiten im Kalender, mit Schwerpunkten und Videos.'],['Wochenbericht','Zusammenfassung der Woche als PDF auf Knopfdruck.'],['Tabelle & Spiele','Tabelle und Ergebnisse für deine Mannschaften, jede Woche aktuell.'],['Lange nicht trainiert','Hinweise, welche Schwerpunkte du wieder einplanen solltest.'],['Analyse','Videoanalysen deiner Torhüter an einem Ort sammeln.']]],
+ ['Team & Chat','Ein Trainerteam, eigene Bereiche, kurze Wege.',[['Eigene Bereiche','Jeder Trainer hat seinen Katalog, seine Torhüter und Einheiten.'],['Gegenseitig reinschauen','Ideen der Kollegen ansehen – ändern kann jeder nur seinen eigenen Bereich.'],['Team-Chat','Gruppenchat und Einzelgespräche direkt in der App.'],['Per Einladung','Der Chef schaltet neue Trainer frei – niemand kommt ungefragt rein.'],['Privater Bereich','Auch einzelne Bereiche nur für dich und eine Person sind möglich.'],['Eigenes Konto','Name, Passwort und Abmelden – dein Konto siehst nur du.']]],
+ ['Design','Deine App, dein Look.',[['Fertige Designs','Über zehn fertige Looks, von Kreide & Gelb bis Gold Edition.'],['Eigene Farben','Akzentfarbe, Hintergrund und Muster frei wählen.'],['Schriften','Passende Schriften für Überschriften und Text.'],['Für alle gleich','Der Chef legt das Design fest, das ganze Team sieht es.'],['Weiche Übergänge','Ruhiger Start, sanftes Neuladen, Karten reagieren auf die Maus.'],['Handy-optimiert','Große Bedienflächen, wischbare Leisten, Abstand zum Home-Balken.']]]];
+const mdl=document.getElementById('mdl'),mdp=document.getElementById('mdp');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+mdl.innerHTML=M.map((m,i)=>`<button type="button" role="tab" id="mdt${i}" aria-selected="${i===0}" data-i="${i}"><i>${String(i+1).padStart(2,'0')}</i>${esc(m[0])}</button>`).join('');
+const showM=i=>{const m=M[i];mdl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));mdp.classList.remove('sw');void mdp.offsetWidth;mdp.classList.add('sw');mdp.innerHTML=`<h3>${esc(m[0])}</h3><p>${esc(m[1])}</p><ul>${m[2].map(([b,t])=>`<li><b>${esc(b)}</b>${esc(t)}</li>`).join('')}</ul>`;};
+mdl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){showM(+b.dataset.i);if(matchMedia('(max-width:900px)').matches)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}});showM(0);
+addEventListener('claude:export',e=>{try{e.detail.setRows('#mdp',M.flatMap(m=>m[2].map(([b,t])=>({Bereich:m[0],Funktion:b,Beschreibung:t}))));}catch(_){}});
+const Q=[['Für wen ist Keeper Desk?','Für Torwarttrainer und Trainerteams im Verein oder Nachwuchsleistungszentrum – vom einzelnen Trainer bis zum ganzen Torwartteam.'],['Brauche ich eine App aus dem Store?','Nein. Keeper Desk läuft im Browser und lässt sich auf dem Handy wie eine App auf den Homebildschirm legen.'],['Wer sieht meine Daten?','Nur die Trainer, die freigeschaltet sind. Spieler- und Leistungsdaten liegen geschützt in der Datenbank und sind nicht öffentlich.'],['Wie bekomme ich Zugang?','Der Chef des Trainerteams schaltet deine E-Mail-Adresse frei. Danach legst du unter „Anmelden“ dein Konto an.'],['Wie funktioniert die YouTube-Verknüpfung?','Du verbindest dein Konto einmal mit YouTube. Videos lädst du dann aus Keeper Desk hoch, sie liegen in deinem eigenen Kanal als „nicht gelistet“.'],['Kann ich meine Übungen ausdrucken?','Ja. Jede Einheit gibt es als PDF mit Grafiken, Zeiten und Notizen, die Woche zusätzlich als Bericht.']];
+document.getElementById('faq').innerHTML=Q.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}}),{threshold:.15});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 try{if(location.pathname.endsWith('/start.html'))history.replaceState(null,'','/'+location.hash);}catch(_){}
