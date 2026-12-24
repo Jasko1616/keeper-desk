@@ -53,7 +53,7 @@ async function resolveMember(u){
   const m=await FS.doc('config/members').get();MEMBERS=m.exists?m.data():{};
   return MEMBERS[em]||'';}
 AUTH.onAuthStateChanged(async u=>{
-  if(!u){gate();return;}
+  if(!u){try{const q=new URLSearchParams(location.search);if(!q.has('login')&&!sessionStorage.getItem('kdLogin')){location.replace('start.html');return;}sessionStorage.setItem('kdLogin','1');}catch(_){}gate();return;}
   if(!u.emailVerified){gate('Bitte bestätige zuerst deine E-Mail-Adresse – wir haben dir einen Link geschickt. Danach hier neu anmelden.');$('#kgResend').hidden=false;return;}
   const em=String(u.email||'').toLowerCase();let c=null;try{c=JSON.parse(localStorage.getItem('kd-me')||'null');}catch(_){}
   const fast=c&&c.em===em&&c.id?c.id:'';
