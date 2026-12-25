@@ -81,7 +81,7 @@ body:has(#kdGate:not([hidden]))>:not(#kdGate):not(script):not(style):not(#kdYt){
  setTimeout(show,4500);})();</script>
 </head>
 <body>
-<div id="kdGate" hidden><form class="kg" id="kgForm"><svg class="kg-logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#0c0c0e" stroke="#fff" stroke-width="2"/><g fill="none" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 11.5V28.5M19 11.5L11.8 20L19 28.5" stroke="#fff"/><path d="M22.5 11.5V28.5Q30.5 28.5 30.5 20Q30.5 11.5 22.5 11.5" stroke="#fbe14a"/></g></svg><h1>Keeper Desk</h1><p>Torwarttrainer · Eintracht Braunschweig</p>
+<div id="kdGate" hidden><form class="kg" id="kgForm"><svg class="kg-logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#0c0c0e" stroke="#fff" stroke-width="2"/><g fill="none" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 11.5V28.5M19 11.5L11.8 20L19 28.5" stroke="#fff"/><path d="M22.5 11.5V28.5Q30.5 28.5 30.5 20Q30.5 11.5 22.5 11.5" stroke="#fbe14a"/></g></svg><h1>Keeper Desk</h1><p>Das Werkzeug für Torwarttrainer</p>
 <label for="kgMail">E-Mail</label><input id="kgMail" type="email" autocomplete="username" required>
 <label for="kgPw">Passwort</label><input id="kgPw" type="password" autocomplete="current-password" required minlength="6">
 <button class="go" id="kgGo">Anmelden</button>
@@ -1535,6 +1535,7 @@ const names={};
 async function resolveNames(){if(!user)return;const ids=[...new Set(drills.map(d=>d.createdBy).filter(Boolean))].filter(i=>!(i in names));if(!ids.length)return;
  try{const ps=await user.profiles(ids);for(const i of ids)names[i]=(ps[i]&&ps[i].name)||'';renderLib();}catch{}}
 const allDrills=()=>{const have=new Set(drills.filter(d=>d.ppIndex!=null).map(d=>d.ppIndex));return drills.concat(((ro()?areaBoss:isBoss)||!db?ppDrills:[]).filter(p=>!have.has(p.ppIndex)));};
+window.KD_ALLDRILLS=()=>allDrills();window.KD_PPN=()=>ppDrills.length;
 const libSel=new Set();let libCat='';
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(String(u||''))?String(u):'');};
 const YT_ICON='<svg class="yt" viewBox="0 0 28 20" aria-hidden="true"><rect class="yb" width="28" height="20" rx="5" fill="#ff0000"/><path class="yp" d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
@@ -2832,7 +2833,10 @@ $('#aList').onclick=async e=>{const g=e.target.closest('[data-agen]'),w=e.target
 renderWeek();renderSessions();renderAnalyses();
 
 /* ---------- PitchPlanner-Bibliothek (Datei der App) ---------- */
-fetch('pp-drills.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(list=>{
+/* Nur in Jasis Stammbereich: neue Vereine/Einzeltrainer bekommen seine PitchPlanner-Übungen NICHT (auch nicht als KI-Beispiele) */
+fetch('pp-drills.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(async list=>{
+ try{await window.claude.use('user');}catch{}
+ if(!KDROOT())list=[];
  ppDrills=arr(list).map(x=>({...x,id:'pp-'+x.ppIndex,pp:true,source:'PitchPlanner',age:'alle',phase:'–',dur:'',tw:String(x.tw||''),createdAt:Date.parse(x.date)||0}));
  renderLib();renderCov();drawAreaChips();}).catch(()=>{$('#covSrc').textContent='PitchPlanner-Übungen konnten nicht geladen werden.';});
 
@@ -3782,6 +3786,8 @@ body.kid .nav-ex,body.kid #malBack,body.kid #chBtn,body.kid #chPanel,body.kid #c
 <script id="kd-theme-js">
 (()=>{
 const DEF={acc:'#ffd200',bg:'#0c0c0e',pat:'netz',op:7,fh:'Plus Jakarta Sans',fb:'Plus Jakarta Sans',play:'',logo:''};
+/* Neue Bereiche (Vereine/Einzeltrainer) starten im Design der Startseite: Gold, Sora + Inter */
+const LAND={acc:'#c9a96e',bg:'#09090b',pat:'netz',op:4,fh:'Sora',fb:'Inter',play:'',logo:''};
 const ACC=[['Eintracht-Gelb','#ffd200'],['Sonnengelb','#facc15'],['Gold matt','#c9a96e'],['Champagner','#e6d3a3'],['Kupfer','#c98a5a'],['Orange','#f97316'],['Rot','#ef4444'],['Bordeaux','#be123c'],['Pink','#ec4899'],['Violett','#8b5cf6'],['Indigo','#6366f1'],['Royalblau','#2563eb'],['Blau','#3b82f6'],['Himmelblau','#38bdf8'],['Türkis','#22d3ee'],['Petrol','#14b8a6'],['Mint','#34d399'],['Grün','#22c55e'],['Limette','#a3e635'],['Silber','#cbd5e1'],['Weiß','#ffffff']];
 const BG=[['Schwarz','#0c0c0e'],['Anthrazit','#18191d'],['Graphit','#24262c'],['Nachtblau','#0b1426'],['Marine','#10203f'],['Stahlblau','#1b2a3a'],['Petrol','#0b2428'],['Dunkelgrün','#0c1f16'],['Oliv','#1d2114'],['Bordeaux','#2a0e14'],['Aubergine','#1e1028'],['Schoko','#1f1712'],['Kaffee','#2a211a'],['Hellgrau','#eceef2'],['Weiß','#f7f7f5']];
 const PRE=[
@@ -3832,7 +3838,8 @@ function apply(t){t={...DEF,...(t||{})};cur=t;const r=document.documentElement.s
  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t.bg;
  document.querySelectorAll('.brand,.m-brand').forEach(b=>{let im=b.querySelector('img.kd-logo');if(t.logo){if(!im){im=document.createElement('img');im.className='kd-logo';im.alt='Vereinslogo';b.prepend(im);}if(im.src!==t.logo)im.src=t.logo;}else if(im)im.remove();});document.documentElement.classList.toggle('kd-haslogo',!!t.logo);}
 const HOUSE={acc:'#ffd200',bg:'#0c0c0e',pat:'ball',op:5,fh:'Permanent Marker',fb:'Oswald',play:'#facc15'};
-try{apply(JSON.parse(localStorage.getItem('kdTheme')||'null')||HOUSE);}catch{apply(HOUSE);}
+/* Ohne gespeichertes Design (neues Gerät, neue Nutzer): Startseiten-Look, bis das echte Design geladen ist */
+try{apply(JSON.parse(localStorage.getItem('kdTheme')||'null')||LAND);}catch{apply(LAND);}
 let saved={...cur};
 let ME=null,BOSS=false,house={...DEF},mine=null;
 const pick=v=>v&&v.acc?{acc:v.acc,bg:v.bg,pat:v.pat,op:v.op,fh:v.fh,fb:v.fb,play:v.play||'',logo:v.logo||''}:null;
@@ -3870,7 +3877,7 @@ function sync(){if(!dlg)return;{const lp=dlg.querySelector('#kdLp');if(lp)lp.inn
  const o=dlg.querySelector('#kdO');o.value=cur.op;dlg.querySelector('#kdOv').textContent=cur.op===0?'aus':cur.op<=5?'sehr dezent':cur.op<=10?'dezent':'deutlich';}
 function set(p){apply({...cur,...p});sync();dlg.querySelector('#kdM').textContent='Vorschau – noch nicht gespeichert';}
 function open(){if(!dlg)build();wireLogo();loadAll();sync();dlg.querySelector('#kdM').textContent='';dlg.querySelector('#kdNote').textContent=BOSS?'Gilt für alle Trainer, die kein eigenes Design gewählt haben.':'Dein eigenes Design – gilt nur für dich.';dlg.querySelector('[data-r]').textContent=BOSS?'Standard':'Wie Jasi';dlg.classList.add('on');}
-async function reset(){const m=dlg.querySelector('#kdM');m.textContent='Setze zurück …';try{await mineRef().delete();mine=null;saved={...DEF,...house};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}apply(saved);sync();m.textContent='Zurückgesetzt – du hast jetzt wieder Jasis Design.';}catch(e){m.textContent='Zurücksetzen fehlgeschlagen: '+(e&&e.message||e);}}
+async function reset(){const m=dlg.querySelector('#kdM');m.textContent='Setze zurück …';try{await mineRef().delete();mine=null;saved={...DEF,...house};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}apply(saved);sync();m.textContent=KDROOT()?'Zurückgesetzt – du hast jetzt wieder Jasis Design.':'Zurückgesetzt – du hast jetzt wieder das Vereinsdesign.';}catch(e){m.textContent='Zurücksetzen fehlgeschlagen: '+(e&&e.message||e);}}
 function close(){dlg.classList.remove('on');}
 async function save(){const m=dlg.querySelector('#kdM');m.textContent='Speichere …';try{await (BOSS?KD.fs.doc('config/theme'):mineRef()).set({...cur,t:Date.now()});saved={...cur};if(!BOSS)mine={...cur};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}m.textContent=BOSS?'Gespeichert – gilt für alle ohne eigenes Design.':'Gespeichert – gilt nur für dich.';setTimeout(close,700);}catch(e){m.textContent='Speichern fehlgeschlagen: '+(e&&e.message||e);}}
 window.KD_THEME={open,apply,DEF,PAT,get cur(){return cur;}};
@@ -3878,7 +3885,7 @@ const addGear=async()=>{if(!(BOSS||(ME&&ME!=='p_malik')))return;
  const rl=document.getElementById('rlBtn');if(rl&&!document.querySelector('.rail .kd-gear')){const g=document.createElement('button');g.type='button';g.className='rl-btn kd-gear';g.title='Design einstellen';g.setAttribute('aria-label','Design einstellen');g.onclick=openGated;rl.before(g);}
  const mr=document.getElementById('mRl');if(mr&&!document.querySelector('.m-top .kd-gear')){const g=document.createElement('button');g.type='button';g.className='m-ib kd-gear';g.title='Design einstellen';g.setAttribute('aria-label','Design einstellen');g.onclick=openGated;mr.before(g);}};
 const openGated=e=>{if(window.KDPLAN&&!KDROOT()&&!KDPLAN.need('design'))return;open(e);};
-const start=()=>{(async()=>{try{await window.claude.use('sample');}catch{}try{const u=await claude.use('user');ME=u&&await u.id();BOSS=!!(u&&await u.isOwner());}catch{}sub();addGear();})();};
+const start=()=>{(async()=>{try{await window.claude.use('sample');}catch{}try{const u=await claude.use('user');ME=u&&await u.id();BOSS=!!(u&&await u.isOwner());}catch{}if(!KDROOT()){Object.assign(DEF,LAND);house={...DEF};}sub();addGear();})();};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
@@ -3896,7 +3903,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261225212410";
+window.KD_BUILD="20261225214936";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
@@ -4130,24 +4137,44 @@ const go=()=>setTimeout(run,1500);if(document.readyState==='loading')document.ad
 })();
 </script>
 <script id="kd-lib">
-/* Übungsbibliothek: Jasi veröffentlicht seine Übungen (ohne Videos), Vollpaket/Verein übernimmt sie */
-(()=>{const $=s=>document.querySelector(s);const STRIP=/video|^vid|yt|feedback|rating|createdBy|copiedFrom|srcId|wish|^seen|^saved$/i;
-const clean=v=>{const o={};for(const k of Object.keys(v||{}))if(!STRIP.test(k))o[k]=v[k];return o;};
+/* Übungsbibliothek: Jasi wählt bis zu 10 Übungen aus (ohne Videos, ohne Namen/Notizen); neue Bereiche können sie übernehmen */
+(()=>{const $=s=>document.querySelector(s);const MAX=10;
+const STRIP=/video|^vid|yt|feedback|rating|createdBy|copiedFrom|srcId|wish|^seen|^saved$|keeper|notiz|notes|^id$|^pp$|^source$|^date$/i;
+const clean=v=>{const o={};for(const k of Object.keys(v||{}))if(!STRIP.test(k))o[k]=v[k];
+ o.source='Bibliothek';return o;};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function chunked(docs,fn,msg,label){let n=0;for(let i=0;i<docs.length;i+=40){const b=KD.fs.batch();for(const d of docs.slice(i,i+40))fn(b,d);await b.commit();n+=Math.min(40,docs.length-i);if(msg)msg.textContent=label+' '+n+' von '+docs.length+' …';}return n;}
-async function publish(btn){const msg=$('#libMsg');btn.disabled=true;try{const u=await claude.use('user');const me=await u.id();
-  const src=await KD.fs.collection('trainers/'+me+'/drills').get();const old=await KD.fs.collection('pub/library/drills').get();const keep=new Set(src.docs.map(d=>d.id));
-  await chunked(src.docs,(b,d)=>{let v={};try{v=JSON.parse(d.get('j'));}catch{}b.set(KD.fs.doc('pub/library/drills/'+d.id),{j:JSON.stringify(clean(v)),t:Date.now()});},msg,'Veröffentliche');
-  const gone=old.docs.filter(d=>!keep.has(d.id));if(gone.length)await chunked(gone,(b,d)=>b.delete(KD.fs.doc('pub/library/drills/'+d.id)),msg,'Räume auf');
-  msg.textContent=src.size+' Übungen sind in der Bibliothek (ohne Videos).';}catch(x){msg.textContent='Veröffentlichen fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}btn.disabled=false;}
-async function take(btn){if(!KDPLAN.need('library'))return;const msg=$('#libMsg');btn.disabled=true;try{const u=await claude.use('user');const me=await u.id();
+let D=null;
+function dlg(){if(D)return D;D=document.createElement('div');D.className='dlg';D.id='libDlg';D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');D.setAttribute('aria-labelledby','libT');
+ D.innerHTML=`<div class="panel"><h2 id="libT">Bibliothek</h2><p class="muted" style="margin:4px 0 12px">Wähle bis zu ${MAX} Übungen, die neue Trainer übernehmen können. Videos, Torhüter-Namen und Notizen werden nicht mitgegeben.</p>
+ <input type="text" id="libQ" placeholder="Übung suchen …" aria-label="Übung suchen" style="width:100%;margin-bottom:10px">
+ <p id="libN" style="margin:0 0 8px;font-weight:600"></p><div id="libL" style="max-height:min(52vh,520px);overflow:auto;display:grid;gap:6px;padding-right:4px"></div>
+ <p class="kp-msg" id="libDM" role="status"></p><div class="kp-act"><button type="button" class="btn" id="libX">Abbrechen</button><button type="button" class="btn" id="libS" style="background:var(--k-acc,#ffd200);color:#111;border-color:transparent">Bibliothek speichern</button></div></div>`;
+ document.body.appendChild(D);D.addEventListener('click',e=>{if(e.target===D||e.target.id==='libX')D.classList.remove('on');});D.addEventListener('keydown',e=>{if(e.key==='Escape')D.classList.remove('on');});return D;}
+async function openPick(){const d=dlg();const all=(window.KD_ALLDRILLS?KD_ALLDRILLS():[]).filter(x=>x&&x.titel);const key=x=>x.pp?'pp-'+x.ppIndex:x.id;
+ let sel=new Set();try{(await KD.fs.collection('pub/library/drills').get()).docs.forEach(x=>sel.add(x.id));}catch{}
+ const q=$('#libQ'),L=$('#libL'),N=$('#libN'),M=$('#libDM');M.textContent='';q.value='';
+ const row=x=>{const k=key(x),on=sel.has(k);return `<label style="display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--k-line);border-radius:10px;cursor:pointer${on?';border-color:var(--k-acc,#ffd200)':''}"><input type="checkbox" data-k="${esc(k)}" ${on?'checked':''} style="width:20px;height:20px;flex:none"><span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.titel)}</b><small class="muted">${esc([].concat(x.areas||[]).slice(0,2).join(' · '))}</small></span></label>`;};
+ const draw=()=>{const t=q.value.trim().toLowerCase();const list=all.filter(x=>!t||[x.titel,[].concat(x.areas||[]).join(' ')].join(' ').toLowerCase().includes(t));
+  list.sort((a,b)=>(sel.has(key(b))-sel.has(key(a))));L.innerHTML=list.map(row).join('')||'<p class="muted">Keine Übung gefunden.</p>';N.textContent=sel.size+' von '+MAX+' ausgewählt';};
+ L.onchange=e=>{const c=e.target.closest('input[data-k]');if(!c)return;if(c.checked){if(sel.size>=MAX){c.checked=false;M.textContent='Höchstens '+MAX+' Übungen – nimm erst eine andere heraus.';return;}sel.add(c.dataset.k);}else sel.delete(c.dataset.k);M.textContent='';draw();};
+ q.oninput=draw;draw();
+ $('#libS').onclick=async()=>{const b=$('#libS');b.disabled=true;M.textContent='Speichere …';try{
+   const pick=all.filter(x=>sel.has(key(x)));const old=await KD.fs.collection('pub/library/drills').get();
+   await chunked(pick,(bt,x)=>bt.set(KD.fs.doc('pub/library/drills/'+key(x)),{j:JSON.stringify(clean(x)),t:Date.now()}),M,'Speichere');
+   const gone=old.docs.filter(x=>!sel.has(x.id));if(gone.length)await chunked(gone,(bt,x)=>bt.delete(KD.fs.doc('pub/library/drills/'+x.id)),M,'Räume auf');
+   M.textContent='Gespeichert: '+pick.length+' Übungen in der Bibliothek (ohne Videos).';setTimeout(()=>D.classList.remove('on'),900);
+  }catch(x){M.textContent='Speichern fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}b.disabled=false;};
+ d.classList.add('on');setTimeout(()=>q.focus(),60);}
+async function take(btn){const msg=$('#libMsg');btn.disabled=true;try{const u=await claude.use('user');const me=await u.id();
   const lib=await KD.fs.collection('pub/library/drills').get();const mine=await KD.fs.collection('trainers/'+me+'/drills').get();const have=new Set();
   mine.docs.forEach(d=>{try{const v=JSON.parse(d.get('j'));if(v.srcLib)have.add(v.srcLib);}catch{}});
-  const todo=lib.docs.filter(d=>!have.has(d.id));if(!todo.length){msg.textContent='Du hast schon alle Übungen aus der Bibliothek.';btn.disabled=false;return;}
+  const todo=lib.docs.filter(d=>!have.has(d.id));if(!todo.length){msg.textContent=lib.size?'Du hast schon alle Übungen aus der Bibliothek.':'Die Bibliothek ist gerade leer.';btn.disabled=false;return;}
   await chunked(todo,(b,d)=>{let v={};try{v=JSON.parse(d.get('j'));}catch{}v.srcLib=d.id;v.createdAt=Date.now();v.createdBy=me;b.set(KD.fs.doc('trainers/'+me+'/drills/'+crypto.randomUUID()),{j:JSON.stringify(v),t:Date.now()});},msg,'Übernehme');
   msg.textContent=todo.length+' Übungen aus der Bibliothek übernommen. Videos kannst du selbst ergänzen.';}catch(x){msg.textContent='Übernehmen fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}btn.disabled=false;}
 function add(){const a=$('#v-uebungen .vh .actions');if(!a||$('#libBtn')||!window.KD||!KD.ws)return;const w=KD.ws();
   const b=document.createElement('button');b.type='button';b.className='btn';b.id='libBtn';
-  if(w.root){if(!w.admin)return;b.textContent='Bibliothek veröffentlichen';b.title='Deine Übungen ohne Videos für andere Trainer bereitstellen';b.onclick=()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Jetzt veröffentlichen?';setTimeout(()=>{b.dataset.sure='';b.textContent='Bibliothek veröffentlichen';},5000);return;}b.dataset.sure='';publish(b);};}
+  if(w.root){if(!w.admin)return;b.textContent='Bibliothek auswählen';b.title='Bis zu 10 Übungen ohne Videos für neue Trainer bereitstellen';b.onclick=openPick;}
   else{b.textContent='Aus Bibliothek übernehmen';b.title='Fertige Torwart-Übungen mit Grafik und Ablauf';b.onclick=()=>take(b);}
   a.prepend(b);const m=document.createElement('p');m.id='libMsg';m.className='muted';m.style.cssText='margin:6px 0 0;width:100%;font-size:14px';a.parentElement.after(m);}
 const go=()=>setTimeout(add,1800);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
@@ -4189,7 +4216,11 @@ async function call(path,body){const u=window.KD_BILL_URL;if(!u)throw new Error(
 function msg(t){$('#kaMsg').textContent=t||'';}
 function render(){const w=KD.ws(),B=$('#kaBody');msg('');
  const tl=KDPLAN.trialLeft();
- $('#kaNow').textContent='Aktuell: '+KDPLAN.name()+(tl>0?' (Testphase, noch '+tl+(tl===1?' Tag':' Tage')+')':'')+(w.hasSub&&w.cancelAtEnd&&w.periodEnd?' · gekündigt zum '+day(w.periodEnd):(w.hasSub&&w.periodEnd&&['active','trialing','past_due'].includes(w.subStatus)?' · verlängert sich am '+day(w.periodEnd):''));
+ const subOn=w.hasSub&&['active','trialing','past_due'].includes(w.subStatus);
+ $('#kaNow').textContent='Aktuell: '+KDPLAN.name()+(tl>0?' (Testphase, noch '+tl+(tl===1?' Tag':' Tage')+')':'')
+  +(subOn&&w.cancelAtEnd?' · gekündigt, läuft bis '+day(w.cancelAt||w.periodEnd)
+   :subOn&&w.subStatus==='trialing'&&w.trialUntil?' · kostenlos bis '+day(w.trialUntil)+', danach wird abgerechnet'
+   :subOn&&w.periodEnd?' · verlängert sich am '+day(w.periodEnd):'');
  if(w.club&&!w.admin){B.innerHTML='<p class="muted" style="margin:0">Das Abo deines Vereins verwaltet der Admin.</p>';return;}
  const active=w.hasSub&&['active','trialing','past_due'].includes(w.subStatus);
  if(active){B.innerHTML='<p style="margin:0 0 10px">Ändern, Zahlungsart, Rechnungen oder Kündigen geht über das sichere Stripe-Kundenportal.</p><button type="button" class="btn" id="kaPortal">Abo verwalten oder kündigen</button><p class="muted ka-fine">Monatsabos sind zum Monatsende kündbar, Jahresabos zum Ende des Jahres. Deine Übungen bleiben nach einer Kündigung erhalten.</p>';
@@ -4198,6 +4229,7 @@ function render(){const w=KD.ws(),B=$('#kaBody');msg('');
   +'<div class="ka-pl">'+PL.map(p=>'<div class="ka-c"><b>'+p.n+'</b><span class="ka-p">'+eur(iv==='month'?p.m:p.y)+(iv==='month'?' / Monat':' / Jahr')+'</span><p class="muted">'+p.t+'</p>'
    +(p.seat?'<label class="ka-seat">Weitere Trainer ab dem 6.: <input type="number" min="0" max="50" value="0" id="kaSeat" inputmode="numeric"> je '+eur(iv==='month'?p.seat.m:p.seat.y)+'</label>':'')
    +'<button type="button" class="btn" data-pl="'+p.id+'">'+p.n+' wählen</button></div>').join('')+'</div>'
+  +(tl>2?'<p class="ka-fine" style="margin-top:12px"><b>Deine Testphase läuft weiter:</b> Bezahlt wird erst ab dem '+day(w.trialEnd)+'. Vorher kannst du jederzeit kostenlos kündigen.</p>':'')
   +'<p class="muted ka-fine">Preise inkl. MwSt. Bezahlt wird über Stripe. '+(iv==='month'?'Monatlich kündbar zum Monatsende.':'Jährlich kündbar zum Ende des Abo-Jahres.')+' Mit dem Abschluss gelten die <a href="nutzungsbedingungen.html" target="_blank" rel="noopener">Nutzungsbedingungen</a>.</p>';
  B.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{iv=b.dataset.iv;render();});
  B.querySelectorAll('[data-pl]').forEach(b=>b.onclick=go('/checkout',()=>({ws:w.id,plan:b.dataset.pl,interval:iv,extraSeats:b.dataset.pl==='verein'?Math.max(0,Math.min(50,parseInt(($('#kaSeat')||{}).value,10)||0)):0}),b));}

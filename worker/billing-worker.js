@@ -160,7 +160,10 @@ async function applySub(env, sub) {
     stripeSub: sub.id,
     subStatus: sub.status,
     periodEnd: (sub.current_period_end || sub.items?.data?.[0]?.current_period_end || 0) * 1000,
-    cancelAtEnd: !!sub.cancel_at_period_end,
+    // Neuere Stripe-Versionen setzen bei Kündigung cancel_at (Datum) statt cancel_at_period_end
+    cancelAtEnd: !!(sub.cancel_at_period_end || sub.cancel_at),
+    cancelAt: (sub.cancel_at || 0) * 1000,
+    trialUntil: (sub.trial_end || 0) * 1000,
     // Wer ein Abo hatte, verliert beim Kündigen keine Übungen: die 30-Tage-Löschregel gilt nur für Vereinsaustritte.
     graceUntil: 0,
   };
@@ -198,6 +201,9 @@ export default {
         if (a.meta.stripeSub && ['active', 'trialing', 'past_due'].includes(a.meta.subStatus)) {
           return json(req, { error: 'schon ein Abo aktiv – bitte über „Abo verwalten“ ändern' }, 409);
         }
+        // Kundenfreundlich: Wer noch in der Testphase ist, zahlt erst ab deren Ende (Stripe verlangt mind. 48 h Vorlauf)
+        const tEnd = a.meta.plan === 'trial' ? Number(a.meta.trialEnd || 0) : 0;
+        const trialEnd = tEnd - Date.now() > 49 * 3600 * 1000 ? Math.floor(tEnd / 1000) : undefined;
         const items = { 0: { price: PRICES[plan][iv], quantity: 1 } };
         if (extra) items[1] = { price: PRICES.seat[iv], quantity: extra };
         const s = await stripe(env, 'POST', 'checkout/sessions', {
@@ -207,7 +213,7 @@ export default {
           customer_email: a.meta.stripeCustomer ? undefined : a.user.email || undefined,
           client_reference_id: ws,
           metadata: { ws, uid: a.user.uid },
-          subscription_data: { metadata: { ws, uid: a.user.uid } },
+          subscription_data: { metadata: { ws, uid: a.user.uid }, trial_end: trialEnd },
           allow_promotion_codes: 'true',
           billing_address_collection: 'required',
           locale: 'de',
