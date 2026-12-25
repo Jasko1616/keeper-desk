@@ -52,8 +52,34 @@ if(AI_URL)window.KD_AI={json:async(prompt,opt={})=>{const tok=await AUTH.current
   const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({prompt}),signal:opt.signal});
   const o=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(o.detail||o.error||('KI-Fehler '+r.status)),{code:o.error||'ai'});return pickJson(o.text);}};
 
-let ready;const readyP=new Promise(r=>ready=r);
-window.claude={use:async cap=>{await readyP;if(cap==='db')return ME?DB:null;if(cap==='user')return ME?USER:null;if(cap==='downloads')return DL;if(cap==='sample')return window.KD_AI||null;throw new Error('nicht verfügbar');}};
+
+/* ---------- Abo-Stufen (Kostenlos / Basis / Vollpaket / Verein) ----------
+   Im Stammbereich (Eintracht) gilt immer das volle Paket. */
+const PLANS={
+  free:{name:'Kostenlos',drills:10,keepers:1,units:false,ki:false,youtube:false,load:false,design:false,library:false,club:false,wm:true},
+  basis:{name:'Basis',drills:1e9,keepers:5,units:true,ki:false,youtube:false,load:false,design:false,library:false,club:false,wm:false},
+  voll:{name:'Vollpaket',drills:1e9,keepers:1e9,units:true,ki:true,youtube:true,load:true,design:true,library:true,club:false,wm:false},
+  verein:{name:'Verein',drills:1e9,keepers:1e9,units:true,ki:true,youtube:true,load:true,design:true,library:true,club:true,wm:false}};
+const FEAT={units:'Einheiten und Wochenplaner',ki:'Der KI-Assistent',youtube:'Die YouTube-Verknüpfung',load:'Belastung und Entwicklung',design:'Eigenes Design',library:'Die Übungsbibliothek',club:'Trainer einladen'};
+const NEED={units:'Basis',ki:'Vollpaket',youtube:'Vollpaket',load:'Vollpaket',design:'Vollpaket',library:'Vollpaket',club:'Verein'};
+function effPlan(){const w=WSINFO;if(w.root)return 'verein';if(w.plan==='trial')return Date.now()<(w.trialEnd||0)?'voll':'free';return PLANS[w.plan]?w.plan:'free';}
+function toast(t){let d=document.getElementById('kdPlanToast');if(!d){d=document.createElement('div');d.id='kdPlanToast';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;max-width:min(460px,92vw);background:#18181b;color:#f4f4f5;border:1px solid #3f3f46;border-radius:14px;padding:12px 16px;font:15px/1.45 Inter,system-ui,sans-serif;box-shadow:0 12px 40px rgb(0 0 0/.45)';document.body.appendChild(d);}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,6000);}
+window.KDPLAN={
+  id:effPlan,name:()=>PLANS[effPlan()].name,
+  can:f=>!!PLANS[effPlan()][f],
+  limit:k=>PLANS[effPlan()][k],
+  wm:()=>!!PLANS[effPlan()].wm,
+  trialLeft:()=>{const w=WSINFO;return !w.root&&w.plan==='trial'?Math.max(0,Math.ceil(((w.trialEnd||0)-Date.now())/864e5)):null;},
+  need:f=>{if(KDPLAN.can(f))return true;toast((FEAT[f]||'Diese Funktion')+' ist im Abo „'+NEED[f]+'“ enthalten. Du nutzt gerade „'+KDPLAN.name()+'“.');return false;},
+  count:(k,n)=>{const L=KDPLAN.limit(k);if(n<L)return true;toast('Mit „'+KDPLAN.name()+'“ sind bis zu '+L+(k==='drills'?' Übungen':' Torhüter')+' möglich. Mit „Basis“ oder „Vollpaket“ geht es unbegrenzt.');return false;}};
+
+/* Hinweis zur Abo-Stufe (nur neue Bereiche) */
+function planPill(){if(WSINFO.root)return;const mk=()=>{let d=document.getElementById('kdPlanPill');if(!d){d=document.createElement('div');d.id='kdPlanPill';
+  d.style.cssText='position:fixed;left:12px;bottom:calc('+(matchMedia('(max-width:820px)').matches?'84px':'12px')+' + env(safe-area-inset-bottom));z-index:60;background:rgb(24 24 27/.92);color:#e4e4e7;border:1px solid #3f3f46;border-radius:999px;padding:7px 14px;font:600 13px/1.2 Inter,system-ui,sans-serif;backdrop-filter:blur(8px)';document.body.appendChild(d);}
+  const left=KDPLAN.trialLeft();d.textContent=left!=null&&left>0?'Test: noch '+left+(left===1?' Tag':' Tage'):'Abo: '+KDPLAN.name();d.title=left!=null?(left>0?'Testphase mit allen Funktionen des Vollpakets':'Testphase beendet – du nutzt jetzt „Kostenlos“'):'';};
+  if(document.body)mk();else document.addEventListener('DOMContentLoaded',mk);}
+let ready0;const readyP=new Promise(r=>ready0=r);const ready=()=>{ready0();try{planPill();}catch(_){}};
+window.claude={use:async cap=>{await readyP;if(cap==='db')return ME?DB:null;if(cap==='user')return ME?USER:null;if(cap==='downloads')return DL;if(cap==='sample')return KDPLAN.can('ki')?(window.KD_AI||null):null;throw new Error('nicht verfügbar');}};
 window.KD={auth:AUTH,fs:FS,boss:BOSS,ws:()=>({...WSINFO}),signOut:()=>{try{localStorage.removeItem('kd-me');}catch(_){}return AUTH.signOut().then(()=>location.reload());}};
 
 /* ---------- Anmeldung ---------- */

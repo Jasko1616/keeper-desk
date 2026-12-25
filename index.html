@@ -38,7 +38,9 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";</script>
-<script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=13"></script>
+<script>window.kdWmHook=lib=>{const A=lib&&lib.jsPDF&&lib.jsPDF.API;if(!A||A.__kdwm)return;A.__kdwm=1;const o=A.output;
+A.output=function(){try{if(window.KDPLAN&&KDPLAN.wm()&&!this.__wmDone){this.__wmDone=1;const n=this.getNumberOfPages(),W=this.internal.pageSize.getWidth(),H=this.internal.pageSize.getHeight();
+for(let i=1;i<=n;i++){this.setPage(i);this.setFontSize(8);this.setTextColor(140);this.text('Erstellt mit Keeper Desk (kostenlos) · keeper-desk.de',W/2,H-10,{align:'center'});}}}catch(e){}return o.apply(this,arguments);};};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=13"></script>
 <style>
 #kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:grid;place-items:center;padding:20px}
 #kdGate[hidden],#kdYt[hidden]{display:none}
@@ -1432,10 +1434,10 @@ function renderDrill(el,d,fromGen){const b=d.belastung||{};
   if(a==='save'){btn.disabled=true;if(await saveDrill(d)){d.saved=true;btn.textContent='Gespeichert';}else{btn.disabled=false;m.textContent='Speichern fehlgeschlagen – evtl. fehlt die Schreibberechtigung.';}}
   if(a==='img'){const inp=el.querySelector('[data-imgin]');inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;m.textContent='Bild wird gespeichert …';try{const u=await imgToData(f);await wdoc(TP('drills/')+d.id).update({img:u});d.img=u;renderDrill(el,d,fromGen);}catch{m.textContent='Bild konnte nicht gespeichert werden.';}};inp.click();return;}
   if(a==='edit'){closeLib();exOpen(d);return;}
-  if(a==='mine'){btn.disabled=true;try{const {id,saved,pp:_p,createdBy,createdAt,...rest}=d;await db.doc(MY('drills/')+crypto.randomUUID()).set({...rest,pp:false,copiedFrom:area,source:'Übernommen',createdBy:me,createdAt:Date.now()});btn.textContent='In deinem Katalog ✓';}catch{btn.disabled=false;m.textContent='Übernehmen fehlgeschlagen.';}return;}
+  if(a==='mine'){if(!(window.KDPLAN||{count:()=>true,need:()=>true}).count('drills',drills.length))return;btn.disabled=true;try{const {id,saved,pp:_p,createdBy,createdAt,...rest}=d;await db.doc(MY('drills/')+crypto.randomUUID()).set({...rest,pp:false,copiedFrom:area,source:'Übernommen',createdBy:me,createdAt:Date.now()});btn.textContent='In deinem Katalog ✓';}catch{btn.disabled=false;m.textContent='Übernehmen fehlgeschlagen.';}return;}
   if(a==='del'){if(btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='Wirklich löschen?';return;}
    try{await wdoc(TP('drills/')+d.id).delete();closeLib();}catch{m.textContent='Löschen fehlgeschlagen.';}}};}
-async function saveDrill(d){if(!db)return false;try{const {saved,id,pp:_p,ppIndex:_i,orig:_o,date:_d,...rest}=d;await wdoc(TP('drills/')+crypto.randomUUID()).set({...rest,createdBy:me||'',createdAt:Date.now()});return true;}catch{return false;}}
+async function saveDrill(d){if(!db)return false;if(!(window.KDPLAN||{count:()=>true,need:()=>true}).count('drills',drills.length))return false;try{const {saved,id,pp:_p,ppIndex:_i,orig:_o,date:_d,...rest}=d;await wdoc(TP('drills/')+crypto.randomUUID()).set({...rest,createdBy:me||'',createdAt:Date.now()});return true;}catch{return false;}}
 function asText(d){const t=asText0(d),id=ytId(d.video);return id?t+'\n\nVideo: https://youtu.be/'+id:t;}
 function asText0(d){const b=d.belastung||{};return `${d.titel}\n${arr(d.areas).join(' + ')} · ${d.age} · ${d.phase} · ${d.dur} min\n\nZiel: ${d.ziel}\n${d.bezug&&d.keeperName?d.keeperName+': '+d.bezug+'\n':''}\nAufbau: ${d.feld}. ${d.aufbau}\nMaterial: ${arr(d.material).join(', ')}\n\nAblauf:\n${arr(d.ablauf).map((x,i)=>(i+1)+'. '+String(x).replace(/^\s*\d+\s*[).:]\s*/,'')).join('\n')}\n\nCoaching:\n${arr(d.coaching).map(x=>'– '+x).join('\n')}\n\nBelastung: ${b.serien||'–'} Serien × ${b.wiederholungen||'–'}, Pause ${b.pause||'–'}, Intensität ${b.intensitaet||'–'}${arr(d.variationen).length?'\n\nVariationen:\n'+arr(d.variationen).map((x,i)=>(i+1)+'. '+x).join('\n'):''}${d.leichter?'\nLeichter: '+d.leichter:''}${d.schwerer?'\nSchwerer: '+d.schwerer:''}`;}
 
@@ -1500,6 +1502,7 @@ $('#addKeeper').onclick=()=>openKeeper(null);$('#kCancel').onclick=closeK;
 $('#kDlg').onclick=e=>{if(e.target.id==='kDlg')closeK();};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeK();});
 $('#kForm').onsubmit=async e=>{e.preventDefault();if(!db){$('#kMsg').textContent='Speichern ist hier nicht verfügbar.';return;}
+ if(!editId&&!(window.KDPLAN||{count:()=>true,need:()=>true}).count('keepers',keepers.filter(k=>k.team!=='Gast').length))return;
  const id=editId||crypto.randomUUID();const old=keepers.find(x=>x.id===id)||{};
  const data={name:$('#kName').value.trim(),team:$('#kTeam').value,year:$('#kYear').value,str:[...kStr],weak:[...kWeak],notes:$('#kNotes').value.trim(),abs:absCollect(),foto:kFoto||'',evals:arr(old.evals),createdBy:old.createdBy||me||'',updatedAt:Date.now()};
  if(!data.name)return;try{await wdoc(TP('keepers/')+id).set(data);closeK();}catch{$('#kMsg').textContent='Speichern fehlgeschlagen – evtl. fehlt die Schreibberechtigung.';}};
@@ -1726,6 +1729,7 @@ document.addEventListener('dragend',()=>{dragI=dragD=null;document.querySelector
 /* Speichern, Löschen, Kopieren, Neu */
 $('#tpSave').onclick=async()=>{const m=$('#tpMsg');if(!tp.teile.length){m.textContent='Füge zuerst mindestens eine Übung hinzu.';return;}if(!db){m.textContent='Speichern ist hier nicht möglich.';return;}
  if(!tp.titel){tp.titel=(tp.teile[1]||tp.teile[0]).titel||'Torwarteinheit';$('#tpName').value=tp.titel;}
+ if(!(window.KDPLAN||{count:()=>true,need:()=>true}).need('units'))return;
  $('#tpSave').disabled=true;try{const id=crypto.randomUUID();const {id:_x,...rest}=tp;await wdoc(TP('sessions/')+id).set({...rest,createdBy:me||'',createdAt:Date.now()});tp.id=id;tpDirty=false;tpFill();tpState();tpRenderPlan();m.textContent='';}catch{m.textContent='Speichern fehlgeschlagen – evtl. fehlt die Schreibberechtigung.';}finally{$('#tpSave').disabled=false;}};
 $('#tpDel').onclick=async()=>{const b=$('#tpDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';setTimeout(()=>{b.dataset.sure='';b.textContent='Löschen';},3000);return;}try{await wdoc(TP('sessions/')+tp.id).delete();tpLoad(null);}catch{$('#tpMsg').textContent='Löschen fehlgeschlagen.';}};
 $('#tpCopy').onclick=async()=>{const ks=keepers.filter(k=>tp.keepers.includes(k.id)).map(k=>k.name);
@@ -2119,6 +2123,7 @@ $('#exForm').onsubmit=async e=>{e.preventDefault();const m=$('#exMsg');if(!db){m
  {const prevOrig=exEdit?(okImg(exEdit.imgOrig)?exEdit.imgOrig:(!exEdit.grafik&&okImg(exEdit.img)?exEdit.img:'')):'';
   if(d.grafik&&okImg(d.img)){d.imgOrig=prevOrig||null;d.cutOrig=prevOrig?(exEdit.imgOrig?(exEdit.cutOrig||null):(exEdit.ausschnitt||null)):null;if(prevOrig&&!exEdit.imgOrig)d.ausschnitt=null;d.bild=exEdit&&exEdit.grafik?(exEdit.bild||null):null;}
   else{d.imgOrig=null;d.cutOrig=null;d.bild=null;}}
+ if(!exEdit&&!(window.KDPLAN||{count:()=>true,need:()=>true}).count('drills',drills.length))return;
  $('#exSave').disabled=true;try{if(exEdit)await wdoc(TP('drills/')+exEdit.id).update(d);else await wdoc(TP('drills/')+crypto.randomUUID()).set({...d,createdBy:me||'',createdAt:Date.now()});$('#exDlg').classList.remove('on');}catch{m.textContent='Speichern fehlgeschlagen.';}finally{$('#exSave').disabled=false;}};
 
 /* Realistische Figur (Variante C) auf Basis der POSE-Gelenke */
@@ -2645,7 +2650,7 @@ $('#tpTake').onclick=async()=>{const c=tpNorm(tp);c.id=null;c.keepers=[];c.fb={}
 
 /* ---------- Trainingsplan als PDF ---------- */
 let jsPdfP=null;
-function loadJsPdf(){if(window.jspdf)return Promise.resolve(window.jspdf);if(jsPdfP)return jsPdfP;jsPdfP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>window.jspdf?res(window.jspdf):rej(new Error('PDF-Bibliothek fehlt'));sc.onerror=()=>{jsPdfP=null;rej(new Error('PDF-Bibliothek konnte nicht geladen werden'));};document.head.appendChild(sc);});return jsPdfP;}
+function loadJsPdf(){if(window.jspdf)return Promise.resolve(window.jspdf);if(jsPdfP)return jsPdfP;jsPdfP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>{try{kdWmHook(window.jspdf);}catch{}}; sc.addEventListener('load',()=>window.jspdf?res(window.jspdf):rej(new Error('PDF-Bibliothek fehlt')));sc.onerror=()=>{jsPdfP=null;rej(new Error('PDF-Bibliothek konnte nicht geladen werden'));};document.head.appendChild(sc);});return jsPdfP;}
 const blobToData=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(b);});
 async function svgToPng(svg,w=900){const src=svg.includes('xmlns=')?svg:svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');const url=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'}));
  try{const im=new Image();im.src=url;await im.decode();const h=Math.round(w*(im.naturalHeight||im.height||600)/(im.naturalWidth||im.width||800));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#5d9a4a';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);return {data:c.toDataURL('image/jpeg',.85),w,h};}finally{URL.revokeObjectURL(url);}}
@@ -3864,8 +3869,9 @@ function close(){dlg.classList.remove('on');}
 async function save(){const m=dlg.querySelector('#kdM');m.textContent='Speichere …';try{await (BOSS?KD.fs.doc('config/theme'):mineRef()).set({...cur,t:Date.now()});saved={...cur};if(!BOSS)mine={...cur};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}m.textContent=BOSS?'Gespeichert – gilt für alle ohne eigenes Design.':'Gespeichert – gilt nur für dich.';setTimeout(close,700);}catch(e){m.textContent='Speichern fehlgeschlagen: '+(e&&e.message||e);}}
 window.KD_THEME={open,apply,DEF,PAT,get cur(){return cur;}};
 const addGear=async()=>{if(!(BOSS||(ME&&ME!=='p_malik')))return;
- const rl=document.getElementById('rlBtn');if(rl&&!document.querySelector('.rail .kd-gear')){const g=document.createElement('button');g.type='button';g.className='rl-btn kd-gear';g.title='Design einstellen';g.setAttribute('aria-label','Design einstellen');g.onclick=open;rl.before(g);}
- const mr=document.getElementById('mRl');if(mr&&!document.querySelector('.m-top .kd-gear')){const g=document.createElement('button');g.type='button';g.className='m-ib kd-gear';g.title='Design einstellen';g.setAttribute('aria-label','Design einstellen');g.onclick=open;mr.before(g);}};
+ const rl=document.getElementById('rlBtn');if(rl&&!document.querySelector('.rail .kd-gear')){const g=document.createElement('button');g.type='button';g.className='rl-btn kd-gear';g.title='Design einstellen';g.setAttribute('aria-label','Design einstellen');g.onclick=openGated;rl.before(g);}
+ const mr=document.getElementById('mRl');if(mr&&!document.querySelector('.m-top .kd-gear')){const g=document.createElement('button');g.type='button';g.className='m-ib kd-gear';g.title='Design einstellen';g.setAttribute('aria-label','Design einstellen');g.onclick=openGated;mr.before(g);}};
+const openGated=e=>{if(window.KDPLAN&&!KDROOT()&&!KDPLAN.need('design'))return;open(e);};
 const start=()=>{(async()=>{try{await window.claude.use('sample');}catch{}try{const u=await claude.use('user');ME=u&&await u.id();BOSS=!!(u&&await u.isOwner());}catch{}sub();addGear();})();};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
@@ -4154,7 +4160,7 @@ async function load(more){const s=st();if(!s)return;msg.textContent='Lade deine 
   const L=(j.items||[]).map(i=>({id:i.contentDetails.videoId,t:i.snippet.title,d:i.contentDetails.videoPublishedAt||i.snippet.publishedAt,s:i.status&&i.status.privacyStatus,img:((i.snippet.thumbnails||{}).medium||(i.snippet.thumbnails||{}).default||{}).url||''}));
   items=more?items.concat(L):L;next=j.nextPageToken||'';draw();}catch(x){msg.textContent=x.message;}}
 $('#ytQ').oninput=draw;$('#ytMore').onclick=()=>load(true);$('#ytRe').onclick=()=>{items=[];next='';load(false);};
-async function open(inp){target=inp;$('#ytQ').value='';dlg.classList.add('on');
+async function open(inp){if(!(window.KDPLAN||{count:()=>true,need:()=>true}).need('youtube'))return;target=inp;$('#ytQ').value='';dlg.classList.add('on');
  $('#ytRe').hidden=!st();if(!st()){list.innerHTML='';msg.innerHTML='';const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Mit YouTube verbinden';msg.append('Verbinde zuerst dein YouTube-Konto. ',b);
   b.onclick=async()=>{b.disabled=true;try{await connect();$('#ytRe').hidden=false;load(false);}catch(x){msg.textContent=x.message;}};return;}
  if(!items.length)load(false);else draw();}
