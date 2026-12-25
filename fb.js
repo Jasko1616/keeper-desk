@@ -107,7 +107,10 @@ async function resolveMember(u){
     else{
       const pub=await _doc('pub/settings').get().catch(()=>null);
       const open=!!(pub&&pub.exists&&pub.data().open);
-      if(!open&&!ud)return {id:''};
+      /* Wer aus Jasis Bereich ausgetreten ist, hat noch keinen Konto-Eintrag, aber übergebene Übungen */
+      let left=false;if(!open&&!ud){try{const h=await _col('handoff/'+em+'/drills').limit(1).get();left=!h.empty;}catch(_){}}
+      if(!open&&!ud&&!left)return {id:''};
+      if(!ud&&left)ud={email:em,fromRoot:true};
       const id=u.uid;
       await _doc('w/'+id+'/config/meta').set(ud?{admin:u.uid,adminEmail:em,name:'',plan:'free',created:now,trialEnd:0,graceUntil:now+30*864e5,fromClub:true}:{admin:u.uid,adminEmail:em,name:'',plan:'trial',created:now,trialEnd:now+TRIAL_DAYS*864e5});
       await _doc('w/'+id+'/config/members').set({[em]:'u_'+u.uid});

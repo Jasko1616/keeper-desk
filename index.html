@@ -2616,11 +2616,11 @@ const closeInv=()=>$('#invDlg').classList.remove('on');$('#invX').onclick=closeI
  const b=e.target.closest('[data-invdel]');if(!b||b.disabled)return;const mail=b.dataset.invdel;
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Ja, entfernen';b.classList.add('inv-sure');clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected&&!b.disabled){b.dataset.sure='';b.textContent='Entfernen';b.classList.remove('inv-sure');}},8000);return;}
  clearTimeout(b._t);b.disabled=true;b.textContent='Wird entfernt …';const msg=$('#invMsg');
- try{const m=await invMembers();const id=m[mail];if(!WSI().root&&id){await handoffDrills(id,mail);}await KD.fs.doc('config/members').set({[mail]:firebase.firestore.FieldValue.delete()},{merge:true});
+ try{const m=await invMembers();const id=m[mail];if(id&&id!=='p_malik'){await handoffDrills(id,mail);}await KD.fs.doc('config/members').set({[mail]:firebase.firestore.FieldValue.delete()},{merge:true});
   const chk=await KD.fs.doc('config/members').get({source:'server'}).catch(()=>null);if(chk&&chk.exists&&chk.data()[mail])throw {code:'noch-vorhanden'};
   if(id){try{await db.doc('team/'+id).set({removed:true},{merge:true});}catch{}}
   if(!WSI().root){try{await KD.fs.doc('invites/'+mail).delete();}catch{}}
-  const row=b.closest('.inv-r');row&&row.remove();msg.textContent=nickOf(id)+' hat keinen Zugriff mehr.'+(WSI().root?' Seine Daten bleiben gespeichert.':' Seine Übungen bekommt er in seinen eigenen Bereich, Einheiten und Torhüter bleiben im Verein.');msg.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(renderInv,600);}
+  const row=b.closest('.inv-r');row&&row.remove();msg.textContent=nickOf(id)+' hat keinen Zugriff mehr. Seine Übungen bekommt er in seinen eigenen Bereich, Einheiten und Torhüter bleiben im Verein.';msg.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(renderInv,600);}
  catch(x){b.disabled=false;b.dataset.sure='';b.classList.remove('inv-sure');b.textContent='Entfernen';msg.textContent='Entfernen fehlgeschlagen ('+(x&&x.code||'Fehler')+'). Bitte nochmal versuchen.';msg.scrollIntoView({block:'nearest',behavior:'smooth'});}};
 $('#invAdd').onclick=async()=>{const name=$('#invName').value.trim().slice(0,20),mail=$('#invMail').value.trim().toLowerCase(),msg=$('#invMsg');
  if(!name){msg.textContent='Bitte einen Namen eintragen.';$('#invName').focus();return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){msg.textContent='Bitte eine gültige E-Mail-Adresse eintragen.';$('#invMail').focus();return;}
@@ -4157,7 +4157,8 @@ const go=()=>setTimeout(add,1800);if(document.readyState==='loading')document.ad
 /* Verein verlassen (nur neue Vereinsbereiche, nicht für den Admin) */
 (()=>{const $=s=>document.querySelector(s);
 function render(){const P=$('#kdProf .panel');if(!P||!window.KD||!KD.ws)return;const w=KD.ws();let b=$('#kpLeave');
- if(w.root||!w.club){if(b)b.remove();return;}
+ const inClub=w.root?!w.admin:w.club;let meId='';try{meId=JSON.parse(localStorage.getItem('kd-me')||'{}').id||'';}catch{}
+ if(!inClub||meId==='p_malik'){if(b)b.remove();return;}
  if(!b){b=document.createElement('div');b.id='kpLeave';b.style.cssText='margin-top:14px;padding-top:12px;border-top:1px solid var(--k-line);font-size:14px';const a=P.querySelector('.kp-act');P.insertBefore(b,a?a.nextSibling:null);}
  const key=(w.admin?'a':'m')+w.id;if(b.dataset.k===key)return;b.dataset.k=key;
  b.innerHTML=w.admin?'<p class="muted" style="margin:0">Du verwaltest diesen Verein. Um ihn zu verlassen, mach zuerst einen anderen Trainer zum Admin (unter „+ Trainer“).</p>'

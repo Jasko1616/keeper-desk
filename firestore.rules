@@ -16,6 +16,8 @@ service cloud.firestore {
 
     match /config/members { allow read: if signedIn(); allow write: if isBoss(); }
     // Alles außer Trainer-Bereichen: lesen alle Trainer, schreiben nur Jasi
+    // Jasis Bereich: Kollegen dürfen sich selbst austragen (nur den eigenen Eintrag)
+    match /config/members { allow update: if signedIn() && em() in resource.data && resource.data.diff(request.resource.data).affectedKeys().hasOnly([em()]) && !(em() in request.resource.data); }
     match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers' && !(coll in ['w','users','invites','pub','handoff']); allow write: if isBoss(); }
     // Trainer-Bereiche: lesen alle Trainer – Maliks Bereich nur Jasi und Malik
     match /trainers/{t}/{rest=**} {
@@ -66,7 +68,7 @@ service cloud.firestore {
     }
     // Übergabe der eigenen Übungen beim Austritt: vom Admin oder der Person selbst angelegt, nur die Person liest und räumt auf
     match /handoff/{email}/drills/{id} {
-      allow create: if (signedIn() && em() == email) || wsAdmin(request.resource.data.ws);
+      allow create: if (signedIn() && em() == email) || isBoss() || wsAdmin(request.resource.data.ws);
       allow read, delete: if signedIn() && em() == email;
     }
     match /w/{ws}/trainers/{t}/{rest=**} { allow read: if wsMember(ws); allow write: if wsAdmin(ws) || wsId(ws) == t; }
