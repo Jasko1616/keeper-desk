@@ -3810,10 +3810,15 @@ function apply(t){t={...DEF,...(t||{})};cur=t;const r=document.documentElement.s
 const HOUSE={acc:'#ffd200',bg:'#0c0c0e',pat:'ball',op:5,fh:'Permanent Marker',fb:'Oswald',play:'#facc15'};
 try{apply(JSON.parse(localStorage.getItem('kdTheme')||'null')||HOUSE);}catch{apply(HOUSE);}
 let saved={...cur};
-const sub=()=>{try{KD.fs.doc('config/theme').onSnapshot(d=>{const v=d.exists?d.data():null;const t=v&&v.acc?{acc:v.acc,bg:v.bg,pat:v.pat,op:v.op,fh:v.fh,fb:v.fb,play:v.play||''}:DEF;saved={...DEF,...t};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}if(!dlg||!dlg.classList.contains('on'))apply(saved);},()=>{});}catch{}};
+let ME=null,BOSS=false,house={...DEF},mine=null;
+const pick=v=>v&&v.acc?{acc:v.acc,bg:v.bg,pat:v.pat,op:v.op,fh:v.fh,fb:v.fb,play:v.play||''}:null;
+const mineRef=()=>KD.fs.doc('trainers/'+ME+'/cfg/theme');
+const refresh=()=>{saved={...DEF,...((!BOSS&&mine)||house)};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}if(!dlg||!dlg.classList.contains('on'))apply(saved);};
+const sub=()=>{try{KD.fs.doc('config/theme').onSnapshot(d=>{house=pick(d.exists?d.data():null)||{...DEF};refresh();},()=>{});
+ if(!BOSS&&ME)mineRef().onSnapshot(d=>{mine=pick(d.exists?d.data():null);refresh();},()=>{});}catch{}};
 let dlg=null,allLoaded=false;
 function loadAll(){if(allLoaded)return;allLoaded=true;const all=[...BODY,...DISP];for(let i=0;i<all.length;i+=14){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+all.slice(i,i+14).map(fam).join('&')+'&display=swap';document.head.appendChild(l);}}
-function build(){dlg=document.createElement('div');dlg.className='kd-th';dlg.innerHTML=`<div class="kd-tp" role="dialog" aria-label="Design einstellen"><div class="hd"><div><h3>Design</h3><p class="note">Gilt für alle Trainer. Nur du kannst es ändern.</p></div><button class="kd-x" data-x aria-label="Schließen">✕</button></div>
+function build(){dlg=document.createElement('div');dlg.className='kd-th';dlg.innerHTML=`<div class="kd-tp" role="dialog" aria-label="Design einstellen"><div class="hd"><div><h3>Design</h3><p class="note" id="kdNote"></p></div><button class="kd-x" data-x aria-label="Schließen">✕</button></div>
 <h4>Fertige Designs</h4><div class="kd-pre" id="kdPre"></div>
 <h4>Akzentfarbe</h4><div class="kd-sws" id="kdA"></div>
 <h4>Hintergrundfarbe</h4><div class="kd-sws" id="kdB"></div>
@@ -3832,19 +3837,20 @@ function build(){dlg=document.createElement('div');dlg.className='kd-th';dlg.inn
  const fe=(box,key)=>{const el=dlg.querySelector(box);[...BODY,...(key==='fh'?DISP:[])].forEach(f=>{const b=document.createElement('button');b.type='button';b.className='kd-f';b.dataset.v=f;b.style.fontFamily=`'${f}',system-ui`;b.innerHTML=`Keeper Desk 1:0<small>${f}${DISP.includes(f)?' · ausgefallen':''}</small>`;b.onclick=()=>set({[key]:f});el.appendChild(b);});};
  fe('#kdFH','fh');fe('#kdFB','fb');
  const o=dlg.querySelector('#kdO');o.oninput=()=>set({op:+o.value});
- dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]')){apply(saved);close();}else if(e.target.closest('[data-r]'))set({...DEF});else if(e.target.closest('[data-s]'))save();});}
+ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]')){apply(saved);close();}else if(e.target.closest('[data-r]'))BOSS?set({...DEF}):reset();else if(e.target.closest('[data-s]'))save();});}
 function sync(){if(!dlg)return;dlg.querySelectorAll('.kd-pr').forEach(b=>{const p=PRE[+b.dataset.pre][2];b.classList.toggle('on',['acc','bg','pat','fh','fb'].every(k=>p[k]===cur[k]));});dlg.querySelectorAll('#kdA .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.acc));dlg.querySelectorAll('#kdB .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.bg));dlg.querySelectorAll('#kdV .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===(cur.play||'')));
  dlg.querySelectorAll('.kd-pat').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.pat));dlg.querySelectorAll('#kdFH .kd-f').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.fh));dlg.querySelectorAll('#kdFB .kd-f').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.fb));
  const o=dlg.querySelector('#kdO');o.value=cur.op;dlg.querySelector('#kdOv').textContent=cur.op===0?'aus':cur.op<=5?'sehr dezent':cur.op<=10?'dezent':'deutlich';}
 function set(p){apply({...cur,...p});sync();dlg.querySelector('#kdM').textContent='Vorschau – noch nicht gespeichert';}
-function open(){if(!dlg)build();loadAll();sync();dlg.querySelector('#kdM').textContent='';dlg.classList.add('on');}
+function open(){if(!dlg)build();loadAll();sync();dlg.querySelector('#kdM').textContent='';dlg.querySelector('#kdNote').textContent=BOSS?'Gilt für alle Trainer, die kein eigenes Design gewählt haben.':'Dein eigenes Design – gilt nur für dich.';dlg.querySelector('[data-r]').textContent=BOSS?'Standard':'Wie Jasi';dlg.classList.add('on');}
+async function reset(){const m=dlg.querySelector('#kdM');m.textContent='Setze zurück …';try{await mineRef().delete();mine=null;saved={...DEF,...house};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}apply(saved);sync();m.textContent='Zurückgesetzt – du hast jetzt wieder Jasis Design.';}catch(e){m.textContent='Zurücksetzen fehlgeschlagen: '+(e&&e.message||e);}}
 function close(){dlg.classList.remove('on');}
-async function save(){const m=dlg.querySelector('#kdM');m.textContent='Speichere …';try{await KD.fs.doc('config/theme').set({...cur,t:Date.now()});saved={...cur};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}m.textContent='Gespeichert – gilt jetzt für alle.';setTimeout(close,700);}catch(e){m.textContent='Speichern fehlgeschlagen: '+(e&&e.message||e);}}
+async function save(){const m=dlg.querySelector('#kdM');m.textContent='Speichere …';try{await (BOSS?KD.fs.doc('config/theme'):mineRef()).set({...cur,t:Date.now()});saved={...cur};if(!BOSS)mine={...cur};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}m.textContent=BOSS?'Gespeichert – gilt für alle ohne eigenes Design.':'Gespeichert – gilt nur für dich.';setTimeout(close,700);}catch(e){m.textContent='Speichern fehlgeschlagen: '+(e&&e.message||e);}}
 window.KD_THEME={open,apply,DEF,PAT,get cur(){return cur;}};
-const addGear=async()=>{let boss=false;try{const u=await claude.use('user');boss=!!(u&&await u.isOwner());}catch{}if(!boss)return;
+const addGear=async()=>{if(!(BOSS||(ME&&ME!=='p_malik')))return;
  const rl=document.getElementById('rlBtn');if(rl&&!document.querySelector('.rail .kd-gear')){const g=document.createElement('button');g.type='button';g.className='rl-btn kd-gear';g.title='Design einstellen';g.setAttribute('aria-label','Design einstellen');g.onclick=open;rl.before(g);}
  const mr=document.getElementById('mRl');if(mr&&!document.querySelector('.m-top .kd-gear')){const g=document.createElement('button');g.type='button';g.className='m-ib kd-gear';g.title='Design einstellen';g.setAttribute('aria-label','Design einstellen');g.onclick=open;mr.before(g);}};
-const start=()=>{(async()=>{try{await window.claude.use('sample');}catch{}sub();})();addGear();};
+const start=()=>{(async()=>{try{await window.claude.use('sample');}catch{}try{const u=await claude.use('user');ME=u&&await u.id();BOSS=!!(u&&await u.isOwner());}catch{}sub();addGear();})();};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
@@ -3862,7 +3868,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261224233454";
+window.KD_BUILD="20261225102608";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
