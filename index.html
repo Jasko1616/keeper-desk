@@ -2584,6 +2584,8 @@ const initials=n=>String(n||'?').trim().slice(0,1).toUpperCase();
 function nickOf(id){const t=team.find(x=>x.id===id)||{};return t.nick||teamNames[id]||(id===me&&isBoss&&KDROOT()?'Jasi':'Trainer');}
 /* ---------- Trainer einladen (nur Jasi) ---------- */
 async function invMembers(){const d=await KD.fs.doc('config/members').get();return d.exists?d.data():{};}
+const myMail=()=>String((KD.auth.currentUser||{}).email||KD.boss).toLowerCase();
+const WSI=()=>(KD.ws?KD.ws():{root:true});
 async function copyCatalog(toId,msgEl){const src=await KD.fs.collection('trainers/'+me+'/drills').get();
  const dst=await KD.fs.collection('trainers/'+toId+'/drills').get();const have=new Set();const key=v=>[v.ppIndex!=null&&v.ppIndex!==''?'pp:'+v.ppIndex:null,v.titel?'t:'+String(v.titel).trim().toLowerCase():null].filter(Boolean);
  dst.docs.forEach(d=>{try{const v=JSON.parse(d.get('j'));if(v.srcId)have.add('id:'+v.srcId);key(v).forEach(k=>have.add(k));}catch{}});
@@ -2592,8 +2594,10 @@ async function copyCatalog(toId,msgEl){const src=await KD.fs.collection('trainer
   await b.commit();n+=Math.min(400,todo.length-i);if(msgEl)msgEl.textContent='Übungen werden übertragen … '+n+' von '+todo.length;}
  return {n,skip:src.docs.length-todo.length};}
 async function renderInv(){const L=$('#invList');L.innerHTML='<p class="muted">Lädt …</p>';let m={};try{m=await invMembers();}catch{L.innerHTML='<p class="muted">Liste konnte nicht geladen werden.</p>';return;}
- const rows=[{mail:KD.boss,id:me,boss:true}].concat(Object.entries(m).map(([mail,id])=>({mail,id})));
- L.innerHTML=rows.map(r=>{const t=team.find(x=>x.id===r.id)||{};const joined=r.boss||t.joined;return `<div class="inv-r"><b>${esc(nickOf(r.id))}${r.boss?' (du)':''}<small>${esc(r.mail)}</small></b><span class="st${joined?'':' w'}">${joined?'aktiv':'eingeladen'}</span>${r.boss?'':`<button type="button" class="btn" data-invcopy="${esc(r.id)}" title="Kopie meiner Übungen in seinen Bereich">Übungen übertragen</button>`}${r.boss?'':`<button type="button" class="btn" data-invdel="${esc(r.mail)}">Entfernen</button>`}</div>`;}).join('');}
+ const rows=[{mail:myMail(),id:me,boss:true}].concat(Object.entries(m).filter(([mail])=>mail!==myMail()).map(([mail,id])=>({mail,id})));
+ const wi=WSI();if(!wi.root){const n=rows.length;rows.seatInfo=n+' von '+(wi.seats||5)+' Plätzen belegt';}
+ L.innerHTML=rows.map(r=>{const t=team.find(x=>x.id===r.id)||{};const joined=r.boss||t.joined;return `<div class="inv-r"><b>${esc(nickOf(r.id))}${r.boss?' (du)':''}<small>${esc(r.mail)}</small></b><span class="st${joined?'':' w'}">${joined?'aktiv':'eingeladen'}</span>${r.boss?'':`<button type="button" class="btn" data-invcopy="${esc(r.id)}" title="Kopie meiner Übungen in seinen Bereich">Übungen übertragen</button>`}${r.boss?'':`<button type="button" class="btn" data-invdel="${esc(r.mail)}">Entfernen</button>`}</div>`;}).join('')
+ if(rows.seatInfo)L.insertAdjacentHTML('afterbegin','<p class="muted" style="margin:0 0 8px">'+esc(rows.seatInfo)+'</p>');}
 function openInv(){$('#invMsg').textContent='';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;$('#invDlg').classList.add('on');renderInv();}
 const closeInv=()=>$('#invDlg').classList.remove('on');$('#invX').onclick=closeInv;$('#invDlg').onclick=async e=>{if(e.target.id==='invDlg'){closeInv();return;}
  const cb=e.target.closest('[data-invcopy]');if(cb){const id=cb.dataset.invcopy;if(cb.dataset.sure!=='1'){cb.dataset.sure='1';cb.textContent='Wirklich übertragen?';setTimeout(()=>{if(cb.isConnected){cb.dataset.sure='';cb.textContent='Übungen übertragen';}},4000);return;}
@@ -2604,13 +2608,17 @@ const closeInv=()=>$('#invDlg').classList.remove('on');$('#invX').onclick=closeI
  try{const m=await invMembers();const id=m[mail];await KD.fs.doc('config/members').set({[mail]:firebase.firestore.FieldValue.delete()},{merge:true});
   const chk=await KD.fs.doc('config/members').get({source:'server'}).catch(()=>null);if(chk&&chk.exists&&chk.data()[mail])throw {code:'noch-vorhanden'};
   if(id){try{await db.doc('team/'+id).set({removed:true},{merge:true});}catch{}}
+  if(!WSI().root){try{await KD.fs.doc('invites/'+mail).delete();}catch{}}
   const row=b.closest('.inv-r');row&&row.remove();msg.textContent=nickOf(id)+' hat keinen Zugriff mehr. Seine Daten bleiben gespeichert.';msg.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(renderInv,600);}
  catch(x){b.disabled=false;b.dataset.sure='';b.classList.remove('inv-sure');b.textContent='Entfernen';msg.textContent='Entfernen fehlgeschlagen ('+(x&&x.code||'Fehler')+'). Bitte nochmal versuchen.';msg.scrollIntoView({block:'nearest',behavior:'smooth'});}};
 $('#invAdd').onclick=async()=>{const name=$('#invName').value.trim().slice(0,20),mail=$('#invMail').value.trim().toLowerCase(),msg=$('#invMsg');
  if(!name){msg.textContent='Bitte einen Namen eintragen.';$('#invName').focus();return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){msg.textContent='Bitte eine gültige E-Mail-Adresse eintragen.';$('#invMail').focus();return;}
- if(mail===KD.boss){msg.textContent='Das ist deine eigene Adresse.';return;}
+ if(mail===myMail()){msg.textContent='Das ist deine eigene Adresse.';return;}
+ const wi=WSI();if(!wi.root){if(wi.plan!=='verein'){msg.textContent='Trainer einladen geht mit dem Vereinsabo (bis 5 Trainer). Das Vereinsabo kannst du bald direkt hier buchen.';return;}
+  const cur=await invMembers().catch(()=>({}));if(!cur[mail]&&Object.keys(cur).length>=(wi.seats||5)){msg.textContent='Alle '+(wi.seats||5)+' Plätze sind belegt. Jeder weitere Trainer kostet 6,99 € im Monat – das kannst du bald hier dazubuchen.';return;}}
  const btn=$('#invAdd');btn.disabled=true;try{const m=await invMembers();let id=m[mail];
   if(!id){id='u_'+crypto.randomUUID().replace(/-/g,'').slice(0,22);await KD.fs.doc('config/members').set({[mail]:id},{merge:true});}
+  if(!WSI().root){await KD.fs.doc('invites/'+mail).set({ws:WSI().id,by:myMail(),at:Date.now()});}
   const t=await db.doc('team/'+id).get();const old=t.exists?t.data():{};await db.doc('team/'+id).set({...old,nick:name,name,email:mail,boss:false,invited:true,removed:false,joined:!!old.joined,at:old.at||Date.now()});
   let cp='';if($('#invCopy').checked){const r=await copyCatalog(id,msg);cp=' '+r.n+' Übungen wurden in seinen Bereich kopiert.';}
   msg.textContent=name+' ist eingeladen.'+cp+' Schick ihm den Link zur App: '+location.origin+location.pathname+' – er wählt „Konto anlegen“ mit '+mail+'.';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;renderInv();}
