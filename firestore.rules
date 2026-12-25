@@ -16,7 +16,7 @@ service cloud.firestore {
 
     match /config/members { allow read: if signedIn(); allow write: if isBoss(); }
     // Alles außer Trainer-Bereichen: lesen alle Trainer, schreiben nur Jasi
-    match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers'; allow write: if isBoss(); }
+    match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers' && !(coll in ['w','users','invites','pub']); allow write: if isBoss(); }
     // Trainer-Bereiche: lesen alle Trainer – Maliks Bereich nur Jasi und Malik
     match /trainers/{t}/{rest=**} {
       allow read: if t == 'p_malik' ? (isBoss() || isKid()) : (isStaff() && canSeeArea(t));
@@ -24,5 +24,39 @@ service cloud.firestore {
     }
     match /team/{t} { allow write: if isStaff() && myId() == t; }
     match /chat/{c} { allow create: if isStaff(); }
+
+    // ---------- Neue Arbeitsbereiche (Vereine / Einzeltrainer) unter w/{ws} ----------
+    function wsMeta(ws) { return get(/databases/$(database)/documents/w/$(ws)/config/meta).data; }
+    function wsMemberMap(ws) { return get(/databases/$(database)/documents/w/$(ws)/config/members).data; }
+    function wsId(ws) { return wsMemberMap(ws).get(em(), ''); }
+    function wsMember(ws) { return signedIn() && exists(/databases/$(database)/documents/w/$(ws)/config/members) && wsId(ws) != ''; }
+    function wsAdmin(ws) { return signedIn() && exists(/databases/$(database)/documents/w/$(ws)/config/meta) && wsMeta(ws).admin == request.auth.uid; }
+
+    // Schalter für die öffentliche Registrierung (nur Jasi)
+    match /pub/settings { allow read: if true; allow write: if isBoss(); }
+    // Eigener Konto-Eintrag (welcher Bereich aktiv ist); Abo-Daten liegen NICHT hier
+    match /users/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
+    // Einladungen: der Vereins-Admin legt sie an, die eingeladene Person liest ihre eigene
+    match /invites/{email} {
+      allow read: if signedIn() && em() == email;
+      allow create, update: if wsAdmin(request.resource.data.ws);
+      allow delete: if signedIn() && (em() == email || wsAdmin(resource.data.ws));
+    }
+    // Bereichs-Stammdaten: beim Anlegen nur als Testphase (max. 15 Tage), Abo-Änderungen nur durch Jasi / später den Zahlungsdienst
+    match /w/{ws}/config/meta {
+      allow read: if wsMember(ws) || isBoss();
+      allow create: if signedIn() && ws == request.auth.uid && request.resource.data.admin == request.auth.uid
+        && request.resource.data.plan == 'trial' && request.resource.data.trialEnd <= request.time.toMillis() + 15 * 86400000;
+      allow update: if isBoss() || (wsAdmin(ws) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'adminEmail']));
+    }
+    match /w/{ws}/config/members {
+      allow read: if wsMember(ws) || isBoss();
+      allow create: if signedIn() && ws == request.auth.uid;
+      allow update: if wsAdmin(ws) || isBoss();
+    }
+    match /w/{ws}/trainers/{t}/{rest=**} { allow read: if wsMember(ws); allow write: if wsAdmin(ws) || wsId(ws) == t; }
+    match /w/{ws}/team/{t} { allow read: if wsMember(ws); allow write: if wsAdmin(ws) || wsId(ws) == t; }
+    match /w/{ws}/chat/{c} { allow read, create: if wsMember(ws); }
+    match /w/{ws}/{coll}/{rest=**} { allow read: if wsMember(ws); allow write: if wsAdmin(ws); }
   }
 }
