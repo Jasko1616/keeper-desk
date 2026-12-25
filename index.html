@@ -1562,7 +1562,7 @@ function renderLib(){const q=$('#lSearch').value.toLowerCase(),src=$('#lSrc').va
  const SY0=window.scrollY;requestAnimationFrame(()=>{if(Math.abs(window.scrollY-SY0)>2&&document.activeElement!==$('#lSearch'))window.scrollTo(0,SY0);});
  {let wb=document.getElementById('wishBar');if(!wb){wb=document.createElement('div');wb.id='wishBar';$('#lList').before(wb);}wb.innerHTML=wishBarHtml();}
  $('#lList').innerHTML=ds.length?ds.map(d=>`<div class="liw">${!ro()&&d.id&&!d.pp&&okImg(vis(d).img)?`<button type="button" class="cutb" data-cut="${esc(d.id)}" title="Karten-Ausschnitt anpassen" aria-label="Karten-Ausschnitt anpassen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 2v16h16"/><path d="M2 6h16v16"/></svg></button>`:''}<button class="li${ytId(d.video)?' hv':''}" data-open="${esc(d.id)}"><span class="th">${thumb(d)}</span><span class="tx">${(()=>{const A=arr(d.areas),hp=dHaupt(d),rest=A.filter(a=>a!==hp),ct=dCustomTitle(d);return `<h3>${esc(hp||d.titel)}</h3>${hp&&ct?`<span class="tt">${esc(d.titel)}</span>`:''}${rest.length?`<span class="sps">${rest.slice(0,4).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}${rest.length>4?`<span class="tag more" title="${esc(rest.slice(4).join(', '))}">+${rest.length-4}</span>`:''}</span>`:''}`;})()}${d.beschr?`<span class="bs">${esc(d.beschr)}</span>`:''}<span class="m">${d.pp?'PitchPlanner · ':''}${esc(d.tw)} TW${d.game?' · spielnah':''}${d.keeperName?' · für '+esc(d.keeperName):''}${names[d.createdBy]?' · von '+esc(names[d.createdBy]):''}</span><span class="z">${esc(d.ziel)}</span>${fbBadge(d)}</span></button>${me===MALIK&&d.id?(()=>{const w=wishFor(d.id),on=w&&!wishDone(w);return `<button type="button" class="wishb${on?' on':''}" data-wish="${esc(d.id)}" aria-pressed="${on?'true':'false'}" title="${on?'Wunsch zurücknehmen':'Das will ich machen'}" aria-label="${on?'Wunsch zurücknehmen':'Das will ich machen'}">${on?'♥':'♡'}</button>`;})():''}${ytId(d.video)?`<a class="ytl" href="https://www.youtube.com/watch?v=${ytId(d.video)}" target="_blank" rel="noopener" aria-label="Video auf YouTube öffnen" title="Video auf YouTube öffnen">${YT_ICON}</a>`:''}</div>`).join('')
- :`<div class="empty" style="grid-column:1/-1"><h2 style="font-size:24px">${allDrills().length?'Keine Treffer':'Übungen werden geladen …'}</h2><p class="muted">Im Generator erstellte Übungen mit „In Bibliothek speichern“ hier ablegen.</p></div>`;}
+ :`<div class="empty" style="grid-column:1/-1"><h2 style="font-size:24px">${allDrills().length?'Keine Treffer':(KDROOT()?'Übungen werden geladen …':'Noch keine Übungen')}</h2><p class="muted">${KDROOT()?'Im Generator erstellte Übungen mit „In Bibliothek speichern“ hier ablegen.':'Leg mit „+ Neue Übung“ los oder übernimm fertige Übungen „Aus Bibliothek“.'}</p></div>`;}
 $('#lSearch').oninput=renderLib;$('#lSrc').onchange=renderLib;
 $('#lCats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b||b.disabled)return;const a=b.dataset.cat;if(libSel.has(a))libSel.delete(a);else libSel.add(a);renderLib();};
 $('#lCatRow').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;libCat=b.dataset.cat;renderLib();};
@@ -4127,6 +4127,30 @@ async function run(){if(!window.KD||!KD.ws)return;const w=KD.ws();if(w.root)retu
  dl.querySelector('#onbGo').onclick=async()=>{const nv=n?n.value.trim():'',cv=c?c.value.trim():'';if(n&&!nv){dl.querySelector('#onbM').textContent='Bitte deinen Namen eintragen.';n.focus();return;}
   try{if(n)await db.doc('team/'+me).set({...t,nick:nv,name:nv});if(c&&cv)await KD.fs.doc('config/meta').set({name:cv},{merge:true});dl.remove();location.reload();}catch(x){dl.querySelector('#onbM').textContent='Speichern fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}};}
 const go=()=>setTimeout(run,1500);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
+<script id="kd-lib">
+/* Übungsbibliothek: Jasi veröffentlicht seine Übungen (ohne Videos), Vollpaket/Verein übernimmt sie */
+(()=>{const $=s=>document.querySelector(s);const STRIP=/video|^vid|yt|feedback|rating|createdBy|copiedFrom|srcId|wish|^seen|^saved$/i;
+const clean=v=>{const o={};for(const k of Object.keys(v||{}))if(!STRIP.test(k))o[k]=v[k];return o;};
+async function chunked(docs,fn,msg,label){let n=0;for(let i=0;i<docs.length;i+=40){const b=KD.fs.batch();for(const d of docs.slice(i,i+40))fn(b,d);await b.commit();n+=Math.min(40,docs.length-i);if(msg)msg.textContent=label+' '+n+' von '+docs.length+' …';}return n;}
+async function publish(btn){const msg=$('#libMsg');btn.disabled=true;try{const u=await claude.use('user');const me=await u.id();
+  const src=await KD.fs.collection('trainers/'+me+'/drills').get();const old=await KD.fs.collection('pub/library/drills').get();const keep=new Set(src.docs.map(d=>d.id));
+  await chunked(src.docs,(b,d)=>{let v={};try{v=JSON.parse(d.get('j'));}catch{}b.set(KD.fs.doc('pub/library/drills/'+d.id),{j:JSON.stringify(clean(v)),t:Date.now()});},msg,'Veröffentliche');
+  const gone=old.docs.filter(d=>!keep.has(d.id));if(gone.length)await chunked(gone,(b,d)=>b.delete(KD.fs.doc('pub/library/drills/'+d.id)),msg,'Räume auf');
+  msg.textContent=src.size+' Übungen sind in der Bibliothek (ohne Videos).';}catch(x){msg.textContent='Veröffentlichen fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}btn.disabled=false;}
+async function take(btn){if(!KDPLAN.need('library'))return;const msg=$('#libMsg');btn.disabled=true;try{const u=await claude.use('user');const me=await u.id();
+  const lib=await KD.fs.collection('pub/library/drills').get();const mine=await KD.fs.collection('trainers/'+me+'/drills').get();const have=new Set();
+  mine.docs.forEach(d=>{try{const v=JSON.parse(d.get('j'));if(v.srcLib)have.add(v.srcLib);}catch{}});
+  const todo=lib.docs.filter(d=>!have.has(d.id));if(!todo.length){msg.textContent='Du hast schon alle Übungen aus der Bibliothek.';btn.disabled=false;return;}
+  await chunked(todo,(b,d)=>{let v={};try{v=JSON.parse(d.get('j'));}catch{}v.srcLib=d.id;v.createdAt=Date.now();v.createdBy=me;b.set(KD.fs.doc('trainers/'+me+'/drills/'+crypto.randomUUID()),{j:JSON.stringify(v),t:Date.now()});},msg,'Übernehme');
+  msg.textContent=todo.length+' Übungen aus der Bibliothek übernommen. Videos kannst du selbst ergänzen.';}catch(x){msg.textContent='Übernehmen fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}btn.disabled=false;}
+function add(){const a=$('#v-uebungen .vh .actions');if(!a||$('#libBtn')||!window.KD||!KD.ws)return;const w=KD.ws();
+  const b=document.createElement('button');b.type='button';b.className='btn';b.id='libBtn';
+  if(w.root){if(!w.admin)return;b.textContent='Bibliothek veröffentlichen';b.title='Deine Übungen ohne Videos für andere Trainer bereitstellen';b.onclick=()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Jetzt veröffentlichen?';setTimeout(()=>{b.dataset.sure='';b.textContent='Bibliothek veröffentlichen';},5000);return;}b.dataset.sure='';publish(b);};}
+  else{b.textContent='Aus Bibliothek übernehmen';b.title='Fertige Torwart-Übungen mit Grafik und Ablauf';b.onclick=()=>take(b);}
+  a.prepend(b);const m=document.createElement('p');m.id='libMsg';m.className='muted';m.style.cssText='margin:6px 0 0;width:100%;font-size:14px';a.parentElement.after(m);}
+const go=()=>setTimeout(add,1800);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>
 <script id="kd-leave">

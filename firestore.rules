@@ -34,6 +34,8 @@ service cloud.firestore {
 
     // Schalter für die öffentliche Registrierung (nur Jasi)
     match /pub/settings { allow read: if true; allow write: if isBoss(); }
+    // Übungsbibliothek (Jasis Übungen ohne Videos): lesen alle angemeldeten Nutzer, schreiben nur Jasi
+    match /pub/library/{rest=**} { allow read: if signedIn(); allow write: if isBoss(); }
     // Eigener Konto-Eintrag (welcher Bereich aktiv ist); Abo-Daten liegen NICHT hier
     match /users/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
     // Einladungen: der Vereins-Admin legt sie an, die eingeladene Person liest ihre eigene
