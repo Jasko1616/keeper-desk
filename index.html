@@ -4112,6 +4112,23 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  <div class="yt-list" id="ytList"></div>
  <div class="yt-ft"><button type="button" class="btn" id="ytMore" hidden>Mehr laden</button><button type="button" class="btn" id="ytRe">Liste aktualisieren</button></div>
 </div></div>
+<script id="kd-onb">
+/* Erster Start in einem neuen Bereich: Name (und beim Admin der Vereinsname) */
+(()=>{const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function run(){if(!window.KD||!KD.ws)return;const w=KD.ws();if(w.root)return;let db,me;try{db=await claude.use('db');const u=await claude.use('user');me=u&&await u.id();}catch{return;}if(!db||!me)return;
+ let t={};try{const d=await db.doc('team/'+me).get();t=d.exists?d.data()||{}:{};}catch{}
+ const needName=!t.nick,needClub=w.admin&&!w.name&&!t.nick;if(!needName&&!needClub)return;
+ const dl=document.createElement('div');dl.className='dlg on';dl.id='onbDlg';dl.setAttribute('role','dialog');dl.setAttribute('aria-modal','true');
+ dl.innerHTML=`<div class="panel" style="max-width:440px"><h2 style="margin:0 0 6px">Willkommen bei Keeper Desk</h2><p class="muted" style="margin:0 0 14px">Noch kurz zwei Angaben, dann kann es losgehen.</p>
+  ${needName?'<label style="display:block;font-weight:700;font-size:14px;margin:8px 0 4px" for="onbN">Dein Name</label><input id="onbN" type="text" maxlength="20" placeholder="z. B. Daniel" style="width:100%">':''}
+  ${needClub?'<label style="display:block;font-weight:700;font-size:14px;margin:12px 0 4px" for="onbC">Verein (optional)</label><input id="onbC" type="text" maxlength="40" placeholder="z. B. SV Rheinau" style="width:100%">':''}
+  <p id="onbM" class="muted" style="min-height:18px;margin:10px 0 0"></p><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button type="button" class="btn pri" id="onbGo">Los geht's</button></div></div>`;
+ document.body.appendChild(dl);const n=dl.querySelector('#onbN'),c=dl.querySelector('#onbC');(n||c).focus();
+ dl.querySelector('#onbGo').onclick=async()=>{const nv=n?n.value.trim():'',cv=c?c.value.trim():'';if(n&&!nv){dl.querySelector('#onbM').textContent='Bitte deinen Namen eintragen.';n.focus();return;}
+  try{if(n)await db.doc('team/'+me).set({...t,nick:nv,name:nv});if(c&&cv)await KD.fs.doc('config/meta').set({name:cv},{merge:true});dl.remove();location.reload();}catch(x){dl.querySelector('#onbM').textContent='Speichern fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}};}
+const go=()=>setTimeout(run,1500);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
 <script id="kd-leave">
 /* Verein verlassen (nur neue Vereinsbereiche, nicht für den Admin) */
 (()=>{const $=s=>document.querySelector(s);
