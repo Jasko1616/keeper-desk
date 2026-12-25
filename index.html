@@ -3876,7 +3876,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261225152927";
+window.KD_BUILD="20261225153937";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
@@ -4173,7 +4173,10 @@ async function ytUpload(file,title,onP){if(!YT_UPLOAD)throw new Error('Hochladen
 function upUi(){const a=$('#ytUp');if(!a)return;if(!YT_UPLOAD){a.hidden=false;return;}
  if($('#ytUpBtn'))return;const f=document.createElement('input');f.type='file';f.accept='video/*';f.hidden=true;f.id='ytUpF';
  const b=document.createElement('button');b.type='button';b.className='btn pri';b.id='ytUpBtn';b.innerHTML=LOGO+' Video hochladen';a.hidden=true;a.after(b,f);
- b.onclick=()=>{if(!st()){msg.textContent='Verbinde zuerst dein YouTube-Konto.';return;}f.click();};
+ b.onclick=async()=>{if(!st()){msg.textContent='Verbinde zuerst dein YouTube-Konto.';return;}
+  if(!(upTok&&upExp>Date.now()+60000)){b.disabled=true;msg.textContent='Bitte im Google-Fenster das Hochladen erlauben …';
+   try{await upToken();b.innerHTML=LOGO+' Datei auswählen';msg.textContent='Erlaubnis erteilt. Jetzt auf „Datei auswählen“ klicken.';}catch(x){msg.textContent=x.message;}finally{b.disabled=false;}return;}
+  f.click();};
  f.onchange=async()=>{const file=f.files&&f.files[0];f.value='';if(!file)return;const inp=target;
   let def=file.name.replace(/\.[^.]+$/,'');try{const tt=document.querySelector('#exTitel,#tpName,#exTitle');if(tt&&tt.value.trim())def=tt.value.trim();}catch{}
   const title=prompt('Titel für YouTube:',def);if(title===null)return;
@@ -4182,7 +4185,7 @@ function upUi(){const a=$('#ytUp');if(!a)return;if(!YT_UPLOAD){a.hidden=false;re
    msg.textContent='Hochgeladen als „nicht gelistet“. Das Video ist mit der Übung verknüpft. YouTube braucht noch einen Moment zur Verarbeitung.';
    items.unshift({id,t:title,d:new Date().toISOString(),s:'unlisted',img:'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'});draw();
    if(inp){inp.value='https://youtu.be/'+id;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));const sv=inp.parentElement&&inp.parentElement.querySelector('[data-act="vid"]');if(sv)sv.click();}
-  }catch(x){msg.textContent=x.message;}finally{b.disabled=false;}};}
+  }catch(x){msg.textContent=x.message;}finally{b.disabled=false;b.innerHTML=LOGO+' Video hochladen';}};}
 upUi();
 window.KD_YT={open,connect,disconnect,status:st,upload:ytUpload,uploadEnabled:()=>YT_UPLOAD};
 })();
