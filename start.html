@@ -1,289 +1,452 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Keeper Desk – Das Werkzeug für Torwarttrainer</title>
-<meta name="description" content="Keeper Desk: Trainingsformen mit eigenem Grafik-Editor, Einheiten planen, Belastung steuern und Torhüter entwickeln – alles an einem Ort.">
-<meta name="theme-color" content="#000000">
+<meta name="description" content="Übungen zeichnen, Einheiten planen, Belastung steuern und Torhüter entwickeln. Keeper Desk ist das Werkzeug für Torwarttrainer und Trainerteams – im Büro und am Platz.">
+<meta name="theme-color" content="#09090b">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0c0c0e;--c1:color-mix(in srgb,#0c0c0e,#fff 6%);--c2:color-mix(in srgb,#0c0c0e,#fff 10%);--ink:#f2f2f4;--mute:#a1a1aa;--acc:#c9a96e;--line:rgba(255,255,255,.12);--e:cubic-bezier(.22,.9,.24,1)}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:76px}
-body::before{content:'';position:fixed;inset:0;z-index:-5;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.4'%3E%3Cpath d='M30 0L60 17V52L30 69L0 52V17Z'/%3E%3Cpath d='M30 69V104M0 52L-30 69M60 52L90 69'/%3E%3C/g%3E%3Cpath d='M30 18L45 27V44L30 53L15 44V27Z' fill='%23fff' opacity='.5'/%3E%3C/svg%3E");background-size:60px 104px;opacity:.13}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Oswald,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.mk{font-family:'Permanent Marker',cursive;font-weight:400;letter-spacing:.01em;margin:0}
-a{color:inherit}
-.w{max-width:1200px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;font-weight:700;font-size:17px;text-decoration:none;border:2px solid var(--acc);transition:transform .25s var(--e),box-shadow .25s,background .25s}
-.btn.p{background:var(--acc);color:#111}.btn.p:hover{transform:translateY(-3px);box-shadow:0 14px 34px color-mix(in srgb,var(--acc) 35%,transparent)}
-.btn.g{color:var(--ink)}.btn.g:hover{background:color-mix(in srgb,var(--acc) 12%,transparent)}
-.rv{opacity:0;transform:translateY(28px);transition:opacity .8s var(--e),transform .8s var(--e)}.rv.on{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+:root{--bg:#09090b;--c1:#111114;--c2:#17171b;--c3:#1f1f24;--ink:#f4f4f5;--mute:#a1a1aa;--dim:#71717a;--line:rgb(255 255 255/.08);--line2:rgb(255 255 255/.14);--acc:#c9a96e;--acc2:#e8d2a0;--e:cubic-bezier(.22,1,.36,1);--fh:'Sora',system-ui,sans-serif;--fb:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--fh);margin:0;letter-spacing:-.025em;line-height:1.08;font-weight:700}
+a{color:inherit}img,video{display:block;max-width:100%}
+.w{width:min(1200px,100% - 40px);margin-inline:auto}
+.gold{background:linear-gradient(100deg,#b8955a 0%,#f1dcab 45%,#c9a96e 70%,#a7844c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:sheen 8s ease-in-out infinite}
+@keyframes sheen{50%{background-position:100% 0}}
+/* progress */
+#prog{position:fixed;left:0;top:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#a7844c,#f1dcab);z-index:60}
+/* nav */
+.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;padding:7px 7px 7px 16px;border-radius:999px;background:rgb(17 17 20/.55);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);transition:background .3s,box-shadow .3s;width:max-content;max-width:calc(100% - 24px)}
+.nav.s{background:rgb(17 17 20/.82);box-shadow:0 10px 40px rgb(0 0 0/.45)}
+.lg{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:14px;font-family:var(--fh);font-weight:700;font-size:16px;letter-spacing:-.02em;white-space:nowrap}
+.lg i{width:30px;height:30px;border-radius:9px;background:#000;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:12px;letter-spacing:-.04em}.lg i b{color:var(--acc)}
+.nav a.l{text-decoration:none;color:var(--mute);font-size:14.5px;font-weight:500;padding:8px 13px;border-radius:999px;transition:color .2s,background .2s}
+.nav a.l:hover{color:var(--ink);background:rgb(255 255 255/.06)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:600;font-size:15px;border-radius:999px;padding:11px 20px;border:1px solid transparent;cursor:pointer;transition:transform .25s var(--e),box-shadow .25s,background .25s,border-color .25s;white-space:nowrap}
+.btn.p{background:linear-gradient(180deg,#e2c68c,#c9a96e);color:#140f06;box-shadow:0 1px 0 rgb(255 255 255/.35) inset,0 8px 24px rgb(201 169 110/.25)}
+.btn.p:hover{box-shadow:0 1px 0 rgb(255 255 255/.35) inset,0 12px 34px rgb(201 169 110/.4)}
+.btn.g{border-color:var(--line2);color:var(--ink);background:rgb(255 255 255/.03)}
+.btn.g:hover{border-color:rgb(201 169 110/.6);background:rgb(201 169 110/.08)}
+.btn.lgx{padding:15px 26px;font-size:16px}
+.btn svg{width:16px;height:16px;transition:transform .25s var(--e)}.btn:hover svg{transform:translateX(3px)}
+@media(max-width:900px){.nav a.l{display:none}.nav{left:12px;right:12px;transform:none;width:auto;justify-content:space-between}}
+
+/* hero */
+.hero{position:relative;padding:150px 0 0;text-align:center;overflow:clip}
+.bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+.bg .grid{position:absolute;inset:-1px;background-image:linear-gradient(rgb(255 255 255/.045) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.045) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 70% 60% at 50% 18%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 18%,#000 30%,transparent 75%)}
+.bg .spot{position:absolute;width:900px;height:900px;left:calc(var(--mx,50%) - 450px);top:calc(var(--my,20%) - 450px);background:radial-gradient(circle,rgb(201 169 110/.16),transparent 60%);transition:left .6s var(--e),top .6s var(--e)}
+.bg .beam{position:absolute;left:50%;top:-200px;width:1100px;height:700px;transform:translateX(-50%);background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgb(201 169 110/.18) 180deg,transparent 200deg);filter:blur(30px);opacity:.9}
+.bg .pitch{position:absolute;left:50%;top:120px;width:1200px;transform:translateX(-50%);opacity:.06}
+.hero .w{position:relative;z-index:2}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--line2);background:rgb(255 255 255/.03);font-size:14px;color:var(--mute);margin-bottom:28px}
+.pill b{background:rgb(201 169 110/.16);color:var(--acc2);border-radius:999px;padding:3px 10px;font-weight:600;font-size:12.5px}
+.hero h1{font-size:clamp(44px,8.2vw,104px);font-weight:800;letter-spacing:-.045em;line-height:.98;max-width:1000px;margin:0 auto}
+.hero h1 .wd{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.hero h1 .wd>span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--e)}
+.hero.in h1 .wd>span{transform:none}
+.hero .sub{max-width:640px;margin:26px auto 0;color:var(--mute);font-size:clamp(17px,1.6vw,20px)}
+.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.hero .note{margin-top:18px;color:var(--dim);font-size:13.5px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.hero .note span{display:inline-flex;align-items:center;gap:6px}.hero .note svg{width:15px;height:15px;color:var(--acc)}
+.fade{opacity:0;transform:translateY(18px);transition:opacity .9s var(--e),transform .9s var(--e)}
+.hero.in .fade{opacity:1;transform:none}
+.hero.in .d1{transition-delay:.35s}.hero.in .d2{transition-delay:.5s}.hero.in .d3{transition-delay:.65s}.hero.in .d4{transition-delay:.85s}
+
+/* stage */
+.stage{position:relative;margin:70px auto 0;width:min(1120px,100% - 32px);perspective:1800px;z-index:2}
+.tilt{transform-origin:50% 0;transform:rotateX(var(--rx,16deg)) scale(var(--sc,.92));transition:transform .1s linear;will-change:transform}
+.frame{position:relative;border-radius:18px;padding:10px;background:linear-gradient(180deg,rgb(255 255 255/.12),rgb(255 255 255/.03));border:1px solid var(--line2);box-shadow:0 50px 120px -20px rgb(0 0 0/.8),0 0 0 1px rgb(0 0 0/.6)}
+.frame .bar{display:flex;align-items:center;gap:7px;padding:4px 6px 12px}
+.frame .bar i{width:11px;height:11px;border-radius:50%;background:#3a3a42}.frame .bar i:nth-child(1){background:#ff5f57}.frame .bar i:nth-child(2){background:#febc2e}.frame .bar i:nth-child(3){background:#28c840}
+.frame .bar span{margin-left:12px;flex:1;max-width:360px;height:24px;border-radius:8px;background:rgb(255 255 255/.06);font-size:12px;color:var(--dim);display:flex;align-items:center;justify-content:center;gap:6px}
+.frame .scr{position:relative;border-radius:10px;overflow:hidden;background:#0c0c0e;aspect-ratio:1440/900}
+.frame .scr video,.frame .scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.glow{position:absolute;left:8%;right:8%;bottom:-40px;height:160px;background:radial-gradient(ellipse at center,rgb(201 169 110/.35),transparent 70%);filter:blur(40px);z-index:-1}
+.phone{position:absolute;right:-28px;bottom:-60px;width:210px;border-radius:38px;padding:9px;background:#0b0b0d;border:1px solid var(--line2);box-shadow:0 40px 80px -10px rgb(0 0 0/.85),0 0 0 6px rgb(255 255 255/.03);z-index:3;transform:translateY(var(--py,0px))}
+.phone .scr{border-radius:30px;overflow:hidden;aspect-ratio:390/844;background:#000;position:relative}
+.phone .scr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phone::before{content:'';position:absolute;top:17px;left:50%;width:70px;height:20px;margin-left:-35px;border-radius:12px;background:#000;z-index:2}
+.chip{position:absolute;z-index:4;display:flex;align-items:center;gap:11px;padding:11px 15px 11px 11px;border-radius:16px;background:rgb(23 23 27/.78);border:1px solid var(--line2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 50px rgb(0 0 0/.5);text-align:left;transform:translateY(var(--cy,0px));animation:bob 6s ease-in-out infinite}
+.chip .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgb(201 169 110/.16);color:var(--acc)}
+.chip .ic svg{width:19px;height:19px}.chip b{display:block;font-size:14px;font-weight:600}.chip small{color:var(--mute);font-size:12.5px}
+.chip.a{left:-44px;top:26%}.chip.b{left:-20px;bottom:12%;animation-delay:-2s}.chip.c{right:-40px;top:22%;animation-delay:-4s}
+@keyframes bob{50%{translate:0 -10px}}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgb(34 197 94/.18);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgb(34 197 94/0)}}
+@media(max-width:1000px){.chip.a,.chip.c{display:none}.chip.b{left:4px;bottom:-18px}.phone{width:150px;right:-8px;bottom:-44px;border-radius:28px;padding:6px}.phone .scr{border-radius:22px}.phone::before{top:12px;width:48px;height:14px;margin-left:-24px}}
+@media(max-width:600px){.pill{font-size:12.5px;white-space:nowrap}.pill b{font-size:11px}.hero{padding-top:118px}.frame{padding:6px;border-radius:12px}.frame .bar{padding:2px 4px 8px}.frame .bar span{display:none}.frame .bar i{width:8px;height:8px}.phone{width:118px;bottom:-34px}.chip.b{display:none}.stage{margin-top:48px}}
+
+.arc{position:absolute;left:50%;top:var(--arcTop,560px);width:1700px;height:1700px;margin-left:-850px;border-radius:50%;background:radial-gradient(circle at 50% 0%,#1a140b 0%,#09090b 38%);border-top:1.5px solid rgb(241 220 171/.85);box-shadow:0 -2px 30px rgb(241 220 171/.55),0 -40px 160px rgb(201 140 60/.45),inset 0 40px 120px rgb(201 150 80/.28);z-index:1}
+.arc::before{content:'';position:absolute;left:50%;top:-120px;width:900px;height:240px;margin-left:-450px;background:radial-gradient(ellipse at 50% 100%,rgb(255 214 150/.55),rgb(201 140 60/.18) 40%,transparent 70%);filter:blur(20px)}
+.arc::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 0%,rgb(255 220 160/.12),transparent 30%)}
+@media(max-width:600px){.arc{width:900px;height:900px;margin-left:-450px;--arcTop:470px}}
+.cone{position:absolute;left:50%;top:0;width:180px;height:200px;transform:translateX(-50%);background:linear-gradient(180deg,rgb(241 200 130/.0),rgb(241 200 130/.35));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);filter:blur(6px);opacity:.75;pointer-events:none}
+.tile .cone{top:-10px}
+/* logos band */
+.band{margin-top:120px;border-block:1px solid var(--line);padding:22px 0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.mq{display:flex;gap:56px;width:max-content;animation:mq 40s linear infinite}
+.mq span{font-family:var(--fh);font-weight:600;font-size:20px;color:#d4d4d8;white-space:nowrap;display:flex;align-items:center;gap:56px;letter-spacing:-.01em}
+.mq span::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--acc);opacity:.7}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* sections */
+.sec{padding:clamp(90px,12vw,150px) 0;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--acc2);font-weight:600;font-size:13.5px;letter-spacing:.08em;text-transform:uppercase}
+.eyebrow::before{content:'';width:18px;height:1px;background:var(--acc)}
+.sh{max-width:760px}.sh.c{margin-inline:auto;text-align:center}.sh.c .eyebrow::after{content:'';width:18px;height:1px;background:var(--acc)}
+.sh h2{font-size:clamp(34px,5.2vw,64px);margin-top:16px;font-weight:700}
+.sh p{color:var(--mute);font-size:clamp(17px,1.5vw,19px);margin:18px 0 0}
+.rv{opacity:0;transform:translateY(34px);filter:blur(6px);transition:opacity 1s var(--e),transform 1s var(--e),filter 1s var(--e)}
+.rv.on{opacity:1;transform:none;filter:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}.rv.d4{transition-delay:.32s}.rv.d5{transition-delay:.4s}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgb(255 255 255/.025),transparent)}
+.stats>div{padding:34px 28px;border-left:1px solid var(--line)}.stats>div:first-child{border-left:0}
+.stats b{display:block;font-family:var(--fh);font-weight:700;font-size:clamp(38px,4.4vw,56px);letter-spacing:-.04em;line-height:1}
+.stats span{display:block;color:var(--mute);font-size:15px;margin-top:10px}
+@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}.stats>div:nth-child(3){border-left:0}.stats>div:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* story */
+.story{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);gap:64px;margin-top:70px;align-items:start}
+.steps{display:grid}
+.step{position:relative;padding:28px 0 28px 34px;min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.32;transition:opacity .6s var(--e)}
+.step.on{opacity:1}
+.step::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--line)}
+.step::after{content:'';position:absolute;left:0;top:0;width:2px;height:calc(var(--p,0)*100%);background:linear-gradient(180deg,var(--acc),var(--acc2))}
+.step .n{font-family:var(--fh);font-size:14px;font-weight:600;color:var(--acc);letter-spacing:.06em}
+.step h3{font-size:clamp(26px,2.8vw,36px);margin:12px 0 14px}
+.step p{color:var(--mute);margin:0;font-size:17.5px}
+.step ul{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.step li{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;color:#d4d4d8}
+.step li svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--acc)}
+.step .mob{display:none}
+.viewer{position:sticky;top:calc(50vh - 290px)}
+.viewer .frame .scr video{opacity:0;transform:scale(1.04);transition:opacity .7s var(--e),transform 1.2s var(--e)}
+.viewer .frame .scr video.on{opacity:1;transform:none}
+.viewer .phone{right:-26px;bottom:-40px;opacity:0;transform:translateY(30px) rotate(3deg);transition:opacity .6s var(--e),transform .8s var(--e)}
+.viewer .phone.on{opacity:1;transform:none}
+.cap{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:var(--dim);font-size:13.5px}
+.dots{display:flex;gap:6px}.dots i{width:26px;height:3px;border-radius:2px;background:var(--line2);overflow:hidden;position:relative}.dots i.on::after{content:'';position:absolute;inset:0;background:var(--acc)}
+@media(max-width:960px){.story{grid-template-columns:1fr;gap:0;margin-top:40px}.viewer{display:none}.step{min-height:0;opacity:1;padding:34px 0 34px 22px}.step .mob{display:block;margin-top:24px}.step .mob .frame{padding:6px;border-radius:14px}.step .mob .frame .bar{display:none}.step .mob .ph{width:min(260px,70%);margin:0 auto}.step .mob .ph .phone{position:relative;right:auto;bottom:auto;width:100%}}
+
+.gal{margin-top:60px;display:grid;gap:18px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.gal .row{display:flex;gap:18px;width:max-content;animation:gal 70s linear infinite}
+.gal .row.r2{animation-direction:reverse;animation-duration:80s}
+.gal:hover .row{animation-play-state:paused}
+@keyframes gal{to{transform:translateX(calc(-50% - 9px))}}
+.gc{width:340px;flex:none;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--c1);transition:transform .5s var(--e),border-color .4s,box-shadow .5s}
+.gc:hover{transform:translateY(-8px) scale(1.02);border-color:rgb(201 169 110/.5);box-shadow:0 30px 60px rgb(0 0 0/.6),0 0 40px rgb(201 169 110/.12)}
+.gc .im{aspect-ratio:4/3;overflow:hidden;background:#3f7a3a}.gc img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--e)}.gc:hover img{transform:scale(1.06)}
+.gc .tx{padding:16px 18px 18px}.gc b{font-family:var(--fh);font-weight:600;font-size:17px;letter-spacing:-.015em;display:block}
+.gc small{display:block;color:var(--mute);font-size:13.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc .tg{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.gc .tg span{font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);color:#d4d4d8}
+@media(max-width:600px){.gc{width:270px}}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:64px}
+.tile{grid-column:span 2;position:relative;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,var(--c1),#0d0d10);padding:28px;overflow:hidden;min-height:300px;display:flex;flex-direction:column;transition:border-color .4s,transform .5s var(--e)}
+.tile::before{content:'';position:absolute;inset:0;background:radial-gradient(500px circle at var(--tx,50%) var(--ty,0%),rgb(201 169 110/.12),transparent 45%);opacity:0;transition:opacity .4s;pointer-events:none}
+.tile:hover{border-color:rgb(201 169 110/.35)}.tile:hover::before{opacity:1}
+.tile.w3{grid-column:span 3}.tile.w4{grid-column:span 4}
+.tile h3{font-size:22px;margin-top:auto}.tile p{color:var(--mute);margin:8px 0 0;font-size:15.5px;max-width:440px}
+.tile .art{position:relative;flex:1;min-height:220px;margin-bottom:22px}
+@media(max-width:960px){.bento{grid-template-columns:1fr 1fr}.tile,.tile.w3,.tile.w4{grid-column:span 2}}
+@media(min-width:600px) and (max-width:960px){.tile{grid-column:span 1}.tile.w4{grid-column:span 2}}
+/* art: youtube */
+.yt{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:10px}
+.yt div{border-radius:12px;background:linear-gradient(135deg,#2d5a2f,#4f8a43);position:relative;overflow:hidden;border:1px solid var(--line);transition:transform .6s var(--e)}
+.yt div::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgb(0 0 0/.35))}
+.yt div::after{content:'';position:absolute;left:50%;top:50%;width:30px;height:21px;margin:-10px 0 0 -15px;border-radius:6px;background:#ff0033 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2.5v5l4-2.5z' fill='white'/%3E%3C/svg%3E") center/14px no-repeat}
+.yt div:nth-child(5){outline:2px solid var(--acc);outline-offset:2px;transform:scale(1.06)}
+.tile:hover .yt div:nth-child(5){transform:scale(1.12)}
+
+/* art: chat */
+.chat{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.msg{max-width:82%;padding:8px 12px;border-radius:14px;font-size:13px;line-height:1.4;background:var(--c3);border:1px solid var(--line);opacity:0;transform:translateY(10px) scale(.96);transition:all .6s var(--e)}
+.msg.me{align-self:flex-end;background:rgb(201 169 110/.16);border-color:rgb(201 169 110/.3);color:var(--acc2)}
+.msg small{display:block;color:var(--dim);font-size:11.5px;margin-bottom:2px}
+.rv.on .msg{opacity:1;transform:none}.rv.on .msg:nth-child(2){transition-delay:.5s}.rv.on .msg:nth-child(3){transition-delay:1s}
+/* art: design */
+.sw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.sw i{width:62px;height:62px;border-radius:50%;margin-left:-14px;border:3px solid #0d0d10;box-shadow:0 10px 24px rgb(0 0 0/.5);transition:transform .5s var(--e)}
+.tile:hover .sw i{transform:translateY(-8px)}.tile:hover .sw i:nth-child(2){transition-delay:.05s}.tile:hover .sw i:nth-child(3){transition-delay:.1s}.tile:hover .sw i:nth-child(4){transition-delay:.15s}.tile:hover .sw i:nth-child(5){transition-delay:.2s}
+/* art: pdf */
+.pdf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.pdf .pg{width:118px;aspect-ratio:1/1.35;border-radius:10px;background:#f6f5f1;box-shadow:0 20px 40px rgb(0 0 0/.5);padding:12px;display:flex;flex-direction:column;gap:7px;transform:rotate(-5deg);transition:transform .6s var(--e)}
+.pdf .pg:nth-child(2){position:absolute;transform:rotate(6deg) translate(40px,10px);opacity:.9}
+.tile:hover .pdf .pg{transform:rotate(-8deg) translate(-14px,-4px)}.tile:hover .pdf .pg:nth-child(2){transform:rotate(10deg) translate(54px,8px)}
+.pdf .pg b{height:8px;border-radius:3px;background:#1d1d22;width:70%}.pdf .pg span{height:5px;border-radius:3px;background:#d6d3cb}.pdf .pg span:nth-child(3){width:85%}
+.pdf .pg em{height:48px;border-radius:5px;background:linear-gradient(135deg,#3c7a38,#5a9a4b)}
+/* art: ki */
+.ki{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.ki .in{border-radius:14px;border:1px solid var(--line2);background:var(--c2);padding:13px 15px;font-size:14px;color:#d4d4d8;display:flex;align-items:center;gap:10px}
+.ki .in svg{width:18px;height:18px;color:var(--acc);flex:none}
+.ki .typ{border-right:2px solid var(--acc);white-space:nowrap;overflow:hidden;width:0;animation:type 3.6s steps(38) 1s infinite alternate}
+@keyframes type{to{width:100%}}
+.ki .out{display:flex;gap:8px;flex-wrap:wrap}.ki .out span{font-size:12.5px;padding:6px 11px;border-radius:999px;background:rgb(201 169 110/.12);color:var(--acc2);border:1px solid rgb(201 169 110/.25)}
+/* art: lock */
+.lock{position:absolute;inset:0;display:grid;place-items:center}
+.lock .ring{width:130px;height:130px;border-radius:50%;border:1px solid rgb(201 169 110/.3);display:grid;place-items:center;position:relative}
+.lock .ring::before,.lock .ring::after{content:'';position:absolute;inset:-22px;border-radius:50%;border:1px dashed rgb(201 169 110/.2);animation:spin 30s linear infinite}
+.lock .ring::after{inset:-46px;border-style:solid;border-color:rgb(255 255 255/.05);animation-duration:50s;animation-direction:reverse}
+.lock svg{width:46px;height:46px;color:var(--acc)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* how */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:64px;position:relative}
+.how::before{content:'';position:absolute;top:31px;left:8%;right:8%;height:1px;background:var(--line2)}
+.how::after{content:'';position:absolute;top:31px;left:8%;height:1px;width:calc(84% * var(--hp,0));background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width 1.6s var(--e)}
+.how>div{position:relative;text-align:center;padding:0 10px}
+.how .n{width:62px;height:62px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line2);font-family:var(--fh);font-weight:700;font-size:20px;color:var(--acc);position:relative;z-index:1;transition:border-color .6s,box-shadow .6s}
+.how.on .n{border-color:rgb(201 169 110/.6);box-shadow:0 0 0 6px rgb(201 169 110/.08)}
+.how h3{font-size:22px}.how p{color:var(--mute);margin:10px auto 0;font-size:16px;max-width:320px}
+@media(max-width:800px){.how{grid-template-columns:1fr;gap:36px}.how::before,.how::after{display:none}}
+
+/* quote */
+.quote{position:relative;border-radius:32px;border:1px solid var(--line);overflow:hidden;padding:clamp(40px,7vw,90px);background:radial-gradient(800px 400px at 0% 0%,rgb(201 169 110/.12),transparent 60%),var(--c1)}
+.quote blockquote{margin:0;font-family:var(--fh);font-weight:600;font-size:clamp(24px,3.4vw,42px);line-height:1.25;letter-spacing:-.025em;max-width:900px}
+.quote blockquote::before{content:'„';display:block;font-size:90px;line-height:.6;color:var(--acc);margin-bottom:18px}
+.quote .who{display:flex;align-items:center;gap:14px;margin-top:34px;color:var(--mute);font-size:15px}
+.quote .who i{width:44px;height:44px;border-radius:50%;font-size:14px;background:linear-gradient(135deg,#e2c68c,#8c6d3c);display:grid;place-items:center;font-style:normal;font-family:var(--fh);font-weight:700;color:#140f06}
+.quote .who b{display:block;color:var(--ink);font-weight:600}
+.quote .pt{position:absolute;right:-60px;bottom:-60px;width:420px;opacity:.07}
+
+/* faq */
+.faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:60px;align-items:start}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:24px 0;font-family:var(--fh);font-size:19px;font-weight:600;letter-spacing:-.015em;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);position:relative;transition:transform .4s var(--e),background .3s}
+.faq summary i::before,.faq summary i::after{content:'';position:absolute;left:50%;top:50%;width:12px;height:1.5px;margin:-.75px 0 0 -6px;background:var(--ink);transition:transform .4s var(--e)}
+.faq summary i::after{transform:rotate(90deg)}
+.faq details[open] summary i{background:rgb(201 169 110/.15);border-color:rgb(201 169 110/.5)}.faq details[open] summary i::after{transform:rotate(0)}
+.faq .a{overflow:hidden;color:var(--mute);font-size:16.5px}
+.faq .a p{margin:0 0 24px;max-width:620px}
+@media(max-width:860px){.faq{grid-template-columns:1fr;gap:30px}}
+
+/* end */
+.end{position:relative;text-align:center;padding:clamp(100px,14vw,180px) 0;overflow:hidden}
+.end .orb{position:absolute;left:50%;top:50%;width:900px;height:900px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgb(201 169 110/.22),transparent 60%);filter:blur(10px)}
+.end .rings{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.end .rings i{position:absolute;left:50%;top:50%;border-radius:50%;border:1px solid rgb(201 169 110/.14);transform:translate(-50%,-50%);animation:ring 8s ease-out infinite}
+.end .rings i:nth-child(2){animation-delay:-2.6s}.end .rings i:nth-child(3){animation-delay:-5.3s}
+@keyframes ring{from{width:200px;height:200px;opacity:1}to{width:1100px;height:1100px;opacity:0}}
+.end h2{font-size:clamp(40px,7vw,92px);font-weight:800;letter-spacing:-.045em;line-height:1;position:relative}
+.end p{color:var(--mute);font-size:19px;margin:22px auto 34px;max-width:560px;position:relative}
+.end .btn{position:relative}
+footer{border-top:1px solid var(--line);padding:34px 0 calc(34px + env(safe-area-inset-bottom));color:var(--dim);font-size:14px}
+footer .w{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+footer nav{display:flex;gap:22px}footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.fade,.hero h1 .wd>span{opacity:1!important;transform:none!important;filter:none!important}.tilt{transform:none!important}}
 </style>
 </head>
 <body>
+<div id="prog"></div>
+<header class="nav" id="nav">
+ <a class="lg" href="#top" aria-label="Keeper Desk"><i>K<b>D</b></i>Keeper Desk</a>
+ <a class="l" href="#story">Funktionen</a><a class="l" href="#mehr">Mehr</a><a class="l" href="#start">So startest du</a><a class="l" href="#fragen">Fragen</a>
+ <a class="btn p" href="/?login" style="padding:9px 18px;font-size:14px">Anmelden</a>
+</header>
 
-<style>
-.top{position:fixed;inset:0 0 auto;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 0 10px;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
-.top.s{background:rgb(11 11 13/.82);backdrop-filter:blur(14px);border-color:var(--line)}
-.top .w{display:flex;align-items:center;gap:16px}
-.lg{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:22px}
-.lg i{width:38px;height:38px;border-radius:10px;background:#000;border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:Oswald;font-weight:700;font-size:15px;letter-spacing:-1px;white-space:nowrap;line-height:1}.lg i b{color:var(--acc)}
-.top nav{margin-left:auto;display:flex;gap:22px;align-items:center}
-.top nav a{text-decoration:none;color:var(--mute);font-weight:500;transition:color .2s}.top nav a:hover{color:var(--ink)}
-.top .btn{padding:9px 18px;font-size:15px}
-@media(max-width:760px){.top nav a:not(.btn){display:none}}
-</style>
-<header class="top" id="top"><div class="w">
- <a class="lg" href="#"><i>K<b>D</b></i><span class="mk">Keeper Desk</span></a>
- <nav><a href="#funktionen">Funktionen</a><a href="#ablauf">So funktioniert's</a><a href="#details">Im Detail</a><a href="#youtube">YouTube</a><a href="#team">Für Teams</a><a class="btn p" href="/?login">Anmelden</a></nav>
-</div></header>
-
-<style>
-.hero{position:relative;min-height:100svh;display:grid;align-items:center;padding:110px 0 70px;overflow:hidden;isolation:isolate}
-.hero::before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse 70% 60% at 70% 40%,rgb(201 169 110/.14),transparent 70%)}
-.hg{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,60px);align-items:center}
-.kick{display:inline-flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);color:var(--acc);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;margin-bottom:22px}
-.kick::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc);animation:pulse 1.8s infinite}
-@keyframes pulse{50%{opacity:.35}}
-.hero h1{font-size:clamp(40px,5.6vw,74px);line-height:1.02}
-.hero h1 em{font-style:normal;color:var(--acc);position:relative;white-space:nowrap}
-.hero h1 em svg{position:absolute;left:-2%;bottom:-.18em;width:104%;height:.4em;overflow:visible}
-.hero h1 em path{stroke:var(--acc);stroke-width:5;fill:none;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.1s .9s var(--e) forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-.hero p.l{font-size:clamp(18px,2vw,21px);color:#d4d4d8;max-width:520px;margin:24px 0 32px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.stats{display:flex;gap:clamp(18px,4vw,40px);margin-top:42px;flex-wrap:wrap}
-.stats b.yt svg{width:46px;height:33px;display:block}.stats b{display:block;font-family:'Permanent Marker';font-size:34px;color:var(--acc);line-height:1}.stats span{color:var(--mute);font-size:14px}
-.board{position:relative;margin:0;border-radius:22px;overflow:hidden;background:#5aa648;box-shadow:0 30px 80px rgb(0 0 0/.6),0 0 0 1px rgb(255 255 255/.1);transform:perspective(1200px) rotateY(-8deg) rotateX(3deg);transition:transform .6s var(--e)}
-.board:hover{transform:perspective(1200px) rotateY(-2deg) rotateX(1deg)}
-.board img{display:block;width:100%;height:auto;aspect-ratio:1120/525;object-fit:cover;animation:kb 18s ease-in-out infinite alternate}
-@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07) translate(-1.5%,1%)}}
-.board figcaption{position:absolute;right:12px;bottom:10px;font-size:12.5px;font-weight:600;color:#fff;background:rgb(0 0 0/.55);backdrop-filter:blur(6px);border-radius:99px;padding:4px 10px}70%{offset-distance:100%;opacity:1}100%{offset-distance:100%;opacity:0}}
-.fl{position:absolute;background:rgb(16 16 20/.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0/.5);font-size:14px;animation:float 6s ease-in-out infinite}
-.fl b{display:block;font-size:15px}.fl small{color:var(--mute)}
-.fl{position:absolute;z-index:2;background:rgb(16 16 20/.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 16px 40px rgb(0 0 0/.5);font-size:14px;animation:float 6s ease-in-out infinite}
-.fl b{display:block;font-size:15px}.fl small{color:var(--mute)}
-.fl .bar{height:6px;border-radius:9px;background:var(--c2);margin-top:8px;width:150px;overflow:hidden}.fl .bar i{display:block;height:100%;width:78%;background:var(--acc);border-radius:9px}
-@keyframes float{50%{transform:translateY(-10px)}}
-.fl.a{left:-18px;bottom:-26px}.fl.b{right:-14px;top:-48px;animation-delay:-3s}
-.fl .bar{height:6px;border-radius:9px;background:var(--c2);margin-top:8px;width:150px;overflow:hidden}.fl .bar i{display:block;height:100%;width:78%;background:var(--acc);border-radius:9px}
-@keyframes float{50%{transform:translateY(-10px)}}
-.scroll{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:var(--mute);font-size:13px;display:grid;justify-items:center;gap:6px}
-.scroll i{width:22px;height:34px;border:2px solid var(--mute);border-radius:12px;position:relative}.scroll i::after{content:'';position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--acc);animation:sc 1.6s infinite}
-@keyframes sc{to{transform:translateY(10px);opacity:0}}
-@media(max-width:900px){.hg{grid-template-columns:1fr}.board{transform:none;max-width:560px}.board:hover{transform:none}.fl.a{left:8px}.fl.b{right:8px}.scroll{display:none}}
-</style>
-<section class="hero"><div class="w hg">
- <div>
-  <span class="kick">Von einem Torwarttrainer. Für Torwarttrainer.</span>
-  <h1>Dein Torwart&shy;training auf <em>einem Desk<svg viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M4 22 C 90 6, 230 4, 396 16"/></svg></em></h1>
-  <p class="l">Übungen zeichnen, Einheiten planen, Belastung steuern und Torhüter entwickeln. Keeper Desk bündelt alles, was du für dein Training brauchst – auf dem Laptop im Büro und auf dem Handy am Platz.</p>
-  <div class="cta"><a class="btn p" href="/?login">Jetzt anmelden →</a><a class="btn g" href="#funktionen">Funktionen ansehen</a></div>
-  <div class="stats"><div><b data-n="120">0</b><span>Trainingsformen im Katalog</span></div><div><b data-n="40">0</b><span>Torwart-Haltungen im Editor</span></div><div><b class="yt"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg></b><span>YouTube direkt verknüpft</span></div></div>
+<section class="hero" id="top">
+ <div class="bg" aria-hidden="true">
+  <div class="beam"></div><div class="grid"></div><div class="spot"></div><div class="arc" id="arc"></div>
+  <svg class="pitch" viewBox="0 0 1000 420" fill="none" stroke="#fff" stroke-width="2"><path d="M0 2H1000"/><rect x="200" y="2" width="600" height="300"/><rect x="380" y="2" width="240" height="110"/><path d="M380 302A130 130 0 0 0 620 302"/></svg>
  </div>
- <div style="position:relative">
-  <figure class="board"><img src="start-hero.jpg" alt="Übungsgrafik aus dem Keeper-Desk-Editor: Torwart fängt eine Flanke im Fünfmeterraum" width="1120" height="525"><figcaption>Erstellt mit dem Keeper-Desk-Editor</figcaption></figure>
-  <div class="fl a"><b>Torhüter-Feedback</b><small>1 gegen 1 aus der Tiefe · ★ 9,3</small></div>
-  <div class="fl b"><b>Belastung diese Woche</b><small>im Rahmen</small><div class="bar"><i></i></div></div>
+ <div class="w">
+  <div class="pill fade"><b>Neu</b>Von einem Torwarttrainer. Für Torwarttrainer.</div>
+  <h1 id="h1">Dein Torwarttraining. <span class="gold-line">Auf einem Desk.</span></h1>
+  <p class="sub fade d1">Übungen zeichnen, Einheiten planen, Belastung steuern und Torhüter entwickeln – im Büro am Laptop und am Platz auf dem Handy.</p>
+  <div class="cta fade d2"><a class="btn p lgx" href="/?login">Jetzt anmelden <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="btn g lgx" href="#story">So funktioniert's</a></div>
+  <div class="note fade d3"><span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8.5l3 3 7-7"/></svg>Läuft im Browser</span><span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8.5l3 3 7-7"/></svg>Laptop & Handy</span><span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8.5l3 3 7-7"/></svg>Für das ganze Trainerteam</span></div>
  </div>
-</div><div class="scroll"><i></i>Scrollen</div></section>
-
-<style>
-.band{border-block:1px solid var(--line);background:var(--c1);overflow:hidden;padding:18px 0}
-.mq{display:flex;gap:46px;width:max-content;animation:mq 30s linear infinite}
-.mq span{font-family:'Permanent Marker';font-size:24px;color:#e4e4e7;white-space:nowrap}.mq span i{color:var(--acc);font-style:normal;margin-right:46px}
-@keyframes mq{to{transform:translateX(-50%)}}
-</style>
-<div class="band" aria-hidden="true"><div class="mq" id="mq"></div></div>
-
-<style>
-.sec{padding:clamp(70px,10vw,120px) 0}
-.sh{max-width:720px;margin-bottom:44px}.sh small{color:var(--acc);font-weight:600;font-size:15px}
-.sh h2{font-size:clamp(34px,5vw,56px);line-height:1.05;margin-top:8px}.sh p{color:var(--mute);font-size:19px;margin:14px 0 0}
-.fg{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
-.f{grid-column:span 2;position:relative;background:var(--c1);border:1px solid var(--line);border-radius:22px;padding:26px;overflow:hidden;transition:transform .35s var(--e),border-color .35s,box-shadow .35s}
-.f:hover{transform:translateY(-6px) scale(1.015);border-color:var(--acc);box-shadow:0 20px 50px rgb(0 0 0/.5),0 0 30px color-mix(in srgb,var(--acc) 18%,transparent)}
-.f.big{grid-column:span 3}
-.f .ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);margin-bottom:18px}
-.f .ic svg{width:27px;height:27px}
-.f h3{font-size:25px;margin-bottom:8px}.f p{margin:0;color:var(--mute);font-size:16px}
-.f .vis{margin:20px -26px -26px;height:150px;background:linear-gradient(180deg,transparent,rgb(0 0 0/.25));position:relative;overflow:hidden}
-@media(max-width:900px){.fg{grid-template-columns:1fr 1fr}.f,.f.big{grid-column:span 1}}
-@media(max-width:600px){.fg{grid-template-columns:1fr}}
-</style>
-<section class="sec" id="funktionen"><div class="w">
- <div class="sh rv"><small>Funktionen</small><h2>Alles, was ein Torwarttrainer braucht</h2><p>Entwickelt am Platz, nicht am Schreibtisch – jede Funktion ist aus dem echten Trainingsalltag entstanden.</p></div>
- <div class="fg" id="fg"></div>
-</div></section>
-
-<style>
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
-.st{position:relative;padding:26px 22px;border-radius:20px;background:var(--c1);border:1px solid var(--line);counter-increment:s}
-.st::before{content:counter(s,decimal-leading-zero);font-family:'Permanent Marker';font-size:46px;color:var(--acc);line-height:1;display:block;margin-bottom:14px}
-.st h3{font-size:22px;margin-bottom:6px}.st p{margin:0;color:var(--mute);font-size:16px}
-.st:not(:last-child)::after{content:'';position:absolute;top:48px;right:-12px;width:8px;height:8px;border-top:2px solid var(--acc);border-right:2px solid var(--acc);transform:rotate(45deg)}
-@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.st::after{display:none}}
-@media(max-width:560px){.steps{grid-template-columns:1fr}}
-</style>
-<section class="sec" id="ablauf" style="padding-top:0"><div class="w">
- <div class="sh rv"><small>So funktioniert's</small><h2>Von der Idee bis zur Auswertung</h2></div>
- <div class="steps" id="steps"></div>
-</div></section>
-
-<style>
-.dev{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,70px);align-items:center}
-.ph{justify-self:center;width:min(300px,80%);aspect-ratio:9/19;border-radius:42px;border:10px solid #000;outline:2px solid #33333b;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 40px 90px rgb(0 0 0/.65)}
-.ph::before{content:'';position:absolute;top:8px;left:50%;width:90px;height:24px;margin-left:-45px;border-radius:14px;background:#000;z-index:3}
-.ph .sc{position:absolute;inset:0;padding:46px 14px 70px;display:grid;align-content:start;gap:10px}
-.ph h4{font-family:'Permanent Marker';font-weight:400;font-size:20px;margin:0}
-.ph .c{background:var(--c1);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px}
-.ph .c b{display:block;font-size:14px}.ph .c small{color:var(--mute)}
-.ph .fld{height:96px;border-radius:12px;background:repeating-linear-gradient(90deg,#22622e 0 18px,#1f5a2a 18px 36px);position:relative}
-.ph .fld::after{content:'';position:absolute;left:22%;right:22%;top:0;height:34%;border:2px solid rgb(255 255 255/.7);border-top:0}
-.ph .nv{position:absolute;left:0;right:0;bottom:0;height:62px;background:rgb(10 10 12/.95);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:10.5px;color:var(--mute)}
-.ph .nv span:first-child{color:var(--acc)}
-.chk{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
-.chk li{display:flex;gap:12px;font-size:18px}.chk li::before{content:'✓';flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#111;display:grid;place-items:center;font-weight:800;font-size:15px}
-@media(max-width:900px){.dev{grid-template-columns:1fr}.ph{order:2}}
-</style>
-<section class="sec" style="background:var(--c1);border-block:1px solid var(--line)"><div class="w dev">
- <div class="ph rv" aria-hidden="true"><div class="sc"><h4>Training heute</h4><div class="c"><b>Raumverteidigung</b><small>12:00 Uhr · 65 Min. · Belastung mittel</small></div><div class="fld"></div><div class="c"><b>Flanken &amp; Raumverteidigung</b><small>20 Min. · 4 Runden</small></div><div class="c"><b>Abdruck &amp; Sprungkraft</b><small>10 Min. · 4 Runden</small></div></div><div class="nv"><span>Heute</span><span>Formen</span><span>Planen</span><span>Torhüter</span><span>Profil</span></div></div>
- <div class="rv"><div class="sh" style="margin:0"><small>Am Platz</small><h2>Am Handy genauso stark wie am Laptop</h2><p>Plane im Büro, trainiere mit dem Handy in der Hand. Keeper Desk lässt sich wie eine App auf den Homebildschirm legen.</p></div>
- <ul class="chk"><li>Einheit des Tages mit allen Übungen und Grafiken</li><li>Videos direkt in der Übung abspielen</li><li>Feedback der Torhüter in Sekunden erfasst</li><li>Wischen zwischen den Bereichen, große Bedienflächen</li></ul></div>
-</div></section>
-
-<style>
-.ytg{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(30px,5vw,70px);align-items:center}
-.ytc{background:var(--c1);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 30px 70px rgb(0 0 0/.5)}
-.ytc .hd{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.ytc .hd svg{width:40px;height:28px;flex:none}.ytc .hd b{display:block;font-size:17px}.ytc .hd small{color:#4ade80;font-size:13.5px}
-.ytc .hd .ok{margin-left:auto;font-size:12.5px;font-weight:700;color:#4ade80;border:1px solid rgb(74 222 128/.4);border-radius:99px;padding:4px 10px}
-.vr{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.vr:last-child{border:0;padding-bottom:0}
-.vt{aspect-ratio:16/9;border-radius:10px;background:repeating-linear-gradient(90deg,#22622e 0 14px,#1f5a2a 14px 28px);position:relative;overflow:hidden}
-.vt::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;margin:-8px 0 0 -5px;border-left:14px solid #fff;border-block:8px solid transparent;filter:drop-shadow(0 1px 3px rgb(0 0 0/.6))}
-.vr b{display:block;font-size:15.5px}.vr small{color:var(--mute);font-size:13px}
-.pg{height:6px;border-radius:9px;background:var(--c2);margin-top:8px;overflow:hidden}.pg i{display:block;height:100%;width:0;background:#ff0033;border-radius:9px;animation:up 3.2s 1s var(--e) infinite}
-@keyframes up{0%{width:4%}75%{width:100%}100%{width:100%}}
-.tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
-@media(max-width:900px){.ytg{grid-template-columns:1fr}.vr{grid-template-columns:96px 1fr}}
-</style>
-<section class="sec" id="youtube" style="padding-top:0"><div class="w ytg">
- <div class="rv"><div class="sh" style="margin:0"><small>YouTube</small><h2>Deine Videos. Direkt bei der Übung.</h2><p>Verknüpfe Keeper Desk einmal mit deinem YouTube-Konto. Danach lädst du Übungs- und Trainingsvideos direkt aus der App hoch – als „nicht gelistet“, also nur über Keeper Desk zu finden, und sofort an der richtigen Übung.</p></div>
- <ul class="chk"><li>Einmal verbinden, dann mit einem Tippen hochladen</li><li>Videos bleiben in deinem eigenen YouTube-Kanal</li><li>Abspielen direkt in Keeper Desk, ohne App-Wechsel</li></ul></div>
- <div class="ytc rv" aria-hidden="true">
-  <div class="hd"><svg viewBox="0 0 28 20"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><div><b>YouTube-Konto</b><small>verbunden</small></div><span class="ok">✓ Aktiv</span></div>
-  <div class="vr"><div class="vt"></div><div><b>1 gegen 1 aus der Tiefe</b><small>Wird hochgeladen …</small><div class="pg"><i></i></div></div></div>
-  <div class="vr"><div class="vt"></div><div><b>Flanken &amp; Raumverteidigung</b><small>Hochgeladen · nicht gelistet</small><br><span class="tag">An Übung angehängt</span></div></div>
-  <div class="vr"><div class="vt"></div><div><b>Abdruck &amp; Sprungkraft</b><small>Hochgeladen · nicht gelistet</small><br><span class="tag">An Übung angehängt</span></div></div>
+ <div class="stage fade d4" id="stage">
+  <div class="tilt" id="tilt">
+   <div class="frame">
+    <div class="bar"><i></i><i></i><i></i><span><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>keeper-desk.de</span></div>
+    <div class="scr"><video data-src="media/f0.mp4" poster="media/f0.jpg" muted loop playsinline preload="none" aria-label="Rundgang durch Keeper Desk"></video></div>
+   </div>
+   <div class="glow"></div>
+  </div>
+  <div class="phone" id="hphone"><div class="scr"><video data-src="media/f5.mp4" poster="media/f5.jpg" muted loop playsinline preload="none" aria-label="Keeper Desk auf dem Handy am Platz"></video></div></div>
+  <div class="chip a"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19l5-5 4 3 7-8"/><path d="M15 9h5v5"/></svg></span><div><b>Belastung im Blick</b><small>Warnung bei +20 % über Schnitt</small></div></div>
+  <div class="chip b"><span class="dot"></span><div><b>Einheit gespeichert</b><small>1vs1 + Abdruck · 62 Min.</small></div></div>
+  <div class="chip c"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 8.5v7l6-3.5z"/><rect x="2.5" y="5" width="19" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div><b>Video verknüpft</b><small>direkt aus deinem YouTube-Kanal</small></div></div>
  </div>
-</div></section>
+ <div class="band" aria-hidden="true"><div class="mq" id="mq"></div></div>
+</section>
 
-<style>
-.tm{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(30px,5vw,70px);align-items:center}
-.av{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-.av span{display:flex;align-items:center;gap:10px;background:var(--c1);border:1px solid var(--line);border-radius:999px;padding:7px 16px 7px 7px;font-weight:600}
-.av span i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:var(--c2);border:2px solid var(--acc);font-size:14px}
-.qt{background:var(--c1);border:1px solid var(--line);border-radius:24px;padding:52px 34px 34px;position:relative}
-.qt::before{content:'„';position:absolute;top:-58px;left:26px;font-family:'Permanent Marker';font-size:110px;color:var(--acc);line-height:1}
-.qt p{font-size:clamp(20px,2.3vw,26px);line-height:1.35;margin:0}.qt small{display:block;margin-top:16px;color:var(--mute)}
-@media(max-width:900px){.tm{grid-template-columns:1fr}}
-</style>
-<section class="sec" id="team"><div class="w tm">
- <div class="rv"><div class="sh" style="margin:0"><small>Für Teams</small><h2>Ein Trainerteam, ein gemeinsamer Plan</h2><p>Jeder Trainer hat seinen eigenen Bereich mit Katalog, Torhütern und Einheiten. Die Kollegen schauen sich gegenseitig über die Schulter, holen sich Ideen und schreiben im Chat – ändern kann jeder nur seinen eigenen Bereich.</p></div>
- <div class="av"><span><i>U23</i>Eigener Bereich</span><span><i>U19</i>Eigener Bereich</span><span><i>PRO</i>Eigener Bereich</span><span><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></i>Team-Chat</span></div></div>
- <div class="qt rv"><p>Ich wollte ein Werkzeug, das so denkt wie ein Torwarttrainer: schnell eine Übung skizzieren, die Woche planen und sehen, wie es meinen Torhütern geht.</p><small>Die Idee hinter Keeper Desk</small></div>
-</div></section>
+<section class="sec" style="padding-bottom:0">
+ <div class="w">
+  <div class="stats rv">
+   <div><b data-n="120" data-s="+">0</b><span>Trainingsformen im Katalog</span></div>
+   <div><b data-n="40" data-s="+">0</b><span>Torwart-Haltungen im Editor</span></div>
+   <div><b data-n="5" data-s="">0</b><span>Bereiche: planen, zeichnen, steuern, auswerten, teilen</span></div>
+   <div><b data-n="1" data-s="">0</b><span>Ort für das ganze Torwartteam</span></div>
+  </div>
+ </div>
+</section>
 
-<style>
-.md{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
-.mdl{display:grid;gap:6px;position:sticky;top:90px}
-.mdl button{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid transparent;background:none;color:var(--mute);font:inherit;font-size:17px;font-weight:600;padding:12px 14px;border-radius:14px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.mdl button:hover{color:var(--ink);background:var(--c1)}
-.mdl button[aria-selected=true]{color:var(--ink);background:var(--c1);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
-.mdl button i{font-style:normal;font-family:'Permanent Marker';color:var(--acc);font-size:15px;width:26px}
-.mdp{background:var(--c1);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3vw,36px);min-height:420px}
-.mdp h3{font-size:clamp(26px,3vw,34px);margin-bottom:8px}.mdp>p{color:var(--mute);margin:0 0 22px;font-size:18px}
-.mdp ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.mdp li{background:var(--c2);border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.45}
-.mdp li b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
-.mdp.sw{animation:mdIn .35s var(--e)}@keyframes mdIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media(max-width:900px){.md{grid-template-columns:1fr}.mdl{position:static;display:flex;overflow-x:auto;scrollbar-width:none;gap:8px}.mdl::-webkit-scrollbar{display:none}.mdl button{flex:none;font-size:15px;padding:10px 14px;border-color:var(--line)}.mdl button i{display:none}.mdp ul{grid-template-columns:1fr}}
-</style>
-<section class="sec" id="details" style="padding-top:0"><div class="w">
- <div class="sh rv"><small>Im Detail</small><h2>Jeder Bereich durchdacht</h2><p>Wähle einen Bereich und sieh, was Keeper Desk dort für dich erledigt.</p></div>
- <div class="md rv"><div class="mdl" id="mdl" role="tablist" aria-label="Bereiche"></div><div class="mdp" id="mdp" role="tabpanel" aria-live="polite"></div></div>
-</div></section>
+<section class="sec" id="story">
+ <div class="w">
+  <div class="sh c rv"><span class="eyebrow">So arbeitet Keeper Desk</span><h2>Vom ersten Strich bis zum <span class="gold">Training am Platz</span>.</h2><p>Fünf Bereiche, die ein Torwarttrainer jede Woche braucht – gebaut aus dem echten Trainingsalltag.</p></div>
+  <div class="story">
+   <div class="steps" id="steps"></div>
+   <div class="viewer" id="viewer">
+    <div class="frame">
+     <div class="bar"><i></i><i></i><i></i><span id="vurl">keeper-desk.de</span></div>
+     <div class="scr" id="vscr"></div>
+    </div>
+    <div class="phone" id="vphone"><div class="scr"><video data-src="media/f5.mp4" poster="media/f5.jpg" muted loop playsinline preload="none"></video></div></div>
+    <div class="cap"><span id="vcap">Übung zeichnen</span><div class="dots" id="vdots"></div></div>
+   </div>
+  </div>
+ </div>
+</section>
 
-<style>
-.faq{display:grid;gap:10px;max-width:860px}
-.faq details{background:var(--c1);border:1px solid var(--line);border-radius:16px;padding:0 20px;transition:border-color .2s}
-.faq details[open]{border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
-.faq summary{list-style:none;cursor:pointer;padding:18px 0;font-size:18px;font-weight:600;display:flex;justify-content:space-between;gap:12px;align-items:center}
-.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:'+';font-size:24px;color:var(--acc);transition:transform .25s}
-.faq details[open] summary::after{transform:rotate(45deg)}
-.faq p{margin:0 0 18px;color:var(--mute);font-size:16.5px}
-</style>
-<section class="sec" id="fragen" style="padding-top:0"><div class="w">
- <div class="sh rv"><small>Fragen &amp; Antworten</small><h2>Gut zu wissen</h2></div>
- <div class="faq rv" id="faq"></div>
-</div></section>
+<section class="sec" id="galerie" style="padding-top:0">
+ <div class="w"><div class="sh c rv"><span class="eyebrow">Gezeichnet mit Keeper Desk</span><h2>Echte Übungen aus dem <span class="gold">Trainingsalltag</span>.</h2><p>Jede Grafik hier ist mit dem Keeper-Desk-Editor entstanden – vom Abdruck bis zur Spieleröffnung.</p></div></div>
+ <div class="gal rv" id="gal"><div class="row" id="g1"></div><div class="row r2" id="g2"></div></div>
+</section>
 
-<style>
-.end{position:relative;text-align:center;padding:clamp(80px,12vw,140px) 0;overflow:hidden;isolation:isolate}
-.end::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 70% at 50% 100%,rgb(201 169 110/.18),transparent 70%)}
-.end h2{font-size:clamp(40px,7vw,80px);line-height:1}.end p{color:var(--mute);font-size:19px;max-width:560px;margin:18px auto 30px}
-footer{border-top:1px solid var(--line);padding:26px 0 calc(26px + env(safe-area-inset-bottom));color:var(--mute);font-size:14px}
-footer .w{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-</style>
-<section class="end"><div class="w rv">
- <h2>Bereit für dein<br>nächstes Training?</h2>
- <p>Melde dich an und leg los. Zugang gibt es per Einladung durch deinen Cheftrainer.</p>
- <a class="btn p" href="/?login">Zu Keeper Desk →</a>
-</div></section>
-<footer><div class="w"><a class="lg" href="#" style="font-size:18px"><i style="width:30px;height:30px;font-size:13px;border-width:2px">K<b>D</b></i><span class="mk">Keeper Desk</span></a><span><a href="datenschutz.html" style="color:inherit">Datenschutz</a> · <a href="nutzungsbedingungen.html" style="color:inherit">Nutzungsbedingungen</a> · © 2026</span></div></footer>
+<section class="sec" id="mehr" style="padding-top:0">
+ <div class="w">
+  <div class="sh rv"><span class="eyebrow">Und noch mehr</span><h2>Alles, was dein Trainerteam <span class="gold">jeden Tag</span> braucht.</h2></div>
+  <div class="bento">
+   <div class="tile w4 rv"><div class="art"><div class="yt"><div style="background:url(media/ex/16f5b34b.jpg) center/cover"></div><div style="background:url(media/ex/1c53b404.jpg) center/cover"></div><div style="background:url(media/ex/22111778.jpg) center/cover"></div><div style="background:url(media/ex/3a8eb0e8.jpg) center/cover"></div><div style="background:url(media/ex/3f7b3332.jpg) center/cover"></div><div style="background:url(media/ex/ba2a75df.jpg) center/cover"></div></div></div><h3>YouTube direkt verknüpft</h3><p>Konto einmal verbinden, dann jedes Trainingsvideo mit einem Klick an Übung oder Einheit hängen.</p></div>
+   <div class="tile rv d1"><div class="art"><div class="chat"><div class="msg"><small>Marco</small>Hast du die Flankenübung von gestern?</div><div class="msg me">Liegt in meinem Katalog 👍</div><div class="msg"><small>Sven</small>Übernehme ich für die U19.</div></div></div><h3>Team-Chat</h3><p>Gruppe und Einzelgespräche direkt in der App.</p></div>
+   <div class="tile rv"><div class="art"><div class="cone" style="opacity:.45"></div><div class="ki"><div class="in"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z"/></svg><span class="typ">Einheit MD-3, Schwerpunkt Flanken, 60 Min.</span></div><div class="out"><span>Aufwärmen</span><span>Flanken fangen</span><span>Raumverteidigung</span><span>Abschluss</span></div></div></div><h3>KI-Assistent</h3><p>Einheiten und Abläufe vorschlagen lassen und sauber formulieren.</p></div>
+   <div class="tile rv d1"><div class="art"><div class="pdf"><div class="pg"><b></b><span></span><span></span><em></em><span></span><span></span></div><div class="pg"><b></b><span></span><em></em><span></span><span></span></div></div></div><h3>PDF für den Platz</h3><p>Jede Einheit als PDF mit Grafiken und Zeiten, die Woche als Bericht.</p></div>
+   <div class="tile rv d2"><div class="art"><div class="sw"><i style="background:#c9a96e"></i><i style="background:#22d3ee"></i><i style="background:#ffd200"></i><i style="background:#ef4444"></i><i style="background:#a3ab7e"></i></div></div><h3>Dein Design</h3><p>Farben, Muster und Schriften – jeder Trainer stellt seinen eigenen Look ein.</p></div>
+   <div class="tile w3 rv"><div class="art"><div class="cone"></div><div class="lock"><div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg></div></div></div><h3>Nur auf Einladung</h3><p>Der Chef schaltet Trainer frei. Spieler- und Leistungsdaten bleiben geschützt und sind nie öffentlich.</p></div>
+   <div class="tile w3 rv d1"><div class="art"><div class="sw" style="gap:0"><svg viewBox="0 0 220 140" width="260" fill="none" stroke="#c9a96e" stroke-width="2" stroke-linecap="round" style="opacity:.9"><path d="M10 120 C 50 110, 60 60, 100 70 S 160 30, 210 20" stroke-dasharray="4 6"/><circle cx="100" cy="70" r="6" fill="#c9a96e"/><circle cx="210" cy="20" r="6" fill="#c9a96e"/><path d="M10 130H210" stroke="rgb(255 255 255 / .12)"/></svg></div></div><h3>Entwicklung sichtbar</h3><p>Bewertungen, Feedback der Torhüter und Verlauf zeigen, wie sich jeder Torhüter entwickelt.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="start" style="padding-top:0">
+ <div class="w">
+  <div class="sh c rv"><span class="eyebrow">So startest du</span><h2>In drei Schritten <span class="gold">am Platz</span>.</h2></div>
+  <div class="how rv" id="how">
+   <div><div class="n">1</div><h3>Freischalten lassen</h3><p>Dein Chef lädt dich per E-Mail ein, du legst dein Konto an.</p></div>
+   <div><div class="n">2</div><h3>Woche planen</h3><p>Übungen zeichnen, Einheiten zusammenstellen, Belastung prüfen.</p></div>
+   <div><div class="n">3</div><h3>Raus auf den Platz</h3><p>Handy auf, Einheit öffnen, Schritt für Schritt trainieren.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+ <div class="w">
+  <div class="quote rv">
+   <svg class="pt" viewBox="0 0 1000 560" fill="none" stroke="#fff" stroke-width="4"><path d="M0 4H1000"/><rect x="200" y="4" width="600" height="300"/><rect x="380" y="4" width="240" height="110"/><path d="M380 304A130 130 0 0 0 620 304"/></svg>
+   <blockquote>Ich wollte ein Werkzeug, das so denkt wie ein Torwarttrainer: schnell eine Übung skizzieren, die Woche planen und sehen, wie es meinen Torhütern geht.</blockquote>
+   <div class="who"><i>KD</i><div><b>Die Idee hinter Keeper Desk</b>Entwickelt von einem Torwarttrainer im Profifußball</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="fragen" style="padding-top:0">
+ <div class="w faq">
+  <div class="sh rv"><span class="eyebrow">Fragen</span><h2>Gut zu wissen.</h2><p>Noch etwas offen? Schreib uns: <a href="mailto:fejzicjasko372@gmail.com" style="color:var(--acc2)">fejzicjasko372@gmail.com</a></p></div>
+  <div id="faq" class="rv d1"></div>
+ </div>
+</section>
+
+<section class="end">
+ <div class="orb"></div><div class="rings"><i></i><i></i><i></i></div>
+ <div class="w rv">
+  <h2>Bereit für dein<br><span class="gold">bestes Training?</span></h2>
+  <p>Melde dich an und plane deine nächste Einheit in wenigen Minuten.</p>
+  <a class="btn p lgx" href="/?login">Jetzt anmelden <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+ </div>
+</section>
+
+<footer><div class="w"><a class="lg" href="#top"><i>K<b>D</b></i>Keeper Desk</a><span>© 2026 Keeper Desk</span><nav><a href="/datenschutz.html">Datenschutz</a><a href="/nutzungsbedingungen.html">Nutzungsbedingungen</a><a href="/?login">Anmelden</a></nav></div></footer>
 
 <script>
 {
-const F=[
- ['Trainingsformen','Dein kompletter Übungskatalog mit Grafik, Ablauf, Coaching-Punkten, Video und Feedback der Torhüter.','M5 4h14v16H5zM8 9h8M8 13h8M8 17h5'],
- ['Grafik-Editor','Übungen zeichnen wie an der Taktiktafel: Torhüter in über 40 Haltungen, Laufwege, Flanken, Material.','M4 20l4-1 11-11-3-3L5 16zM14 6l3 3'],
- ['Training planen','Einheiten in Minuten zusammenstellen, Runden und Zeiten festlegen, als PDF für den Platz – mit Monatsübersicht und Spielplan.','M4 6h16M4 12h11M4 18h7'],
- ['Belastung im Blick','Punkte pro Einheit, Wochenwerte und Warnungen, wenn ein Torhüter über seinem Richtwert liegt.','M5 20V10M10 20V4M15 20v-7M20 20H3'],
- ['Torhüter entwickeln','Profile mit Bewertungen, Leistungsdaten aus dem Spiel und dem Verlauf über die Saison.','M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21c0-4 4-6 8-6s8 2 8 6'],
- ['YouTube-Verknüpfung','Verbinde dein Konto mit YouTube und lade Übungsvideos direkt hoch – sie landen automatisch bei der richtigen Übung.','M3 7.5C3 6 4 5 5.5 5h13C20 5 21 6 21 7.5v9c0 1.5-1 2.5-2.5 2.5h-13C4 19 3 18 3 16.5zM10 9v6l5-3z']];
-document.getElementById('fg').innerHTML=F.map(([t,p,d,b],i)=>`<article class="f rv${b?' big':''}" style="transition-delay:${i%3*80}ms"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></div><h3>${t}</h3><p>${p}</p></article>`).join('');
-const S=[['Übung zeichnen','Im Editor skizzieren, Ablauf und Coaching-Punkte dazuschreiben, Video hochladen.'],['Einheit planen','Übungen für den Tag zusammenstellen, Zeiten und Runden festlegen.'],['Trainieren','Am Platz die Einheit auf dem Handy, Videos inklusive.'],['Auswerten','Feedback, Belastung und Entwicklung jedes Torhüters auf einen Blick.']];
-document.getElementById('steps').innerHTML=S.map(([t,p],i)=>`<div class="st rv" style="transition-delay:${i*90}ms"><h3>${t}</h3><p>${p}</p></div>`).join('');
-const W=['1 gegen 1','Flanken','Spieleröffnung','Strafraumbeherrschung','Blocktechnik','Abdruck & Sprungkraft','Tiefe Bälle','Umschaltspiel'];
-document.getElementById('mq').innerHTML=[...W,...W].map(w=>`<span><i>●</i>${w}</span>`).join('');
-
-const M=[
- ['Trainingsformen','Dein Übungskatalog – sortiert, durchsuchbar und mit allem, was du am Platz brauchst.',[['Schwerpunkte','Über 40 Torwart-Schwerpunkte von 1 gegen 1 bis Spieleröffnung, alphabetisch filterbar.'],['Komplette Übungskarte','Aufbau, Ablauf, Coaching-Punkte, Material, Dauer und Anzahl Torhüter.'],['Leichter & schwerer','Varianten direkt an der Übung, damit du schnell anpassen kannst.'],['Feedback der Torhüter','Durchschnittsnote aus den Einheiten direkt auf der Karte.'],['Zuletzt trainiert','Du siehst auf einen Blick, welche Schwerpunkte lange liegen geblieben sind.'],['Video zur Übung','YouTube-Video verknüpfen und direkt in der App abspielen.']]],
- ['Grafik-Editor','Übungen zeichnen, die jeder Torhüter sofort versteht.',[['Spielfelder','Strafraum, Elfmeterraum, Halbfeld, Seitenansicht oder freie Fläche.'],['Torhüter-Haltungen','Über 40 Haltungen von Grundstellung bis Hechtsprung, frei drehbar.'],['Linien','Pass, Schuss, Flanke, Laufweg, Dribbling und Maßlinie – Flugkurven biegbar.'],['Material','Hütchen, Stangen, Dummys, Minitore, Rebounder, Prallwand, Zonen und Text.'],['Ausschnitt','Bild zuschneiden, damit nur das Wichtige auf der Karte zu sehen ist.'],['Sauberes Bild','Fertige Grafik in hoher Auflösung, auch für das PDF.']]],
- ['Training planen','Eine Einheit in wenigen Minuten – mit Zeiten, die aufgehen.',[['Aus deinem Katalog','Übungen per Klick in die Einheit holen und in die Reihenfolge ziehen.'],['Runden & Zeiten','Minuten und Sekunden pro Runde, die Gesamtzeit rechnet mit.'],['Mannschaftsteile','Teile mit der Mannschaft eintragen und als belastend markieren.'],['Torhüter wählen','Wer ist dabei? Die Belastung wird automatisch zugeordnet.'],['PDF für den Platz','Ausdrucken oder am Handy öffnen, mit Grafiken und Notizen.'],['Video der Einheit','Aufnahme nachträglich anhängen – ideal für die Nachbesprechung.']]],
- ['Torhüter & Belastung','Jeder Torhüter mit eigenem Profil und Wochenbelastung.',[['Profil mit Foto','Reihenfolge selbst festlegen, alle Torhüter auf einen Blick.'],['Belastungspunkte','Jede Einheit zählt – Mannschaftsteile werden fair gewichtet.'],['Richtwert & Warnung','Liegt ein Torhüter deutlich über seinem Schnitt, siehst du es sofort.'],['Tracking-Daten','Werte aus dem GPS-Tracking deines Vereins fließen mit ein.'],['Bewertungen','Regelmäßige Einschätzungen zeigen die Entwicklung über die Saison.'],['Leistungsdaten','Spielwerte pro Spieltag mit Note und Kennzahlen.']]],
- ['Übersicht & Spielplan','Der Monat, die Woche, das nächste Spiel.',[['Heute','Dein Tag auf einen Blick: Training, nächstes und letztes Spiel, Wünsche.'],['Monatsübersicht','Alle Einheiten im Kalender, mit Schwerpunkten und Videos.'],['Wochenbericht','Zusammenfassung der Woche als PDF auf Knopfdruck.'],['Tabelle & Spiele','Tabelle und Ergebnisse für deine Mannschaften, jede Woche aktuell.'],['Lange nicht trainiert','Hinweise, welche Schwerpunkte du wieder einplanen solltest.'],['Analyse','Videoanalysen deiner Torhüter an einem Ort sammeln.']]],
- ['Team & Chat','Ein Trainerteam, eigene Bereiche, kurze Wege.',[['Eigene Bereiche','Jeder Trainer hat seinen Katalog, seine Torhüter und Einheiten.'],['Gegenseitig reinschauen','Ideen der Kollegen ansehen – ändern kann jeder nur seinen eigenen Bereich.'],['Team-Chat','Gruppenchat und Einzelgespräche direkt in der App.'],['Per Einladung','Der Chef schaltet neue Trainer frei – niemand kommt ungefragt rein.'],['Privater Bereich','Auch einzelne Bereiche nur für dich und eine Person sind möglich.'],['Eigenes Konto','Name, Passwort und Abmelden – dein Konto siehst nur du.']]],
- ['Design','Deine App, dein Look.',[['Fertige Designs','Über zehn fertige Looks, von Kreide & Gelb bis Gold Edition.'],['Eigene Farben','Akzentfarbe, Hintergrund und Muster frei wählen.'],['Schriften','Passende Schriften für Überschriften und Text.'],['Für alle gleich','Der Chef legt das Design fest, das ganze Team sieht es.'],['Weiche Übergänge','Ruhiger Start, sanftes Neuladen, Karten reagieren auf die Maus.'],['Handy-optimiert','Große Bedienflächen, wischbare Leisten, Abstand zum Home-Balken.']]]];
-const mdl=document.getElementById('mdl'),mdp=document.getElementById('mdp');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RED=matchMedia('(prefers-reduced-motion:reduce)').matches,MOB=matchMedia('(max-width:960px)').matches;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-mdl.innerHTML=M.map((m,i)=>`<button type="button" role="tab" id="mdt${i}" aria-selected="${i===0}" data-i="${i}"><i>${String(i+1).padStart(2,'0')}</i>${esc(m[0])}</button>`).join('');
-const showM=i=>{const m=M[i];mdl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));mdp.classList.remove('sw');void mdp.offsetWidth;mdp.classList.add('sw');mdp.innerHTML=`<h3>${esc(m[0])}</h3><p>${esc(m[1])}</p><ul>${m[2].map(([b,t])=>`<li><b>${esc(b)}</b>${esc(t)}</li>`).join('')}</ul>`;};
-mdl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){showM(+b.dataset.i);if(matchMedia('(max-width:900px)').matches)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}});showM(0);
-addEventListener('claude:export',e=>{try{e.detail.setRows('#mdp',M.flatMap(m=>m[2].map(([b,t])=>({Bereich:m[0],Funktion:b,Beschreibung:t}))));}catch(_){}});
-const Q=[['Für wen ist Keeper Desk?','Für Torwarttrainer und Trainerteams im Verein oder Nachwuchsleistungszentrum – vom einzelnen Trainer bis zum ganzen Torwartteam.'],['Brauche ich eine App aus dem Store?','Nein. Keeper Desk läuft im Browser und lässt sich auf dem Handy wie eine App auf den Homebildschirm legen.'],['Wer sieht meine Daten?','Nur die Trainer, die freigeschaltet sind. Spieler- und Leistungsdaten liegen geschützt in der Datenbank und sind nicht öffentlich.'],['Wie bekomme ich Zugang?','Der Chef des Trainerteams schaltet deine E-Mail-Adresse frei. Danach legst du unter „Anmelden“ dein Konto an.'],['Wie funktioniert die YouTube-Verknüpfung?','Du verbindest dein Konto einmal mit YouTube. Videos lädst du dann aus Keeper Desk hoch, sie liegen in deinem eigenen Kanal als „nicht gelistet“.'],['Kann ich meine Übungen ausdrucken?','Ja. Jede Einheit gibt es als PDF mit Grafiken, Zeiten und Notizen, die Woche zusätzlich als Bericht.']];
-document.getElementById('faq').innerHTML=Q.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}}),{threshold:.15});
-document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 try{if(location.pathname.endsWith('/start.html'))history.replaceState(null,'','/'+location.hash);}catch(_){}
-const top=document.getElementById('top');const onS=()=>top.classList.toggle('s',scrollY>30);addEventListener('scroll',onS,{passive:true});onS();
-const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
-document.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n;if(red){el.textContent=n+(n>1?'+':'');return;}const t0=performance.now()+600;const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/1400));el.textContent=Math.round(n*(1-Math.pow(1-k,3)))+(k===1&&n>1?'+':'');if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);});
+
+/* headline word split */
+{const h=$('#h1');const parts=[];h.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent.split(/(\s+)/).forEach(w=>{if(w.trim())parts.push(`<span class="wd"><span>${esc(w)}</span></span>`);else if(w)parts.push(' ');});else{n.textContent.split(/(\s+)/).forEach(w=>{if(w.trim())parts.push(`<span class="wd"><span class="gold">${esc(w)}</span></span>`);else if(w)parts.push(' ');});}});
+ h.innerHTML=parts.join('');$$('#h1 .wd>span').forEach((s,i)=>s.style.transitionDelay=(.08+i*.07)+'s');}
+requestAnimationFrame(()=>setTimeout(()=>$('.hero').classList.add('in'),60));
+
+/* marquee */
+{const W=['1 gegen 1','Flanken & Raumverteidigung','Spieleröffnung','Strafraumbeherrschung','Blocktechnik','Abdruck & Sprungkraft','Tiefe Bälle ablaufen','Fangtechnik','Umschaltspiel','Hechtsprung','Distanzschüsse','Fußarbeit'];$('#mq').innerHTML=[...W,...W].map(w=>`<span>${w}</span>`).join('');}
+
+const GAL=[{"id": "16f5b34b", "t": "Abdruck", "a": ["Abdruck & Sprungkraft", "Torverteidigung"], "b": "Zwei Paraden in Folge, dann spitzer Winkel"}, {"id": "1c53b404", "t": "Spieleröffnung", "a": ["Spieleröffnung", "Positionierung & Stellungsspiel"], "b": "Fangen und schnell flach eröffnen"}, {"id": "22111778", "t": "Spieleröffnung", "a": ["Spieleröffnung", "Fangtechnik"], "b": "Volleys, Koordination, Eröffnung ins Minitor"}, {"id": "3a8eb0e8", "t": "Blocktechnik", "a": ["Blocktechnik", "Torverteidigung"], "b": "Langer Block, dann 1vs1 gegen den Trainer"}, {"id": "3f7b3332", "t": "1vs1", "a": ["1vs1", "Torverteidigung"], "b": "Am Dummy vorbei: innen Abschluss, außen 1vs1"}, {"id": "ba2a75df", "t": "Flanken & Raumverteidigung", "a": ["Strafraumbeherrschung", "Flanken & Raumverteidigung"], "b": "Block, Flanke abfangen, Eröffnung ins Minitor"}, {"id": "c8328de2", "t": "Reaktion", "a": ["Reaktion", "Torverteidigung"], "b": "Rebounder oder Direktschuss"}, {"id": "df4408ad", "t": "Torverteidigung", "a": ["Torverteidigung", "Positionierung & Stellungsspiel"], "b": "Minitor, Grundposition, zwei Angriffsoptionen"}];
+const gcard=g=>`<div class="gc"><div class="im"><img src="media/ex/${g.id}.jpg" alt="Übungsgrafik: ${esc(g.t)}" loading="lazy"></div><div class="tx"><b>${esc(g.t)}</b><small>${esc(g.b||g.a.join(' · '))}</small><div class="tg">${g.a.map(a=>`<span>${esc(a)}</span>`).join('')}</div></div></div>`;
+{const h=GAL.slice(0,4),k=GAL.slice(4);const r1=[...GAL],r2=[...k,...h];$('#g1').innerHTML=[...r1,...r1].map(gcard).join('');$('#g2').innerHTML=[...r2,...r2].map(gcard).join('');}
+/* story */
+const CH=[
+ {t:'Übung zeichnen',u:'keeper-desk.de/uebungen',v:'f1',d:'Spielfeld wählen, Torhüter und Spieler setzen, Flanke ziehen und Flugkurve biegen. In wenigen Sekunden steht eine Grafik, die jeder Torhüter versteht.',l:['Über 40 Torwart-Haltungen, frei drehbar','Pass, Schuss, Flanke, Laufweg und Dribbling','Ablauf Schritt für Schritt abspielen']},
+ {t:'Einheit planen',u:'keeper-desk.de/einheiten',v:'f2',d:'Übungen aus deinem Katalog per Klick in die Einheit holen, Durchgänge und Zeiten einstellen – die Gesamtzeit rechnet mit.',l:['Torhüter auswählen, Belastung wird zugeordnet','Warnung, wenn ein Torhüter über seinem Schnitt liegt','Als PDF drucken oder am Handy öffnen']},
+ {t:'Torhüter & Belastung',u:'keeper-desk.de/torhueter',v:'f3',d:'Jeder Torhüter mit eigenem Profil, Stärken, Schwächen und Wochenbelastung. Auffälligkeiten siehst du, bevor sie zum Problem werden.',l:['Belastungspunkte pro Einheit und Woche','Vergleich mit den letzten vier Wochen','Bewertungen und Entwicklungsverlauf']},
+ {t:'Die Woche im Blick',u:'keeper-desk.de/uebersicht',v:'f4',d:'Der Monat auf einen Blick: Einheiten, Spieltage und Schwerpunkte. Ein Klick öffnet die Einheit mit allen Übungen.',l:['Spieltag-Logik von MD-4 bis MD+1','Hinweis auf lange nicht trainierte Schwerpunkte','Wochenbericht als PDF auf Knopfdruck']},
+ {t:'Am Platz mit dem Handy',u:'keeper-desk.de',v:'f5',m:1,d:'Handy raus, Einheit öffnen, durch die Übungen wischen. Große Grafiken, Ablauf Schritt für Schritt – gemacht für den Platz.',l:['Läuft im Browser, ohne App-Store','Große Bedienflächen, wischbare Leisten','Platz-Ansicht mit Schritt-für-Schritt-Ablauf']}];
+const CK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8.5l3 3 7-7"/></svg>';
+$('#steps').innerHTML=CH.map((c,i)=>`<div class="step" data-i="${i}"><span class="n">0${i+1}</span><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p><ul>${c.l.map(x=>`<li>${CK}${esc(x)}</li>`).join('')}</ul><div class="mob">${c.m?`<div class="ph"><div class="phone on"><div class="scr"><video data-src="media/${c.v}.mp4" poster="media/${c.v}.jpg" muted loop playsinline preload="none"></video></div></div></div>`:`<div class="frame"><div class="scr"><video data-src="media/${c.v}.mp4" poster="media/${c.v}.jpg" muted loop playsinline preload="none"></video></div></div>`}</div></div>`).join('');
+$('#vscr').innerHTML=CH.map((c,i)=>c.m?`<img src="media/f5-bg.jpg" alt="" data-i="${i}" style="opacity:0;transition:opacity .7s">`:`<video data-i="${i}" data-src="media/${c.v}.mp4" poster="media/${c.v}.jpg" muted loop playsinline preload="none"></video>`).join('');
+$('#vdots').innerHTML=CH.map(()=>'<i></i>').join('');
+let cur=-1;
+const loadV=v=>{if(v&&!v.src&&v.dataset.src){v.src=v.dataset.src;}};
+const setCh=i=>{if(i===cur)return;cur=i;const c=CH[i];
+ $$('#vscr video').forEach(v=>{const on=+v.dataset.i===i;v.classList.toggle('on',on);if(on){loadV(v);v.currentTime=0;v.play().catch(()=>{});}else v.pause();});
+ $$('#vscr img').forEach(m=>m.style.opacity=+m.dataset.i===i?'.35':'0');
+ const ph=$('#vphone');ph.classList.toggle('on',!!c.m);const pv=ph.querySelector('video');if(c.m){loadV(pv);pv.currentTime=0;pv.play().catch(()=>{});}else pv.pause();
+ $('#vurl').textContent=c.u;$('#vcap').textContent=c.t;$$('#vdots i').forEach((d,k)=>d.classList.toggle('on',k===i));
+ $$('.step').forEach((s,k)=>s.classList.toggle('on',k===i));};
+
+/* reveal + video visibility */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}}),{threshold:.14,rootMargin:'0px 0px -6% 0px'});
+$$('.rv').forEach(el=>io.observe(el));
+const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(v.closest('#vscr')||v.closest('#vphone'))return;if(e.isIntersecting){loadV(v);v.play().catch(()=>{});}else v.pause();}),{threshold:.2});
+$$('video').forEach(v=>vio.observe(v));
+const how=$('#how');new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){how.style.setProperty('--hp',1);how.classList.add('on');}}),{threshold:.5}).observe(how);
+
+/* counters */
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const el=e.target,n=+el.dataset.n,s=el.dataset.s||'';if(RED){el.textContent=n+s;return;}const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/1600);el.textContent=Math.round(n*(1-Math.pow(1-k,4)))+(k===1?s:'');if(k<1)requestAnimationFrame(st);};requestAnimationFrame(st);}),{threshold:.6});
+$$('[data-n]').forEach(el=>cio.observe(el));
+
+/* faq */
+const Q=[['Für wen ist Keeper Desk?','Für Torwarttrainer und Trainerteams im Verein oder Nachwuchsleistungszentrum – vom einzelnen Trainer bis zum ganzen Torwartteam.'],['Brauche ich eine App aus dem Store?','Nein. Keeper Desk läuft im Browser und lässt sich auf dem Handy wie eine App auf den Homebildschirm legen.'],['Wer sieht meine Daten?','Nur die Trainer, die freigeschaltet sind. Spieler- und Leistungsdaten liegen geschützt in der Datenbank und sind nicht öffentlich.'],['Wie bekomme ich Zugang?','Der Chef des Trainerteams schaltet deine E-Mail-Adresse frei. Danach legst du unter „Anmelden“ dein Konto an.'],['Wie funktioniert die YouTube-Verknüpfung?','Du verbindest dein Konto einmal mit YouTube. Danach wählst du deine Videos direkt aus deinem Kanal aus und hängst sie an Übungen und Einheiten.'],['Kann ich meine Übungen ausdrucken?','Ja. Jede Einheit gibt es als PDF mit Grafiken, Zeiten und Notizen, die Woche zusätzlich als Bericht.']];
+$('#faq').innerHTML=Q.map(([q,a])=>`<details><summary>${esc(q)}<i></i></summary><div class="a"><p>${esc(a)}</p></div></details>`).join('');
+$$('#faq details').forEach(d=>{const a=d.querySelector('.a');d.querySelector('summary').addEventListener('click',e=>{if(RED)return;e.preventDefault();if(d.open){a.animate([{height:a.scrollHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:350,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>d.open=false;}else{d.open=true;a.animate([{height:'0px',opacity:0},{height:a.scrollHeight+'px',opacity:1}],{duration:450,easing:'cubic-bezier(.22,1,.36,1)'});}});});
+
+/* bento spotlight */
+$$('.tile').forEach(t=>t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect();t.style.setProperty('--tx',(e.clientX-r.left)+'px');t.style.setProperty('--ty',(e.clientY-r.top)+'px');}));
+/* hero spotlight */
+const hero=$('.hero');hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();hero.style.setProperty('--mx',(e.clientX-r.left)+'px');hero.style.setProperty('--my',(e.clientY-r.top)+'px');});
+
+/* scroll loop */
+const nav=$('#nav'),prog=$('#prog'),tilt=$('#tilt'),hp=$('#hphone'),stage=$('#stage'),steps=$$('.step'),chips=$$('.chip');
+let ticking=false;
+const onScroll=()=>{ticking=false;const se=document.scrollingElement||document.documentElement;const y=scrollY||se.scrollTop||document.body.scrollTop,H=innerHeight,D=se.scrollHeight-H;
+ nav.classList.toggle('s',y>20);prog.style.transform=`scaleX(${D>0?y/D:0})`;
+ if(!RED){const r=stage.getBoundingClientRect();const k=Math.max(0,Math.min(1,1-(r.top-H*.25)/(H*.6)));
+  tilt.style.setProperty('--rx',(16*(1-k)).toFixed(2)+'deg');tilt.style.setProperty('--sc',(.92+.08*k).toFixed(3));
+  hp.style.setProperty('--py',(-k*40).toFixed(1)+'px');chips.forEach((c,i)=>c.style.setProperty('--cy',(-k*(30+i*18)).toFixed(1)+'px'));}
+ if(!MOB){let best=0;steps.forEach((s,i)=>{const r=s.getBoundingClientRect();const p=Math.max(0,Math.min(1,(H*.55-r.top)/r.height));s.style.setProperty('--p',p.toFixed(3));if(r.top<H*.55)best=i;});setCh(best);}};
+const arc=$('#arc');const placeArc=()=>{arc.style.top=(stage.offsetTop+stage.offsetHeight*.18)+'px';};placeArc();addEventListener('resize',placeArc);addEventListener('load',placeArc);
+const kick=()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll);}};addEventListener('scroll',kick,{passive:true});document.addEventListener('scroll',kick,{passive:true,capture:true});addEventListener('resize',onScroll);addEventListener('wheel',kick,{passive:true});addEventListener('touchmove',kick,{passive:true});onScroll();if(cur<0&&!MOB)setCh(0);
+/* fallback: steps by visibility */
+if(!MOB){const sio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setCh(+e.target.dataset.i);}),{rootMargin:'-45% 0px -45% 0px'});steps.forEach(s=>sio.observe(s));}
+
+/* hero video */
+{const v=$('#stage .frame video');const p=$('#hphone video');setTimeout(()=>{loadV(v);v.play().catch(()=>{});loadV(p);p.play().catch(()=>{});},700);}
+/* magnetic buttons */
+if(!MOB&&!RED)$$('.btn.lgx').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.28}px)`;});b.addEventListener('pointerleave',()=>b.style.transform='');});
 }
 </script>
 </body>
