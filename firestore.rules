@@ -74,6 +74,9 @@ service cloud.firestore {
     match /w/{ws}/trainers/{t}/{rest=**} { allow read: if wsMember(ws); allow write: if wsAdmin(ws) || wsId(ws) == t; }
     match /w/{ws}/team/{t} { allow read: if wsMember(ws); allow write: if wsAdmin(ws) || wsId(ws) == t; }
     match /w/{ws}/chat/{c} { allow read, create: if wsMember(ws); }
-    match /w/{ws}/{coll}/{rest=**} { allow read: if wsMember(ws); allow write: if wsAdmin(ws); }
+    // config/meta (Abo) und config/members haben oben eigene Regeln – hier nicht freigeben
+    match /w/{ws}/{coll}/{rest=**} { allow read: if wsMember(ws); allow write: if wsAdmin(ws) && coll != 'config'; }
+    // Übrige Einstellungen (Design, Logos, Profil …) darf der Admin schreiben – nur nicht meta/members
+    match /w/{ws}/config/{d} { allow write: if wsAdmin(ws) && !(d in ['meta', 'members']); }
   }
 }
