@@ -7,6 +7,16 @@ firebase.initializeApp(CFG);
 const AUTH=firebase.auth(), FS=firebase.firestore();
 try{FS.enablePersistence({synchronizeTabs:true}).catch(()=>{});}catch(_){}
 
+/* ---------- Arbeitsbereiche (Mehrere Vereine) ----------
+   Der bestehende Bereich (Eintracht/Jasi) bleibt unverändert im Stamm der Datenbank (WS='').
+   Neue Vereine und Einzeltrainer bekommen einen eigenen Bereich unter w/<id>/…
+   Alle Pfade der App werden automatisch in den aktiven Bereich umgeleitet. */
+let WS='';
+const GLOBAL=/^(users|invites|w|pub)\//;
+const pre=p=>{p=String(p);return !WS||GLOBAL.test(p+'/')?p:WS+p;};
+const _doc=FS.doc.bind(FS),_col=FS.collection.bind(FS);
+FS.doc=p=>_doc(pre(p));FS.collection=p=>_col(pre(p));
+
 /* Dokumente liegen als JSON-Text im Feld j (Firestore kennt z. B. keine verschachtelten Listen). */
 const enc=d=>({j:JSON.stringify(d===undefined?null:d),t:Date.now()});
 const dec=s=>{if(!s.exists)return undefined;const j=s.get('j');if(typeof j!=='string'){const o=s.data();return o;}try{return JSON.parse(j);}catch(_){return {};}};
@@ -25,9 +35,11 @@ function col(p){const r=FS.collection(p);const q=s=>({size:s.size,empty:s.empty,
 const DB={doc,collection:col};
 
 let ME=null,MEMBERS={};
+let WSINFO={root:true,id:'',admin:false,plan:'verein',trialEnd:0};
 const USER={
   id:async()=>ME,
-  isOwner:async()=>ME===BOSS_ID,
+  isOwner:async()=>WSINFO.root?ME===BOSS_ID:!!WSINFO.admin,
+  workspace:()=>({...WSINFO}),
   email:()=>AUTH.currentUser&&AUTH.currentUser.email,
   profiles:async ids=>{const out={};try{const s=await FS.collection('team').get();s.docs.forEach(d=>{const v=dec(d)||{};out[d.id]={name:v.name||v.nick||''};});}catch(_){}const r={};ids.forEach(i=>r[i]=out[i]||{name:''});return r;}};
 
@@ -42,29 +54,50 @@ if(AI_URL)window.KD_AI={json:async(prompt,opt={})=>{const tok=await AUTH.current
 
 let ready;const readyP=new Promise(r=>ready=r);
 window.claude={use:async cap=>{await readyP;if(cap==='db')return ME?DB:null;if(cap==='user')return ME?USER:null;if(cap==='downloads')return DL;if(cap==='sample')return window.KD_AI||null;throw new Error('nicht verfügbar');}};
-window.KD={auth:AUTH,fs:FS,boss:BOSS,signOut:()=>{try{localStorage.removeItem('kd-me');}catch(_){}return AUTH.signOut().then(()=>location.reload());}};
+window.KD={auth:AUTH,fs:FS,boss:BOSS,ws:()=>({...WSINFO}),signOut:()=>{try{localStorage.removeItem('kd-me');}catch(_){}return AUTH.signOut().then(()=>location.reload());}};
 
 /* ---------- Anmeldung ---------- */
 const $=s=>document.querySelector(s);
 function gate(msg){const g=$('#kdGate');g.hidden=false;try{kdShow();}catch(_){}if(msg)$('#kgMsg').textContent=msg;}
+const TRIAL_DAYS=14;
 async function resolveMember(u){
+  /* Ermittelt Bereich und Mitglieds-Kennung, ohne den laufenden Zustand zu ändern. */
   const em=String(u.email||'').toLowerCase();
-  if(em===BOSS)return BOSS_ID;
-  const m=await FS.doc('config/members').get();MEMBERS=m.exists?m.data():{};
-  return MEMBERS[em]||'';}
+  const ROOT=(id,adm)=>({id,ws:'',info:{root:true,id:'',admin:!!adm,plan:'verein',trialEnd:0}});
+  if(em===BOSS)return ROOT(BOSS_ID,true);
+  const m=await _doc('config/members').get().catch(()=>null);const rootMem=m&&m.exists?m.data():{};
+  if(rootMem[em]){MEMBERS=rootMem;return ROOT(rootMem[em],false);}
+  const uref=_doc('users/'+u.uid);const us=await uref.get();let ud=us.exists?us.data():null;
+  if(!ud||!ud.ws){
+    const inv=await _doc('invites/'+em).get().catch(()=>null);
+    if(inv&&inv.exists){const iv=inv.data();ud={...(ud||{}),email:em,ws:iv.ws,joined:Date.now()};await uref.set(ud,{merge:true});}
+    else{
+      const pub=await _doc('pub/settings').get().catch(()=>null);
+      if(!(pub&&pub.exists&&pub.data().open))return {id:''};
+      const id=u.uid,mid='u_'+u.uid,now=Date.now();
+      await _doc('w/'+id+'/config/meta').set({admin:u.uid,adminEmail:em,name:'',plan:'trial',created:now,trialEnd:now+TRIAL_DAYS*864e5});
+      await _doc('w/'+id+'/config/members').set({[em]:mid});
+      ud={email:em,ws:id,own:id,created:now};await uref.set(ud,{merge:true});}}
+  const ws=ud.ws;const [mm,me]=await Promise.all([_doc('w/'+ws+'/config/members').get(),_doc('w/'+ws+'/config/meta').get()]);
+  const mem=mm.exists?mm.data():{},meta=me.exists?me.data():{};
+  if(!mem[em])return {id:''};
+  MEMBERS=mem;
+  return {id:mem[em],ws:'w/'+ws+'/',info:{root:false,id:ws,admin:meta.admin===u.uid,plan:meta.plan||'free',trialEnd:meta.trialEnd||0,name:meta.name||'',seats:meta.seats||5,own:ud.own||''}};}
+const applyWs=r=>{WS=r.ws||'';WSINFO=r.info||WSINFO;};
 AUTH.onAuthStateChanged(async u=>{
   if(!u){try{const q=new URLSearchParams(location.search);if(!q.has('login')&&!sessionStorage.getItem('kdLogin')){location.replace('start.html?v=7');return;}sessionStorage.setItem('kdLogin','1');}catch(_){}gate();return;}
   if(!u.emailVerified){gate('Bitte bestätige zuerst deine E-Mail-Adresse – wir haben dir einen Link geschickt. Danach hier neu anmelden.');$('#kgResend').hidden=false;return;}
   const em=String(u.email||'').toLowerCase();let c=null;try{c=JSON.parse(localStorage.getItem('kd-me')||'null');}catch(_){}
   const fast=c&&c.em===em&&c.id?c.id:'';
   const team=id=>{if(id==='p_malik')return;(async()=>{try{const t=FS.doc('team/'+id);const s=await t.get();const v=dec(s)||{};if(!v.name||v.email!==u.email||!v.joined)await t.set(enc({...v,email:u.email,name:v.name||u.displayName||'',joined:true}));}catch(_){}})();};
-  if(fast){ME=fast;$('#kdGate').hidden=true;ready();team(fast);
-    try{const id=await resolveMember(u);if(id!==fast){try{if(id)localStorage.setItem('kd-me',JSON.stringify({em,id}));else localStorage.removeItem('kd-me');}catch(_){}location.reload();}}catch(_){}
+  const save=r=>{try{if(r.id)localStorage.setItem('kd-me',JSON.stringify({em,id:r.id,ws:r.ws||'',info:r.info||null}));else localStorage.removeItem('kd-me');}catch(_){}};
+  if(fast){applyWs({ws:c.ws||'',info:c.info||{root:true,id:'',admin:em===BOSS,plan:'verein',trialEnd:0}});ME=fast;$('#kdGate').hidden=true;ready();team(fast);
+    try{const r=await resolveMember(u);if(r.id!==fast||(r.ws||'')!==(c.ws||'')){save(r);location.reload();}else{WSINFO=r.info||WSINFO;save(r);}}catch(_){}
     return;}
-  let id='';try{id=await resolveMember(u);}catch(e){gate('Kein Zugriff auf die Daten ('+(e.code||'Fehler')+').');return;}
-  if(!id){try{localStorage.removeItem('kd-me');}catch(_){}gate('Diese E-Mail-Adresse ist noch nicht für Keeper Desk freigeschaltet. Bitte Jasi Bescheid geben.');$('#kgOut').hidden=false;return;}
-  try{localStorage.setItem('kd-me',JSON.stringify({em,id}));}catch(_){}
-  ME=id;$('#kdGate').hidden=true;team(id);
+  let r={id:''};try{r=await resolveMember(u);}catch(e){gate('Kein Zugriff auf die Daten ('+(e.code||'Fehler')+').');return;}
+  if(!r.id){save(r);gate('Diese E-Mail-Adresse ist noch nicht für Keeper Desk freigeschaltet. Bitte Jasi Bescheid geben.');$('#kgOut').hidden=false;return;}
+  save(r);applyWs(r);
+  ME=r.id;$('#kdGate').hidden=true;team(r.id);
   ready();});
 
 const ERR={'auth/invalid-credential':'E-Mail oder Passwort falsch.','auth/wrong-password':'E-Mail oder Passwort falsch.','auth/user-not-found':'Kein Konto mit dieser E-Mail – unten „Konto anlegen“ wählen.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto – bitte anmelden.','auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.','auth/invalid-email':'Das ist keine gültige E-Mail-Adresse.','auth/too-many-requests':'Zu viele Versuche – bitte kurz warten.','auth/network-request-failed':'Keine Verbindung zum Internet.'};

@@ -38,7 +38,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";</script>
-<script src="fb.js?v=13"></script>
+<script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=13"></script>
 <style>
 #kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:grid;place-items:center;padding:20px}
 #kdGate[hidden],#kdYt[hidden]{display:none}
@@ -2581,7 +2581,7 @@ $('#legacyGo').onclick=async()=>{const b=$('#legacyGo'),m=$('#legacyMsg');if(!le
 let team=[],teamNames={},nickEdit=false;
 const TEAM_PLAN=[];
 const initials=n=>String(n||'?').trim().slice(0,1).toUpperCase();
-function nickOf(id){const t=team.find(x=>x.id===id)||{};return t.nick||teamNames[id]||(id===me&&isBoss?'Jasi':'Trainer');}
+function nickOf(id){const t=team.find(x=>x.id===id)||{};return t.nick||teamNames[id]||(id===me&&isBoss&&KDROOT()?'Jasi':'Trainer');}
 /* ---------- Trainer einladen (nur Jasi) ---------- */
 async function invMembers(){const d=await KD.fs.doc('config/members').get();return d.exists?d.data():{};}
 async function copyCatalog(toId,msgEl){const src=await KD.fs.collection('trainers/'+me+'/drills').get();
@@ -2615,7 +2615,7 @@ $('#invAdd').onclick=async()=>{const name=$('#invName').value.trim().slice(0,20)
   let cp='';if($('#invCopy').checked){const r=await copyCatalog(id,msg);cp=' '+r.n+' Übungen wurden in seinen Bereich kopiert.';}
   msg.textContent=name+' ist eingeladen.'+cp+' Schick ihm den Link zur App: '+location.origin+location.pathname+' – er wählt „Konto anlegen“ mit '+mail+'.';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;renderInv();}
  catch(x){msg.textContent='Einladen fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}finally{btn.disabled=false;}};
-async function teamInit(){try{chInit();}catch{}try{const ref=db.doc('team/'+me);const g=await ref.get();if(!g.exists)await ref.set({boss:isBoss,nick:isBoss?'Jasi':'',at:Date.now()});else if(!!g.data().boss!==isBoss)await ref.update({boss:isBoss});}catch{}
+async function teamInit(){try{chInit();}catch{}try{const ref=db.doc('team/'+me);const g=await ref.get();if(!g.exists)await ref.set({boss:isBoss,nick:isBoss&&KDROOT()?'Jasi':'',at:Date.now()});else if(!!g.data().boss!==isBoss)await ref.update({boss:isBoss});}catch{}
  db.collection('team').onSnapshot(async s=>{team=s.docs.map(d=>({id:d.id,...d.data()}));try{chRender();}catch{}const ids=team.map(t=>t.id);
   try{const ps=await user.profiles(ids);ids.forEach(i=>{const n=(ps[i]&&ps[i].name)||'';teamNames[i]=n.split(' ')[0]||'';});}catch{}
   const a=team.find(t=>t.id===area);areaBoss=!!(a&&a.boss);renderTeam();renderLib();},()=>{});}
@@ -3310,7 +3310,7 @@ async function malSync(){if(!isBoss||!me||me===MALIK)return;if(malSyncRun){malSy
   for(const o of ops){const len=o[2]?o[2].length:100;if(n>=300||sz+len>7e6)await flush();const r=FS.doc('trainers/'+MALIK+'/drills/'+o[1]);if(o[0]==='del')b.delete(r);else b.set(r,{j:o[2],t:Date.now()});n++;sz+=len;}
   await flush();if(ops.length)console.info('Malik-Katalog abgeglichen:',ops.length,'Änderungen');}
  catch(e){console.warn('Malik-Sync',e);}finally{malSyncRun=false;if(malSyncAgain){malSyncAgain=false;malSyncSoon();}}}
-async function enterMalik(){if(!isBoss||!db)return;document.body.classList.add('mal');try{sessionStorage.setItem('kdMal','1');}catch{}await subscribeArea(MALIK);if(!['heute','monat','uebungen','einheiten','analysen','torhueter'].includes(location.hash.slice(1)))location.hash='monat';route();
+async function enterMalik(){if(!isBoss||!db||!KDROOT())return;document.body.classList.add('mal');try{sessionStorage.setItem('kdMal','1');}catch{}await subscribeArea(MALIK);if(!['heute','monat','uebungen','einheiten','analysen','torhueter'].includes(location.hash.slice(1)))location.hash='monat';route();
  try{const ks=await db.collection(TP('keepers')).get();if(!ks.size)await db.doc(TP('keepers/')+crypto.randomUUID()).set({name:'Malik',team:'',year:'',str:[],weak:[],notes:'',createdAt:Date.now()});}catch(e){console.warn(e);}
  try{const m=await db.doc(TP('meta/init')).get();if(!m.exists){status('Trainingsformen werden für Malik kopiert …');const r=await copyCatalog(MALIK,null);await db.doc(TP('meta/init')).set({at:Date.now(),copied:r.n});status('Maliks Bereich');}}catch(e){console.warn(e);}}
 function exitMalik(){document.body.classList.remove('mal');try{sessionStorage.removeItem('kdMal');}catch{}subscribeArea(me);}
@@ -3348,11 +3348,11 @@ subs.push(db.collection(TP('analyses')).onSnapshot(s=>{analyses=s.docs.map(d=>({
  db.collection('meta').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='pitchplanner');pp=d?d.data():null;renderCov();drawAreaChips();},()=>{});
  if(me===MALIK){/* Maliks eigenes Konto: nur sein Bereich */wishSub();document.body.classList.add('mal','kid');try{$('#malBar b').textContent='Mein Bereich';$('#malBar span').textContent='Deine Trainingsformen, Einheiten und dein Feedback';}catch{}await subscribeArea(me);if(!['heute','monat','uebungen','einheiten','analysen','torhueter'].includes(location.hash.slice(1)))location.hash='monat';route();return;}
  teamInit();
- if(isBoss)document.body.classList.add('kd-boss');
- if(isBoss)wishSub();
+ if(isBoss&&KDROOT())document.body.classList.add('kd-boss');
+ if(isBoss&&KDROOT())wishSub();
  if(isBoss){try{KD.fs.collection('trainers/'+me+'/drills').onSnapshot(s=>{if(!s.metadata.hasPendingWrites)malSyncSoon();},()=>{});}catch{}}
  await subscribeArea(me);
- try{if(isBoss&&sessionStorage.getItem('kdMal'))await enterMalik();}catch{}
+ try{if(isBoss&&KDROOT()&&sessionStorage.getItem('kdMal'))await enterMalik();}catch{}
 })();
 /* ===== Torwart-Profil ===== */
 let PF=null,PFpub=false,pfSubbed=false,PFI={},pfImgSub=null,pfBusy=false;const pfQueue=[];
@@ -4099,7 +4099,7 @@ const CID='197411569388-3bh5sc8mbhgiak4pc9tb6kefsoo0tcp4.apps.googleusercontent.
 const SCOPE='https://www.googleapis.com/auth/youtube.readonly';
 let YT_UPLOAD=false;/* vorerst nur für den Chef (Test/Google-Prüfung); für alle nach erfolgreicher Prüfung */
 const UP_SCOPE='https://www.googleapis.com/auth/youtube.upload';
-(async()=>{try{const u=await window.claude.use('user');YT_UPLOAD=!!(u&&await u.isOwner());upUi();}catch{}})();
+(async()=>{try{const u=await window.claude.use('user');YT_UPLOAD=!!(u&&await u.isOwner())&&KDROOT();upUi();}catch{}})();
 const API='https://www.googleapis.com/youtube/v3/';
 const LOGO='<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
