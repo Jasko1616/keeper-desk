@@ -3876,7 +3876,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261225150430";
+window.KD_BUILD="20261225152927";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
@@ -4112,14 +4112,14 @@ function gis(){if(window.google&&google.accounts&&google.accounts.oauth2)return 
 async function token(interactive){if(tok&&tokExp>Date.now()+60000)return tok;
  if(!CID||CID.startsWith('__'))throw new Error('YouTube-Verknüpfung ist noch nicht eingerichtet.');
  await gis();
- return new Promise((res,rej)=>{tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,prompt:interactive?'':'none',hint:(st()||{}).hint||undefined,
+ return new Promise((res,rej)=>{tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,prompt:interactive==='consent'?'consent':(interactive?'':'none'),hint:(st()||{}).hint||undefined,
   callback:r=>{if(r.error){rej(new Error(r.error==='access_denied'?'Zugriff wurde abgelehnt.':r.error));return;}tok=r.access_token;tokExp=Date.now()+(+r.expires_in||3600)*1000;try{sessionStorage.setItem('kdYtTok',JSON.stringify({t:tok,e:tokExp}));}catch{}res(tok);},
   error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Fenster geschlossen.':'Anmeldung bei Google fehlgeschlagen.'))});
   tc.requestAccessToken();});}
 async function api(path,interactive){let t=await token(interactive);let r=await fetch(API+path,{headers:{Authorization:'Bearer '+t}});
  if(r.status===401){tok=null;t=await token(true);r=await fetch(API+path,{headers:{Authorization:'Bearer '+t}});}
  if(!r.ok){let m='';try{m=(await r.json()).error.message;}catch{}throw new Error('YouTube: '+(m||r.status));}return r.json();}
-async function connect(){const j=await api('channels?part=snippet,contentDetails&mine=true',true);const c=j.items&&j.items[0];
+async function connect(){tok=null;try{sessionStorage.removeItem('kdYtTok');}catch{}await token('consent');const j=await api('channels?part=snippet,contentDetails&mine=true',true);const c=j.items&&j.items[0];
  if(!c)throw new Error('Zu diesem Google-Konto gibt es keinen YouTube-Kanal.');
  const v={name:c.snippet.title,thumb:(c.snippet.thumbnails&&c.snippet.thumbnails.default||{}).url||'',up:c.contentDetails.relatedPlaylists.uploads,at:Date.now()};setSt(v);profRender();return v;}
 function disconnect(){try{if(tok&&window.google)google.accounts.oauth2.revoke(tok,()=>{});}catch{}tok=null;try{sessionStorage.removeItem('kdYtTok');}catch{}setSt(null);profRender();}
@@ -4161,7 +4161,7 @@ function deco(){document.querySelectorAll(SEL).forEach(inp=>{if(inp.dataset.ytd)
 new MutationObserver(deco).observe(document.body,{childList:true,subtree:true});deco();
 /* ---- Upload (vorbereitet; aktiv erst nach Google-Prüfung) ---- */
 let upTok=null,upExp=0;
-async function upToken(){if(upTok&&upExp>Date.now()+60000)return upTok;await gis();return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:CID,scope:UP_SCOPE+' '+SCOPE,include_granted_scopes:true,hint:(st()||{}).hint||undefined,callback:r=>{if(r.error){rej(new Error(r.error==='access_denied'?'Zugriff wurde abgelehnt.':r.error));return;}if(!google.accounts.oauth2.hasGrantedAllScopes(r,UP_SCOPE)){rej(new Error('Ohne die Erlaubnis zum Hochladen geht es nicht.'));return;}upTok=r.access_token;upExp=Date.now()+(+r.expires_in||3600)*1000;res(upTok);},error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Fenster geschlossen.':'Anmeldung bei Google fehlgeschlagen.'))});c.requestAccessToken();});}
+async function upToken(){if(upTok&&upExp>Date.now()+60000)return upTok;await gis();return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:CID,scope:UP_SCOPE+' '+SCOPE,include_granted_scopes:true,prompt:'consent',hint:(st()||{}).hint||undefined,callback:r=>{if(r.error){rej(new Error(r.error==='access_denied'?'Zugriff wurde abgelehnt.':r.error));return;}if(!google.accounts.oauth2.hasGrantedAllScopes(r,UP_SCOPE)){rej(new Error('Ohne die Erlaubnis zum Hochladen geht es nicht.'));return;}upTok=r.access_token;upExp=Date.now()+(+r.expires_in||3600)*1000;res(upTok);},error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Fenster geschlossen.':'Anmeldung bei Google fehlgeschlagen.'))});c.requestAccessToken();});}
 async function ytUpload(file,title,onP){if(!YT_UPLOAD)throw new Error('Hochladen ist noch nicht freigeschaltet.');
  const t=await upToken();const meta={snippet:{title:String(title||file.name).slice(0,100),description:'Hochgeladen mit Keeper Desk',categoryId:'17'},status:{privacyStatus:'unlisted',selfDeclaredMadeForKids:false}};
  const r=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'video/*','X-Upload-Content-Length':String(file.size)},body:JSON.stringify(meta)});
