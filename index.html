@@ -3876,7 +3876,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261225144322";
+window.KD_BUILD="20261225150430";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
@@ -4084,6 +4084,7 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 .kp-yt svg{width:30px;height:21px;flex:none}.kp-yt>div{flex:1;min-width:140px}.kp-yt b{display:block;font-size:14.5px}.kp-yt small{color:var(--k-mute);font-size:12.5px}
 @media(max-width:600px){.yt-list{grid-template-columns:1fr 1fr}.yt-it b{font-size:13px}}
 </style>
+<style>.yt-prog{display:inline-block;width:160px;height:6px;border-radius:3px;background:rgb(255 255 255/.12);vertical-align:middle;overflow:hidden;margin-right:8px}.yt-prog i{display:block;height:100%;width:0;background:var(--k-acc,#ffd200);transition:width .2s}</style>
 <div class="dlg yt-dlg" id="ytDlg" role="dialog" aria-modal="true" aria-labelledby="ytT"><div class="panel">
  <div class="yt-hd"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><h2 id="ytT">Video aus YouTube wählen</h2><button type="button" class="btn" id="ytX" aria-label="Schließen">✕</button></div>
  <div class="yt-tools"><input type="search" id="ytQ" placeholder="In deinen Videos suchen …" aria-label="Videos durchsuchen"><a class="btn" id="ytUp" href="https://www.youtube.com/upload" target="_blank" rel="noopener">Bei YouTube hochladen</a></div>
@@ -4096,7 +4097,9 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 (()=>{
 const CID='197411569388-3bh5sc8mbhgiak4pc9tb6kefsoo0tcp4.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/youtube.readonly';
-const YT_UPLOAD=false;/* erst nach erfolgreicher Google-Prüfung einschalten (+ Scope youtube.upload) */
+let YT_UPLOAD=false;/* vorerst nur für den Chef (Test/Google-Prüfung); für alle nach erfolgreicher Prüfung */
+const UP_SCOPE='https://www.googleapis.com/auth/youtube.upload';
+(async()=>{try{const u=await window.claude.use('user');YT_UPLOAD=!!(u&&await u.isOwner());upUi();}catch{}})();
 const API='https://www.googleapis.com/youtube/v3/';
 const LOGO='<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -4157,12 +4160,30 @@ function deco(){document.querySelectorAll(SEL).forEach(inp=>{if(inp.dataset.ytd)
  const after=inp.nextElementSibling&&inp.nextElementSibling.matches('[data-act="vid"]')?inp.nextElementSibling:inp;after.insertAdjacentElement('afterend',b);});}
 new MutationObserver(deco).observe(document.body,{childList:true,subtree:true});deco();
 /* ---- Upload (vorbereitet; aktiv erst nach Google-Prüfung) ---- */
+let upTok=null,upExp=0;
+async function upToken(){if(upTok&&upExp>Date.now()+60000)return upTok;await gis();return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:CID,scope:UP_SCOPE+' '+SCOPE,include_granted_scopes:true,hint:(st()||{}).hint||undefined,callback:r=>{if(r.error){rej(new Error(r.error==='access_denied'?'Zugriff wurde abgelehnt.':r.error));return;}if(!google.accounts.oauth2.hasGrantedAllScopes(r,UP_SCOPE)){rej(new Error('Ohne die Erlaubnis zum Hochladen geht es nicht.'));return;}upTok=r.access_token;upExp=Date.now()+(+r.expires_in||3600)*1000;res(upTok);},error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Fenster geschlossen.':'Anmeldung bei Google fehlgeschlagen.'))});c.requestAccessToken();});}
 async function ytUpload(file,title,onP){if(!YT_UPLOAD)throw new Error('Hochladen ist noch nicht freigeschaltet.');
- const t=await token(true);const meta={snippet:{title:String(title||file.name).slice(0,100),description:'Hochgeladen mit Keeper Desk',categoryId:'17'},status:{privacyStatus:'unlisted',selfDeclaredMadeForKids:false}};
+ const t=await upToken();const meta={snippet:{title:String(title||file.name).slice(0,100),description:'Hochgeladen mit Keeper Desk',categoryId:'17'},status:{privacyStatus:'unlisted',selfDeclaredMadeForKids:false}};
  const r=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'video/*','X-Upload-Content-Length':String(file.size)},body:JSON.stringify(meta)});
  if(!r.ok)throw new Error('Upload konnte nicht starten ('+r.status+')');const loc=r.headers.get('Location');
  return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('PUT',loc);x.setRequestHeader('Content-Type',file.type||'video/*');x.upload.onprogress=e=>{if(e.lengthComputable&&onP)onP(e.loaded/e.total);};
   x.onload=()=>{if(x.status>=200&&x.status<300){try{res(JSON.parse(x.responseText).id);}catch(e){rej(e);}}else rej(new Error('Upload fehlgeschlagen ('+x.status+')'));};x.onerror=()=>rej(new Error('Verbindung unterbrochen'));x.send(file);});}
+
+/* ---- Upload-Knopf im Auswahlfenster ---- */
+function upUi(){const a=$('#ytUp');if(!a)return;if(!YT_UPLOAD){a.hidden=false;return;}
+ if($('#ytUpBtn'))return;const f=document.createElement('input');f.type='file';f.accept='video/*';f.hidden=true;f.id='ytUpF';
+ const b=document.createElement('button');b.type='button';b.className='btn pri';b.id='ytUpBtn';b.innerHTML=LOGO+' Video hochladen';a.hidden=true;a.after(b,f);
+ b.onclick=()=>{if(!st()){msg.textContent='Verbinde zuerst dein YouTube-Konto.';return;}f.click();};
+ f.onchange=async()=>{const file=f.files&&f.files[0];f.value='';if(!file)return;const inp=target;
+  let def=file.name.replace(/\.[^.]+$/,'');try{const tt=document.querySelector('#exTitel,#tpName,#exTitle');if(tt&&tt.value.trim())def=tt.value.trim();}catch{}
+  const title=prompt('Titel für YouTube:',def);if(title===null)return;
+  b.disabled=true;msg.innerHTML='<span class="yt-prog"><i></i></span> Lade hoch …';const bar=msg.querySelector('.yt-prog i');
+  try{const id=await ytUpload(file,title,q=>{if(bar)bar.style.width=Math.round(q*100)+'%';msg.lastChild.textContent=' Lade hoch … '+Math.round(q*100)+' %';});
+   msg.textContent='Hochgeladen als „nicht gelistet“. Das Video ist mit der Übung verknüpft. YouTube braucht noch einen Moment zur Verarbeitung.';
+   items.unshift({id,t:title,d:new Date().toISOString(),s:'unlisted',img:'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'});draw();
+   if(inp){inp.value='https://youtu.be/'+id;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));const sv=inp.parentElement&&inp.parentElement.querySelector('[data-act="vid"]');if(sv)sv.click();}
+  }catch(x){msg.textContent=x.message;}finally{b.disabled=false;}};}
+upUi();
 window.KD_YT={open,connect,disconnect,status:st,upload:ytUpload,uploadEnabled:()=>YT_UPLOAD};
 })();
 </script>
