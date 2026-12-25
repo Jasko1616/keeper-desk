@@ -63,7 +63,7 @@ const PLANS={
 const FEAT={units:'Einheiten und Wochenplaner',ki:'Der KI-Assistent',youtube:'Die YouTube-Verknüpfung',load:'Belastung und Entwicklung',design:'Eigenes Design',library:'Die Übungsbibliothek',club:'Trainer einladen'};
 const NEED={units:'Basis',ki:'Vollpaket',youtube:'Vollpaket',load:'Vollpaket',design:'Vollpaket',library:'Vollpaket',club:'Verein'};
 function effPlan(){const w=WSINFO;if(w.root)return 'verein';if(w.plan==='trial')return Date.now()<(w.trialEnd||0)?'voll':'free';return PLANS[w.plan]?w.plan:'free';}
-function toast(t){let d=document.getElementById('kdPlanToast');if(!d){d=document.createElement('div');d.id='kdPlanToast';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;max-width:min(460px,92vw);background:#18181b;color:#f4f4f5;border:1px solid #3f3f46;border-radius:14px;padding:12px 16px;font:15px/1.45 Inter,system-ui,sans-serif;box-shadow:0 12px 40px rgb(0 0 0/.45)';document.body.appendChild(d);}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,6000);}
+function toast(t){let d=document.getElementById('kdPlanToast');if(!d){d=document.createElement('div');d.id='kdPlanToast';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;max-width:min(460px,92vw);background:#18181b;color:#f4f4f5;border:1px solid #3f3f46;border-radius:14px;padding:12px 16px;font:15px/1.45 Inter,system-ui,sans-serif;box-shadow:0 12px 40px rgb(0 0 0/.45);cursor:pointer';d.title='Abo ansehen';d.onclick=()=>{d.hidden=true;window.dispatchEvent(new Event('kd-abo'));};document.body.appendChild(d);}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,6000);}
 window.KDPLAN={
   id:effPlan,name:()=>PLANS[effPlan()].name,
   can:f=>!!PLANS[effPlan()][f],
@@ -76,7 +76,7 @@ window.KDPLAN={
 
 /* Hinweis zur Abo-Stufe (nur neue Bereiche) */
 function planPill(){if(WSINFO.root)return;const mk=()=>{let d=document.getElementById('kdPlanPill');if(!d){d=document.createElement('div');d.id='kdPlanPill';
-  d.style.cssText='position:fixed;left:12px;bottom:calc('+(matchMedia('(max-width:820px)').matches?'84px':'12px')+' + env(safe-area-inset-bottom));z-index:60;background:rgb(24 24 27/.92);color:#e4e4e7;border:1px solid #3f3f46;border-radius:999px;padding:7px 14px;font:600 13px/1.2 Inter,system-ui,sans-serif;backdrop-filter:blur(8px)';document.body.appendChild(d);}
+  d.style.cssText='position:fixed;left:12px;bottom:calc('+(matchMedia('(max-width:820px)').matches?'84px':'12px')+' + env(safe-area-inset-bottom));z-index:60;background:rgb(24 24 27/.92);color:#e4e4e7;border:1px solid #3f3f46;border-radius:999px;padding:7px 14px;font:600 13px/1.2 Inter,system-ui,sans-serif;backdrop-filter:blur(8px);cursor:pointer';d.setAttribute('role','button');d.tabIndex=0;d.onclick=()=>window.dispatchEvent(new Event('kd-abo'));d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.click();}};document.body.appendChild(d);}
   const left=KDPLAN.trialLeft(),gl=KDPLAN.graceLeft();if(gl){d.textContent='Noch '+gl+(gl===1?' Tag':' Tage')+': Abo wählen';d.title='Nach '+gl+' Tagen bleiben mit „Kostenlos“ nur 10 deiner Übungen nutzbar.';return;}d.textContent=left!=null&&left>0?'Test: noch '+left+(left===1?' Tag':' Tage'):'Abo: '+KDPLAN.name();d.title=left!=null?(left>0?'Testphase mit allen Funktionen des Vollpakets':'Testphase beendet – du nutzt jetzt „Kostenlos“'):'';};
   if(document.body)mk();else document.addEventListener('DOMContentLoaded',mk);}
 let ready0;const readyP=new Promise(r=>ready0=r);const ready=()=>{ready0();try{planPill();}catch(_){}};
@@ -132,7 +132,7 @@ async function resolveMember(u){
     for(const x of L.slice(10))await _doc('w/'+ws+'/trainers/'+mem[em]+'/drills/'+x.id).delete();
     await _doc('w/'+ws+'/config/meta').set({graceDone:now},{merge:true});meta.graceDone=now;}catch(e){console.warn('Frist',e);}}
   MEMBERS=mem;
-  return {id:mem[em],ws:'w/'+ws+'/',info:{root:false,id:ws,admin:meta.admin===u.uid,plan:meta.plan||'free',trialEnd:meta.trialEnd||0,name:meta.name||'',seats:meta.seats||5,own:ud.own||'',pendingAdmin:meta.pendingAdmin||'',club:ws!==ud.own,graceUntil:meta.graceUntil||0}};}
+  return {id:mem[em],ws:'w/'+ws+'/',info:{root:false,id:ws,admin:meta.admin===u.uid,plan:meta.plan||'free',trialEnd:meta.trialEnd||0,name:meta.name||'',seats:meta.seats||5,own:ud.own||'',pendingAdmin:meta.pendingAdmin||'',club:ws!==ud.own,graceUntil:meta.graceUntil||0,hasSub:!!meta.stripeCustomer,subStatus:meta.subStatus||'',periodEnd:meta.periodEnd||0,cancelAtEnd:!!meta.cancelAtEnd}};}
 const applyWs=r=>{WS=r.ws||'';WSINFO=r.info||WSINFO;};
 AUTH.onAuthStateChanged(async u=>{
   if(!u){try{const q=new URLSearchParams(location.search);if(!q.has('login')&&!sessionStorage.getItem('kdLogin')){location.replace('start.html?v=7');return;}sessionStorage.setItem('kdLogin','1');}catch(_){}gate();return;}

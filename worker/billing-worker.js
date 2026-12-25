@@ -1,0 +1,233 @@
+// Keeper Desk – Abo-Worker (Stripe Checkout, Kundenportal, Webhook)
+// Secrets (in Cloudflare selbst eintragen, NIE ins Repo):
+//   STRIPE_SECRET        sk_test_… bzw. später sk_live_…
+//   STRIPE_WEBHOOK_SECRET whsec_…
+//   FB_SA_EMAIL          client_email des Firebase-Dienstkontos
+//   FB_SA_KEY            private_key des Dienstkontos (PEM, mit \n)
+// Variablen: FB_PROJECT (keeper-desk-abecd), FB_API_KEY (öffentlicher Web-API-Key)
+
+const ORIGINS = ['https://keeper-desk.de', 'https://www.keeper-desk.de', 'http://localhost:8793'];
+const APP = 'https://keeper-desk.de/';
+const BASE_SEATS = 5;
+
+// Testmodus-Preise (Sandbox). Für live später austauschen.
+const PRICES = {
+  basis:  { month: 'price_1UqeK1CP1EAQPABiXt0DaygI', year: 'price_1UqeK1CP1EAQPABirSioeIc5' },
+  voll:   { month: 'price_1UqeKjCP1EAQPABiixXeLra4', year: 'price_1UqeKjCP1EAQPABiXVdg8eWz' },
+  verein: { month: 'price_1UqeLBCP1EAQPABiOAkU75xq', year: 'price_1UqeLBCP1EAQPABiMXyNEkMk' },
+  seat:   { month: 'price_1UqeLaCP1EAQPABiiVpeJz4o', year: 'price_1UqeLaCP1EAQPABinlWx5eP3' },
+};
+const PLAN_OF = {};
+for (const [plan, p] of Object.entries(PRICES)) { PLAN_OF[p.month] = plan; PLAN_OF[p.year] = plan; }
+
+function cors(req) {
+  const o = req.headers.get('origin') || '';
+  return {
+    'access-control-allow-origin': ORIGINS.includes(o) ? o : ORIGINS[0],
+    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-headers': 'content-type, authorization',
+    'vary': 'origin',
+  };
+}
+const json = (req, data, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...cors(req) } });
+
+// ---------- Stripe ----------
+function form(obj, prefix = '', out = new URLSearchParams()) {
+  for (const [k, v] of Object.entries(obj)) {
+    if (v === undefined || v === null) continue;
+    const key = prefix ? `${prefix}[${k}]` : k;
+    if (typeof v === 'object') form(v, key, out); else out.append(key, String(v));
+  }
+  return out;
+}
+async function stripe(env, method, path, body) {
+  const r = await fetch('https://api.stripe.com/v1/' + path, {
+    method,
+    headers: { authorization: 'Bearer ' + env.STRIPE_SECRET, 'content-type': 'application/x-www-form-urlencoded' },
+    body: body ? form(body) : undefined,
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error?.message || 'Stripe-Fehler');
+  return d;
+}
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+async function verifyStripe(env, raw, header) {
+  const parts = Object.fromEntries((header || '').split(',').map((p) => p.split('=')));
+  const sigs = (header || '').split(',').filter((p) => p.startsWith('v1=')).map((p) => p.slice(3));
+  if (!parts.t || !sigs.length) return false;
+  if (Math.abs(Date.now() / 1000 - Number(parts.t)) > 300) return false;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.STRIPE_WEBHOOK_SECRET),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(parts.t + '.' + raw)));
+  return sigs.includes(mac);
+}
+
+// ---------- Firebase ----------
+async function fbUser(env, idToken) {
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + env.FB_API_KEY, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken }),
+  });
+  if (!r.ok) return null;
+  const u = (await r.json()).users?.[0];
+  return u ? { uid: u.localId, email: (u.email || '').toLowerCase() } : null;
+}
+const b64u = (s) => btoa(s).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+let tokenCache = null;
+async function googleToken(env) {
+  if (tokenCache && tokenCache.exp > Date.now() + 60000) return tokenCache.tok;
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const claim = b64u(JSON.stringify({
+    iss: env.FB_SA_EMAIL, scope: 'https://www.googleapis.com/auth/datastore',
+    aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600,
+  }));
+  const pem = env.FB_SA_KEY.replace(/\\n/g, '\n').replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(head + '.' + claim));
+  const jwt = head + '.' + claim + '.' + b64u(String.fromCharCode(...new Uint8Array(sig)));
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }),
+  });
+  const d = await r.json();
+  if (!d.access_token) throw new Error('Google-Token fehlgeschlagen');
+  tokenCache = { tok: d.access_token, exp: Date.now() + d.expires_in * 1000 };
+  return d.access_token;
+}
+const docUrl = (env, path) => `https://firestore.googleapis.com/v1/projects/${env.FB_PROJECT}/databases/(default)/documents/${path}`;
+function fromFs(v) {
+  if (!v) return undefined;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return v.doubleValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('nullValue' in v) return null;
+  if ('mapValue' in v) return Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, fromFs(x)]));
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fromFs);
+  return undefined;
+}
+function toFs(v) {
+  if (v === null) return { nullValue: null };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  return { stringValue: String(v) };
+}
+async function getDoc(env, path) {
+  const r = await fetch(docUrl(env, path), { headers: { authorization: 'Bearer ' + await googleToken(env) } });
+  if (r.status === 404) return null;
+  const d = await r.json();
+  return Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, fromFs(v)]));
+}
+async function patchDoc(env, path, data) {
+  const mask = Object.keys(data).map((k) => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&');
+  const fields = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, toFs(v)]));
+  const r = await fetch(docUrl(env, path) + '?' + mask, {
+    method: 'PATCH', headers: { authorization: 'Bearer ' + await googleToken(env), 'content-type': 'application/json' },
+    body: JSON.stringify({ fields }),
+  });
+  if (!r.ok) throw new Error('Firestore-Schreiben fehlgeschlagen: ' + r.status);
+}
+const validWs = (ws) => typeof ws === 'string' && /^[A-Za-z0-9_-]{6,64}$/.test(ws);
+
+// Nur der Admin seines eigenen Bereichs darf ein Abo abschließen oder verwalten.
+async function adminOf(env, req, ws) {
+  const tok = (req.headers.get('authorization') || '').replace(/^Bearer /, '');
+  if (!tok || !validWs(ws)) return { err: 'nicht angemeldet' };
+  const user = await fbUser(env, tok);
+  if (!user) return { err: 'Anmeldung ungültig' };
+  const meta = await getDoc(env, `w/${ws}/config/meta`);
+  if (!meta) return { err: 'Bereich nicht gefunden' };
+  if (meta.admin !== user.uid) return { err: 'nur der Admin kann das Abo verwalten' };
+  return { user, meta };
+}
+
+// ---------- Abo -> Bereich ----------
+async function applySub(env, sub) {
+  const ws = sub.metadata?.ws;
+  if (!validWs(ws)) return;
+  let plan = null, extra = 0;
+  for (const it of sub.items?.data || []) {
+    const p = PLAN_OF[it.price?.id];
+    if (p === 'seat') extra += it.quantity || 0; else if (p) plan = p;
+  }
+  const active = ['active', 'trialing', 'past_due'].includes(sub.status);
+  const data = {
+    plan: active && plan ? plan : 'free',
+    seats: active && plan === 'verein' ? BASE_SEATS + extra : 0,
+    stripeCustomer: sub.customer,
+    stripeSub: sub.id,
+    subStatus: sub.status,
+    periodEnd: (sub.current_period_end || sub.items?.data?.[0]?.current_period_end || 0) * 1000,
+    cancelAtEnd: !!sub.cancel_at_period_end,
+    // Wer ein Abo hatte, verliert beim Kündigen keine Übungen: die 30-Tage-Löschregel gilt nur für Vereinsaustritte.
+    graceUntil: 0,
+  };
+  await patchDoc(env, `w/${ws}/config/meta`, data);
+}
+
+export default {
+  async fetch(req, env) {
+    if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
+    if (req.method !== 'POST') return json(req, { error: 'nur POST' }, 405);
+    const path = new URL(req.url).pathname;
+    try {
+      if (path === '/webhook') {
+        const raw = await req.text();
+        if (!(await verifyStripe(env, raw, req.headers.get('stripe-signature')))) return new Response('bad sig', { status: 400 });
+        const ev = JSON.parse(raw);
+        const o = ev.data.object;
+        if (ev.type === 'checkout.session.completed' && o.subscription) {
+          await applySub(env, await stripe(env, 'GET', 'subscriptions/' + o.subscription));
+        } else if (ev.type.startsWith('customer.subscription.')) {
+          await applySub(env, o);
+        }
+        return new Response('ok');
+      }
+
+      const body = await req.json().catch(() => ({}));
+
+      if (path === '/checkout') {
+        const { ws, plan, interval } = body;
+        const iv = interval === 'year' ? 'year' : 'month';
+        if (!['basis', 'voll', 'verein'].includes(plan)) return json(req, { error: 'unbekanntes Abo' }, 400);
+        const extra = plan === 'verein' ? Math.max(0, Math.min(50, parseInt(body.extraSeats, 10) || 0)) : 0;
+        const a = await adminOf(env, req, ws);
+        if (a.err) return json(req, { error: a.err }, 403);
+        if (a.meta.stripeSub && ['active', 'trialing', 'past_due'].includes(a.meta.subStatus)) {
+          return json(req, { error: 'schon ein Abo aktiv – bitte über „Abo verwalten“ ändern' }, 409);
+        }
+        const items = { 0: { price: PRICES[plan][iv], quantity: 1 } };
+        if (extra) items[1] = { price: PRICES.seat[iv], quantity: extra };
+        const s = await stripe(env, 'POST', 'checkout/sessions', {
+          mode: 'subscription',
+          line_items: items,
+          customer: a.meta.stripeCustomer || undefined,
+          customer_email: a.meta.stripeCustomer ? undefined : a.user.email || undefined,
+          client_reference_id: ws,
+          metadata: { ws, uid: a.user.uid },
+          subscription_data: { metadata: { ws, uid: a.user.uid } },
+          allow_promotion_codes: 'true',
+          billing_address_collection: 'required',
+          locale: 'de',
+          success_url: APP + '?abo=ok',
+          cancel_url: APP + '?abo=abbruch',
+        });
+        return json(req, { url: s.url });
+      }
+
+      if (path === '/portal') {
+        const a = await adminOf(env, req, body.ws);
+        if (a.err) return json(req, { error: a.err }, 403);
+        if (!a.meta.stripeCustomer) return json(req, { error: 'noch kein Abo abgeschlossen' }, 400);
+        const s = await stripe(env, 'POST', 'billing_portal/sessions', { customer: a.meta.stripeCustomer, return_url: APP });
+        return json(req, { url: s.url });
+      }
+
+      return json(req, { error: 'unbekannt' }, 404);
+    } catch (e) {
+      return json(req, { error: String(e.message || e) }, 500);
+    }
+  },
+};

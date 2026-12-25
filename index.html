@@ -37,7 +37,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";</script>
+<script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const A=lib&&lib.jsPDF&&lib.jsPDF.API;if(!A||A.__kdwm)return;A.__kdwm=1;const o=A.output;
 A.output=function(){try{if(window.KDPLAN&&KDPLAN.wm()&&!this.__wmDone){this.__wmDone=1;const n=this.getNumberOfPages(),W=this.internal.pageSize.getWidth(),H=this.internal.pageSize.getHeight();
 for(let i=1;i<=n;i++){this.setPage(i);this.setFontSize(8);this.setTextColor(140);this.text('Erstellt mit Keeper Desk (kostenlos) · keeper-desk.de',W/2,H-10,{align:'center'});}}}catch(e){}return o.apply(this,arguments);};};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=13"></script>
@@ -4151,6 +4151,65 @@ function add(){const a=$('#v-uebungen .vh .actions');if(!a||$('#libBtn')||!windo
   else{b.textContent='Aus Bibliothek übernehmen';b.title='Fertige Torwart-Übungen mit Grafik und Ablauf';b.onclick=()=>take(b);}
   a.prepend(b);const m=document.createElement('p');m.id='libMsg';m.className='muted';m.style.cssText='margin:6px 0 0;width:100%;font-size:14px';a.parentElement.after(m);}
 const go=()=>setTimeout(add,1800);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
+<div class="dlg" id="kdAbo" role="dialog" aria-modal="true" aria-labelledby="kaT"><div class="panel">
+ <h2 id="kaT">Abo</h2><p class="muted" id="kaNow" style="margin:4px 0 14px"></p>
+ <div id="kaBody"></div>
+ <p class="kp-msg" id="kaMsg" role="status"></p>
+ <div class="kp-act"><button type="button" class="btn" id="kaX">Schließen</button></div>
+</div></div>
+<style>
+#kdAbo .ka-iv{display:inline-flex;border:1px solid var(--k-line);border-radius:999px;padding:3px;margin-bottom:14px}
+#kdAbo .ka-iv button{border:0;background:none;color:inherit;font:600 14px Inter,system-ui,sans-serif;padding:7px 16px;border-radius:999px;cursor:pointer}
+#kdAbo .ka-iv button[aria-pressed="true"]{background:var(--k-acc,#e11d48);color:#fff}
+#kdAbo .ka-pl{display:grid;gap:10px}
+#kdAbo .ka-c{border:1px solid var(--k-line);border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+#kdAbo .ka-c b{font-size:17px}#kdAbo .ka-c .muted{grid-column:1/-1;font-size:14px;margin:0}
+#kdAbo .ka-p{font-weight:700;white-space:nowrap}
+#kdAbo .ka-c .btn{grid-column:1/-1;justify-self:start}
+#kdAbo .ka-seat{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:14px}
+#kdAbo .ka-seat input{width:70px}
+#kdAbo .ka-fine{font-size:13px;margin-top:12px}
+@media(max-width:560px){#kdAbo .ka-c .btn{justify-self:stretch}}
+body:has(.dlg.on) #kdPlanPill{display:none}
+</style>
+<script id="kd-abo">
+/* Abo wählen (Stripe Checkout) und verwalten/kündigen (Stripe-Kundenportal). Nur neue Bereiche, nur der Admin. */
+(()=>{const $=s=>document.querySelector(s),D=$('#kdAbo');let iv='month';
+const PL=[{id:'basis',n:'Basis',m:5.99,y:59.90,t:'Unbegrenzt Übungen und Einheiten, bis 5 Torhüter, Wochenplaner, PDF ohne Hinweis.'},
+ {id:'voll',n:'Vollpaket',m:9.99,y:99.90,t:'Alles aus Basis plus KI-Assistent, YouTube, Belastung, Entwicklung, eigenes Design und Übungsbibliothek.'},
+ {id:'verein',n:'Verein',m:39.99,y:399.90,t:'Vollpaket für bis zu 5 Trainer, gemeinsamer Vereinsbereich mit Logo, Chat und Rechten.',seat:{m:6.99,y:69.90}}];
+const eur=v=>v.toFixed(2).replace('.',',')+' €';
+const day=t=>new Date(t).toLocaleDateString('de-DE');
+async function call(path,body){const u=window.KD_BILL_URL;if(!u)throw new Error('Abo-Dienst ist noch nicht eingerichtet.');
+ const tok=await firebase.auth().currentUser.getIdToken();
+ const r=await fetch(u+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({}));if(!r.ok||!d.url)throw new Error(d.error||'Abo-Dienst nicht erreichbar');return d.url;}
+function msg(t){$('#kaMsg').textContent=t||'';}
+function render(){const w=KD.ws(),B=$('#kaBody');msg('');
+ const tl=KDPLAN.trialLeft();
+ $('#kaNow').textContent='Aktuell: '+KDPLAN.name()+(tl>0?' (Testphase, noch '+tl+(tl===1?' Tag':' Tage')+')':'')+(w.hasSub&&w.cancelAtEnd&&w.periodEnd?' · gekündigt zum '+day(w.periodEnd):(w.hasSub&&w.periodEnd&&['active','trialing','past_due'].includes(w.subStatus)?' · verlängert sich am '+day(w.periodEnd):''));
+ if(w.club&&!w.admin){B.innerHTML='<p class="muted" style="margin:0">Das Abo deines Vereins verwaltet der Admin.</p>';return;}
+ const active=w.hasSub&&['active','trialing','past_due'].includes(w.subStatus);
+ if(active){B.innerHTML='<p style="margin:0 0 10px">Ändern, Zahlungsart, Rechnungen oder Kündigen geht über das sichere Stripe-Kundenportal.</p><button type="button" class="btn" id="kaPortal">Abo verwalten oder kündigen</button><p class="muted ka-fine">Monatsabos sind zum Monatsende kündbar, Jahresabos zum Ende des Jahres. Deine Übungen bleiben nach einer Kündigung erhalten.</p>';
+  $('#kaPortal').onclick=go('/portal',()=>({ws:w.id}));return;}
+ B.innerHTML='<div class="ka-iv" role="group" aria-label="Zahlweise"><button type="button" data-iv="month" aria-pressed="'+(iv==='month')+'">Monatlich</button><button type="button" data-iv="year" aria-pressed="'+(iv==='year')+'">Jährlich · 2 Monate gratis</button></div>'
+  +'<div class="ka-pl">'+PL.map(p=>'<div class="ka-c"><b>'+p.n+'</b><span class="ka-p">'+eur(iv==='month'?p.m:p.y)+(iv==='month'?' / Monat':' / Jahr')+'</span><p class="muted">'+p.t+'</p>'
+   +(p.seat?'<label class="ka-seat">Weitere Trainer ab dem 6.: <input type="number" min="0" max="50" value="0" id="kaSeat" inputmode="numeric"> je '+eur(iv==='month'?p.seat.m:p.seat.y)+'</label>':'')
+   +'<button type="button" class="btn" data-pl="'+p.id+'">'+p.n+' wählen</button></div>').join('')+'</div>'
+  +'<p class="muted ka-fine">Preise inkl. MwSt. Bezahlt wird über Stripe. '+(iv==='month'?'Monatlich kündbar zum Monatsende.':'Jährlich kündbar zum Ende des Abo-Jahres.')+' Mit dem Abschluss gelten die <a href="nutzungsbedingungen.html" target="_blank" rel="noopener">Nutzungsbedingungen</a>.</p>';
+ B.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{iv=b.dataset.iv;render();});
+ B.querySelectorAll('[data-pl]').forEach(b=>b.onclick=go('/checkout',()=>({ws:w.id,plan:b.dataset.pl,interval:iv,extraSeats:b.dataset.pl==='verein'?Math.max(0,Math.min(50,parseInt(($('#kaSeat')||{}).value,10)||0)):0}),b));}
+function go(path,body,btn){return async e=>{const b=btn||e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='Wird geöffnet …';msg('');
+ try{location.href=await call(path,body());}catch(x){b.disabled=false;b.textContent=t;msg(x.message);}};}
+function open(){if(!window.KD||!KD.ws||KD.ws().root)return;render();D.classList.add('on');setTimeout(()=>{const f=D.querySelector('button');f&&f.focus();},50);}
+function close(){D.classList.remove('on');}
+$('#kaX').onclick=close;D.addEventListener('click',e=>{if(e.target===D)close();});D.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+window.addEventListener('kd-abo',open);window.kdAbo=open;
+const q=new URLSearchParams(location.search).get('abo');if(q){history.replaceState(null,'',location.pathname+location.hash);
+ const t=q==='ok'?'Danke! Dein Abo ist abgeschlossen. Es kann einen Moment dauern, bis es hier angezeigt wird.':'Abo-Abschluss abgebrochen – es wurde nichts berechnet.';
+ setTimeout(()=>{const d=document.createElement('div');d.setAttribute('role','status');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:200;max-width:min(460px,92vw);background:#18181b;color:#f4f4f5;border:1px solid #3f3f46;border-radius:14px;padding:12px 16px;font:15px/1.45 Inter,system-ui,sans-serif';document.body.appendChild(d);setTimeout(()=>d.remove(),8000);},800);}
 })();
 </script>
 <script id="kd-leave">
