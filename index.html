@@ -2590,6 +2590,10 @@ function nickOf(id){const t=team.find(x=>x.id===id)||{};return t.nick||teamNames
 /* ---------- Trainer einladen (nur Jasi) ---------- */
 async function invMembers(){const d=await KD.fs.doc('config/members').get();return d.exists?d.data():{};}
 const myMail=()=>String((KD.auth.currentUser||{}).email||KD.boss).toLowerCase();
+/* Beim Austritt: Übungen des Trainers für seinen eigenen Bereich bereitlegen */
+async function handoffDrills(mid,mail){const src=await KD.fs.collection('trainers/'+mid+'/drills').get();let n=0;
+ for(let i=0;i<src.docs.length;i+=400){const b=KD.fs.batch();for(const d of src.docs.slice(i,i+400)){b.set(KD.fs.doc('handoff/'+mail+'/drills/'+d.id),{j:d.get('j'),t:Date.now(),ws:WSI().id,by:myMail()});n++;}await b.commit();}return n;}
+window.invMembers=invMembers;window.handoffDrills=handoffDrills;window.myMail=myMail;
 const WSI=()=>(KD.ws?KD.ws():{root:true});
 async function copyCatalog(toId,msgEl){const src=await KD.fs.collection('trainers/'+me+'/drills').get();
  const dst=await KD.fs.collection('trainers/'+toId+'/drills').get();const have=new Set();const key=v=>[v.ppIndex!=null&&v.ppIndex!==''?'pp:'+v.ppIndex:null,v.titel?'t:'+String(v.titel).trim().toLowerCase():null].filter(Boolean);
@@ -2601,20 +2605,22 @@ async function copyCatalog(toId,msgEl){const src=await KD.fs.collection('trainer
 async function renderInv(){const L=$('#invList');L.innerHTML='<p class="muted">Lädt …</p>';let m={};try{m=await invMembers();}catch{L.innerHTML='<p class="muted">Liste konnte nicht geladen werden.</p>';return;}
  const rows=[{mail:myMail(),id:me,boss:true}].concat(Object.entries(m).filter(([mail])=>mail!==myMail()).map(([mail,id])=>({mail,id})));
  const wi=WSI();if(!wi.root){const n=rows.length;rows.seatInfo=n+' von '+(wi.seats||5)+' Plätzen belegt';}
- L.innerHTML=rows.map(r=>{const t=team.find(x=>x.id===r.id)||{};const joined=r.boss||t.joined;return `<div class="inv-r"><b>${esc(nickOf(r.id))}${r.boss?' (du)':''}<small>${esc(r.mail)}</small></b><span class="st${joined?'':' w'}">${joined?'aktiv':'eingeladen'}</span>${r.boss?'':`<button type="button" class="btn" data-invcopy="${esc(r.id)}" title="Kopie meiner Übungen in seinen Bereich">Übungen übertragen</button>`}${r.boss?'':`<button type="button" class="btn" data-invdel="${esc(r.mail)}">Entfernen</button>`}</div>`;}).join('')
+ L.innerHTML=rows.map(r=>{const t=team.find(x=>x.id===r.id)||{};const joined=r.boss||t.joined;return `<div class="inv-r"><b>${esc(nickOf(r.id))}${r.boss?' (du)':''}<small>${esc(r.mail)}</small></b><span class="st${joined?'':' w'}">${joined?'aktiv':'eingeladen'}</span>${!r.boss&&!WSI().root&&WSI().admin&&joined?`<button type="button" class="btn" data-invadm="${esc(r.mail)}" title="Diese Person übernimmt die Verwaltung und das Vereinsabo">${WSI().pendingAdmin===r.mail?'Übergabe läuft':'Zum Admin machen'}</button>`:''}${r.boss?'':`<button type="button" class="btn" data-invcopy="${esc(r.id)}" title="Kopie meiner Übungen in seinen Bereich">Übungen übertragen</button>`}${r.boss?'':`<button type="button" class="btn" data-invdel="${esc(r.mail)}">Entfernen</button>`}</div>`;}).join('')
  if(rows.seatInfo)L.insertAdjacentHTML('afterbegin','<p class="muted" style="margin:0 0 8px">'+esc(rows.seatInfo)+'</p>');}
 function openInv(){$('#invMsg').textContent='';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;$('#invDlg').classList.add('on');renderInv();}
 const closeInv=()=>$('#invDlg').classList.remove('on');$('#invX').onclick=closeInv;$('#invDlg').onclick=async e=>{if(e.target.id==='invDlg'){closeInv();return;}
+ const ab=e.target.closest('[data-invadm]');if(ab){const mail=ab.dataset.invadm;if(ab.dataset.sure!=='1'){ab.dataset.sure='1';ab.textContent='Wirklich übergeben?';setTimeout(()=>{if(ab.isConnected){ab.dataset.sure='';ab.textContent='Zum Admin machen';}},5000);return;}
+ ab.disabled=true;const msg=$('#invMsg');try{await KD.fs.doc('config/meta').set({pendingAdmin:mail},{merge:true});msg.textContent='Übergabe vorbereitet: Sobald sich '+mail+' das nächste Mal anmeldet, ist er Admin. Danach kannst du den Verein verlassen.';}catch(x){msg.textContent='Übergabe fehlgeschlagen ('+(x&&x.code||'Fehler')+').';ab.disabled=false;}return;}
  const cb=e.target.closest('[data-invcopy]');if(cb){const id=cb.dataset.invcopy;if(cb.dataset.sure!=='1'){cb.dataset.sure='1';cb.textContent='Wirklich übertragen?';setTimeout(()=>{if(cb.isConnected){cb.dataset.sure='';cb.textContent='Übungen übertragen';}},4000);return;}
  cb.disabled=true;const msg=$('#invMsg');try{const r=await copyCatalog(id,msg);msg.textContent=r.n?r.n+' Übungen an '+nickOf(id)+' übertragen.'+(r.skip?' '+r.skip+' hatte er schon.':''):nickOf(id)+' hat schon alle deine Übungen.';}catch(x){msg.textContent='Übertragen fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}cb.disabled=false;cb.dataset.sure='';cb.textContent='Übungen übertragen';return;}
  const b=e.target.closest('[data-invdel]');if(!b||b.disabled)return;const mail=b.dataset.invdel;
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Ja, entfernen';b.classList.add('inv-sure');clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected&&!b.disabled){b.dataset.sure='';b.textContent='Entfernen';b.classList.remove('inv-sure');}},8000);return;}
  clearTimeout(b._t);b.disabled=true;b.textContent='Wird entfernt …';const msg=$('#invMsg');
- try{const m=await invMembers();const id=m[mail];await KD.fs.doc('config/members').set({[mail]:firebase.firestore.FieldValue.delete()},{merge:true});
+ try{const m=await invMembers();const id=m[mail];if(!WSI().root&&id){await handoffDrills(id,mail);}await KD.fs.doc('config/members').set({[mail]:firebase.firestore.FieldValue.delete()},{merge:true});
   const chk=await KD.fs.doc('config/members').get({source:'server'}).catch(()=>null);if(chk&&chk.exists&&chk.data()[mail])throw {code:'noch-vorhanden'};
   if(id){try{await db.doc('team/'+id).set({removed:true},{merge:true});}catch{}}
   if(!WSI().root){try{await KD.fs.doc('invites/'+mail).delete();}catch{}}
-  const row=b.closest('.inv-r');row&&row.remove();msg.textContent=nickOf(id)+' hat keinen Zugriff mehr. Seine Daten bleiben gespeichert.';msg.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(renderInv,600);}
+  const row=b.closest('.inv-r');row&&row.remove();msg.textContent=nickOf(id)+' hat keinen Zugriff mehr.'+(WSI().root?' Seine Daten bleiben gespeichert.':' Seine Übungen bekommt er in seinen eigenen Bereich, Einheiten und Torhüter bleiben im Verein.');msg.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(renderInv,600);}
  catch(x){b.disabled=false;b.dataset.sure='';b.classList.remove('inv-sure');b.textContent='Entfernen';msg.textContent='Entfernen fehlgeschlagen ('+(x&&x.code||'Fehler')+'). Bitte nochmal versuchen.';msg.scrollIntoView({block:'nearest',behavior:'smooth'});}};
 $('#invAdd').onclick=async()=>{const name=$('#invName').value.trim().slice(0,20),mail=$('#invMail').value.trim().toLowerCase(),msg=$('#invMsg');
  if(!name){msg.textContent='Bitte einen Namen eintragen.';$('#invName').focus();return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){msg.textContent='Bitte eine gültige E-Mail-Adresse eintragen.';$('#invMail').focus();return;}
@@ -3305,7 +3311,7 @@ function wishTp(){if(area!==MALIK)return '';const L=wishes.filter(w=>!wishDone(w
 
 /* Jasis Katalog -> Maliks Bereich immer gleich halten (nur Jasi löst das aus; Kollegen bleiben unberührt) */
 let malSyncT=null,malSyncRun=false,malSyncAgain=false;
-function malSyncSoon(){clearTimeout(malSyncT);malSyncT=setTimeout(malSync,2500);}
+function malSyncSoon(){if(!KDROOT())return;clearTimeout(malSyncT);malSyncT=setTimeout(malSync,2500);}
 async function malSync(){if(!isBoss||!me||me===MALIK)return;if(malSyncRun){malSyncAgain=true;return;}malSyncRun=true;
  try{const FS=KD.fs,P=j=>{try{return JSON.parse(j);}catch{return null;}};
   const [src,dst]=await Promise.all([FS.collection('trainers/'+me+'/drills').get(),FS.collection('trainers/'+MALIK+'/drills').get()]);
@@ -4106,6 +4112,22 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  <div class="yt-list" id="ytList"></div>
  <div class="yt-ft"><button type="button" class="btn" id="ytMore" hidden>Mehr laden</button><button type="button" class="btn" id="ytRe">Liste aktualisieren</button></div>
 </div></div>
+<script id="kd-leave">
+/* Verein verlassen (nur neue Vereinsbereiche, nicht für den Admin) */
+(()=>{const $=s=>document.querySelector(s);
+function render(){const P=$('#kdProf .panel');if(!P||!window.KD||!KD.ws)return;const w=KD.ws();let b=$('#kpLeave');
+ if(w.root||!w.club){if(b)b.remove();return;}
+ if(!b){b=document.createElement('div');b.id='kpLeave';b.style.cssText='margin-top:14px;padding-top:12px;border-top:1px solid var(--k-line);font-size:14px';const a=P.querySelector('.kp-act');P.insertBefore(b,a?a.nextSibling:null);}
+ const key=(w.admin?'a':'m')+w.id;if(b.dataset.k===key)return;b.dataset.k=key;
+ b.innerHTML=w.admin?'<p class="muted" style="margin:0">Du verwaltest diesen Verein. Um ihn zu verlassen, mach zuerst einen anderen Trainer zum Admin (unter „+ Trainer“).</p>'
+  :'<button type="button" class="btn" id="kpLeaveB">Verein verlassen</button><p class="muted" style="margin:6px 0 0">Deine Übungen nimmst du in deinen eigenen Bereich mit. Einheiten und Torhüter bleiben im Verein.</p>';
+ const lb=$('#kpLeaveB');if(lb)lb.onclick=async()=>{if(lb.dataset.sure!=='1'){lb.dataset.sure='1';lb.textContent='Ja, Verein verlassen';setTimeout(()=>{if(lb.isConnected){lb.dataset.sure='';lb.textContent='Verein verlassen';}},6000);return;}
+  lb.disabled=true;lb.textContent='Wird verlassen …';try{const mail=myMail();const m=await invMembers();const id=m[mail];if(id)await handoffDrills(id,mail);
+   await KD.fs.doc('invites/'+mail).delete().catch(()=>{});await KD.fs.doc('config/members').set({[mail]:firebase.firestore.FieldValue.delete()},{merge:true});
+   try{localStorage.removeItem('kd-me');}catch{}location.reload();}catch(x){lb.disabled=false;lb.textContent='Verein verlassen';alert('Verlassen fehlgeschlagen ('+(x&&x.code||'Fehler')+').');}};}
+new MutationObserver(()=>{const d=$('#kdProf');if(d&&d.classList.contains('on'))render();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
 <script id="kd-yt">
 /* YouTube-Verknüpfung: Konto verbinden (nur Lesen), eigene Videos auswählen. Upload vorbereitet, aber aus (wartet auf Google-Prüfung). */
 (()=>{

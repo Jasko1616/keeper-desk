@@ -12,7 +12,7 @@ try{FS.enablePersistence({synchronizeTabs:true}).catch(()=>{});}catch(_){}
    Neue Vereine und Einzeltrainer bekommen einen eigenen Bereich unter w/<id>/…
    Alle Pfade der App werden automatisch in den aktiven Bereich umgeleitet. */
 let WS='';
-const GLOBAL=/^(users|invites|w|pub)\//;
+const GLOBAL=/^(users|invites|w|pub|handoff)\//;
 const pre=p=>{p=String(p);return !WS||GLOBAL.test(p+'/')?p:WS+p;};
 const _doc=FS.doc.bind(FS),_col=FS.collection.bind(FS);
 FS.doc=p=>_doc(pre(p));FS.collection=p=>_col(pre(p));
@@ -69,6 +69,7 @@ window.KDPLAN={
   can:f=>!!PLANS[effPlan()][f],
   limit:k=>PLANS[effPlan()][k],
   wm:()=>!!PLANS[effPlan()].wm,
+  graceLeft:()=>{const w=WSINFO;return !w.root&&w.graceUntil&&w.plan==='free'?Math.max(0,Math.ceil((w.graceUntil-Date.now())/864e5)):null;},
   trialLeft:()=>{const w=WSINFO;return !w.root&&w.plan==='trial'?Math.max(0,Math.ceil(((w.trialEnd||0)-Date.now())/864e5)):null;},
   need:f=>{if(KDPLAN.can(f))return true;toast((FEAT[f]||'Diese Funktion')+' ist im Abo „'+NEED[f]+'“ enthalten. Du nutzt gerade „'+KDPLAN.name()+'“.');return false;},
   count:(k,n)=>{const L=KDPLAN.limit(k);if(n<L)return true;toast('Mit „'+KDPLAN.name()+'“ sind bis zu '+L+(k==='drills'?' Übungen':' Torhüter')+' möglich. Mit „Basis“ oder „Vollpaket“ geht es unbegrenzt.');return false;}};
@@ -76,7 +77,7 @@ window.KDPLAN={
 /* Hinweis zur Abo-Stufe (nur neue Bereiche) */
 function planPill(){if(WSINFO.root)return;const mk=()=>{let d=document.getElementById('kdPlanPill');if(!d){d=document.createElement('div');d.id='kdPlanPill';
   d.style.cssText='position:fixed;left:12px;bottom:calc('+(matchMedia('(max-width:820px)').matches?'84px':'12px')+' + env(safe-area-inset-bottom));z-index:60;background:rgb(24 24 27/.92);color:#e4e4e7;border:1px solid #3f3f46;border-radius:999px;padding:7px 14px;font:600 13px/1.2 Inter,system-ui,sans-serif;backdrop-filter:blur(8px)';document.body.appendChild(d);}
-  const left=KDPLAN.trialLeft();d.textContent=left!=null&&left>0?'Test: noch '+left+(left===1?' Tag':' Tage'):'Abo: '+KDPLAN.name();d.title=left!=null?(left>0?'Testphase mit allen Funktionen des Vollpakets':'Testphase beendet – du nutzt jetzt „Kostenlos“'):'';};
+  const left=KDPLAN.trialLeft(),gl=KDPLAN.graceLeft();if(gl){d.textContent='Noch '+gl+(gl===1?' Tag':' Tage')+': Abo wählen';d.title='Nach '+gl+' Tagen bleiben mit „Kostenlos“ nur 10 deiner Übungen nutzbar.';return;}d.textContent=left!=null&&left>0?'Test: noch '+left+(left===1?' Tag':' Tage'):'Abo: '+KDPLAN.name();d.title=left!=null?(left>0?'Testphase mit allen Funktionen des Vollpakets':'Testphase beendet – du nutzt jetzt „Kostenlos“'):'';};
   if(document.body)mk();else document.addEventListener('DOMContentLoaded',mk);}
 let ready0;const readyP=new Promise(r=>ready0=r);const ready=()=>{ready0();try{planPill();}catch(_){}};
 window.claude={use:async cap=>{await readyP;if(cap==='db')return ME?DB:null;if(cap==='user')return ME?USER:null;if(cap==='downloads')return DL;if(cap==='sample')return KDPLAN.can('ki')?(window.KD_AI||null):null;throw new Error('nicht verfügbar');}};
@@ -94,21 +95,41 @@ async function resolveMember(u){
   const m=await _doc('config/members').get().catch(()=>null);const rootMem=m&&m.exists?m.data():{};
   if(rootMem[em]){MEMBERS=rootMem;return ROOT(rootMem[em],false);}
   const uref=_doc('users/'+u.uid);const us=await uref.get();let ud=us.exists?us.data():null;
-  if(!ud||!ud.ws){
-    const inv=await _doc('invites/'+em).get().catch(()=>null);
-    if(inv&&inv.exists){const iv=inv.data();ud={...(ud||{}),email:em,ws:iv.ws,joined:Date.now()};await uref.set(ud,{merge:true});}
+  const now=Date.now();
+  /* 1) Einladung in einen Verein hat Vorrang */
+  const inv=await _doc('invites/'+em).get().catch(()=>null);
+  let target=inv&&inv.exists?inv.data().ws:'';
+  /* sonst: der zuletzt genutzte Bereich, solange man dort noch Mitglied ist */
+  if(!target&&ud&&ud.ws&&ud.ws!==ud.own){try{const x=await _doc('w/'+ud.ws+'/config/members').get();if(x.exists&&x.data()[em])target=ud.ws;}catch(_){}}
+  /* 2) sonst der eigene Bereich (anlegen, wenn freigegeben oder wenn die Person schon Kunde war, z. B. nach Austritt) */
+  if(!target){
+    if(ud&&ud.own)target=ud.own;
     else{
       const pub=await _doc('pub/settings').get().catch(()=>null);
-      if(!(pub&&pub.exists&&pub.data().open))return {id:''};
-      const id=u.uid,mid='u_'+u.uid,now=Date.now();
-      await _doc('w/'+id+'/config/meta').set({admin:u.uid,adminEmail:em,name:'',plan:'trial',created:now,trialEnd:now+TRIAL_DAYS*864e5});
-      await _doc('w/'+id+'/config/members').set({[em]:mid});
-      ud={email:em,ws:id,own:id,created:now};await uref.set(ud,{merge:true});}}
-  const ws=ud.ws;const [mm,me]=await Promise.all([_doc('w/'+ws+'/config/members').get(),_doc('w/'+ws+'/config/meta').get()]);
-  const mem=mm.exists?mm.data():{},meta=me.exists?me.data():{};
+      const open=!!(pub&&pub.exists&&pub.data().open);
+      if(!open&&!ud)return {id:''};
+      const id=u.uid;
+      await _doc('w/'+id+'/config/meta').set(ud?{admin:u.uid,adminEmail:em,name:'',plan:'free',created:now,trialEnd:0,graceUntil:now+30*864e5,fromClub:true}:{admin:u.uid,adminEmail:em,name:'',plan:'trial',created:now,trialEnd:now+TRIAL_DAYS*864e5});
+      await _doc('w/'+id+'/config/members').set({[em]:'u_'+u.uid});
+      ud={...(ud||{}),own:id,created:ud&&ud.created||now};target=id;}}
+  if(!ud||ud.ws!==target||ud.email!==em){ud={...(ud||{}),email:em,ws:target};await uref.set(ud,{merge:true});}
+  /* 3) Übungen, die beim Austritt aus einem Verein übergeben wurden, in den eigenen Bereich holen */
+  if(target===ud.own){try{const h=await _col('handoff/'+em+'/drills').get();if(!h.empty){
+    for(const d of h.docs){const v=d.data()||{};const {ws:_w,by:_b,...rest}=v;await _doc('w/'+target+'/trainers/u_'+u.uid+'/drills/'+d.id).set(rest);await _doc('handoff/'+em+'/drills/'+d.id).delete();}
+    console.info('Übernommene Übungen:',h.size);}}catch(e){console.warn('Übergabe',e);}}
+  const ws=target;let [mm,me]=await Promise.all([_doc('w/'+ws+'/config/members').get(),_doc('w/'+ws+'/config/meta').get()]);
+  const mem=mm.exists?mm.data():{};let meta=me.exists?me.data():{};
   if(!mem[em])return {id:''};
+  /* 4) Admin-Übergabe annehmen */
+  if(meta.pendingAdmin===em&&meta.admin!==u.uid){try{await _doc('w/'+ws+'/config/meta').set({admin:u.uid,adminEmail:em,pendingAdmin:''},{merge:true});meta={...meta,admin:u.uid,adminEmail:em,pendingAdmin:''};}catch(e){console.warn('Admin-Übergabe',e);}}
+  /* 5) Nach Austritt: 30 Tage Frist abgelaufen und kein Abo -> nur die 10 neuesten Übungen bleiben (wie im Konzept festgelegt) */
+  if(ws===ud.own&&meta.plan==='free'&&meta.graceUntil&&now>meta.graceUntil&&!meta.graceDone){try{
+    const c=await _col('w/'+ws+'/trainers/'+mem[em]+'/drills').get();
+    const L=c.docs.map(d=>{let v={};try{v=JSON.parse(d.get('j')||'{}');}catch(_){}return {id:d.id,t:v.createdAt||d.get('t')||0};}).sort((x,y)=>y.t-x.t);
+    for(const x of L.slice(10))await _doc('w/'+ws+'/trainers/'+mem[em]+'/drills/'+x.id).delete();
+    await _doc('w/'+ws+'/config/meta').set({graceDone:now},{merge:true});meta.graceDone=now;}catch(e){console.warn('Frist',e);}}
   MEMBERS=mem;
-  return {id:mem[em],ws:'w/'+ws+'/',info:{root:false,id:ws,admin:meta.admin===u.uid,plan:meta.plan||'free',trialEnd:meta.trialEnd||0,name:meta.name||'',seats:meta.seats||5,own:ud.own||''}};}
+  return {id:mem[em],ws:'w/'+ws+'/',info:{root:false,id:ws,admin:meta.admin===u.uid,plan:meta.plan||'free',trialEnd:meta.trialEnd||0,name:meta.name||'',seats:meta.seats||5,own:ud.own||'',pendingAdmin:meta.pendingAdmin||'',club:ws!==ud.own,graceUntil:meta.graceUntil||0}};}
 const applyWs=r=>{WS=r.ws||'';WSINFO=r.info||WSINFO;};
 AUTH.onAuthStateChanged(async u=>{
   if(!u){try{const q=new URLSearchParams(location.search);if(!q.has('login')&&!sessionStorage.getItem('kdLogin')){location.replace('start.html?v=7');return;}sessionStorage.setItem('kdLogin','1');}catch(_){}gate();return;}
