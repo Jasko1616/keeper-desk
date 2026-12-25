@@ -3903,7 +3903,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261225214936";
+window.KD_BUILD="20261225215648";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
@@ -4172,12 +4172,14 @@ async function take(btn){const msg=$('#libMsg');btn.disabled=true;try{const u=aw
   const todo=lib.docs.filter(d=>!have.has(d.id));if(!todo.length){msg.textContent=lib.size?'Du hast schon alle Übungen aus der Bibliothek.':'Die Bibliothek ist gerade leer.';btn.disabled=false;return;}
   await chunked(todo,(b,d)=>{let v={};try{v=JSON.parse(d.get('j'));}catch{}v.srcLib=d.id;v.createdAt=Date.now();v.createdBy=me;b.set(KD.fs.doc('trainers/'+me+'/drills/'+crypto.randomUUID()),{j:JSON.stringify(v),t:Date.now()});},msg,'Übernehme');
   msg.textContent=todo.length+' Übungen aus der Bibliothek übernommen. Videos kannst du selbst ergänzen.';}catch(x){msg.textContent='Übernehmen fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}btn.disabled=false;}
-function add(){const a=$('#v-uebungen .vh .actions');if(!a||$('#libBtn')||!window.KD||!KD.ws)return;const w=KD.ws();
-  const b=document.createElement('button');b.type='button';b.className='btn';b.id='libBtn';
+function add(){const a=$('#v-uebungen .vh .actions');if(!a||!window.KD||!KD.ws||!firebase.auth().currentUser)return;const w=KD.ws();const key=(w.root?'r':'w'+w.id)+(w.admin?'a':'');
+  const ex=$('#libBtn');if(ex&&ex.dataset.k===key)return;if(ex)ex.remove();const om=$('#libMsg');if(om)om.remove();
+  const b=document.createElement('button');b.type='button';b.className='btn';b.id='libBtn';b.dataset.k=key;
   if(w.root){if(!w.admin)return;b.textContent='Bibliothek auswählen';b.title='Bis zu 10 Übungen ohne Videos für neue Trainer bereitstellen';b.onclick=openPick;}
   else{b.textContent='Aus Bibliothek übernehmen';b.title='Fertige Torwart-Übungen mit Grafik und Ablauf';b.onclick=()=>take(b);}
   a.prepend(b);const m=document.createElement('p');m.id='libMsg';m.className='muted';m.style.cssText='margin:6px 0 0;width:100%;font-size:14px';a.parentElement.after(m);}
-const go=()=>setTimeout(add,1800);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+/* Immer wieder prüfen: Knopf erscheint auch nach spätem Laden oder Konto-Wechsel ohne Neuladen */
+setInterval(()=>{try{add();}catch{}},1500);
 })();
 </script>
 <div class="dlg" id="kdAbo" role="dialog" aria-modal="true" aria-labelledby="kaT"><div class="panel">
