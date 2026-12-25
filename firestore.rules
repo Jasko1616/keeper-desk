@@ -18,13 +18,15 @@ service cloud.firestore {
     // Alles außer Trainer-Bereichen: lesen alle Trainer, schreiben nur Jasi
     // Jasis Bereich: Kollegen dürfen sich selbst austragen (nur den eigenen Eintrag)
     match /config/members { allow update: if signedIn() && em() in resource.data && resource.data.diff(request.resource.data).affectedKeys().hasOnly([em()]) && !(em() in request.resource.data); }
-    match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers' && !(coll in ['w','users','invites','pub','handoff']); allow write: if isBoss(); }
+    match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers' && !(coll in ['w','users','invites','pub','handoff','kuendigungen']); allow write: if isBoss(); }
     // Trainer-Bereiche: lesen alle Trainer – Maliks Bereich nur Jasi und Malik
     match /trainers/{t}/{rest=**} {
       allow read: if t == 'p_malik' ? (isBoss() || isKid()) : (isStaff() && canSeeArea(t));
       allow write: if isBoss() || (t == 'p_malik' ? isKid() : (isStaff() && myId() == t));
     }
     match /team/{t} { allow write: if isStaff() && myId() == t; }
+    // Kündigungen (vom Zahlungsdienst angelegt): nur Jasi liest und hakt ab
+    match /kuendigungen/{id} { allow read: if isBoss(); }
     match /chat/{c} { allow create: if isStaff(); }
 
     // ---------- Neue Arbeitsbereiche (Vereine / Einzeltrainer) unter w/{ws} ----------

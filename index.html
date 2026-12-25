@@ -4242,7 +4242,7 @@ function render(){const w=KD.ws(),B=$('#kaBody');msg('');
    +(p.seat?'<label class="ka-seat">Weitere Trainer ab dem 6.: <input type="number" min="0" max="50" value="0" id="kaSeat" inputmode="numeric"> je '+eur(iv==='month'?p.seat.m:p.seat.y)+'</label>':'')
    +'<button type="button" class="btn" data-pl="'+p.id+'">'+p.n+' wählen</button></div>').join('')+'</div>'
   +(tl>2?'<p class="ka-fine" style="margin-top:12px"><b>Deine Testphase läuft weiter:</b> Bezahlt wird erst ab dem '+day(w.trialEnd)+'. Vorher kannst du jederzeit kostenlos kündigen.</p>':'')
-  +'<p class="muted ka-fine">Preise inkl. MwSt. Bezahlt wird über Stripe. '+(iv==='month'?'Monatlich kündbar zum Monatsende.':'Jährlich kündbar zum Ende des Abo-Jahres.')+' Mit dem Abschluss gelten die <a href="nutzungsbedingungen.html" target="_blank" rel="noopener">Nutzungsbedingungen</a>.</p>';
+  +'<p class="muted ka-fine">Preise inkl. MwSt. Bezahlt wird über Stripe. '+(iv==='month'?'Monatlich kündbar zum Monatsende.':'Jährlich kündbar zum Ende des Abo-Jahres.')+' Es gelten die <a href="agb.html" target="_blank" rel="noopener">AGB</a>; Infos zum <a href="widerruf.html" target="_blank" rel="noopener">Widerrufsrecht</a>. Kündigen geht jederzeit auch über <a href="kuendigen.html" target="_blank" rel="noopener">Verträge hier kündigen</a>.</p>';
  B.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{iv=b.dataset.iv;render();});
  B.querySelectorAll('[data-pl]').forEach(b=>b.onclick=go('/checkout',()=>({ws:w.id,plan:b.dataset.pl,interval:iv,extraSeats:b.dataset.pl==='verein'?Math.max(0,Math.min(50,parseInt(($('#kaSeat')||{}).value,10)||0)):0}),b));}
 function go(path,body,btn){return async e=>{const b=btn||e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='Wird geöffnet …';msg('');
@@ -4254,6 +4254,25 @@ window.addEventListener('kd-abo',open);window.kdAbo=open;
 const q=new URLSearchParams(location.search).get('abo');if(q){history.replaceState(null,'',location.pathname+location.hash);
  const t=q==='ok'?'Danke! Dein Abo ist abgeschlossen. Es kann einen Moment dauern, bis es hier angezeigt wird.':'Abo-Abschluss abgebrochen – es wurde nichts berechnet.';
  setTimeout(()=>{const d=document.createElement('div');d.setAttribute('role','status');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:200;max-width:min(460px,92vw);background:#18181b;color:#f4f4f5;border:1px solid #3f3f46;border-radius:14px;padding:12px 16px;font:15px/1.45 Inter,system-ui,sans-serif';document.body.appendChild(d);setTimeout(()=>d.remove(),8000);},800);}
+})();
+</script>
+<script id="kd-kuend">
+/* Neue Kündigungen (über „Verträge hier kündigen“) – nur Jasi sieht sie und schickt die Bestätigung per E-Mail */
+(()=>{let shown=false;
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function check(){if(shown||!window.KD||!KD.ws||!KD.fs)return;const w=KD.ws();if(!w.root||!w.admin)return;let open=[];
+ try{(await KD.fs.collection('kuendigungen').get()).docs.forEach(d=>{const v=d.data();if(!v.erledigt)open.push({id:d.id,...v});});}catch{return;}
+ shown=true;if(!open.length)return;open.sort((a,b)=>a.ts-b.ts);
+ const bar=document.createElement('div');bar.id='kdKuBar';bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:210;max-width:min(560px,94vw);background:#18181b;color:#f4f4f5;border:1px solid #c9a96e;border-radius:14px;padding:12px 16px;font:15px/1.45 Inter,system-ui,sans-serif;box-shadow:0 12px 40px rgb(0 0 0/.5)';
+ const row=k=>{const when=new Date(k.ts).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});
+  const body=encodeURIComponent('Hallo '+k.name+',\n\nhiermit bestätigen wir den Eingang deiner '+(k.art==='ordentlich'?'ordentlichen':'außerordentlichen')+' Kündigung vom '+when+' Uhr (Vorgangsnummer '+k.id+').\n\nVertrag: '+k.vertrag+'\nZeitpunkt: '+(k.zeitpunkt==='nächstmöglich'?'zum nächstmöglichen Zeitpunkt':k.zeitpunkt)+'\n\nDein Abo endet zum Ende des bezahlten Zeitraums. Deine Inhalte bleiben in der kostenlosen Stufe erhalten.\n\nViele Grüße\nJasmin Fejzic\nKeeper Desk');
+  return `<div style="border-top:1px solid #3f3f46;padding:10px 0"><b>${esc(k.name)}</b> · ${esc(k.email)}<br><small>${esc(when)} · ${k.art==='ordentlich'?'ordentlich':'außerordentlich'}${k.grund?' · Grund: '+esc(k.grund):''}${String(k.subs||'').startsWith('FEHLER')?' · <b style="color:#fca5a5">Abo konnte nicht automatisch beendet werden – bitte in Stripe prüfen</b>':(k.subs?'':' · kein Abo zu dieser E-Mail gefunden')}</small><br>
+   <a class="btn sm" style="margin-top:6px;display:inline-block" href="mailto:${esc(k.email)}?subject=${encodeURIComponent('Bestätigung deiner Kündigung – Keeper Desk')}&body=${body}">Bestätigung per E-Mail</a> <button type="button" class="btn sm" data-done="${esc(k.id)}">Erledigt</button></div>`;};
+ bar.innerHTML=`<b>${open.length===1?'Neue Kündigung':open.length+' neue Kündigungen'}</b> – bitte per E-Mail bestätigen.<div style="max-height:50vh;overflow:auto">${open.map(row).join('')}</div><button type="button" class="btn sm" data-x style="margin-top:6px">Später</button>`;
+ bar.onclick=async e=>{if(e.target.closest('[data-x]')){bar.remove();return;}const d=e.target.closest('[data-done]');if(!d)return;d.disabled=true;
+  try{await KD.fs.doc('kuendigungen/'+d.dataset.done).set({erledigt:true},{merge:true});d.closest('div').remove();if(!bar.querySelector('[data-done]'))bar.remove();}catch{d.disabled=false;}};
+ document.body.appendChild(bar);}
+setInterval(()=>{try{check();}catch{}},4000);
 })();
 </script>
 <script id="kd-leave">

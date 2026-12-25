@@ -129,6 +129,15 @@ async function patchDoc(env, path, data) {
   });
   if (!r.ok) throw new Error('Firestore-Schreiben fehlgeschlagen: ' + r.status);
 }
+async function createDoc(env, coll, data) {
+  const fields = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, toFs(v)]));
+  const r = await fetch(docUrl(env, coll), {
+    method: 'POST', headers: { authorization: 'Bearer ' + await googleToken(env), 'content-type': 'application/json' },
+    body: JSON.stringify({ fields }),
+  });
+  if (!r.ok) throw new Error('Firestore-Anlegen fehlgeschlagen: ' + r.status);
+  return (await r.json()).name.split('/').pop();
+}
 const validWs = (ws) => typeof ws === 'string' && /^[A-Za-z0-9_-]{6,64}$/.test(ws);
 
 // Nur der Admin seines eigenen Bereichs darf ein Abo abschließen oder verwalten.
@@ -217,10 +226,35 @@ export default {
           allow_promotion_codes: 'true',
           billing_address_collection: 'required',
           locale: 'de',
+          custom_text: { submit: { message: 'Mit dem Abschluss akzeptierst du die AGB (keeper-desk.de/agb.html) und verlangst, dass Keeper Desk sofort bereitgestellt wird. Dein Widerrufsrecht: keeper-desk.de/widerruf.html' } },
           success_url: APP + '?abo=ok',
           cancel_url: APP + '?abo=abbruch',
         });
         return json(req, { url: s.url });
+      }
+
+      // Kündigungsbutton (§ 312k BGB): ohne Anmeldung. Abos zur E-Mail enden zum Ende des bezahlten Zeitraums.
+      if (path === '/kuendigen') {
+        const str = (v, n) => String(v || '').trim().slice(0, n);
+        const d = { name: str(body.name, 120), email: str(body.email, 200).toLowerCase(), art: body.art === 'ausserordentlich' ? 'ausserordentlich' : 'ordentlich',
+          grund: str(body.grund, 1000), vertrag: str(body.vertrag, 120) || 'Keeper Desk Abo', zeitpunkt: str(body.zeitpunkt, 20) || 'nächstmöglich' };
+        if (!d.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return json(req, { error: 'Name und E-Mail fehlen' }, 400);
+        const ts = Date.now();
+        let subs = [];
+        try {
+          const custs = await stripe(env, 'GET', 'customers?limit=10&email=' + encodeURIComponent(d.email));
+          for (const c of custs.data || []) {
+            const ss = await stripe(env, 'GET', 'subscriptions?status=all&limit=20&customer=' + c.id);
+            for (const sub of ss.data || []) {
+              if (!['active', 'trialing', 'past_due'].includes(sub.status)) continue;
+              const upd = await stripe(env, 'POST', 'subscriptions/' + sub.id, { cancel_at_period_end: 'true' });
+              await applySub(env, upd);
+              subs.push(sub.id);
+            }
+          }
+        } catch (e) { subs.push('FEHLER: ' + String(e.message || e).slice(0, 200)); }
+        const id = await createDoc(env, 'kuendigungen', { ...d, ts, subs: subs.join(', '), erledigt: false });
+        return json(req, { ok: true, ts, id });
       }
 
       if (path === '/portal') {

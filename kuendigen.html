@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verträge hier kündigen – Keeper Desk</title><meta name="robots" content="index,follow"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0c0c0e;color:#f2f2f4;font:16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}main{max-width:780px;margin:0 auto;padding:40px 20px 80px}a{color:#c9a96e}h1,h2{font-family:Sora,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}h1{font-size:clamp(32px,6vw,48px);margin:24px 0 8px;line-height:1.1}h2{font-size:21px;margin:34px 0 8px;color:#c9a96e}p,li{color:#d4d4d8}.top{display:flex;justify-content:space-between;align-items:center}.top a{text-decoration:none;font-family:Sora,system-ui,sans-serif;font-weight:700;font-size:19px;color:#f2f2f4}.st{color:#a1a1aa;font-size:14px}.ph{background:rgb(201 169 110/.15);color:#c9a96e;border-radius:6px;padding:0 6px}label{display:block;font-weight:600;margin:16px 0 6px;color:#f2f2f4}input,select,textarea{width:100%;box-sizing:border-box;background:#17171b;color:#f2f2f4;border:1px solid rgb(255 255 255/.16);border-radius:10px;padding:12px;font:16px Inter,system-ui,sans-serif}textarea{min-height:90px}
+.rad{display:flex;gap:10px;flex-wrap:wrap}.rad label{display:flex;gap:8px;align-items:center;font-weight:500;margin:0;border:1px solid rgb(255 255 255/.16);border-radius:10px;padding:10px 14px;cursor:pointer}.rad input{width:auto}
+.go{margin-top:24px;width:100%;background:#c9a96e;color:#111;border:0;border-radius:12px;padding:16px;font:700 18px Sora,system-ui,sans-serif;cursor:pointer}.go:disabled{opacity:.6}
+.err{color:#fca5a5;min-height:1.4em}.ok{border:1px solid #c9a96e;border-radius:14px;padding:6px 20px;margin-top:20px}.btn2{background:none;border:1px solid #c9a96e;color:#c9a96e;border-radius:10px;padding:10px 16px;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+@media print{.top,.np{display:none}body{background:#fff;color:#000}p,li,label{color:#000}}</style></head>
+<body><main><div class="top"><a href="/">Keeper Desk</a><a href="/" style="font-family:Inter,system-ui,sans-serif;font-weight:500;font-size:15px;color:#c9a96e">← Zur Startseite</a></div>
+<h1>Verträge hier kündigen</h1>
+<div id="form"><p>Hier kannst du dein Keeper-Desk-Abo kündigen – auch ohne Anmeldung. Bitte gib die E-Mail-Adresse an, mit der du bei Keeper Desk angemeldet bist.</p>
+<form id="kf" novalidate>
+<label>Art der Kündigung</label><div class="rad"><label><input type="radio" name="art" value="ordentlich" checked> Ordentliche Kündigung</label><label><input type="radio" name="art" value="ausserordentlich"> Außerordentliche Kündigung</label></div>
+<div id="grundBox" hidden><label for="grund">Kündigungsgrund</label><textarea id="grund" maxlength="1000"></textarea></div>
+<label for="name">Vor- und Nachname</label><input id="name" autocomplete="name" maxlength="120" required>
+<label for="mail">E-Mail-Adresse deines Keeper-Desk-Kontos</label><input id="mail" type="email" autocomplete="email" maxlength="200" required>
+<label for="vertrag">Vertrag</label><input id="vertrag" value="Keeper Desk Abo" maxlength="120">
+<label>Zeitpunkt</label><div class="rad"><label><input type="radio" name="zp" value="naechstmoeglich" checked> Zum nächstmöglichen Zeitpunkt</label><label><input type="radio" name="zp" value="datum"> Zu einem bestimmten Datum</label></div>
+<div id="datBox" hidden><label for="datum">Gewünschtes Datum</label><input id="datum" type="date"></div>
+<p class="err" id="err" role="alert"></p>
+<button class="go" id="go" type="submit">Jetzt kündigen</button></form></div>
+<div id="done" hidden><div class="ok"><h2 style="margin-top:18px">Kündigung eingegangen</h2><p id="doneTxt"></p></div>
+<p class="np" style="margin-top:16px"><button class="btn2" type="button" onclick="print()">Bestätigung drucken oder als PDF speichern</button></p></div>
+<p class="st np"><a href="/agb.html">AGB</a> · <a href="/widerruf.html">Widerrufsbelehrung</a> · <a href="/datenschutz.html">Datenschutz</a> · <a href="/impressum.html">Impressum</a></p></main><script>
+(()=>{const API='https://keeper-desk-abo.jasi-fejzic.workers.dev/kuendigen';const $=s=>document.querySelector(s);
+const sync=()=>{$('#grundBox').hidden=document.querySelector('[name=art]:checked').value!=='ausserordentlich';$('#datBox').hidden=document.querySelector('[name=zp]:checked').value!=='datum';};
+document.querySelectorAll('[name=art],[name=zp]').forEach(r=>r.onchange=sync);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#kf').onsubmit=async e=>{e.preventDefault();const err=$('#err');err.textContent='';
+ const d={art:document.querySelector('[name=art]:checked').value,grund:$('#grund').value.trim(),name:$('#name').value.trim(),email:$('#mail').value.trim(),vertrag:$('#vertrag').value.trim()||'Keeper Desk Abo',zeitpunkt:document.querySelector('[name=zp]:checked').value==='datum'?$('#datum').value:'nächstmöglich'};
+ if(!d.name){err.textContent='Bitte gib deinen Namen an.';return;}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){err.textContent='Bitte gib eine gültige E-Mail-Adresse an.';return;}
+ if(d.art==='ausserordentlich'&&!d.grund){err.textContent='Bitte gib einen Grund für die außerordentliche Kündigung an.';return;}
+ if(d.zeitpunkt===''){err.textContent='Bitte wähle ein Datum.';return;}
+ const b=$('#go');b.disabled=true;b.textContent='Wird gesendet …';
+ try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Fehler');
+  const when=new Date(j.ts).toLocaleString('de-DE',{dateStyle:'long',timeStyle:'short'});
+  $('#doneTxt').innerHTML='Deine Kündigung ist am <b>'+esc(when)+' Uhr</b> bei uns eingegangen.<br><br><b>Art:</b> '+(d.art==='ordentlich'?'Ordentliche Kündigung':'Außerordentliche Kündigung')+(d.grund?'<br><b>Grund:</b> '+esc(d.grund):'')+'<br><b>Name:</b> '+esc(d.name)+'<br><b>E-Mail:</b> '+esc(d.email)+'<br><b>Vertrag:</b> '+esc(d.vertrag)+'<br><b>Zeitpunkt:</b> '+esc(d.zeitpunkt==='nächstmöglich'?'zum nächstmöglichen Zeitpunkt':new Date(d.zeitpunkt).toLocaleDateString('de-DE'))+'<br><b>Vorgangsnummer:</b> '+esc(j.id||'–')+'<br><br>Besteht zu dieser E-Mail-Adresse ein Abo, endet es zum Ende des bezahlten Zeitraums; deine Inhalte bleiben in der kostenlosen Stufe erhalten. Eine Bestätigung schicken wir dir zusätzlich per E-Mail. Bitte speichere oder drucke diese Seite.';
+  $('#form').hidden=true;$('#done').hidden=false;scrollTo(0,0);
+ }catch(x){b.disabled=false;b.textContent='Jetzt kündigen';err.textContent='Die Kündigung konnte gerade nicht gesendet werden. Bitte versuche es erneut oder schreib an info@keeper-desk.de.';}};
+})();
+</script></body></html>
