@@ -2691,7 +2691,7 @@ async function pdfBuild(P,opt={}){const {jsPDF}=await loadJsPdf();const doc=new 
   // Kopf: Kreide
   font(false,8.5);const matL=mats.length?doc.splitTextToSize(pdfSafe(mats.join('  ·  ')),W-2*M-60).slice(0,3):[];
   const HH=118+(matL.length?matL.length*11+10:0);const O=24;doc.addImage(await pdfHeadImg(TC,W,HH),'JPEG',0,O,W,HH);fill(ACC);doc.rect(0,O+HH-3,W,3,'F');
-  logo(M,O+20,15,true);T(M+21,O+31,'KEEPER DESK · TRAININGSPLAN',true,8,ACC);
+  logo(M,O+20,15,true);T(M+21,O+31,'KEEPER DESK · TRAININGSPLAN',true,8,ACC);if(TC.logo){try{doc.addImage(TC.logo,'PNG',W-M-58,O+16,58,58);}catch(e){}}
   T(M,O+62,title,true,24,HINK);
   T(M,O+82,[fmtDay(P.date),P.time?P.time+' Uhr':'',P.phase,total+' Min.'].filter(Boolean).join('  ·  '),false,10.5,HINK);
   let hx=M;if(ld){const lab=ld[2];font(true,9);const lw=doc.getTextWidth(lab)+16;fill(P.load==='hoch'?[239,68,68]:P.load==='niedrig'?[122,208,143]:P.load==='regeneration'?[201,201,201]:ACC);doc.roundedRect(M,O+91,lw,15,7.5,7.5,'F');T(M+8,O+101.5,lab,true,9,P.load==='hoch'?[255,255,255]:(P.load==='mittel'?TH.accf:[40,40,10]));hx=M+lw+10;}
@@ -2959,7 +2959,7 @@ async function wbBuild(mon){const {jsPDF}=await loadJsPdf();const doc=new jsPDF(
  const need=h=>{if(y+h>H-44){foot();doc.addPage();page++;y=M;}};
  const sec=t=>{need(40);y+=8;T(M,y,t,true,13,INK,undefined,true);y+=5;doc.setDrawColor(...ACC);doc.setLineWidth(1.5);doc.line(M,y,M+28,y);doc.setLineWidth(.5);y+=14;};
  const HH=104,O=24;doc.addImage(await pdfHeadImg(TC,W,HH),'JPEG',0,O,W,HH);doc.setFillColor(...ACC);doc.rect(0,O+HH-3,W,3,'F');
- T(M,O+40,'WOCHENBERICHT TORHÜTER',true,9,ACC);T(M,O+68,'KW '+isoWeek(mon)+' · '+shortD(mon)+' – '+shortD(end)+parseD(end).getFullYear(),true,22,TH.ink,undefined,true);
+ T(M,O+40,'WOCHENBERICHT TORHÜTER',true,9,ACC);if(TC.logo){try{doc.addImage(TC.logo,'PNG',W-M-58,O+18,58,58);}catch(e){}}T(M,O+68,'KW '+isoWeek(mon)+' · '+shortD(mon)+' – '+shortD(end)+parseD(end).getFullYear(),true,22,TH.ink,undefined,true);
  T(M,O+88,(area===MALIK?'Maliks Bereich':'Bereich '+nickOf(area))+' · erstellt am '+fmtD(isoD(new Date())),false,9.5,TH.mute);
  y=O+HH+26;
  {const K=wbKi[mon];if(K&&K.text){sec('Zusammenfassung');font(false,10);const ls=doc.splitTextToSize(pdfSafe(K.text),W-2*M);need(ls.length*13+6);ls.forEach(l=>{T(M,y,l,false,10,INK);y+=13;});y+=4;arr(K.punkte).forEach(p=>{font(false,9.5);const pl=doc.splitTextToSize(pdfSafe(p),W-2*M-14);need(pl.length*12+4);T(M,y,'•',true,10,NUM);pl.forEach(l=>{T(M+12,y,l,false,9.5,INK);y+=12;});y+=3;});y+=6;}}
@@ -3594,6 +3594,8 @@ a{color:var(--k-ink)}
 @media(min-width:561px) and (max-width:1050px){.mn-m .mrow{gap:3px!important}.mn-m .mrow .mlogo{width:26px!important;height:26px!important;padding:2px!important}.mn-m .mrow .mr{font-size:13px!important;min-width:24px}.mn-m .mrd{font-size:10px!important}}
 </style>
 <style id="kd-theme">
+.kd-logo-row{display:flex;gap:14px;align-items:center}.kd-lp{width:72px;height:72px;flex:none;border-radius:16px;border:1px dashed var(--k-line);display:grid;place-items:center;background:rgb(255 255 255/.03);overflow:hidden}.kd-lp img{width:100%;height:100%;object-fit:contain;padding:6px}.kd-lp span{font-size:11px;color:var(--k-mute);text-align:center}
+img.kd-logo{width:38px;height:38px;object-fit:contain;flex:none}.m-brand img.kd-logo{width:30px;height:30px}.kd-haslogo .brand>svg,.kd-haslogo .m-brand>svg{display:none}
 :root{--k-bg:#0c0c0e;--k-acc:#ffd200;--k-accf:#0c0c0e;--k-ink:#f2f2f4;--k-mute:#a1a1aa;--k-card:#17171b;--k-card2:#1f1f24;--k-card3:#2a2a31;--k-line:rgba(255,255,255,.12);--k-pri:var(--k-acc);--k-prif:var(--k-accf);--k-hl:rgba(255,210,0,.14);--k-fh:'Plus Jakarta Sans';--k-fb:'Plus Jakarta Sans';--k-patop:.07}
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:var(--k-bg);--sf:var(--k-card);--sf2:var(--k-card2);--ink:var(--k-ink);--mute:var(--k-mute);--line:var(--k-line);--turf:var(--k-acc);--turf2:var(--k-acc);--hi:var(--k-acc);--acc:var(--k-acc);--rail:color-mix(in srgb,var(--k-bg) 82%,#000)}
 html{background:radial-gradient(ellipse 120% 70% at 50% -10%,color-mix(in srgb,var(--k-bg),var(--k-ink) 7%),transparent 70%) fixed,var(--k-bg)}
@@ -3760,7 +3762,7 @@ body.kid .nav-ex,body.kid #malBack,body.kid #chBtn,body.kid #chPanel,body.kid #c
 <link id="kdFontLink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
 <script id="kd-theme-js">
 (()=>{
-const DEF={acc:'#ffd200',bg:'#0c0c0e',pat:'netz',op:7,fh:'Plus Jakarta Sans',fb:'Plus Jakarta Sans',play:''};
+const DEF={acc:'#ffd200',bg:'#0c0c0e',pat:'netz',op:7,fh:'Plus Jakarta Sans',fb:'Plus Jakarta Sans',play:'',logo:''};
 const ACC=[['Eintracht-Gelb','#ffd200'],['Sonnengelb','#facc15'],['Gold matt','#c9a96e'],['Champagner','#e6d3a3'],['Kupfer','#c98a5a'],['Orange','#f97316'],['Rot','#ef4444'],['Bordeaux','#be123c'],['Pink','#ec4899'],['Violett','#8b5cf6'],['Indigo','#6366f1'],['Royalblau','#2563eb'],['Blau','#3b82f6'],['Himmelblau','#38bdf8'],['Türkis','#22d3ee'],['Petrol','#14b8a6'],['Mint','#34d399'],['Grün','#22c55e'],['Limette','#a3e635'],['Silber','#cbd5e1'],['Weiß','#ffffff']];
 const BG=[['Schwarz','#0c0c0e'],['Anthrazit','#18191d'],['Graphit','#24262c'],['Nachtblau','#0b1426'],['Marine','#10203f'],['Stahlblau','#1b2a3a'],['Petrol','#0b2428'],['Dunkelgrün','#0c1f16'],['Oliv','#1d2114'],['Bordeaux','#2a0e14'],['Aubergine','#1e1028'],['Schoko','#1f1712'],['Kaffee','#2a211a'],['Hellgrau','#eceef2'],['Weiß','#f7f7f5']];
 const PRE=[
@@ -3806,12 +3808,13 @@ function apply(t){t={...DEF,...(t||{})};cur=t;const r=document.documentElement.s
  ps.textContent=`html body::before{background-image:${img};background-size:${p.size};background-repeat:${p.rep};background-position:${p.pos};opacity:${Math.min(1,(t.op/100)*(p.op||1))}}`;
  document.documentElement.style.colorScheme=dark?'dark':'light';
  const l=document.getElementById('kdFontLink');const fs=[...new Set([t.fh,t.fb])];const href='https://fonts.googleapis.com/css2?'+fs.map(fam).join('&')+'&display=swap';if(l&&l.href!==href)l.href=href;
- const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t.bg;}
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t.bg;
+ document.querySelectorAll('.brand,.m-brand').forEach(b=>{let im=b.querySelector('img.kd-logo');if(t.logo){if(!im){im=document.createElement('img');im.className='kd-logo';im.alt='Vereinslogo';b.prepend(im);}if(im.src!==t.logo)im.src=t.logo;}else if(im)im.remove();});document.documentElement.classList.toggle('kd-haslogo',!!t.logo);}
 const HOUSE={acc:'#ffd200',bg:'#0c0c0e',pat:'ball',op:5,fh:'Permanent Marker',fb:'Oswald',play:'#facc15'};
 try{apply(JSON.parse(localStorage.getItem('kdTheme')||'null')||HOUSE);}catch{apply(HOUSE);}
 let saved={...cur};
 let ME=null,BOSS=false,house={...DEF},mine=null;
-const pick=v=>v&&v.acc?{acc:v.acc,bg:v.bg,pat:v.pat,op:v.op,fh:v.fh,fb:v.fb,play:v.play||''}:null;
+const pick=v=>v&&v.acc?{acc:v.acc,bg:v.bg,pat:v.pat,op:v.op,fh:v.fh,fb:v.fb,play:v.play||'',logo:v.logo||''}:null;
 const mineRef=()=>KD.fs.doc('trainers/'+ME+'/cfg/theme');
 const refresh=()=>{saved={...DEF,...((!BOSS&&mine)||house)};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}if(!dlg||!dlg.classList.contains('on'))apply(saved);};
 const sub=()=>{try{KD.fs.doc('config/theme').onSnapshot(d=>{house=pick(d.exists?d.data():null)||{...DEF};refresh();},()=>{});
@@ -3819,6 +3822,7 @@ const sub=()=>{try{KD.fs.doc('config/theme').onSnapshot(d=>{house=pick(d.exists?
 let dlg=null,allLoaded=false;
 function loadAll(){if(allLoaded)return;allLoaded=true;const all=[...BODY,...DISP];for(let i=0;i<all.length;i+=14){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+all.slice(i,i+14).map(fam).join('&')+'&display=swap';document.head.appendChild(l);}}
 function build(){dlg=document.createElement('div');dlg.className='kd-th';dlg.innerHTML=`<div class="kd-tp" role="dialog" aria-label="Design einstellen"><div class="hd"><div><h3>Design</h3><p class="note" id="kdNote"></p></div><button class="kd-x" data-x aria-label="Schließen">✕</button></div>
+<h4>Vereinslogo</h4><div class="kd-logo-row"><div class="kd-lp" id="kdLp"></div><div><label class="btn sm" for="kdLf">Logo hochladen</label><input type="file" id="kdLf" accept="image/*" hidden> <button type="button" class="btn sm ghost" id="kdLx">Logo entfernen</button><p class="note">Erscheint oben links in der App und im Kopf deiner PDFs. Am besten ein Wappen mit durchsichtigem Hintergrund (PNG).</p></div></div>
 <h4>Fertige Designs</h4><div class="kd-pre" id="kdPre"></div>
 <h4>Akzentfarbe</h4><div class="kd-sws" id="kdA"></div>
 <h4>Hintergrundfarbe</h4><div class="kd-sws" id="kdB"></div>
@@ -3838,11 +3842,13 @@ function build(){dlg=document.createElement('div');dlg.className='kd-th';dlg.inn
  fe('#kdFH','fh');fe('#kdFB','fb');
  const o=dlg.querySelector('#kdO');o.oninput=()=>set({op:+o.value});
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]')){apply(saved);close();}else if(e.target.closest('[data-r]'))BOSS?set({...DEF}):reset();else if(e.target.closest('[data-s]'))save();});}
-function sync(){if(!dlg)return;dlg.querySelectorAll('.kd-pr').forEach(b=>{const p=PRE[+b.dataset.pre][2];b.classList.toggle('on',['acc','bg','pat','fh','fb'].every(k=>p[k]===cur[k]));});dlg.querySelectorAll('#kdA .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.acc));dlg.querySelectorAll('#kdB .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.bg));dlg.querySelectorAll('#kdV .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===(cur.play||'')));
+function logoFile(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');const k=Math.min(S/im.width,S/im.height);const w=im.width*k,h=im.height*k;x.imageSmoothingQuality='high';x.drawImage(im,(S-w)/2,(S-h)/2,w,h);res(c.toDataURL('image/png'));};im.onerror=rej;im.src=r.result;};r.onerror=rej;r.readAsDataURL(f);});}
+function wireLogo(){const f=dlg.querySelector('#kdLf');if(f.dataset.w)return;f.dataset.w=1;f.onchange=async()=>{const x=f.files&&f.files[0];if(!x)return;try{const d=await logoFile(x);set({logo:d});}catch{dlg.querySelector('#kdM').textContent='Das Bild konnte nicht gelesen werden.';}f.value='';};dlg.querySelector('#kdLx').onclick=()=>set({logo:''});}
+function sync(){if(!dlg)return;{const lp=dlg.querySelector('#kdLp');if(lp)lp.innerHTML=cur.logo?`<img src="${cur.logo}" alt="Vereinslogo">`:'<span>Kein Logo</span>';const lx=dlg.querySelector('#kdLx');if(lx)lx.hidden=!cur.logo;}dlg.querySelectorAll('.kd-pr').forEach(b=>{const p=PRE[+b.dataset.pre][2];b.classList.toggle('on',['acc','bg','pat','fh','fb'].every(k=>p[k]===cur[k]));});dlg.querySelectorAll('#kdA .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.acc));dlg.querySelectorAll('#kdB .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.bg));dlg.querySelectorAll('#kdV .kd-sw').forEach(b=>b.classList.toggle('on',b.dataset.v===(cur.play||'')));
  dlg.querySelectorAll('.kd-pat').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.pat));dlg.querySelectorAll('#kdFH .kd-f').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.fh));dlg.querySelectorAll('#kdFB .kd-f').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.fb));
  const o=dlg.querySelector('#kdO');o.value=cur.op;dlg.querySelector('#kdOv').textContent=cur.op===0?'aus':cur.op<=5?'sehr dezent':cur.op<=10?'dezent':'deutlich';}
 function set(p){apply({...cur,...p});sync();dlg.querySelector('#kdM').textContent='Vorschau – noch nicht gespeichert';}
-function open(){if(!dlg)build();loadAll();sync();dlg.querySelector('#kdM').textContent='';dlg.querySelector('#kdNote').textContent=BOSS?'Gilt für alle Trainer, die kein eigenes Design gewählt haben.':'Dein eigenes Design – gilt nur für dich.';dlg.querySelector('[data-r]').textContent=BOSS?'Standard':'Wie Jasi';dlg.classList.add('on');}
+function open(){if(!dlg)build();wireLogo();loadAll();sync();dlg.querySelector('#kdM').textContent='';dlg.querySelector('#kdNote').textContent=BOSS?'Gilt für alle Trainer, die kein eigenes Design gewählt haben.':'Dein eigenes Design – gilt nur für dich.';dlg.querySelector('[data-r]').textContent=BOSS?'Standard':'Wie Jasi';dlg.classList.add('on');}
 async function reset(){const m=dlg.querySelector('#kdM');m.textContent='Setze zurück …';try{await mineRef().delete();mine=null;saved={...DEF,...house};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}apply(saved);sync();m.textContent='Zurückgesetzt – du hast jetzt wieder Jasis Design.';}catch(e){m.textContent='Zurücksetzen fehlgeschlagen: '+(e&&e.message||e);}}
 function close(){dlg.classList.remove('on');}
 async function save(){const m=dlg.querySelector('#kdM');m.textContent='Speichere …';try{await (BOSS?KD.fs.doc('config/theme'):mineRef()).set({...cur,t:Date.now()});saved={...cur};if(!BOSS)mine={...cur};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}m.textContent=BOSS?'Gespeichert – gilt für alle ohne eigenes Design.':'Gespeichert – gilt nur für dich.';setTimeout(close,700);}catch(e){m.textContent='Speichern fehlgeschlagen: '+(e&&e.message||e);}}
@@ -3868,7 +3874,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261225142712";
+window.KD_BUILD="20261225143555";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
