@@ -1902,7 +1902,7 @@ let tabelle=null,freiDays=new Set();
 function renderSpielplan(){if(!$('#spTab'))return;const T=tabelle;
  $('#spTabT').textContent=T&&T.comp?'Tabelle · '+T.comp:'Tabelle';
  $('#spSub').textContent='Saison 2026/27'+(T&&T.stand?' · Tabelle Stand '+T.stand:'');
- $('#spTab').innerHTML=T&&arr(T.rows).length?`<table class="sp-tab"><thead><tr><th>#</th><th class="l">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>+/-</th><th>Pkt</th></tr></thead><tbody>${arr(T.rows).map(r=>`<tr class="${isOwn(r.t,r.t)?'me':''}${r.mark?' z-'+esc(r.mark):''}"><td>${esc(r.p)}</td><td class="l"><span class="tl">${logoImg(r.t)}${esc(r.t)}</span></td><td>${esc(r.sp)}</td><td>${esc(r.s)}</td><td>${esc(r.u)}</td><td>${esc(r.n)}</td><td>${esc(r.tore)}</td><td>${esc(r.diff)}</td><td><b>${esc(r.pkt)}</b></td></tr>`).join('')}</tbody></table>${T.note?`<p class="muted" style="font-size:13px">${esc(T.note)}</p>`:''}`:'<p class="muted">Noch keine Tabelle hinterlegt.</p>';
+ $('#spTab').innerHTML=T&&arr(T.rows).length?`<table class="sp-tab"><thead><tr><th>#</th><th class="l">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>+/-</th><th>Pkt</th></tr></thead><tbody>${arr(T.rows).map(r=>`<tr class="${isOwn(r.t,r.t)?'me':''}${r.mark?' z-'+esc(r.mark):''}"><td>${esc(r.p)}</td><td class="l"><span class="tl">${logoImg(r.t)}${esc(r.t)}</span></td><td>${esc(r.sp)}</td><td>${esc(r.s)}</td><td>${esc(r.u)}</td><td>${esc(r.n)}</td><td>${esc(r.tore)}</td><td>${esc(r.diff)}</td><td><b>${esc(r.pkt)}</b></td></tr>`).join('')}</tbody></table>${T.note?`<p class="muted" style="font-size:13px">${esc(T.note)}</p>`:''}`:(KDROOT()?'<p class="muted">Noch keine Tabelle hinterlegt.</p>':'<p class="muted">Eine Tabelle gibt es automatisch für Profi-Ligen (1. und 2. Bundesliga, 3. Liga) – einstellen unter „Mannschaft“. Für alle anderen Ligen siehst du hier deinen Spielplan; die Tabelle findest du bei fussball.de.</p>');
  const ms=[...matches].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||'').localeCompare(String(b.time||'')));const today=isoD(new Date());const nx=ms.find(x=>!x.result&&x.date>=today);
  const ebs=c=>isOwn(c,c);
  $('#spPlan').innerHTML=ms.length?ms.map(x=>{let o='';if(x.result){const [h,a]=String(x.result).split(':').map(Number);const me=ebs(x.home)?h:a,op=ebs(x.home)?a:h;o=me>op?'w':me<op?'l':'d';}
@@ -1941,14 +1941,14 @@ async function olSync(force){if(olBusy||!TEAM||!TEAM.ol||ro())return;olBusy=true
  try{const [ms,tb]=await Promise.all([fetch(OL+'/getmatchdata/'+lg+'/'+sz).then(r=>r.json()),fetch(OL+'/getbltable/'+lg+'/'+sz).then(r=>r.json())]);
   const lgName={bl1:'1. Bundesliga',bl2:'2. Bundesliga',bl3:'3. Liga'}[lg]||lg;
   const mine=ms.filter(x=>x.team1&&x.team2&&(x.team1.teamId===tid||x.team2.teamId===tid));
-  const batch=db.batch();
+  const W=[];
   for(const x of mine){const dt=String(x.matchDateTime||'');const fin=(x.matchResults||[]).find(r=>r.resultTypeID===2)||(x.matchResults||[]).slice(-1)[0];
-   batch.set(db.doc(TP('matches/')+'ol-'+x.matchID),{date:dt.slice(0,10),time:dt.slice(11,16),home:x.team1.teamName,away:x.team2.teamName,homeName:x.team1.teamName,awayName:x.team2.teamName,
-    result:x.matchIsFinished&&fin?fin.pointsTeam1+':'+fin.pointsTeam2:'',round:x.group&&x.group.groupName||'',comp:lgName,src:'ol'});}
+   W.push(db.doc(TP('matches/')+'ol-'+x.matchID).set({date:dt.slice(0,10),time:dt.slice(11,16),home:x.team1.teamName,away:x.team2.teamName,homeName:x.team1.teamName,awayName:x.team2.teamName,
+    result:x.matchIsFinished&&fin?fin.pointsTeam1+':'+fin.pointsTeam2:'',round:x.group&&x.group.groupName||'',comp:lgName,src:'ol'}));}
   const rows=(tb||[]).map((r,i)=>({p:i+1,t:r.teamName,sp:r.matches,s:r.won,u:r.draw,n:r.lost,tore:r.goals+':'+r.opponentGoals,diff:(r.goalDiff>0?'+':'')+r.goalDiff,pkt:r.points}));
-  if(rows.length)batch.set(db.doc(TP('meta/tabelle')),{comp:lgName,stand:new Date().toLocaleDateString('de-DE'),rows,src:'ol'});
-  batch.set(db.doc(TP('meta/team')),{synced:Date.now()},{merge:true});
-  await batch.commit();
+  if(rows.length)W.push(db.doc(TP('meta/tabelle')).set({comp:lgName,stand:new Date().toLocaleDateString('de-DE'),rows,src:'ol'}));
+  W.push(db.doc(TP('meta/team')).set({...TEAM,synced:Date.now()}));
+  await Promise.all(W);
  }catch(x){if(force)alertBox('Die Daten konnten gerade nicht geladen werden. Keeper Desk versucht es später automatisch erneut.');}
  olBusy=false;}
 /* Spiel eintragen / bearbeiten */
@@ -1966,7 +1966,7 @@ $('#smSave')&&($('#smSave').onclick=async()=>{if(ro())return;const g=$('#smMsg')
  const home=h?me:opp,away=h?opp:me;const keep=!!(smEdit&&KDROOT()&&(smEdit.home==='EBS'||smEdit.away==='EBS'));
  const d={date,time:$('#smTime').value,comp:$('#smComp').value.trim(),result:res,
   home:keep&&h?'EBS':home,away:keep&&!h?'EBS':away,homeName:home,awayName:away};
- try{const id=smEdit?smEdit.id:crypto.randomUUID();const {id:_i,...base}=smEdit||{};await db.doc(TP('matches/')+id).set(smEdit?{...base,...d}:d,{merge:true});$('#spMatchDlg').classList.remove('on');}catch{g.textContent='Speichern fehlgeschlagen.';}});
+ try{const id=smEdit?smEdit.id:crypto.randomUUID();const {id:_i,...base}=smEdit||{};await db.doc(TP('matches/')+id).set(smEdit?{...base,...d}:d);$('#spMatchDlg').classList.remove('on');}catch{g.textContent='Speichern fehlgeschlagen.';}});
 $('#smDel')&&($('#smDel').onclick=async()=>{if(ro()||!smEdit)return;if(!confirm('Dieses Spiel löschen?'))return;try{await db.doc(TP('matches/')+smEdit.id).delete();$('#spMatchDlg').classList.remove('on');}catch{$('#smMsg').textContent='Löschen fehlgeschlagen.';}});
 /* fussball.de einfügen */
 const MON={jan:1,feb:2,mär:3,mar:3,apr:4,mai:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dez:12};
@@ -1998,11 +1998,11 @@ $('#spPasteOwn')&&$('#spPasteOwn').addEventListener('input',e=>{e.target.dataset
 $('#spPasteSave')&&($('#spPasteSave').onclick=async()=>{if(ro())return;const own=$('#spPasteOwn').value.trim();const m=$('#spPasteMsg');if(!own){m.textContent='Bitte gib an, wie deine Mannschaft dort heißt.';return;}
  const pick=spParsed.filter((x,i)=>{const c=document.querySelector(`#spPasteOut [data-pi="${i}"]`);return c&&c.checked;});if(!pick.length){m.textContent='Keine Spiele ausgewählt.';return;}
  const b=$('#spPasteSave');b.disabled=true;
- try{const batch=db.batch();
-  if(!TEAM||!TEAM.name)batch.set(db.doc(TP('meta/team')),{name:own,ol:'',olTeam:0,synced:0},{merge:true});
+ try{const W=[];
+  if(!TEAM||!TEAM.name)W.push(db.doc(TP('meta/team')).set({name:own,ol:'',olTeam:0,olName:'',synced:0}));
   for(const x of pick){const key=('fb-'+x.date+'-'+normTeam(x.home)+'-'+normTeam(x.away)).replace(/\s+/g,'_').slice(0,140);
-   batch.set(db.doc(TP('matches/')+key),{date:x.date,time:x.time,home:x.home,away:x.away,homeName:x.home,awayName:x.away,result:x.result,comp:x.comp,src:'fbde'},{merge:true});}
-  await batch.commit();m.textContent=pick.length+' Spiele übernommen.';setTimeout(()=>$('#spPasteDlg').classList.remove('on'),700);}catch{m.textContent='Speichern fehlgeschlagen.';}b.disabled=false;});
+   W.push(db.doc(TP('matches/')+key).set({date:x.date,time:x.time,home:x.home,away:x.away,homeName:x.home,awayName:x.away,result:x.result,comp:x.comp,src:'fbde'}));}
+  await Promise.all(W);m.textContent=pick.length+' Spiele übernommen.';setTimeout(()=>$('#spPasteDlg').classList.remove('on'),700);}catch(x){console.error('spPaste',x);m.textContent='Speichern fehlgeschlagen.';}b.disabled=false;});
 addEventListener('hashchange',()=>{if(location.hash==='#spielplan')setTimeout(()=>{const n=$('#spNext');if(n)n.scrollIntoView({block:'center'});},60);});
 /* ---------- Spracheingabe (gemeinsam) ---------- */
 let kdRec=null;
@@ -3076,7 +3076,7 @@ function hdNote(x){if(impArea()){const o=impMatch(x.date);return o.map(({k,m})=>
  const r=rtFor(x.id);return r.map(v=>`<div class="hd-n"><span>${esc(keeperName(v.kid))}</span><span class="nt ${rtCls(rtGes(v))}">${rtFmt(rtGes(v))}</span><small>eigene Bewertung</small></div>`).join('');}
 function hdMatch(x,lab){if(!x)return '';const h=isOwn(x.home,x.homeName);const opp=h?x.away:x.home;
  const dd=Math.round((parseD(x.date)-parseD(isoD(new Date())))/864e5);const when=dd===0?'heute':dd===1?'morgen':dd>1?'in '+dd+' Tagen':dd===-1?'gestern':'vor '+(-dd)+' Tagen';
- return `<div class="panel hd-c"><div class="hd-h"><b>${lab}</b><span class="muted">${when}</span></div><div class="hd-m">${logoImg(x.home,'big')}<div><b>${esc(clubName(x.home))} – ${esc(clubName(x.away))}</b><small>${fmtDay(x.date)}${x.time?' · '+esc(x.time)+' Uhr':''} · ${esc(x.round||'')}${x.comp?' · '+esc(x.comp):''}</small></div>${logoImg(x.away,'big')}</div>
+ return `<div class="panel hd-c"><div class="hd-h"><b>${lab}</b><span class="muted">${when}</span></div><div class="hd-m">${logoImg(x.home,'big')}<div><b>${esc(clubName(x.home))} – ${esc(clubName(x.away))}</b><small>${fmtDay(x.date)}${x.time?' · '+esc(x.time)+' Uhr':''}${x.round?' · '+esc(x.round):''}${x.comp?' · '+esc(x.comp):''}</small></div>${logoImg(x.away,'big')}</div>
  ${x.result?`<div class="hd-res">${typeof rtRes==='function'?rtRes(x):esc(x.result)}</div>${hdNote(x)||(impArea()?'':`<p class="muted" style="font-size:13px;margin:6px 0 0">Noch nicht bewertet – <a href="#leistung">jetzt bewerten</a></p>`)}`:`<div class="hd-a"><button type="button" class="btn" data-pen="${esc(oppOf(x))}">Elfmeterschützen ${esc(oppOf(x))}${penCount(oppOf(x))?' ('+penCount(oppOf(x))+')':''}</button></div>`}</div>`;}
 function renderHeute(){const B=$('#hdBody');if(!B)return;const now=new Date(),today=isoD(now);
  $('#hdT').textContent=WD_L[now.getDay()]+', '+now.getDate()+'. '+MON_N[now.getMonth()];$('#hdSub').textContent=ro()?'Nur ansehen':'Dein Tag auf einen Blick';$('#hdPlan').hidden=ro();
