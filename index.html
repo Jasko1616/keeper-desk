@@ -342,10 +342,12 @@ textarea{min-height:76px;resize:vertical}
 </div>
 <div class="dlg" id="spTeamDlg" role="dialog" aria-modal="true" aria-labelledby="spTeamT"><div class="panel">
  <div class="pathhd"><h2 id="spTeamT" style="font-size:24px;margin:0;flex:1">Deine Mannschaft</h2><button type="button" class="btn" data-spx>✕</button></div>
- <label class="f" for="stName">Name deiner Mannschaft</label><input type="text" id="stName" placeholder="z. B. SV Rheinau U17" maxlength="80">
+ <p class="muted" style="font-size:14px;margin:4px 0 6px">Automatisch geht es für die <b>1. und 2. Bundesliga, die 3. Liga, die Regionalliga Nord und Nordost sowie die Frauen-Bundesliga</b>: Spielplan, Ergebnisse und Tabelle kommen dann von selbst. Für alle anderen Ligen (übrige Regionalligen, Amateur- und Jugendligen) gibt es keine freien Daten – dort trägst du deine Spiele selbst ein oder blendest den Bereich einfach aus.</p>
+ <div id="stNameBox"><label class="f" for="stName">Name deiner Mannschaft</label><input type="text" id="stName" placeholder="z. B. SV Rheinau U17" maxlength="80"></div>
  <label class="f" for="stMode">Woher kommen Spielplan und Tabelle?</label>
- <select id="stMode"><option value="manual">Selbst eintragen oder aus fussball.de einfügen</option><option value="ol">Profi-Liga – automatisch aktualisieren</option></select>
- <div id="stOl" hidden><label class="f" for="stLeague">Liga</label><select id="stLeague"><option value="bl1">1. Bundesliga</option><option value="bl2">2. Bundesliga</option><option value="bl3">3. Liga</option></select>
+ <select id="stMode"><option value="ol">Bundesliga bis Regionalliga (Nord/Nordost) – automatisch</option><option value="manual">Andere Liga – Spiele selbst eintragen</option><option value="off">Tabelle/Spielplan ausblenden</option></select>
+ <p class="muted" id="stHint" style="font-size:13px;margin:8px 0 0"></p>
+ <div id="stOl" hidden><label class="f" for="stLeague">Liga</label><select id="stLeague"><option value="bl1">1. Bundesliga</option><option value="bl2">2. Bundesliga</option><option value="bl3">3. Liga</option><option value="rln">Regionalliga Nord</option><option value="rlno">Regionalliga Nordost</option><option value="ffb1">Frauen-Bundesliga</option></select>
  <label class="f" for="stOlTeam">Mannschaft</label><select id="stOlTeam"><option value="">– wird geladen –</option></select>
  <p class="muted" style="font-size:13px;margin:8px 0 0">Spielplan, Ergebnisse und Tabelle werden automatisch aktualisiert (Daten: OpenLigaDB).</p></div>
  <p class="kp-msg" id="stMsg" role="status"></p>
@@ -1902,7 +1904,7 @@ let tabelle=null,freiDays=new Set();
 function renderSpielplan(){if(!$('#spTab'))return;const T=tabelle;
  $('#spTabT').textContent=T&&T.comp?'Tabelle · '+T.comp:'Tabelle';
  $('#spSub').textContent='Saison 2026/27'+(T&&T.stand?' · Tabelle Stand '+T.stand:'');
- $('#spTab').innerHTML=T&&arr(T.rows).length?`<table class="sp-tab"><thead><tr><th>#</th><th class="l">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>+/-</th><th>Pkt</th></tr></thead><tbody>${arr(T.rows).map(r=>`<tr class="${isOwn(r.t,r.t)?'me':''}${r.mark?' z-'+esc(r.mark):''}"><td>${esc(r.p)}</td><td class="l"><span class="tl">${logoImg(r.t)}${esc(r.t)}</span></td><td>${esc(r.sp)}</td><td>${esc(r.s)}</td><td>${esc(r.u)}</td><td>${esc(r.n)}</td><td>${esc(r.tore)}</td><td>${esc(r.diff)}</td><td><b>${esc(r.pkt)}</b></td></tr>`).join('')}</tbody></table>${T.note?`<p class="muted" style="font-size:13px">${esc(T.note)}</p>`:''}`:(KDROOT()?'<p class="muted">Noch keine Tabelle hinterlegt.</p>':'<p class="muted">Eine Tabelle gibt es automatisch für Profi-Ligen (1. und 2. Bundesliga, 3. Liga) – einstellen unter „Mannschaft“. Für alle anderen Ligen siehst du hier deinen Spielplan; die Tabelle findest du bei fussball.de.</p>');
+ $('#spTab').innerHTML=T&&arr(T.rows).length?`<table class="sp-tab"><thead><tr><th>#</th><th class="l">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>+/-</th><th>Pkt</th></tr></thead><tbody>${arr(T.rows).map(r=>`<tr class="${isOwn(r.t,r.t)?'me':''}${r.mark?' z-'+esc(r.mark):''}"><td>${esc(r.p)}</td><td class="l"><span class="tl">${logoImg(r.t)}${esc(r.t)}</span></td><td>${esc(r.sp)}</td><td>${esc(r.s)}</td><td>${esc(r.u)}</td><td>${esc(r.n)}</td><td>${esc(r.tore)}</td><td>${esc(r.diff)}</td><td><b>${esc(r.pkt)}</b></td></tr>`).join('')}</tbody></table>${T.note?`<p class="muted" style="font-size:13px">${esc(T.note)}</p>`:''}`:(KDROOT()?'<p class="muted">Noch keine Tabelle hinterlegt.</p>':teamMode()==='manual'?'<p class="muted">Eine Tabelle gibt es nur automatisch für 1. bis 3. Liga, Regionalliga Nord/Nordost und Frauen-Bundesliga. Deine aktuelle Tabelle findest du bei fussball.de.</p>':'<p class="muted">Noch nicht eingerichtet. Tippe auf <b>„Mannschaft“</b>: Für 1. bis 3. Liga, Regionalliga Nord/Nordost und Frauen-Bundesliga kommen Spielplan, Ergebnisse und Tabelle automatisch. Für alle anderen Ligen trägst du deine Spiele selbst ein – oder blendest diesen Bereich aus.</p>');
  const ms=[...matches].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||'').localeCompare(String(b.time||'')));const today=isoD(new Date());const nx=ms.find(x=>!x.result&&x.date>=today);
  const ebs=c=>isOwn(c,c);
  $('#spPlan').innerHTML=ms.length?ms.map(x=>{let o='';if(x.result){const [h,a]=String(x.result).split(':').map(Number);const me=ebs(x.home)?h:a,op=ebs(x.home)?a:h;o=me>op?'w':me<op?'l':'d';}
@@ -1916,22 +1918,26 @@ const OL='https://api.openligadb.de';
 const olSeason=()=>{const d=new Date();return d.getMonth()>=6?d.getFullYear():d.getFullYear()-1;};
 const spOpen=id=>{const d=$(id);d.classList.add('on');setTimeout(()=>{const f=d.querySelector('input,select,textarea');f&&f.focus();},60);};
 document.addEventListener('click',e=>{if(e.target.closest('[data-spx]')){const d=e.target.closest('.dlg');d&&d.classList.remove('on');}});
-function spActSync(){const a=$('#spAct');if(!a)return;const edit=!ro();['#spTeamBtn','#spPasteBtn','#spAddBtn'].forEach(x=>{const b=$(x);if(b)b.hidden=!edit;});
- const auto=TEAM&&TEAM.ol;const pb=$('#spPasteBtn');if(pb&&auto)pb.hidden=true;}
+function spActSync(){const a=$('#spAct');if(!a)return;const edit=!ro();const md=teamMode();['#spTeamBtn','#spPasteBtn','#spAddBtn'].forEach(x=>{const b=$(x);if(b)b.hidden=!edit;});
+ if(md==='ol'){['#spPasteBtn','#spAddBtn'].forEach(x=>{const b=$(x);if(b)b.hidden=true;});}
+ const nav=document.querySelector('.nav a[data-v="spielplan"]');const off=!KDROOT()&&md==='off';if(nav)nav.hidden=off;if(off&&location.hash==='#spielplan')location.hash='#heute';}
 function teamFromMeta(s){const t=s.docs.find(x=>x.id==='team');TEAM=t?t.data():null;spActSync();olMaybeSync();try{renderSpielplan();}catch{}}
 /* Mannschaft */
 async function olTeams(lg){const sel=$('#stOlTeam');sel.innerHTML='<option value="">– wird geladen –</option>';
  try{const r=await fetch(OL+'/getavailableteams/'+lg+'/'+olSeason());const L=await r.json();L.sort((a,b)=>String(a.teamName).localeCompare(String(b.teamName),'de'));
   sel.innerHTML='<option value="">– Mannschaft wählen –</option>'+L.map(t=>`<option value="${t.teamId}" data-n="${esc(t.teamName)}">${esc(t.teamName)}</option>`).join('');
   if(TEAM&&TEAM.olTeam)sel.value=String(TEAM.olTeam);}catch{sel.innerHTML='<option value="">Liste konnte nicht geladen werden</option>';}}
-$('#spTeamBtn')&&($('#spTeamBtn').onclick=()=>{$('#stName').value=TEAM&&TEAM.name||(KDROOT()?'Eintracht Braunschweig':'');$('#stMode').value=TEAM&&TEAM.ol?'ol':'manual';$('#stLeague').value=TEAM&&TEAM.ol||'bl2';$('#stMsg').textContent='';
- $('#stOl').hidden=$('#stMode').value!=='ol';if(!$('#stOl').hidden)olTeams($('#stLeague').value);spOpen('#spTeamDlg');});
-$('#stMode')&&($('#stMode').onchange=()=>{$('#stOl').hidden=$('#stMode').value!=='ol';if(!$('#stOl').hidden)olTeams($('#stLeague').value);});
+const teamMode=()=>TEAM?(TEAM.mode||(TEAM.ol?'ol':'manual')):'';
+function stModeUi(){const v=$('#stMode').value;$('#stOl').hidden=v!=='ol';$('#stNameBox').hidden=v==='off';$('#stHint').textContent=v==='ol'?'Wähle Liga und Mannschaft – Keeper Desk aktualisiert alles automatisch.':v==='manual'?'Du trägst Spiele mit „+ Spiel“ ein oder fügst deinen Spielplan aus fussball.de ein. Ergebnisse trägst du nach dem Spiel selbst nach; eine Tabelle gibt es hier nicht.':'Der Reiter „Tabelle/Spielplan“ wird ausgeblendet. Einblenden kannst du ihn jederzeit wieder unter „Mein Konto“.';if(v==='ol')olTeams($('#stLeague').value);}
+function spOpenTeam(){$('#stName').value=TEAM&&TEAM.name||(KDROOT()?'Eintracht Braunschweig':'');$('#stMode').value=teamMode()||'ol';$('#stLeague').value=TEAM&&TEAM.ol||'bl2';$('#stMsg').textContent='';stModeUi();spOpen('#spTeamDlg');}
+window.kdSpTeam=spOpenTeam;window.KD_TEAMMODE=()=>teamMode();$('#spTeamBtn')&&($('#spTeamBtn').onclick=spOpenTeam);
+$('#stMode')&&($('#stMode').onchange=stModeUi);
 $('#stLeague')&&($('#stLeague').onchange=()=>olTeams($('#stLeague').value));
 $('#stOlTeam')&&($('#stOlTeam').onchange=()=>{const o=$('#stOlTeam').selectedOptions[0];if(o&&o.dataset.n&&!$('#stName').value.trim())$('#stName').value=o.dataset.n;});
-$('#stSave')&&($('#stSave').onclick=async()=>{if(ro())return;const m=$('#stMsg');const name=$('#stName').value.trim();const ol=$('#stMode').value==='ol';
+$('#stSave')&&($('#stSave').onclick=async()=>{if(ro())return;const m=$('#stMsg');const name=$('#stName').value.trim();const mode=$('#stMode').value;const ol=mode==='ol';
+ if(mode==='off'){try{await db.doc(TP('meta/team')).set({...(TEAM||{}),name:TEAM&&TEAM.name||'',mode:'off',ol:'',olTeam:0});$('#spTeamDlg').classList.remove('on');location.hash='#heute';}catch{m.textContent='Speichern fehlgeschlagen.';}return;}
  if(ol&&!$('#stOlTeam').value){m.textContent='Bitte wähle deine Mannschaft aus der Liste.';return;}
- const o=$('#stOlTeam').selectedOptions[0];const t={name:name||(o&&o.dataset.n)||'',ol:ol?$('#stLeague').value:'',olTeam:ol?Number($('#stOlTeam').value):0,olName:ol&&o?o.dataset.n:'',synced:0};
+ const o=$('#stOlTeam').selectedOptions[0];const t={mode,name:name||(o&&o.dataset.n)||'',ol:ol?$('#stLeague').value:'',olTeam:ol?Number($('#stOlTeam').value):0,olName:ol&&o?o.dataset.n:'',synced:0};
  if(!t.name){m.textContent='Bitte gib den Namen deiner Mannschaft ein.';return;}
  try{await db.doc(TP('meta/team')).set(t);m.textContent='Gespeichert.';$('#spTeamDlg').classList.remove('on');if(ol)olSync(true);}catch(x){m.textContent='Speichern fehlgeschlagen.';}});
 /* OpenLigaDB-Abgleich: höchstens alle 6 Stunden, nur im eigenen Bereich */
@@ -1939,7 +1945,7 @@ let olBusy=false;
 function olMaybeSync(){if(TEAM&&TEAM.ol&&!ro()&&Date.now()-(TEAM.synced||0)>6*3600e3)olSync(false);}
 async function olSync(force){if(olBusy||!TEAM||!TEAM.ol||ro())return;olBusy=true;const lg=TEAM.ol,sz=olSeason(),tid=Number(TEAM.olTeam);
  try{const [ms,tb]=await Promise.all([fetch(OL+'/getmatchdata/'+lg+'/'+sz).then(r=>r.json()),fetch(OL+'/getbltable/'+lg+'/'+sz).then(r=>r.json())]);
-  const lgName={bl1:'1. Bundesliga',bl2:'2. Bundesliga',bl3:'3. Liga'}[lg]||lg;
+  const lgName={bl1:'1. Bundesliga',bl2:'2. Bundesliga',bl3:'3. Liga',rln:'Regionalliga Nord',rlno:'Regionalliga Nordost',ffb1:'Frauen-Bundesliga'}[lg]||lg;
   const mine=ms.filter(x=>x.team1&&x.team2&&(x.team1.teamId===tid||x.team2.teamId===tid));
   const W=[];
   for(const x of mine){const dt=String(x.matchDateTime||'');const fin=(x.matchResults||[]).find(r=>r.resultTypeID===2)||(x.matchResults||[]).slice(-1)[0];
@@ -1957,7 +1963,7 @@ function smOpenFor(m){smEdit=m||null;const own=m?isOwn(m.home,m.homeName):true;$
  $('#smDate').value=m?m.date||'':isoD(new Date());$('#smTime').value=m?m.time||'':'';document.querySelector('[name=smHa][value='+(own?'h':'a')+']').checked=true;
  $('#smOpp').value=m?oppOf(m):'';$('#smComp').value=m?m.comp||'':'';
  let res='';if(m&&m.result){const [h,a]=String(m.result).split(':');res=own?h+':'+a:a+':'+h;}$('#smRes').value=res;$('#smDel').hidden=!m;$('#smMsg').textContent='';spOpen('#spMatchDlg');}
-$('#spAddBtn')&&($('#spAddBtn').onclick=()=>{if(!TEAM||!TEAM.name){$('#spTeamBtn').click();$('#stMsg').textContent='Lege zuerst den Namen deiner Mannschaft fest.';return;}smOpenFor(null);});
+$('#spAddBtn')&&($('#spAddBtn').onclick=()=>{if(!TEAM||!TEAM.name){spOpenTeam();$('#stMode').value='manual';stModeUi();$('#stMsg').textContent='Lege zuerst den Namen deiner Mannschaft fest.';return;}smOpenFor(null);});
 $('#spPlan')&&$('#spPlan').addEventListener('click',e=>{if(ro()||e.target.closest('button,a'))return;const r=e.target.closest('[data-mid]');if(!r)return;const m=matches.find(x=>x.id===r.dataset.mid);if(m&&m.src==='ol'){return;}if(m)smOpenFor(m);});
 $('#smSave')&&($('#smSave').onclick=async()=>{if(ro())return;const g=$('#smMsg');const date=$('#smDate').value,opp=$('#smOpp').value.trim();if(!date||!opp){g.textContent='Bitte Datum und Gegner angeben.';return;}
  const me=TEAM&&TEAM.name||(KDROOT()?'Eintracht Braunschweig':'Wir');const h=document.querySelector('[name=smHa]:checked').value==='h';
@@ -4402,6 +4408,16 @@ async function check(){if(shown||!window.KD||!KD.ws||!KD.fs)return;const w=KD.ws
   try{await KD.fs.doc('kuendigungen/'+d.dataset.done).set({erledigt:true},{merge:true});d.closest('div').remove();if(!bar.querySelector('[data-done]'))bar.remove();}catch{d.disabled=false;}};
  document.body.appendChild(bar);}
 setInterval(()=>{try{check();}catch{}},4000);
+})();
+</script>
+<script id="kd-spshow">
+/* Ausgeblendeten Reiter „Tabelle/Spielplan“ unter „Mein Konto“ wieder einblenden */
+(()=>{const $=s=>document.querySelector(s);
+setInterval(()=>{try{const P=$('#kdProf .panel');if(!P||!window.KD||!KD.ws||!window.KD_TEAMMODE)return;const off=!KD.ws().root&&KD_TEAMMODE()==='off';let b=$('#kpSpShow');
+ if(!off){if(b)b.remove();return;}if(b)return;b=document.createElement('div');b.id='kpSpShow';b.style.cssText='margin-top:14px;padding-top:12px;border-top:1px solid var(--k-line);font-size:14px';
+ b.innerHTML='<button type="button" class="btn">Tabelle/Spielplan einblenden</button><p class="muted" style="margin:6px 0 0">Automatisch für 1. bis 3. Liga, Regionalliga Nord/Nordost und Frauen-Bundesliga, für andere Ligen zum Selbst-Eintragen.</p>';
+ b.querySelector('button').onclick=()=>{$('#kdProf').classList.remove('on');window.kdSpTeam&&kdSpTeam();const m=$('#stMode');if(m&&m.value==='off'){m.value='ol';m.dispatchEvent(new Event('change'));}};
+ const a=P.querySelector('.kp-act');P.insertBefore(b,a?a.nextSibling:null);}catch{}},1500);
 })();
 </script>
 <script id="kd-leave">
