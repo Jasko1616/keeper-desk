@@ -446,6 +446,28 @@ textarea{min-height:76px;resize:vertical}
  <div id="dayBody"></div>
  <div class="actions"><button type="button" class="btn pri" id="dayNew">+ Neue Einheit an diesem Tag</button><button type="button" class="btn" id="dayFrei">Als freien Tag markieren</button></div>
 </div></div>
+<div class="dlg" id="imDlg" role="dialog" aria-modal="true" aria-labelledby="imT"><div class="panel" style="width:min(640px,100%)">
+ <div class="pathhd"><h2 id="imT" style="font-size:22px;margin:0;flex:1">IMPECT-Datei importieren</h2><button type="button" class="btn" id="imHelpB" aria-label="So exportierst du aus IMPECT">?</button><button type="button" class="btn" id="imX" aria-label="Schließen">✕</button></div>
+ <p class="muted" style="font-size:14px;margin:4px 0 10px">Übernimm die Werte eines Spiels aus der IMPECT-Analyseplattform. <button type="button" class="lk im-hl" id="imHelpL">So exportierst du die Datei</button></p>
+ <label class="f" for="imMatch">Zu welchem Spiel gehört die Datei?</label><select id="imMatch"></select>
+ <label class="f" for="imFile" style="margin-top:10px">Excel-Datei aus IMPECT (.xlsx)</label><input type="file" id="imFile" accept=".xlsx,.xls,.csv">
+ <div id="imRows"></div><p class="im-msg" id="imMsg" role="status"></p>
+ <div class="actions"><button type="button" class="btn" id="imCancel">Abbrechen</button><button type="button" class="btn pri" id="imSave" disabled>Übernehmen</button></div>
+</div></div>
+<div class="dlg" id="imHelp" role="dialog" aria-modal="true" aria-labelledby="imHelpT"><div class="panel" style="width:min(620px,100%)">
+ <div class="pathhd"><h2 id="imHelpT" style="font-size:22px;margin:0;flex:1">So exportierst du aus IMPECT</h2><button type="button" class="btn" id="imHelpX" aria-label="Schließen">✕</button></div>
+ <p class="muted" style="font-size:14px;margin:6px 0 10px">Du brauchst einen Zugang zur <b>IMPECT-Analyseplattform</b> (analysis.impect.com). Pro Spiel gibt es eine Datei.</p>
+ <ol class="im-steps">
+ <li>In IMPECT oben rechts das <b>App-Menü (⋮⋮⋮)</b> öffnen und <b>„Analyse“</b> wählen.</li>
+ <li>Links auf <b>„Spieler-Leistungen“</b> klicken.</li>
+ <li>Oben von „Saison“ auf <b>„Spieltag“</b> umschalten und das <b>Spiel</b> anklicken.</li>
+ <li>Bei „Alle Positionen“ <b>„Torwart“</b> auswählen.</li>
+ <li>Oben rechts auf <b>„Als Excel-Datei downloaden“</b> klicken.</li>
+ <li>Hier in Keeper Desk das passende <b>Spiel</b> wählen und die Datei hochladen. Die Torhüter werden über den Namen zugeordnet – du kannst die Zuordnung vor dem Speichern prüfen.</li>
+ </ol>
+ <p class="muted" style="font-size:13px;margin:10px 0 0">Wichtig: den Export aus der Ansicht <b>„Spieltag“</b> nehmen, nicht „Saison“. Das Spiel muss in deinem Spielplan stehen. Die Daten gehören deinem Verein und bleiben in deinem Bereich.</p>
+ <div class="actions"><button type="button" class="btn pri" id="imHelpOk">Verstanden</button></div>
+</div></div>
 <div class="dlg" id="rtDlg" role="dialog" aria-modal="true" aria-labelledby="rtT"><div class="panel" style="width:min(560px,100%)">
  <div class="pathhd"><h2 id="rtT" style="font-size:22px;margin:0;flex:1">Spiel bewerten</h2><button type="button" class="btn" id="rtX" aria-label="Schließen">✕</button></div>
  <p class="muted" id="rtSub" style="font-size:14px;margin:4px 0 10px"></p>
@@ -619,7 +641,7 @@ textarea{min-height:76px;resize:vertical}
  <div class="sp2"><div class="panel"><h2 id="spTabT">Tabelle</h2><div id="spTab"></div></div><div class="panel"><h2>Spielplan</h2><div id="spPlan"></div></div></div>
 </section>
 <section class="view" id="v-leistung">
- <div class="vh"><div><h1>Leistungsdaten</h1><p id="lsSub">IMPECT · 2. Bundesliga 26/27</p></div></div>
+ <div class="vh"><div><h1>Leistungsdaten</h1><p id="lsSub"></p></div></div>
  <div class="ls-tabs" id="lsTabs"></div>
  <div id="lsBody"><p class="muted">Daten werden geladen …</p></div>
 </section>
@@ -3075,7 +3097,7 @@ try{KD.fs.doc('config/impect').onSnapshot(d=>{try{const v=d.exists?d.data():null
 const lsLvl=p=>p>=90?['Top','top']:p>=65?['Hoch','hi']:p>=35?['Durchschnitt','mid']:p>=20?['Unterdurchschnitt','lo']:['Niedrig','vlo'];
 const lsBar=(p,lab)=>{const [t,c]=lsLvl(p);return `<div class="ls-sc"><div class="ls-sch"><span>${lab}</span><b>${p} %</b></div><div class="ls-track"><i class="${c}" style="width:${Math.max(2,p)}%"></i></div><small class="${c}">${t}</small></div>`;};
 function impFor(name){if(!IMP)return null;const ln=String(name||'').trim().split(/\s+/).pop().toLowerCase();return IMP.k.find(x=>x.name.toLowerCase().split(/\s+/).pop()===ln)||null;}
-const impArea=()=>areaBoss||(isBoss&&area===me);
+const impArea=()=>KDROOT()&&(areaBoss||(isBoss&&area===me));
 function impMatch(iso){const S=impArea()?IMP:IMPA;if(!S)return [];const o=[];arr(S.k).forEach(k=>arr(k.m).forEach(m=>{if(m[1]===iso)o.push({k,m});}));return o;}
 function lsLogo(m){const x=matches.find(v=>v.date===m[1]);if(x){const h=isOwn(x.home,x.homeName);return logoImg(h?x.away:x.home)||logoImg(m[2]);}return logoImg(m[2]);}
 function lsRes(m){const x=matches.find(v=>v.date===m[1]);const [h,a]=String(m[3]).split(':').map(Number);if(!x||isNaN(h))return esc(m[3]);const home=x.home==='EBS';const me=home?h:a,op=home?a:h;return `${me>op?'Sieg':me<op?'Niederlage':'Remis'} ${me}:${op} · ${home?'Heim':'Auswärts'}`;}
@@ -3261,16 +3283,73 @@ function rtKeeper(k){const ms=rtPlayed();const rs=ratings.filter(r=>r.kid===k.id
  const sel=lsM&&byM[lsM]?L.find(o=>o.m.id===lsM):null;
  const head=`<div class="panel ls-head"><div><div class="ls-meta">${esc(k.team||'')} · ${L.length} ${L.length===1?'Spiel':'Spiele'} bewertet</div><h2>${esc(k.name)}</h2><span class="ls-prof">Ø Gesamtnote ${rtFmt(rtAvg(L,o=>o.g))}</span></div>
  <div class="rt-avg">${RT.map(([f,l])=>rtBar(rtAvg(L,o=>+o.r[f]),l)).join('')}</div></div>`;
- const list=`<div class="panel"><div class="ls-h2"><h2>Spiele</h2><span class="muted">${ro()?'':'Tippe auf ein Spiel, um es zu bewerten oder die Bewertung zu sehen.'}</span></div>${rtChart(L)}
- ${ms.length?`<div class="ls-ml">${ms.map(m=>{const r=byM[m.id],g=rtGes(r);return `<div class="ls-m${lsM===m.id?' on':''}" data-rtm="${esc(m.id)}"><span class="md">${esc(String(m.round||'').replace(/\D*(\d+).*/,'$1')||'')}</span><span class="op">${logoImg(isOwn(m.home,m.homeName)?m.away:m.home)}<span><b>${esc(oppOf(m))}</b><small>${shortD(m.date)} · ${rtRes(m)}${r&&r.min?' · '+r.min+' Min.':''}</small></span></span>${g!=null?`<span class="nt ${rtCls(g)}">${rtFmt(g)}</span>`:(ro()?'<span class="nt rt-0">–</span>':'<span class="nt rt-0">Bewerten</span>')}</div>`;}).join('')}</div>`:'<p class="muted">Noch keine gespielten Spiele im Spielplan.</p>'}</div>`;
- const det=sel?`<div class="panel ls-mh"><div><div class="ls-meta">Einzelspiel · ${shortD(sel.m.date)} · ${esc(sel.m.round||'')}</div><h2>${esc(oppOf(sel.m))}</h2><div class="ls-meta">${rtRes(sel.m)}${sel.r.min?' · '+sel.r.min+' Min.':''}</div>${sel.r.txt?`<p class="rt-txt">${esc(sel.r.txt)}</p>`:''}</div><div class="ls-mhr">${rtBar(sel.g,'Gesamtnote')}<div class="rt-avg">${RT.map(([f,l])=>rtBar(+sel.r[f],l)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${ro()?'':`<button type="button" class="btn pri" data-rted="${esc(sel.m.id)}">Bewertung ändern</button>`}<button type="button" class="btn ls-x" data-lsx>✕ Zurück zur Übersicht</button></div></div></div>`:'';
- return head+list+det;}
+ const list=`<div class="panel"><div class="ls-h2"><h2>Spiele</h2><span class="muted">${ro()?'':'Tippe auf ein Spiel, um es zu bewerten oder die Bewertung zu sehen.'}</span>${ro()?'':'<span class="im-act"><button type="button" class="btn" data-imopen>IMPECT-Datei importieren</button><button type="button" class="btn im-q" data-imhelp aria-label="So exportierst du aus IMPECT">?</button></span>'}</div>${rtChart(L)}
+ ${ms.length?`<div class="ls-ml">${ms.map(m=>{const r=byM[m.id],g=rtGes(r);return `<div class="ls-m${lsM===m.id?' on':''}" data-rtm="${esc(m.id)}"><span class="md">${esc(String(m.round||'').replace(/\D*(\d+).*/,'$1')||'')}</span><span class="op">${logoImg(isOwn(m.home,m.homeName)?m.away:m.home)}<span><b>${esc(oppOf(m))}</b><small>${shortD(m.date)} · ${rtRes(m)}${r&&r.min?' · '+r.min+' Min.':''}${imFor(m.id,k.id)?' · <i class="im-tag">IMPECT</i>':''}</small></span></span>${g!=null?`<span class="nt ${rtCls(g)}">${rtFmt(g)}</span>`:(ro()?'<span class="nt rt-0">–</span>':'<span class="nt rt-0">Bewerten</span>')}</div>`;}).join('')}</div>`:'<p class="muted">Noch keine gespielten Spiele im Spielplan.</p>'}</div>`;
+ const imOnly=!sel&&lsM&&imFor(lsM,k.id)?ms.find(m=>m.id===lsM):null;
+ const det2=imOnly?`<div class="panel ls-mh"><div><div class="ls-meta">Einzelspiel · ${shortD(imOnly.date)} · ${esc(imOnly.round||'')}</div><h2>${esc(oppOf(imOnly))}</h2><div class="ls-meta">${rtRes(imOnly)}</div>${imDetail(imOnly,k)}</div><div class="ls-mhr"><p class="muted" style="margin:0">Noch keine eigene Bewertung für dieses Spiel.</p><div style="display:flex;gap:8px;flex-wrap:wrap">${ro()?'':`<button type="button" class="btn pri" data-rted="${esc(imOnly.id)}">Spiel bewerten</button>`}<button type="button" class="btn ls-x" data-lsx>✕ Zurück zur Übersicht</button></div></div></div>`:'';
+ const det=sel?`<div class="panel ls-mh"><div><div class="ls-meta">Einzelspiel · ${shortD(sel.m.date)} · ${esc(sel.m.round||'')}</div><h2>${esc(oppOf(sel.m))}</h2><div class="ls-meta">${rtRes(sel.m)}${sel.r.min?' · '+sel.r.min+' Min.':''}</div>${sel.r.txt?`<p class="rt-txt">${esc(sel.r.txt)}</p>`:''}${imDetail(sel.m,k)}</div><div class="ls-mhr">${rtBar(sel.g,'Gesamtnote')}<div class="rt-avg">${RT.map(([f,l])=>rtBar(+sel.r[f],l)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${ro()?'':`<button type="button" class="btn pri" data-rted="${esc(sel.m.id)}">Bewertung ändern</button>`}<button type="button" class="btn ls-x" data-lsx>✕ Zurück zur Übersicht</button></div></div></div>`:'';
+ return head+list+det+det2+imPanel(k,ms);}
 function rtCompare(){const ms=rtPlayed();const rows=keepers.map(k=>{const L=ratings.filter(r=>r.kid===k.id&&ms.some(m=>m.id===r.mid)).map(r=>({r,g:rtGes(r)})).filter(o=>o.g!=null);return {k,L};});
  const cell=v=>v==null?'<td>–</td>':`<td><span class="pc ${rtLvl(v)[1]}">${rtFmt(v)}</span></td>`;
  return `<div class="panel"><h2>Vergleich</h2><p class="muted">Durchschnitt aller bewerteten Spiele (1–10).</p><div class="ls-cmp"><table><thead><tr><th></th>${rows.map(o=>`<th>${esc(o.k.name)}</th>`).join('')}</tr></thead><tbody>
  <tr><td>Bewertete Spiele</td>${rows.map(o=>`<td>${o.L.length}</td>`).join('')}</tr>
  <tr><td><b>Gesamtnote</b></td>${rows.map(o=>cell(rtAvg(o.L,x=>x.g))).join('')}</tr>
  ${RT.map(([f,l])=>`<tr><td>${l}</td>${rows.map(o=>cell(rtAvg(o.L,x=>+x.r[f]))).join('')}</tr>`).join('')}</tbody></table></div></div>`;}
+/* ---------- IMPECT-Import pro Spiel (Bereiche ohne Stamm-IMPECT) ---------- */
+let impm=[],imCur=null;
+const IMK=[['imp','IMPECT','IMPECT gesamt'],['off','Offensiv-IMPECT','Offensiv-IMPECT'],['def','Defensiv-IMPECT','Defensiv-IMPECT'],['tv','Einfluss Torverteidigung (Gegn. Torchancen verhindern)','Torverteidigung (Chancen verhindern)'],['rv','Einfluss Raumverteidigung (nicht überspielt werden)','Raumverteidigung'],['qa','Qualität Spielaufbau','Qualität Spielaufbau'],['sa','Sicherheit im Spielaufbau','Sicherheit im Spielaufbau'],['ug','Überspielte Gegner','Überspielte Gegner'],['bk','Defensive Balleroberungen / Klärungen','Balleroberungen / Klärungen'],['ll','Verteidigen in letzter Linie (Ballerob. / Klärungen)','Verteidigen in letzter Linie'],['bv','Ballverluste (defensiv)','Ballverluste']];
+const imFor=(mid,kid)=>impm.find(x=>x.mid===mid&&x.kid===kid);
+const imNum=v=>{if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;const n=parseFloat(String(v).replace('%','').replace(',','.'));return isFinite(n)?n:null;};
+const imFmt=v=>v==null?'–':(Math.abs(v)<10&&!Number.isInteger(v)?v.toFixed(2):String(Math.round(v*10)/10)).replace('.',',').replace(/^-/,'−');
+const imNorm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+function imGuess(name){const n=imNorm(name),last=n.split(' ').pop();const ex=keepers.find(k=>imNorm(k.name)===n);if(ex)return ex.id;const ln=keepers.filter(k=>imNorm(k.name).split(' ').pop()===last);return ln.length===1?ln[0].id:'';}
+function imChart(L){if(!L.length)return '';const vs=L.map(o=>o.v);let lo=Math.min(0,...vs),hi=Math.max(...vs);if(hi-lo<.1)hi=lo+.1;const W=640,H=170,pl=40,pr=18,pt=10,pb=26,n=L.length;
+ const x=i=>pl+(n===1?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
+ const t=[lo,(lo+hi)/2,hi];
+ return `<svg class="ls-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="IMPECT im Verlauf">${t.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" class="ax">${imFmt(v)}</text>`).join('')}
+ ${n>1?`<polyline points="${L.map((o,i)=>x(i)+','+y(o.v)).join(' ')}" class="ln"/>`:''}${L.map((o,i)=>`<g class="pt mid" data-rtm="${esc(o.m.id)}"><circle cx="${x(i)}" cy="${y(o.v)}" r="6"/><title>${shortD(o.m.date)} · ${esc(oppOf(o.m))} · IMPECT ${imFmt(o.v)}</title><text x="${x(i)}" y="${H-8}" text-anchor="middle" class="ax">${shortD(o.m.date)}</text></g>`).join('')}</svg>`;}
+function imPanel(k,ms){const L=ms.map(m=>({m,r:imFor(m.id,k.id)})).filter(o=>o.r);if(!L.length)return '';
+ const av=key=>{const v=L.map(o=>o.r.v&&o.r.v[key]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;};const last=L[L.length-1];
+ return `<div class="panel"><div class="ls-h2"><h2>IMPECT-Werte</h2><span class="muted">${L.length} ${L.length===1?'Spiel':'Spiele'} importiert · zuletzt ${shortD(last.m.date)} ${esc(oppOf(last.m))}</span></div>
+ ${imChart(L.map(o=>({m:o.m,v:o.r.v.imp})).filter(o=>o.v!=null))}
+ <div class="im-tb"><table><thead><tr><th>Kennzahl</th><th>Ø Saison</th><th>Letztes Spiel</th></tr></thead><tbody>${IMK.map(([key,,lab])=>`<tr><td>${lab}</td><td>${imFmt(av(key))}</td><td>${imFmt(last.r.v[key])}</td></tr>`).join('')}</tbody></table></div>
+ <p class="muted" style="font-size:12.5px;margin:8px 0 0">Rohwerte aus IMPECT pro Spiel – höher ist jeweils besser (Ballverluste zählen negativ, also ist ein Wert nahe 0 gut).</p></div>`;}
+function imDetail(m,k){const r=imFor(m.id,k.id);if(!r)return '';return `<div class="im-det"><div class="ls-meta">IMPECT · ${r.min||'?'} Min.</div><div class="im-kv">${IMK.map(([key,,lab])=>`<div><span>${lab}</span><b>${imFmt(r.v[key])}</b></div>`).join('')}</div></div>`;}
+function imOpen(){if(ro())return;const ms=rtPlayed().slice().reverse();const sel=$('#imMatch');
+ sel.innerHTML=ms.length?ms.map(m=>`<option value="${esc(m.id)}">${shortD(m.date)} · ${esc(oppOf(m))}${m.result?' · '+esc(rtRes(m)):''}${keepers.some(k=>imFor(m.id,k.id))?' · bereits importiert':''}</option>`).join(''):'<option value="">Noch keine gespielten Spiele</option>';
+ sel.disabled=!ms.length;if(lsM&&ms.some(m=>m.id===lsM))sel.value=lsM;
+ imCur=null;$('#imFile').value='';$('#imRows').innerHTML='';$('#imSave').disabled=true;
+ $('#imMsg').className='im-msg';$('#imMsg').textContent=ms.length?'':'Trag das Spiel zuerst im Spielplan ein – danach kannst du die Datei hier zuordnen.';
+ $('#imDlg').classList.add('on');}
+const imClose=()=>$('#imDlg').classList.remove('on');
+$('#imX').onclick=imClose;$('#imCancel').onclick=imClose;$('#imDlg').addEventListener('click',e=>{if(e.target.id==='imDlg')imClose();});
+const imHelpOpen=()=>$('#imHelp').classList.add('on'),imHelpClose=()=>$('#imHelp').classList.remove('on');
+$('#imHelpB').onclick=imHelpOpen;$('#imHelpL').onclick=imHelpOpen;$('#imHelpX').onclick=imHelpClose;$('#imHelpOk').onclick=imHelpClose;$('#imHelp').addEventListener('click',e=>{if(e.target.id==='imHelp')imHelpClose();});
+$('#imFile').onchange=async e=>{const f=e.target.files&&e.target.files[0],M=$('#imMsg'),R=$('#imRows');R.innerHTML='';imCur=null;$('#imSave').disabled=true;M.className='im-msg';M.textContent='';if(!f)return;
+ const bad=t=>{M.className='im-msg err';M.textContent=t;};
+ let rows=[];try{if(/\.csv$/i.test(f.name)){const X=await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX');const wb=X.read(await f.text(),{type:'string'});rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});}
+  else{const X=await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX');const wb=X.read(await f.arrayBuffer(),{cellDates:false});rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});}}
+ catch(x){return bad('Die Datei konnte nicht gelesen werden. Bitte die Excel-Datei direkt aus IMPECT hochladen.');}
+ if(!rows.length)return bad('In der Datei stehen keine Zeilen.');
+ const cols=Object.keys(rows[0]);
+ if(!cols.includes('Spieler')&&(cols.includes('Name')||cols.includes('Spieler-ID')))return bad('Das ist der Export aus IMPECT Scouting (Saisonwerte). Bitte die Datei aus der Analyseplattform nehmen: „Spieler-Leistungen“ → „Spieltag“. Tipp: „?“ oben zeigt den Weg.');
+ const miss=['Spieler','IMPECT'].filter(c=>!cols.includes(c));if(miss.length)return bad('Diese Datei sieht nicht wie ein IMPECT-Spieltag-Export aus. Es fehlt die Spalte: '+miss.join(', ')+'.');
+ if(rows.some(r=>imNum(r['Spielanteile'])>1.5))return bad('Das ist der Saison-Export. Bitte in IMPECT oben auf „Spieltag“ umschalten und das einzelne Spiel exportieren.');
+ const recs=rows.filter(r=>String(r['Spieler']||'').trim()).map(r=>{const v={};IMK.forEach(([key,col])=>{v[key]=imNum(r[col]);});const raw={};cols.forEach(c=>{const n=imNum(r[c]);if(n!=null)raw[c]=n;});return {name:String(r['Spieler']).trim(),pos:String(r['Position']||''),min:imNum(r['gespielte Minuten']),v,raw,kid:imGuess(r['Spieler'])};});
+ if(!recs.length)return bad('In der Datei steht kein Spieler.');
+ if(!keepers.length)return bad('Lege zuerst im Reiter „Torhüter“ deine Torhüter an.');
+ imCur=recs;
+ R.innerHTML=`<div class="im-map"><div class="im-mh">Zuordnung prüfen</div>${recs.map((r,i)=>`<div class="im-r"><div><b>${esc(r.name)}</b><small>${esc(r.pos||'')}${r.min!=null?' · '+r.min+' Min.':''} · IMPECT ${imFmt(r.v.imp)}</small></div><select data-imk="${i}" aria-label="Torhüter für ${esc(r.name)}"><option value="">nicht übernehmen</option>${keepers.map(k=>`<option value="${esc(k.id)}"${k.id===r.kid?' selected':''}>${esc(k.name)}</option>`).join('')}</select></div>`).join('')}</div>`;
+ const n=recs.filter(r=>r.kid).length;M.className='im-msg ok';M.textContent=n?`${n} von ${recs.length} automatisch zugeordnet. Bitte kurz prüfen und „Übernehmen“ tippen.`:'Kein Name passte automatisch – bitte den Torhüter auswählen.';
+ $('#imSave').disabled=!n;};
+$('#imRows').addEventListener('change',e=>{const s=e.target.closest('[data-imk]');if(!s||!imCur)return;imCur[+s.dataset.imk].kid=s.value;$('#imSave').disabled=!imCur.some(r=>r.kid);});
+$('#imSave').onclick=async()=>{const mid=$('#imMatch').value,M=$('#imMsg'),b=$('#imSave');if(!mid||!imCur)return;const sel=imCur.filter(r=>r.kid);
+ const ids=sel.map(r=>r.kid);if(new Set(ids).size!==ids.length){M.className='im-msg err';M.textContent='Jeder Torhüter darf nur einmal zugeordnet sein.';return;}
+ b.disabled=true;b.textContent='Wird gespeichert …';
+ try{await Promise.all(sel.map(r=>db.doc(TP('impm')+'/'+mid+'__'+r.kid).set({mid,kid:r.kid,min:r.min,v:r.v,raw:JSON.stringify(r.raw),at:Date.now()})));
+  imClose();lsM=mid;if(sel.length===1)lsSel=sel[0].kid;renderLeistung();}
+ catch(x){M.className='im-msg err';M.textContent='Speichern fehlgeschlagen. Bitte noch einmal versuchen.';}
+ finally{b.textContent='Übernehmen';b.disabled=false;}};
 let rtCur=null;
 function rtOpen(mid){if(ro())return;const k=keepers.find(x=>x.id===lsSel),m=matches.find(x=>x.id===mid);if(!k||!m)return;const id=mid+'__'+k.id;const ex=ratings.find(r=>r.id===id);rtCur={id,mid,kid:k.id,date:m.date,v:{...Object.fromEntries(RT.map(([k])=>[k,0])),...(ex||{})},ex:!!ex};
  $('#rtT').textContent=k.name+' bewerten';$('#rtSub').textContent=`${shortD(m.date)} · ${oppOf(m)} · ${rtRes(m)}`;
@@ -3286,7 +3365,7 @@ $('#rtDel').onclick=async()=>{if($('#rtDel').dataset.c!=='1'){$('#rtDel').datase
  try{await db.doc(TP('ratings/'+rtCur.id)).delete();lsM=null;$('#rtDlg').classList.remove('on');}catch(e){alertBox('Löschen ging nicht: '+(e.code||e.message||e));}$('#rtDel').dataset.c='';$('#rtDel').textContent='Löschen';};
 const alertBox=t=>{status(t);try{$('#rtSub').textContent=t;}catch{}};
 function lsSetM(i){lsM=i;const B=$('#lsBody'),k=lsCur();if(!B||!k)return;B.querySelectorAll('[data-lsm]').forEach(x=>x.classList.toggle('on',i!=null&&+x.dataset.lsm===i));const g=$('#lsKg');if(g)g.innerHTML=lsKg(k);}
-$('#lsBody').addEventListener('click',e=>{const md=e.target.closest('[data-lsmode]');if(md){lsMode=md.dataset.lsmode;lsM=null;renderLeistung();return;}if(!lsImpOn()){const ed=e.target.closest('[data-rted]');if(ed){rtOpen(ed.dataset.rted);return;}if(e.target.closest('[data-lsx]')){lsM=null;renderLeistung();return;}const q=e.target.closest('[data-rtm]');if(!q)return;const mid=q.dataset.rtm;const has=ratings.some(r=>r.mid===mid&&r.kid===lsSel&&rtGes(r)!=null);if(!has){rtOpen(mid);return;}lsM=lsM===mid?null:mid;renderLeistung();if(lsM){const d=$('#lsBody .ls-mh');if(d)d.scrollIntoView({block:'start',behavior:'smooth'});}return;}if(e.target.closest('[data-lsx]')){lsSetM(null);return;}const kk=e.target.closest('[data-kk]');if(kk&&lsM==null){const key=kk.dataset.kk;lsK.has(key)?lsK.delete(key):lsK.add(key);const kp=lsCur();const g=$('#lsKg');if(g&&kp)g.innerHTML=lsKg(kp);return;}const p=e.target.closest('[data-lsm]');if(!p)return;const i=+p.dataset.lsm;lsSetM(lsM===i?null:i);const g=$('#lsKg');if(g&&lsM!=null)g.scrollIntoView({block:'start',behavior:'smooth'});});
+$('#lsBody').addEventListener('click',e=>{if(e.target.closest('[data-imopen]')){imOpen();return;}if(e.target.closest('[data-imhelp]')){imHelpOpen();return;}const md=e.target.closest('[data-lsmode]');if(md){lsMode=md.dataset.lsmode;lsM=null;renderLeistung();return;}if(!lsImpOn()){const ed=e.target.closest('[data-rted]');if(ed){rtOpen(ed.dataset.rted);return;}if(e.target.closest('[data-lsx]')){lsM=null;renderLeistung();return;}const q=e.target.closest('[data-rtm]');if(!q)return;const mid=q.dataset.rtm;const has=ratings.some(r=>r.mid===mid&&r.kid===lsSel&&rtGes(r)!=null)||!!imFor(mid,lsSel);if(!has){rtOpen(mid);return;}lsM=lsM===mid?null:mid;renderLeistung();if(lsM){const d=$('#lsBody .ls-mh');if(d)d.scrollIntoView({block:'start',behavior:'smooth'});}return;}if(e.target.closest('[data-lsx]')){lsSetM(null);return;}const kk=e.target.closest('[data-kk]');if(kk&&lsM==null){const key=kk.dataset.kk;lsK.has(key)?lsK.delete(key):lsK.add(key);const kp=lsCur();const g=$('#lsKg');if(g&&kp)g.innerHTML=lsKg(kp);return;}const p=e.target.closest('[data-lsm]');if(!p)return;const i=+p.dataset.lsm;lsSetM(lsM===i?null:i);const g=$('#lsKg');if(g&&lsM!=null)g.scrollIntoView({block:'start',behavior:'smooth'});});
 
 /* ===== Belastung ===== */
 const RPE={regeneration:2,niedrig:3,mittel:5,hoch:7};
@@ -3544,7 +3623,7 @@ function exitMalik(){document.body.classList.remove('mal');try{sessionStorage.re
 document.querySelector('.nav-mal').onclick=e=>{e.preventDefault();enterMalik();};
 document.querySelector('.nav-ex').onclick=e=>{e.preventDefault();exitMalik();};
 $('#malBack').onclick=exitMalik;
-async function subscribeArea(uid){if(uid&&me&&!canSee(uid))uid=me;subs.forEach(u=>{try{typeof u==='function'&&u();}catch{}});subs=[];area=uid;ratings=[];lsSel=null;lsM=null;keepers=[];drills=[];sessions=[];analyses=[];matches=[];tabelle=null;videos=[];woche=null;pens={};
+async function subscribeArea(uid){if(uid&&me&&!canSee(uid))uid=me;subs.forEach(u=>{try{typeof u==='function'&&u();}catch{}});subs=[];area=uid;ratings=[];impm=[];lsSel=null;lsM=null;keepers=[];drills=[];sessions=[];analyses=[];matches=[];tabelle=null;videos=[];woche=null;pens={};
  document.body.classList.toggle('ro',ro());renderTeam();
  const lt=setTimeout(()=>status('Daten laden dauert länger …'),10000);
 subs.push(db.collection(TP('keepers')).onSnapshot(s=>{clearTimeout(lt);status(ro()?'Nur ansehen':'Verbunden · Mein Bereich');keepers=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((a.ord??1e6)-(b.ord??1e6))||TEAMS.indexOf(a.team)-TEAMS.indexOf(b.team)||String(a.name).localeCompare(b.name));renderKeepers();if(typeof renderVideos==="function")renderVideos();keeperOptions();sessionKeeperChecks();$('#aKeeper').innerHTML='<option value="">–</option>'+keepers.map(k=>opt(k.id,k.name)).join('');renderSessions();renderAnalyses();},()=>status('Torhüter konnten nicht geladen werden')));
@@ -3558,6 +3637,7 @@ subs.push(db.collection(TP('videos')).onSnapshot(s=>{videos=s.docs.map(d=>({id:d
 subs.push(db.collection(TP('pens')).onSnapshot(s=>{pens={};s.docs.forEach(d=>pens[d.id]=d.data());renderSpielplan();},()=>{}));
 IMPA=null;if(uid!==MALIK)try{subs.push(KD.fs.doc('config/impect_'+uid).onSnapshot(d=>{try{const v=d.exists?d.data():null;IMPA=v&&v.j?JSON.parse(v.j):null;}catch{IMPA=null;}try{renderLeistung();renderSpielplan();}catch{}},()=>{}));}catch{}
 subs.push(db.collection(TP('ratings')).onSnapshot(s=>{ratings=s.docs.map(d=>({id:d.id,...d.data()}));try{renderLeistung();renderSpielplan();}catch{}},()=>{}));
+subs.push(db.collection(TP('impm')).onSnapshot(s=>{impm=s.docs.map(d=>({id:d.id,...d.data()}));try{renderLeistung();}catch{}},()=>{}));
 subs.push(db.collection(TP('matches')).onSnapshot(s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));renderMonth();renderSpielplan();},()=>{}));
 subs.push(db.collection(TP('analyses')).onSnapshot(s=>{analyses=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date).localeCompare(String(a.date)));renderAnalyses();},()=>{}));
 
@@ -3883,6 +3963,15 @@ body.mal .nav a[data-v=leistung]{display:none!important}
 .ls-chart{width:100%;height:auto;margin:10px 0 6px;display:block}.ls-chart .gl{stroke:var(--k-line)}.ls-chart .ax{fill:var(--k-mute);font-size:11px}
 .ls-chart .b-top{fill:rgba(34,197,94,.10)}.ls-chart .b-lo{fill:rgba(239,68,68,.10)}.ls-chart .ln{fill:none;stroke:color-mix(in srgb,var(--k-ink) 35%,transparent);stroke-width:2}
 .ls-chart .pt{cursor:pointer}.ls-chart .pt circle{stroke:var(--k-card);stroke-width:2}.ls-chart .pt.top circle{fill:#22c55e}.ls-chart .pt.mid circle{fill:var(--k-acc)}.ls-chart .pt.lo circle{fill:#ef4444}.ls-chart .pt.on circle{stroke:var(--k-ink);stroke-width:3}
+.im-act{display:flex;gap:6px;margin-left:auto}.im-act .btn{padding:6px 12px;font-size:13.5px}.btn.im-q{min-width:36px;padding:6px 0;display:inline-flex;justify-content:center;align-items:center}
+.im-tag{font-style:normal;font-weight:700;color:var(--k-acc)}
+.im-tb{overflow-x:auto;margin-top:8px}.im-tb table{width:100%;border-collapse:collapse;font-size:14px}.im-tb th,.im-tb td{padding:7px 8px;border-bottom:1px solid var(--k-line);text-align:right;white-space:nowrap}.im-tb th:first-child,.im-tb td:first-child{text-align:left;white-space:normal}.im-tb th{font-size:12.5px;color:var(--k-mute);font-weight:600}
+.im-det{margin-top:10px}.im-kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px;margin-top:6px}.im-kv div{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;border-bottom:1px dashed var(--k-line);padding:3px 0}.im-kv span{color:var(--k-mute)}
+.im-map{margin-top:12px;border:1px solid var(--k-line);border-radius:12px;overflow:hidden}.im-mh{font-size:12.5px;font-weight:700;color:var(--k-mute);padding:8px 12px;background:var(--k-card2)}
+.im-r{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-top:1px solid var(--k-line);flex-wrap:wrap}.im-r>div{display:flex;flex-direction:column;min-width:0}.im-r small{color:var(--k-mute);font-size:12.5px}.im-r select{width:auto;min-width:180px}
+.im-msg{min-height:20px;margin:10px 0 0;font-size:14px}.im-msg.err{color:#f87171}.im-msg.ok{color:var(--k-acc)}
+.im-steps{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px;line-height:1.45}.lk.im-hl{padding:0;font-size:14px;background:none!important;color:var(--k-acc);text-decoration:underline;border:0}#imFile{width:100%;max-width:100%;box-sizing:border-box}
+@media(max-width:560px){.im-act{margin-left:0;width:100%}.im-act .btn:first-child{flex:1}.im-r select{width:100%}}
 .ls-ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;margin-top:8px}
 .ls-m{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--k-card2);border:1px solid var(--k-line);border-radius:12px;padding:7px 10px;cursor:pointer}
 .ls-m.on{border-color:var(--k-acc)}.ls-m .md{font-weight:800;color:var(--k-mute)}.ls-m .op{display:flex;gap:8px;align-items:center;min-width:0}.ls-m .op .crest,.ls-m .op img{width:24px;height:24px;flex:none}
