@@ -79,7 +79,7 @@ async function googleToken(env) {
   const now = Math.floor(Date.now() / 1000);
   const head = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const claim = b64u(JSON.stringify({
-    iss: env.FB_SA_EMAIL, scope: 'https://www.googleapis.com/auth/datastore',
+    iss: env.FB_SA_EMAIL, scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/identitytoolkit',
     aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600,
   }));
   const pem = env.FB_SA_KEY.replace(/\\n/g, '\n').replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
@@ -138,6 +138,96 @@ async function createDoc(env, coll, data) {
   if (!r.ok) throw new Error('Firestore-Anlegen fehlgeschlagen: ' + r.status);
   return (await r.json()).name.split('/').pop();
 }
+// ---------- Konto löschen ----------
+const BOSS = 'fejzicjasko372@gmail.com';
+const DOCS = (env) => `projects/${env.FB_PROJECT}/databases/(default)/documents`;
+async function fsPost(env, url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { authorization: 'Bearer ' + await googleToken(env), 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('Firestore ' + r.status + ': ' + (await r.text()).slice(0, 200));
+  return r.json();
+}
+// Alle Dokumente unter einem Pfad (auch in Unterordnern), nur die Namen
+async function namesUnder(env, parent) {
+  const rows = await fsPost(env, docUrl(env, parent) + ':runQuery', { structuredQuery: { from: [{ allDescendants: true }], select: { fields: [{ fieldPath: '__name__' }] } } });
+  return rows.map((x) => x.document?.name).filter(Boolean);
+}
+async function namesWhere(env, coll, field, value) {
+  const rows = await fsPost(env, `https://firestore.googleapis.com/v1/${DOCS(env)}:runQuery`, { structuredQuery: {
+    from: [{ collectionId: coll }], where: { fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: { stringValue: value } } }, select: { fields: [{ fieldPath: '__name__' }] } } });
+  return rows.map((x) => x.document?.name).filter(Boolean);
+}
+async function deleteNames(env, names) {
+  for (let i = 0; i < names.length; i += 450) {
+    await fsPost(env, `https://firestore.googleapis.com/v1/${DOCS(env)}:commit`, { writes: names.slice(i, i + 450).map((n) => ({ delete: n })) });
+  }
+  return names.length;
+}
+const full = (env, path) => `${DOCS(env)}/${path}`;
+async function removeField(env, path, key) {
+  const fp = '`' + key.replace(/\\/g, '\\\\').replace(/`/g, '\\`') + '`';
+  const r = await fetch(docUrl(env, path) + '?updateMask.fieldPaths=' + encodeURIComponent(fp) + '&currentDocument.exists=true', {
+    method: 'PATCH', headers: { authorization: 'Bearer ' + await googleToken(env), 'content-type': 'application/json' }, body: JSON.stringify({ fields: {} }) });
+  if (!r.ok && r.status !== 404) throw new Error('Mitglied austragen fehlgeschlagen: ' + r.status);
+}
+async function deleteAccount(env, req, body) {
+  const tok = (req.headers.get('authorization') || '').replace(/^Bearer /, '');
+  const user = tok && await fbUser(env, tok);
+  if (!user) return { status: 403, error: 'Anmeldung ungültig' };
+  if (user.email === BOSS) return { status: 403, error: 'Das Hauptkonto kann nicht gelöscht werden.' };
+  const root = await getDoc(env, 'config/members');
+  if (root && root[user.email]) return { status: 403, error: 'Dein Zugang gehört zu Jasis Bereich – bitte wende dich an ihn.' };
+  const ud = await getDoc(env, 'users/' + user.uid) || {};
+  const own = validWs(ud.own) ? ud.own : '';
+  const names = new Set(), probe = !!body.probe;
+  let cancelled = '', ownDeleted = false;
+  if (own) {
+    const meta = await getDoc(env, `w/${own}/config/meta`) || {};
+    const mem = await getDoc(env, `w/${own}/config/members`) || {};
+    if (meta.admin === user.uid) {
+      const others = Object.keys(mem).filter((e) => e !== user.email);
+      if (others.length && !body.mitMitgliedern) return { status: 409, error: 'mitglieder', n: others.length };
+      // Abo sofort beenden, bevor irgendetwas gelöscht wird
+      if (!probe && meta.stripeSub && ['active', 'trialing', 'past_due', 'unpaid', 'incomplete'].includes(meta.subStatus)) {
+        try { await stripe(env, 'DELETE', 'subscriptions/' + meta.stripeSub); }
+        catch (e) { if (!/No such subscription|canceled/i.test(e.message)) throw e; }
+        cancelled = meta.stripeSub;
+      }
+      (await namesUnder(env, 'w/' + own)).forEach((n) => names.add(n));
+      names.add(full(env, 'w/' + own));
+      (await namesWhere(env, 'invites', 'ws', own)).forEach((n) => names.add(n));
+      ownDeleted = true;
+    } else if (mem[user.email] && !probe) {
+      await removeField(env, `w/${own}/config/members`, user.email);
+    }
+  }
+  // Mitglied in einem fremden Verein: austragen und die eigenen Trainerdaten dort löschen
+  if (validWs(ud.ws) && ud.ws !== own) {
+    const mem = await getDoc(env, `w/${ud.ws}/config/members`) || {};
+    const mid = mem[user.email];
+    if (mid && /^[A-Za-z0-9_-]{2,64}$/.test(mid)) {
+      (await namesUnder(env, `w/${ud.ws}/trainers/${mid}`)).forEach((n) => names.add(n));
+      names.add(full(env, `w/${ud.ws}/trainers/${mid}`));
+      if (!probe) await removeField(env, `w/${ud.ws}/config/members`, user.email);
+    }
+  }
+  (await namesUnder(env, 'handoff/' + user.email)).forEach((n) => names.add(n));
+  ['users/' + user.uid, 'usage/' + user.uid, 'invites/' + user.email, 'handoff/' + user.email].forEach((p) => names.add(full(env, p)));
+  // Probelauf (nur für Tests): zeigt, was gelöscht würde, ohne etwas zu ändern
+  if (probe) return { status: 200, probe: true, ownDeleted, names: [...names].map((x) => x.split('/documents/')[1]) };
+  const n = await deleteNames(env, [...names]);
+  // Anmeldekonto zuletzt löschen
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FB_PROJECT}/accounts:delete`, {
+    method: 'POST', headers: { authorization: 'Bearer ' + await googleToken(env), 'content-type': 'application/json' }, body: JSON.stringify({ localId: user.uid }) });
+  let authDeleted = r.ok;
+  if (!r.ok) {
+    const r2 = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete?key=' + env.FB_API_KEY, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken: tok }) });
+    authDeleted = r2.ok;
+  }
+  console.log(JSON.stringify({ konto_geloescht: user.uid, docs: n, ownDeleted, cancelled, authDeleted }));
+  return { status: 200, ok: true, docs: n, cancelled: !!cancelled, authDeleted };
+}
+
 const validWs = (ws) => typeof ws === 'string' && /^[A-Za-z0-9_-]{6,64}$/.test(ws);
 
 // Nur der Admin seines eigenen Bereichs darf ein Abo abschließen oder verwalten.
@@ -255,6 +345,12 @@ export default {
         } catch (e) { subs.push('FEHLER: ' + String(e.message || e).slice(0, 200)); }
         const id = await createDoc(env, 'kuendigungen', { ...d, ts, subs: subs.join(', '), erledigt: false });
         return json(req, { ok: true, ts, id });
+      }
+
+      if (path === '/konto-loeschen') {
+        if (body.bestaetigung !== 'LÖSCHEN') return json(req, { error: 'Bestätigung fehlt' }, 400);
+        const { status, ...out } = await deleteAccount(env, req, body);
+        return json(req, out, status);
       }
 
       if (path === '/portal') {

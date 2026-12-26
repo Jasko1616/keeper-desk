@@ -4203,7 +4203,51 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  <div class="kp-st"><div><b id="kpD">–</b><span>Übungen</span></div><div><b id="kpS">–</b><span>Einheiten</span></div><div><b id="kpK">–</b><span>Torhüter</span></div></div>
  <div class="kp-act"><button type="button" class="btn" id="kpPw">Passwort ändern</button><button type="button" class="btn" id="kpOut">Abmelden</button><button type="button" class="btn" id="kpX">Schließen</button></div>
  <p class="kp-msg" id="kpMsg" role="status"></p>
+ <button type="button" class="kp-del" id="kpDel" hidden>Konto löschen</button>
 </div></div>
+<div class="dlg" id="kdDel" role="dialog" aria-modal="true" aria-labelledby="kdDelT"><div class="panel">
+ <h2 id="kdDelT" style="font-size:24px;margin:0 0 8px">Konto endgültig löschen?</h2>
+ <div id="kdDelTxt" style="font-size:15px;line-height:1.5"></div>
+ <label class="f" for="kdDelIn" style="margin-top:12px">Zum Bestätigen <b>LÖSCHEN</b> eintippen</label>
+ <input type="text" id="kdDelIn" autocomplete="off" autocapitalize="characters" spellcheck="false">
+ <p class="kp-msg" id="kdDelMsg" role="status"></p>
+ <div class="kp-act"><button type="button" class="btn" id="kdDelX">Abbrechen</button><button type="button" class="btn kp-danger" id="kdDelGo" disabled>Endgültig löschen</button></div>
+</div></div>
+<style>
+.kp-del{display:block;margin:14px auto 0;background:none;border:0;color:var(--mute,#94a3b8);font:500 13px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
+.kp-del:hover{color:#f87171}
+.btn.kp-danger{background:#dc2626;border-color:#dc2626;color:#fff}.btn.kp-danger:disabled{opacity:.45;cursor:not-allowed}
+#kdDel ul{margin:8px 0;padding-left:20px}#kdDel li{margin:3px 0}
+</style>
+<script id="kd-del">
+/* Konto löschen: Abo endet sofort, alle eigenen Daten und das Anmeldekonto werden entfernt (nicht im Stammbereich) */
+(()=>{const $$=s=>document.querySelector(s),D=$$('#kdDel'),B=$$('#kpDel');let withMem=false,mem=0;
+ const show=()=>{const w=KD.ws&&KD.ws();B.hidden=!w||w.root;};
+ const txt=()=>{const w=KD.ws(),sub=w.hasSub&&['active','trialing','past_due'].includes(w.subStatus)&&w.admin&&!w.club;
+  let h='<p style="margin:0">Das kann nicht rückgängig gemacht werden. Gelöscht werden:</p><ul>';
+  h+=w.club?'<li>deine Übungen, Einheiten und Torhüter-Daten in deinem Verein</li><li>deine Mitgliedschaft im Verein</li>':'<li>alle Übungen, Einheiten, Torhüter, Spielpläne und Einstellungen</li>';
+  h+='<li>dein Anmeldekonto ('+(KD.auth.currentUser&&KD.auth.currentUser.email||'')+')</li></ul>';
+  if(sub)h+='<p style="margin:8px 0 0"><b>Dein Abo endet sofort.</b> Es wird nichts mehr abgebucht; bereits bezahlte Zeit wird nicht erstattet.</p>';
+  if(withMem)h+='<p style="margin:8px 0 0;color:#f87171"><b>In deinem Bereich '+(mem===1?'ist noch 1 weiteres Mitglied':'sind noch '+mem+' weitere Mitglieder')+'.</b> Sie verlieren ihren Zugang und alle Daten dort. Wenn jemand weitermachen soll, übertrag vorher den Admin.</p>';
+  if(w.club)h+='<p class="muted" style="margin:8px 0 0;font-size:13px">Das Abo deines Vereins läuft weiter.</p>';
+  h+='<p class="muted" style="margin:8px 0 0;font-size:13px">Rechnungen bewahren wir aus steuerlichen Gründen weiter auf.</p>';
+  $$('#kdDelTxt').innerHTML=h;};
+ const open=()=>{withMem=false;$$('#kdDelIn').value='';$$('#kdDelGo').disabled=true;$$('#kdDelMsg').textContent='';txt();$$('#kdProf').classList.remove('on');D.classList.add('on');setTimeout(()=>$$('#kdDelIn').focus(),50);};
+ const close=()=>D.classList.remove('on');
+ B.onclick=open;$$('#kdDelX').onclick=close;D.addEventListener('click',e=>{if(e.target===D)close();});
+ $$('#kdDelIn').oninput=e=>{$$('#kdDelGo').disabled=e.target.value.trim().toUpperCase()!=='LÖSCHEN';};
+ $$('#kdDelGo').onclick=async()=>{const g=$$('#kdDelGo'),m=$$('#kdDelMsg');g.disabled=true;g.textContent='Wird gelöscht …';m.textContent='';
+  try{const tok=await KD.auth.currentUser.getIdToken(true);
+   const r=await fetch(window.KD_BILL_URL+'/konto-loeschen',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({bestaetigung:'LÖSCHEN',mitMitgliedern:withMem})});
+   const o=await r.json().catch(()=>({}));
+   if(r.status===409&&o.error==='mitglieder'){withMem=true;mem=o.n||1;txt();m.textContent='Bitte lies den Hinweis und bestätige noch einmal.';g.textContent='Endgültig löschen';g.disabled=false;return;}
+   if(!r.ok||!o.ok)throw new Error(o.error||'Fehler');
+   D.querySelector('.panel').innerHTML='<h2 style="font-size:24px;margin:0 0 8px">Konto gelöscht</h2><p style="margin:0">Dein Konto und deine Daten sind entfernt'+(o.cancelled?', dein Abo ist beendet':'')+'. Danke, dass du Keeper Desk genutzt hast.</p>';
+   setTimeout(async()=>{try{await KD.auth.signOut();}catch{}location.href='/';},4000);
+  }catch(e){m.textContent='Das hat nicht geklappt: '+(e.message||e)+'. Bitte später noch einmal versuchen oder an info@keeper-desk.de schreiben.';g.textContent='Endgültig löschen';g.disabled=false;}};
+ const iv=setInterval(()=>{const w=KD.ws&&KD.ws();if(w&&'root' in w){show();clearInterval(iv);}},800);
+})();
+</script>
 <script id="kd-prof">
 /* Mein Konto: zeigt immer nur das eigene Konto des angemeldeten Trainers */
 (()=>{const $$=s=>document.querySelector(s),D=$$('#kdProf');
