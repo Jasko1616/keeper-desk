@@ -320,7 +320,7 @@ textarea{min-height:76px;resize:vertical}
 </style>
 <section class="view" id="v-torhueter">
  <div class="vh"><div><h1>Torhüter</h1><p>Stärken und Entwicklungsfelder – der Generator richtet sich danach.</p></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="kFilter" style="width:auto"><option value="">Alle Teams</option></select><button class="btn" id="catImp" hidden title="Catapult-Export (.csv) oder Excel-Tabelle (.xlsx) einlesen">Catapult importieren</button><input type="file" id="catFile" accept=".csv,.xlsx,.xls" hidden><button class="btn" id="kOrdB" title="Reihenfolge der Torhüter festlegen">Reihenfolge ändern</button><button class="btn pri" id="addKeeper">Torhüter anlegen</button></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="kFilter" style="width:auto"><option value="">Alle Teams</option></select><button class="btn" id="catImp" hidden title="Catapult-Export (.csv) oder Excel-Tabelle (.xlsx) einlesen">Catapult importieren</button><button class="btn" id="catHelp" hidden title="Welche Werte braucht der Catapult-Import?" aria-label="Hilfe zum Catapult-Import">?</button><input type="file" id="catFile" accept=".csv,.xlsx,.xls" hidden><button class="btn" id="kOrdB" title="Reihenfolge der Torhüter festlegen">Reihenfolge ändern</button><button class="btn pri" id="addKeeper">Torhüter anlegen</button></div></div>
  <div class="kgrid" id="kList"></div>
 </section>
 <div class="dlg" id="pvDlg" role="dialog" aria-modal="true" aria-labelledby="pvT">
@@ -375,6 +375,23 @@ textarea{min-height:76px;resize:vertical}
 #spAct{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media(max-width:560px){.sm-g{grid-template-columns:1fr}#spAct .btn{flex:1 1 auto}}
 </style>
+<div class="dlg" id="catHelpDlg" role="dialog" aria-modal="true" aria-labelledby="catHelpT"><div class="panel" style="width:min(720px,100%)">
+ <div class="pathhd"><h2 id="catHelpT" style="font-size:24px;margin:0;flex:1">Catapult importieren</h2><button type="button" class="btn" data-spx>✕</button></div>
+ <p style="margin:4px 0 10px">Exportiere in Catapult (OpenField) deine Einheiten als <b>CSV</b> oder <b>Excel</b> und achte darauf, dass diese Spalten enthalten sind – genau mit diesen Namen:</p>
+ <table class="cat-t"><thead><tr><th>Spalte im Export</th><th>Wofür</th></tr></thead><tbody>
+ <tr><td>Player Name · Date · Period Name</td><td>Wer, wann, welcher Teil</td></tr>
+ <tr><td>Average Duration (Session)</td><td>Minuten</td></tr>
+ <tr><td>Average Player Load (Session)</td><td>Belastung</td></tr>
+ <tr><td>Average Distance (Session)</td><td>Distanz</td></tr>
+ <tr><td>Accel + Decel Efforts</td><td>Beschleunigungen/Abbremsungen</td></tr>
+ <tr><td>Explosive Efforts</td><td>Explosive Aktionen</td></tr>
+ <tr><td>Total Dive Count · Dive Centre Count · Dive Left Count · Dive Right Count</td><td>Dives (Sprünge zur Seite)</td></tr>
+ <tr><td>Total Jumps · IMA Jump Count Low Band · IMA Jump Count Med Band · IMA Jump Count High Band</td><td>Sprünge nach Intensität</td></tr>
+ <tr><td>Activity Tags <span class="muted">(optional)</span></td><td>Spieltag-Bezug, z. B. MD-1</td></tr></tbody></table>
+ <p style="margin:12px 0 4px"><b>Damit Keeper Desk deine Torhüter erkennt:</b> Lege sie hier mit demselben <b>Nachnamen</b> an wie in Catapult – oder nenne die Torwart-Periode in Catapult „TW“ oder „Torwart“.</p>
+ <p class="muted" style="font-size:13px;margin:6px 0 0">Du kannst Dateien beliebig oft einlesen – bereits vorhandene Einheiten werden aktualisiert, nicht doppelt gezählt. Ohne Catapult berechnet Keeper Desk die Belastung aus Minuten und Intensität deiner geplanten Einheiten.</p>
+ <div class="kp-act"><button type="button" class="btn pri" data-spx>Verstanden</button></div></div></div>
+<style>.cat-t{width:100%;border-collapse:collapse;font-size:14px}.cat-t th,.cat-t td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--k-line);vertical-align:top}.cat-t td:first-child{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}</style>
 <div class="dlg" id="evDlg" role="dialog" aria-modal="true" aria-labelledby="evT"><div class="panel">
  <div class="pathhd"><h2 id="evT" style="font-size:24px;margin:0;flex:1">Bewertung</h2><button type="button" class="btn" id="evX">✕</button></div>
  <p class="muted" style="font-size:14px">1 = großer Entwicklungsbedarf · 3 = solide · 5 = herausragend. Am besten alle 6–8 Wochen bewerten, dann siehst du den Verlauf.</p>
@@ -3276,18 +3293,22 @@ const loadScript=(src,glob)=>window[glob]?Promise.resolve(window[glob]):new Prom
 async function catImport(file){const keeperLn=keepers.map(k=>String(k.name||'').trim().split(/\s+/).pop().toLowerCase());let objs=[],date=null;
  if(/\.csv$/i.test(file.name)){const rows=catCsv(await file.text());const ut=rows.find(r=>/unix start time/i.test(r[0]||''));const dt=rows.find(r=>/^date:?$/i.test((r[0]||'').trim()));
   if(ut&&+ut[1])date=catIso(+ut[1]*1000);else if(dt){const m=String(dt[1]).match(/(\d+)\/(\d+)\/(\d{4})/);if(m)date=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;}
-  const hi=rows.findIndex(r=>(r[0]||'').trim()==='Player Name');if(hi<0)throw new Error('Kopfzeile „Player Name“ nicht gefunden');const H=rows[hi];objs=rows.slice(hi+1).filter(r=>r[0]).map(r=>Object.fromEntries(H.map((h,i)=>[h,r[i]])));}
+  const hi=rows.findIndex(r=>(r[0]||'').trim()==='Player Name');if(hi<0)throw new Error('Spalte „Player Name“ fehlt – tippe auf „?“, um zu sehen, welche Spalten nötig sind');const H=rows[hi];objs=rows.slice(hi+1).filter(r=>r[0]).map(r=>Object.fromEntries(H.map((h,i)=>[h,r[i]])));}
  else{const X=await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX');const wb=X.read(await file.arrayBuffer(),{cellDates:false});const ws=wb.Sheets[wb.SheetNames[0]];objs=X.utils.sheet_to_json(ws,{defval:'',raw:true});
   objs.forEach(o=>{if(typeof o.Date==='number'){const t=new Date(Date.UTC(1899,11,30)+Math.round(o.Date*864e5));o.Date=t.toISOString().slice(0,10);}});}
- const recs=catPick(objs,date,keeperLn);if(!recs.length)throw new Error('Keine Torwart-Daten in der Datei gefunden');
+ const have=new Set(Object.keys(objs[0]||{}).map(h=>String(h).trim()));const need=['Player Name','Period Name','Average Duration (Session)',...Object.values(CATF)];const miss=need.filter(h=>!have.has(h));
+ if(!have.has('Player Name'))throw new Error('Spalte „Player Name“ fehlt – tippe auf „?“, um zu sehen, welche Spalten nötig sind');
+ if(miss.length>=need.length-1)throw new Error('Keine passenden Werte gefunden. Es fehlen: '+miss.join(', '));
+ if(!date&&!have.has('Date'))throw new Error('Kein Datum gefunden – bitte die Spalte „Date“ mit exportieren');
+ const recs=catPick(objs,date,keeperLn);if(!recs.length)throw new Error('Keine Torwart-Daten gefunden – stimmen die Nachnamen der Torhüter mit Catapult überein, oder heißt die Periode „TW“?');
  const s=await KD.fs.doc('config/catapult').get();let cur=null;try{cur=s.exists&&s.data().j?JSON.parse(s.data().j):null;}catch{}const old=cur&&Array.isArray(cur.r)?cur.r:[];
  const key=r=>r.n+'|'+r.d+'|'+(/TW|session/i.test(r.p)?'TW':r.p);const M=new Map(old.map(r=>[key(r),r]));let nw=0;recs.forEach(r=>{if(!M.has(key(r)))nw++;M.set(key(r),r);});
  const all=[...M.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n));const ds=[...new Set(recs.map(r=>r.d))].sort();
  await KD.fs.doc('config/catapult').set({j:JSON.stringify({src:'Catapult (Import)',upd:isoD(new Date()),r:all}),t:Date.now()});
- return {n:recs.length,nw,from:ds[0],to:ds[ds.length-1],k:[...new Set(recs.map(r=>r.n))]};}
-{const b=$('#catImp'),f=$('#catFile');const catMsg=(t,err)=>{let m=$('#catMsgBox');if(!m){m=document.createElement('div');m.id='catMsgBox';m.style.cssText='margin:10px 0 0;padding:10px 14px;border-radius:12px;font-weight:600;font-size:14px';b.closest('.vh').after(m);}m.textContent=t;m.style.background=err?'rgba(239,68,68,.15)':'rgba(34,197,94,.15)';m.style.color=err?'#fca5a5':'#86efac';clearTimeout(m._t);m._t=setTimeout(()=>m.remove(),12000);};const upd=()=>{b.hidden=!(isBoss&&area===me);};setInterval(upd,1500);upd();
+ return {n:recs.length,nw,from:ds[0],to:ds[ds.length-1],k:[...new Set(recs.map(r=>r.n))],miss};}
+{const b=$('#catImp'),f=$('#catFile');const catMsg=(t,err)=>{let m=$('#catMsgBox');if(!m){m=document.createElement('div');m.id='catMsgBox';m.style.cssText='margin:10px 0 0;padding:10px 14px;border-radius:12px;font-weight:600;font-size:14px';b.closest('.vh').after(m);}m.textContent=t;m.style.background=err?'rgba(239,68,68,.15)':'rgba(34,197,94,.15)';m.style.color=err?'#fca5a5':'#86efac';clearTimeout(m._t);m._t=setTimeout(()=>m.remove(),12000);};const upd=()=>{const ok=isBoss&&area===me&&(!window.KDPLAN||!KDPLAN.can||KDPLAN.can('load'));b.hidden=!ok;const hb=$('#catHelp');if(hb)hb.hidden=!ok;};$('#catHelp')&&($('#catHelp').onclick=()=>$('#catHelpDlg').classList.add('on'));setInterval(upd,1500);upd();
  b.onclick=()=>{f.value='';f.click();};f.onchange=async()=>{const file=f.files[0];if(!file)return;b.disabled=true;const t=b.textContent;b.textContent='Wird eingelesen …';
-  try{const r=await catImport(file);catMsg(`✓ Catapult: ${r.n} Einheiten eingelesen (${r.nw} neu) · ${shortD(r.from)}${r.to!==r.from?'–'+shortD(r.to):''} · ${r.k.join(', ')}`);}catch(e){catMsg('Import fehlgeschlagen: '+(e.message||e),1);}
+  try{const r=await catImport(file);catMsg(`✓ Catapult: ${r.n} Einheiten eingelesen (${r.nw} neu) · ${shortD(r.from)}${r.to!==r.from?'–'+shortD(r.to):''} · ${r.k.join(', ')}`+(r.miss&&r.miss.length?` · Nicht im Export (bleiben leer): ${r.miss.join(', ')}`:''));}catch(e){catMsg('Import fehlgeschlagen: '+(e.message||e),1);}
   b.disabled=false;b.textContent=t;};}
 try{KD.fs.doc('config/catapult').onSnapshot(d=>{try{const v=d.exists?d.data():null;CAT=v&&v.j?JSON.parse(v.j):null;if(CAT&&Array.isArray(CAT.r))CAT.k=catWeeks(CAT.r);}catch{CAT=null;}try{renderKeepers();}catch{}try{renderLeistung();}catch{}},()=>{});}catch{}
 function catFor(k){if(!CAT||!CAT.k||!k)return null;const ln=String(k.name||'').trim().split(/\s+/).pop().toLowerCase();const key=Object.keys(CAT.k).find(n=>n.toLowerCase().split(/\s+/).pop()===ln);return key?CAT.k[key]:null;}
