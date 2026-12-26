@@ -42,7 +42,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 A.output=function(){try{if(window.KDPLAN&&KDPLAN.wm()&&!this.__wmDone){this.__wmDone=1;const n=this.getNumberOfPages(),W=this.internal.pageSize.getWidth(),H=this.internal.pageSize.getHeight();
 for(let i=1;i<=n;i++){this.setPage(i);this.setFontSize(8);this.setTextColor(140);this.text('Erstellt mit Keeper Desk (kostenlos) · keeper-desk.de',W/2,H-10,{align:'center'});}}}catch(e){}return o.apply(this,arguments);};};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=13"></script>
 <style>
-#kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:grid;place-items:center;padding:20px}
+#kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 20px calc(40px + env(safe-area-inset-bottom))}#kdGate>.kg{margin:auto;flex:none}
 #kdGate[hidden],#kdYt[hidden]{display:none}
 .kg{width:100%;max-width:380px;background:var(--k-card);color:var(--k-ink);border-radius:16px;padding:28px 24px;box-shadow:0 20px 50px rgb(0 0 0/.35);font-family:var(--k-fb),system-ui,sans-serif}
 .kg h1{margin:0 0 4px;font-size:26px}.kg p{margin:0 0 18px;color:var(--k-mute);font-size:14px}
