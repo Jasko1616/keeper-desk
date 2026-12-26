@@ -41,7 +41,7 @@ const USER={
   isOwner:async()=>WSINFO.root?ME===BOSS_ID:!!WSINFO.admin,
   workspace:()=>({...WSINFO}),
   email:()=>AUTH.currentUser&&AUTH.currentUser.email,
-  profiles:async ids=>{const out={};try{const s=await FS.collection('team').get();s.docs.forEach(d=>{const v=dec(d)||{};out[d.id]={name:v.name||v.nick||''};});}catch(_){}const r={};ids.forEach(i=>r[i]=out[i]||{name:''});return r;}};
+  profiles:async ids=>{const out={};try{const s=await FS.collection('team').get();s.docs.forEach(d=>{const v=dec(d)||{};out[d.id]={name:v.name||v.nick||'',photo:typeof v.photo==='string'&&v.photo.startsWith('data:image/')?v.photo:''};});}catch(_){}const r={};ids.forEach(i=>r[i]=out[i]||{name:'',photo:''});return r;}};
 
 const DL={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename||'download';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}};
 

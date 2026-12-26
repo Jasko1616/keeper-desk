@@ -207,6 +207,7 @@ async function deleteAccount(env, req, body) {
     if (mid && /^[A-Za-z0-9_-]{2,64}$/.test(mid)) {
       (await namesUnder(env, `w/${ud.ws}/trainers/${mid}`)).forEach((n) => names.add(n));
       names.add(full(env, `w/${ud.ws}/trainers/${mid}`));
+      names.add(full(env, `w/${ud.ws}/team/${mid}`)); // Name und Profilbild im Verein
       if (!probe) await removeField(env, `w/${ud.ws}/config/members`, user.email);
     }
   }

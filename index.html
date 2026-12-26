@@ -4181,7 +4181,11 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 .m-top .kd-prof::before{content:none!important}
 #kdProf .panel{max-width:440px;width:100%}
 .kp-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.kp-av{width:56px;height:56px;border-radius:50%;background:var(--k-acc);color:var(--k-accf);display:grid;place-items:center;font-weight:800;font-size:22px;flex:none}
+.kp-av{width:56px;height:56px;border-radius:50%;background:var(--k-acc);color:var(--k-accf);display:grid;place-items:center;font-weight:800;font-size:22px;flex:none;position:relative;border:0;padding:0;cursor:pointer;font-family:inherit;background-size:cover;background-position:center}
+.kp-av::after{content:'';position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--k-card,#18181b) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a96e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/14px no-repeat;border:1.5px solid var(--k-line,#3f3f46)}
+.kp-av.busy{opacity:.5}
+.kp-phx{background:none;border:0;padding:2px 0;margin-top:2px;color:var(--mute,#94a3b8);font:500 12.5px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.kd-prof.ph::after{display:none}
 .kp-head h2{margin:0;font-size:22px;line-height:1.2}.kp-head p{margin:2px 0 0;color:var(--k-mute);font-size:14px;word-break:break-all}
 .kp-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .kp-st div{background:var(--k-card2);border-radius:12px;padding:10px 8px;text-align:center}.kp-st b{display:block;font-size:24px;line-height:1.1}.kp-st span{font-size:12px;color:var(--k-mute)}
@@ -4220,7 +4224,7 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 @media(max-width:560px) and (display-mode:standalone){.ch-f{padding-bottom:max(26px,calc(10px + env(safe-area-inset-bottom)))!important}}
 </style>
 <div class="dlg" id="kdProf" role="dialog" aria-modal="true" aria-labelledby="kpName"><div class="panel">
- <div class="kp-head"><div class="kp-av" id="kpAv"></div><div><h2 id="kpName">Mein Konto</h2><p id="kpMail"></p></div></div>
+ <div class="kp-head"><button type="button" class="kp-av" id="kpAv" title="Profilbild ändern" aria-label="Profilbild ändern"></button><input type="file" id="kpFile" accept="image/*" hidden><div><h2 id="kpName">Mein Konto</h2><p id="kpMail"></p><button type="button" class="kp-phx" id="kpPhX" hidden>Bild entfernen</button></div></div>
  <label class="muted" for="kpIn" style="font-size:13px">Name</label>
  <div class="kp-row"><input id="kpIn" type="text" autocomplete="name"><button type="button" class="btn" id="kpSave">Speichern</button></div>
  <div class="kp-st"><div><b id="kpD">–</b><span>Übungen</span></div><div><b id="kpS">–</b><span>Einheiten</span></div><div><b id="kpK">–</b><span>Torhüter</span></div></div>
@@ -4281,12 +4285,18 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 /* Mein Konto: zeigt immer nur das eigene Konto des angemeldeten Trainers */
 (()=>{const $$=s=>document.querySelector(s),D=$$('#kdProf');
  const ini=n=>String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
- let ME=null,NM='';const U=async()=>{try{return await window.claude.use('user');}catch{return null;}};
+ let ME=null,NM='',PH='';const U=async()=>{try{return await window.claude.use('user');}catch{return null;}};
  const myName=()=>{if(NM)return NM;const u=KD.auth.currentUser;return (u&&(u.displayName||String(u.email||'').split('@')[0]))||'';};
- const loadMe=async()=>{const u=await U();if(!u)return;try{ME=await u.id();}catch{}try{if(ME){const p=await u.profiles([ME]);NM=(p[ME]&&p[ME].name)||'';}}catch{}};
- const paint=()=>{};
+ const loadMe=async()=>{const u=await U();if(!u)return;try{ME=await u.id();}catch{}try{if(ME){const p=await u.profiles([ME]);NM=(p[ME]&&p[ME].name)||'';PH=(p[ME]&&p[ME].photo)||'';}}catch{}};
+ /* Profilbild: im Konto-Kreis und oben im Profil-Knopf */
+ const paint=()=>{const a=$$('#kpAv');if(a){if(PH){a.style.backgroundImage='url("'+PH+'")';a.textContent='';}else{a.style.backgroundImage='';a.textContent=ini(myName());}}
+  const x=$$('#kpPhX');if(x)x.hidden=!PH;
+  document.querySelectorAll('.kd-prof').forEach(b=>{b.classList.toggle('ph',!!PH);if(PH)b.style.setProperty('background','center/cover no-repeat url("'+PH+'")','important');else b.style.removeProperty('background');});};
+ const shrink=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const S=192,c=document.createElement('canvas');c.width=c.height=S;const m=Math.min(i.naturalWidth,i.naturalHeight);
+  c.getContext('2d').drawImage(i,(i.naturalWidth-m)/2,(i.naturalHeight-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85));};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Bild konnte nicht gelesen werden'));};i.src=u;});
+ const savePh=async v=>{const DB=await window.claude.use('db');await DB.doc('team/'+ME).update({photo:v});PH=v;paint();};
  const cnt=async c=>{try{return (await KD.fs.collection('trainers/'+ME+'/'+c).get()).size;}catch{return '–';}};
- const open=async()=>{if(!ME)await loadMe();if(!ME)return;const u=KD.auth.currentUser,n=myName();$$('#kpAv').textContent=ini(n);$$('#kpName').textContent=n||'Mein Konto';$$('#kpMail').textContent=u?u.email:'';$$('#kpIn').value=n;$$('#kpMsg').textContent='';
+ const open=async()=>{if(!ME)await loadMe();if(!ME)return;const u=KD.auth.currentUser,n=myName();$$('#kpName').textContent=n||'Mein Konto';paint();$$('#kpMail').textContent=u?u.email:'';$$('#kpIn').value=n;$$('#kpMsg').textContent='';
   ['#kpD','#kpS','#kpK'].forEach(i=>$$(i).textContent='…');abo();D.classList.add('on');
   const [d,s,k]=await Promise.all([cnt('drills'),cnt('sessions'),cnt('keepers')]);$$('#kpD').textContent=d;$$('#kpS').textContent=s;$$('#kpK').textContent=k;};
  /* Abo-Übersicht (nicht im Stammbereich) */
@@ -4311,8 +4321,13 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  const close=()=>D.classList.remove('on');
  D.addEventListener('click',e=>{if(e.target===D)close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&D.classList.contains('on'))close();});
  $$('#kpAboBtn').onclick=()=>{close();window.kdAbo&&kdAbo();};
+ $$('#kpAv').onclick=()=>$$('#kpFile').click();
+ $$('#kpFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const a=$$('#kpAv'),m=$$('#kpMsg');
+  if(!/^image\//.test(f.type)){m.textContent='Bitte ein Bild auswählen.';return;}
+  a.classList.add('busy');m.textContent='';try{await savePh(await shrink(f));m.textContent='Profilbild gespeichert.';}catch(x){m.textContent='Das Bild konnte nicht gespeichert werden.';}finally{a.classList.remove('busy');}};
+ $$('#kpPhX').onclick=async()=>{try{await savePh('');$$('#kpMsg').textContent='Profilbild entfernt.';}catch{$$('#kpMsg').textContent='Entfernen fehlgeschlagen.';}};
  $$('#kpX').onclick=close;$$('#kpOut').onclick=()=>KD.signOut();
- $$('#kpSave').onclick=async()=>{const v=$$('#kpIn').value.trim();if(!v){$$('#kpMsg').textContent='Bitte einen Namen eintragen.';return;}try{const DB=await window.claude.use('db');await DB.doc('team/'+ME).update({name:v});NM=v;$$('#kpName').textContent=v;$$('#kpAv').textContent=ini(v);$$('#kpMsg').textContent='Name gespeichert.';}catch(e){$$('#kpMsg').textContent='Speichern fehlgeschlagen.';}};
+ $$('#kpSave').onclick=async()=>{const v=$$('#kpIn').value.trim();if(!v){$$('#kpMsg').textContent='Bitte einen Namen eintragen.';return;}try{const DB=await window.claude.use('db');await DB.doc('team/'+ME).update({name:v});NM=v;$$('#kpName').textContent=v;paint();$$('#kpMsg').textContent='Name gespeichert.';}catch(e){$$('#kpMsg').textContent='Speichern fehlgeschlagen.';}};
  $$('#kpPw').onclick=async()=>{const u=KD.auth.currentUser;if(!u)return;try{await KD.auth.sendPasswordResetEmail(u.email,{url:location.origin+location.pathname});$$('#kpMsg').textContent='Wir haben dir eine E-Mail an '+u.email+' geschickt. Über den Link darin legst du dein neues Passwort fest.';}catch(e){$$('#kpMsg').textContent='Das hat nicht geklappt. Bitte später noch einmal versuchen.';}};
  const add=()=>{[['.rail .out-btn'],['.m-top .m-out']].forEach(([sel])=>{const o=document.querySelector(sel);if(!o||o.previousElementSibling&&o.previousElementSibling.classList.contains('kd-prof'))return;const b=document.createElement('button');b.type='button';b.className='kd-prof';b.title='Mein Konto';b.setAttribute('aria-label','Mein Konto');b.onclick=open;o.before(b);});paint();};
  (async()=>{try{await window.claude.use('sample');}catch{}await loadMe();add();})();})();
