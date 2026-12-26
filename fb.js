@@ -50,7 +50,8 @@ const AI_URL=window.KD_AI_URL||'';
 const pickJson=t=>{t=String(t||'').replace(/```(?:json)?/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(a>=0&&b>a?t.slice(a,b+1):t);};
 if(AI_URL)window.KD_AI={json:async(prompt,opt={})=>{const tok=await AUTH.currentUser.getIdToken();
   const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({prompt}),signal:opt.signal});
-  const o=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(o.detail||o.error||('KI-Fehler '+r.status)),{code:o.error||'ai'});return pickJson(o.text);}};
+  const o=await r.json().catch(()=>({}));if(!r.ok){if(o.error==='limit'){window.KD_AI_LEFT=0;try{toast(o.detail);}catch{}}throw Object.assign(new Error(o.detail||o.error||('KI-Fehler '+r.status)),{code:o.error||'ai'});}
+  if(o.left!=null){window.KD_AI_LEFT=o.left;if(o.left<=10){try{toast(o.left?'Noch '+o.left+' KI-Anfragen diesen Monat.':'Das war deine letzte KI-Anfrage für diesen Monat.');}catch{}}}return pickJson(o.text);}};
 
 
 /* ---------- Abo-Stufen (Kostenlos / Basis / Vollpaket / Verein) ----------

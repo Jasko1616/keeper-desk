@@ -18,7 +18,7 @@ service cloud.firestore {
     // Alles außer Trainer-Bereichen: lesen alle Trainer, schreiben nur Jasi
     // Jasis Bereich: Kollegen dürfen sich selbst austragen (nur den eigenen Eintrag)
     match /config/members { allow update: if signedIn() && em() in resource.data && resource.data.diff(request.resource.data).affectedKeys().hasOnly([em()]) && !(em() in request.resource.data); }
-    match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers' && !(coll in ['w','users','invites','pub','handoff','kuendigungen']); allow write: if isBoss(); }
+    match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers' && !(coll in ['w','users','invites','pub','handoff','kuendigungen','usage']); allow write: if isBoss(); }
     // Trainer-Bereiche: lesen alle Trainer – Maliks Bereich nur Jasi und Malik
     match /trainers/{t}/{rest=**} {
       allow read: if t == 'p_malik' ? (isBoss() || isKid()) : (isStaff() && canSeeArea(t));
@@ -42,6 +42,16 @@ service cloud.firestore {
     match /pub/library/{rest=**} { allow read: if signedIn(); allow write: if isBoss(); }
     // Eigener Konto-Eintrag (welcher Bereich aktiv ist); Abo-Daten liegen NICHT hier
     match /users/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
+    // KI-Monatszähler: nur lesen und um genau 1 erhöhen (im laufenden Monat, UTC) – nie zurücksetzen oder löschen
+    match /usage/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['y', 'mo', 'n'])
+        && request.resource.data.y == request.time.year() && request.resource.data.mo == request.time.month()
+        && ((resource == null && request.resource.data.n == 1)
+          || (resource != null && resource.data.y == request.resource.data.y && resource.data.mo == request.resource.data.mo && request.resource.data.n == resource.data.n + 1)
+          || (resource != null && (resource.data.y != request.resource.data.y || resource.data.mo != request.resource.data.mo) && request.resource.data.n == 1));
+    }
     // Einladungen: der Vereins-Admin legt sie an, die eingeladene Person liest ihre eigene
     match /invites/{email} {
       allow read: if signedIn() && em() == email;
