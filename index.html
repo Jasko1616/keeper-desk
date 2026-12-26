@@ -167,6 +167,7 @@ a.btn{text-decoration:none;color:inherit}
 .teambar>span.l{font-size:13px;font-weight:700;color:var(--mute);margin-right:2px}
 .teambar button.tm{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--sf2);border-radius:99px;padding:6px 14px 6px 6px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
 .teambar button.tm i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;background:var(--turf);color:var(--k-ink)}
+.teambar button.tm i.ph{background-size:cover!important;background-position:center!important;background-color:transparent!important;flex:none}
 .teambar button.tm[aria-pressed="true"]{background:var(--rail);color:var(--k-ink);border-color:transparent}
 .teambar .ed{border:0;background:none;cursor:pointer;color:var(--mute);font-size:15px;min-width:32px;min-height:32px}
 .teambar input{width:140px;min-height:36px}
@@ -2778,6 +2779,10 @@ $('#legacyGo').onclick=async()=>{const b=$('#legacyGo'),m=$('#legacyMsg');if(!le
 let team=[],teamNames={},nickEdit=false;
 const TEAM_PLAN=[];
 const initials=n=>String(n||'?').trim().slice(0,1).toUpperCase();
+/* Profilfoto im Kreis vor dem Namen (sonst Initialen) */
+const PHOTO_OK=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+function avOf(id){const t=team.find(x=>x.id===id)||{},ph=typeof t.photo==='string'&&PHOTO_OK.test(t.photo)?t.photo:'';
+ return ph?`<i class="ph" style="background:center/cover no-repeat url('${ph}') !important" aria-hidden="true"></i>`:`<i>${esc(initials(nickOf(id)))}</i>`;}
 function nickOf(id){const t=team.find(x=>x.id===id)||{};return t.nick||teamNames[id]||(id===me&&isBoss&&KDROOT()?'Jasi':'Trainer');}
 /* ---------- Trainer einladen (nur Jasi) ---------- */
 async function invMembers(){const d=await KD.fs.doc('config/members').get();return d.exists?d.data():{};}
@@ -2834,8 +2839,8 @@ const BOSSID='u_AuNhXa8EKTCZL_tnnzXsdg',SOLO=new Set(['u_d9d4bf7af7bc4b5c91f17b'
 const canSee=id=>isBoss||id===me||(SOLO.has(me)?id===BOSSID:!SOLO.has(id));
 function renderTeam(){const el=$('#teamBar');if(!el||!me||!db)return;el.hidden=false;
  const others=team.filter(t=>t.id!==me&&!t.removed&&canSee(t.id)).sort((a,b)=>nickOf(a.id).localeCompare(nickOf(b.id)));
- el.innerHTML='<span class="l">Bereich:</span>'+`<button type="button" class="tm" data-area="${esc(me)}" aria-pressed="${area===me}"><i>${esc(initials(nickOf(me)))}</i>${esc(nickOf(me))} (ich)</button>`+(nickEdit?`<input type="text" id="nickIn" value="${esc(nickOf(me))}" maxlength="20" aria-label="Mein Name in der App"><button type="button" class="btn" id="nickOk">OK</button>`:`<button type="button" class="ed" id="nickEd" aria-label="Meinen Namen ändern">✎</button>`)
-  +others.map(t=>`<button type="button" class="tm" data-area="${esc(t.id)}" aria-pressed="${area===t.id}"><i>${esc(initials(nickOf(t.id)))}</i>${esc(nickOf(t.id))}${t.invited&&!t.joined?'<small class="inv">eingeladen</small>':''}</button>`).join('')+(isBoss?'<button type="button" class="ed" id="tmInv" title="Trainer verwalten">+ Trainer</button>':'')
+ el.innerHTML='<span class="l">Bereich:</span>'+`<button type="button" class="tm" data-area="${esc(me)}" aria-pressed="${area===me}">${avOf(me)}${esc(nickOf(me))} (ich)</button>`+(nickEdit?`<input type="text" id="nickIn" value="${esc(nickOf(me))}" maxlength="20" aria-label="Mein Name in der App"><button type="button" class="btn" id="nickOk">OK</button>`:`<button type="button" class="ed" id="nickEd" aria-label="Meinen Namen ändern">✎</button>`)
+  +others.map(t=>`<button type="button" class="tm" data-area="${esc(t.id)}" aria-pressed="${area===t.id}">${avOf(t.id)}${esc(nickOf(t.id))}${t.invited&&!t.joined?'<small class="inv">eingeladen</small>':''}</button>`).join('')+(isBoss?'<button type="button" class="ed" id="tmInv" title="Trainer verwalten">+ Trainer</button>':'')
   +(SOLO.has(me)?'':(()=>{const have=new Set(others.map(t=>nickOf(t.id).toLowerCase()));const miss=TEAM_PLAN.filter(n=>!have.has(n.toLowerCase()));return miss.map(n=>`<button type="button" class="tm wait" disabled title="Noch nicht beigetreten"><i>${esc(initials(n))}</i>${esc(n)}<small>noch nicht beigetreten</small></button>`).join('')+(miss.length?'<span class="hint">Grau = hat die App noch nicht geöffnet. Lade die Trainer über „Teilen“ als Bearbeiter ein.</span>':'');})());
  $('#roTxt').textContent=ro()?`Du schaust bei ${nickOf(area)} – nur ansehen. Übungen und Einheiten kannst du in deinen Bereich übernehmen.`:'';}
 $('#teamBar').onclick=async e=>{const b=e.target.closest('[data-area]');if(b){if(b.dataset.area!==area){const a=team.find(t=>t.id===b.dataset.area);areaBoss=!!(a&&a.boss);await subscribeArea(b.dataset.area);}return;}
