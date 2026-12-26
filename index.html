@@ -51,7 +51,16 @@ for(let i=1;i<=n;i++){this.setPage(i);this.setFontSize(8);this.setTextColor(140)
 .kg input:focus{outline:none;border-color:var(--k-pri)}
 .kg .go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:10px;background:var(--k-pri);color:var(--k-prif);font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 .kg .go:disabled{opacity:.6}.kg .lk{background:none;border:0;color:var(--k-acc);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:8px 0;text-decoration:underline}
-.kg .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}#kgMsg{min-height:20px;margin-top:10px;font-size:14px;color:#f87171}
+.kg .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kg-new{margin-top:18px;padding-top:16px;border-top:1px solid var(--k-line);display:grid;gap:8px;text-align:center}.kg-new span{font-size:14px;color:var(--k-mute)}
+.kg-reg-btn{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--k-pri);background:transparent;color:var(--k-ink);font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.kg-reg-btn:hover{background:color-mix(in srgb,var(--k-pri) 14%,transparent)}
+.kg-hint{display:block;font-size:12px;color:var(--k-mute);margin-top:4px}
+.kg-info{margin-top:14px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--k-pri) 12%,transparent);border:1px solid color-mix(in srgb,var(--k-pri) 40%,transparent);font-size:14px;line-height:1.5}
+.kg-ck{display:flex!important;gap:8px;align-items:flex-start;font-weight:500!important;font-size:13.5px!important;margin-top:14px!important;line-height:1.45}.kg-ck input{width:auto;margin:2px 0 0;flex:none}.kg-ck a{color:var(--k-acc)}
+.kg-back{display:block;margin:10px auto 0}#krMsg{min-height:20px;margin-top:10px;font-size:14px;color:#f87171}
+.kg-ok{font-size:40px;line-height:1;margin-bottom:8px}
+.kg input.bad{border-color:#f87171}#kgMsg{min-height:20px;margin-top:10px;font-size:14px;color:#f87171}
 #kdYt{position:fixed;inset:0;z-index:90;background:rgb(0 0 0/.85);display:grid;place-items:center;padding:16px}
 .yt-b{width:min(1100px,100%);background:#111;border-radius:14px;overflow:hidden}
 .yt-h{display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--k-ink);font-family:var(--k-fb),system-ui,sans-serif}
@@ -85,9 +94,23 @@ body:has(#kdGate:not([hidden]))>:not(#kdGate):not(script):not(style):not(#kdYt){
 <label for="kgMail">E-Mail</label><input id="kgMail" type="email" autocomplete="username" required>
 <label for="kgPw">Passwort</label><input id="kgPw" type="password" autocomplete="current-password" required minlength="6">
 <button class="go" id="kgGo">Anmelden</button>
-<div class="row"><button type="button" class="lk" id="kgSwitch">Noch kein Konto? Konto anlegen</button><button type="button" class="lk" id="kgForgot">Passwort vergessen</button></div>
+<div class="row"><button type="button" class="lk" id="kgForgot">Passwort vergessen?</button></div>
 <button type="button" class="lk" id="kgResend" hidden>Bestätigungs-Mail erneut senden</button><button type="button" class="lk" id="kgOut" hidden>Abmelden</button>
-<div id="kgMsg" role="status"></div></form></div>
+<div id="kgMsg" role="status"></div>
+<div class="kg-new"><span>Neu bei Keeper Desk?</span><button type="button" class="kg-reg-btn" id="kgSwitch">Neues Konto erstellen</button></div></form>
+<form class="kg" id="kgReg" hidden novalidate><h1>Konto erstellen</h1><p>In einer Minute startklar.</p>
+<label for="krMail">E-Mail-Adresse</label><input id="krMail" type="email" autocomplete="email" required>
+<label for="krName">Benutzername</label><input id="krName" type="text" autocomplete="name" required maxlength="60" placeholder="z. B. Max Mustermann">
+<label for="krPw">Passwort</label><input id="krPw" type="password" autocomplete="new-password" required minlength="8"><small class="kg-hint">Mindestens 8 Zeichen</small>
+<label for="krPw2">Passwort wiederholen</label><input id="krPw2" type="password" autocomplete="new-password" required minlength="8">
+<div class="kg-info"><b>So geht es weiter:</b> Nach dem Erstellen bekommst du eine E-Mail von Keeper Desk. Klicke auf den Link darin, um deine E-Mail-Adresse zu bestätigen. <b>Erst danach kannst du dich anmelden.</b> Schau auch im Spam-Ordner nach.</div>
+<label class="kg-ck"><input type="checkbox" id="krAgb" required> <span>Ich akzeptiere die <a href="agb.html" target="_blank" rel="noopener">AGB</a> und habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen.</span></label>
+<button class="go" id="krGo">Konto erstellen</button>
+<div id="krMsg" role="status"></div>
+<button type="button" class="lk kg-back" id="krBack">← Zurück zur Anmeldung</button></form>
+<div class="kg" id="kgDone" hidden><div class="kg-ok" aria-hidden="true">✉</div><h1>Fast geschafft!</h1><p id="kdDoneTxt"></p>
+<div class="kg-info">Öffne die E-Mail und klicke auf den <b>Bestätigungs-Link</b> darin. Danach meldest du dich hier mit deiner E-Mail und deinem Passwort an. Keine E-Mail bekommen? Schau im Spam-Ordner nach – oder melde dich an, dann kannst du sie neu anfordern.</div>
+<button type="button" class="go" id="kdDoneGo">Zur Anmeldung</button></div></div>
 <div id="kdYt" hidden role="dialog" aria-label="Video"><div class="yt-b"><div class="yt-h"><b id="kdYtT">Video</b><a id="kdYtO" target="_blank" rel="noopener">auf YouTube</a><button type="button" id="kdYtX" aria-label="Schließen">✕</button></div><div id="kdYtF"></div></div></div>
 
 
@@ -4201,6 +4224,7 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  <label class="muted" for="kpIn" style="font-size:13px">Name</label>
  <div class="kp-row"><input id="kpIn" type="text" autocomplete="name"><button type="button" class="btn" id="kpSave">Speichern</button></div>
  <div class="kp-st"><div><b id="kpD">–</b><span>Übungen</span></div><div><b id="kpS">–</b><span>Einheiten</span></div><div><b id="kpK">–</b><span>Torhüter</span></div></div>
+ <div class="kp-abo" id="kpAbo" hidden><div class="kp-abo-h"><span>Abo</span><b id="kpPlan"></b></div><p id="kpPlanSt"></p><p id="kpKi" class="muted"></p><button type="button" class="btn" id="kpAboBtn">Abo verwalten</button></div>
  <div class="kp-act"><button type="button" class="btn" id="kpPw">Passwort ändern</button><button type="button" class="btn" id="kpOut">Abmelden</button><button type="button" class="btn" id="kpX">Schließen</button></div>
  <p class="kp-msg" id="kpMsg" role="status"></p>
  <button type="button" class="kp-del" id="kpDel" hidden>Konto löschen</button>
@@ -4214,6 +4238,11 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  <div class="kp-act"><button type="button" class="btn" id="kdDelX">Abbrechen</button><button type="button" class="btn kp-danger" id="kdDelGo" disabled>Endgültig löschen</button></div>
 </div></div>
 <style>
+.kp-abo{border:1px solid var(--line,#2a2a2e);border-radius:14px;padding:12px 14px;margin:12px 0 4px;display:grid;gap:4px}
+.kp-abo-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.kp-abo-h span{font-size:13px;color:var(--mute,#94a3b8)}
+.kp-abo-h b{font-family:var(--k-fh,Sora),sans-serif;font-size:17px;color:var(--k-acc,#c9a96e)}
+.kp-abo p{margin:0;font-size:14px;line-height:1.45}.kp-abo .muted{font-size:13px}
+.kp-abo .btn{margin-top:6px;justify-self:start}@media(max-width:560px){.kp-abo .btn{justify-self:stretch}}
 .kp-del{display:block;margin:14px auto 0;background:none;border:0;color:var(--mute,#94a3b8);font:500 13px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
 .kp-del:hover{color:#f87171}
 .btn.kp-danger{background:#dc2626;border-color:#dc2626;color:#fff}.btn.kp-danger:disabled{opacity:.45;cursor:not-allowed}
@@ -4258,10 +4287,30 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  const paint=()=>{};
  const cnt=async c=>{try{return (await KD.fs.collection('trainers/'+ME+'/'+c).get()).size;}catch{return '–';}};
  const open=async()=>{if(!ME)await loadMe();if(!ME)return;const u=KD.auth.currentUser,n=myName();$$('#kpAv').textContent=ini(n);$$('#kpName').textContent=n||'Mein Konto';$$('#kpMail').textContent=u?u.email:'';$$('#kpIn').value=n;$$('#kpMsg').textContent='';
-  ['#kpD','#kpS','#kpK'].forEach(i=>$$(i).textContent='…');D.classList.add('on');
+  ['#kpD','#kpS','#kpK'].forEach(i=>$$(i).textContent='…');abo();D.classList.add('on');
   const [d,s,k]=await Promise.all([cnt('drills'),cnt('sessions'),cnt('keepers')]);$$('#kpD').textContent=d;$$('#kpS').textContent=s;$$('#kpK').textContent=k;};
+ /* Abo-Übersicht (nicht im Stammbereich) */
+ const day=t=>new Date(t).toLocaleDateString('de-DE');
+ const abo=async()=>{const w=KD.ws&&KD.ws(),A=$$('#kpAbo');if(!w||w.root||!window.KDPLAN){A.hidden=true;return;}A.hidden=false;
+  const tl=KDPLAN.trialLeft(),on=w.hasSub&&['active','trialing','past_due'].includes(w.subStatus);
+  $$('#kpPlan').textContent=KDPLAN.name()+(tl>0?' · Testphase':'');
+  let st='';
+  if(w.club&&!w.admin)st='Das Abo deines Vereins'+(w.name?' „'+w.name+'“':'')+' verwaltet der Admin.';
+  else if(tl>0)st='Kostenlos testen: noch '+tl+(tl===1?' Tag':' Tage')+' (bis '+day(w.trialEnd)+'). Danach gilt „Kostenlos“, wenn du kein Abo wählst.';
+  else if(on&&w.subStatus==='past_due')st='Zahlung offen – bitte die Zahlungsart im Kundenportal prüfen.';
+  else if(on&&w.cancelAtEnd)st='Gekündigt – läuft bis '+day(w.cancelAt||w.periodEnd)+'.';
+  else if(on&&w.subStatus==='trialing'&&w.trialUntil)st='Kostenlos bis '+day(w.trialUntil)+', danach wird abgerechnet.';
+  else if(on&&w.periodEnd)st='Verlängert sich am '+day(w.periodEnd)+'.';
+  else if(!on&&KDPLAN.name()==='Kostenlos')st=(tl===0?'Testphase beendet. ':'')+'Kostenlos sind 10 Übungen und 1 Torhüter möglich. Mit einem Abo geht es unbegrenzt.';
+  $$('#kpPlanSt').textContent=st;
+  const btn=$$('#kpAboBtn');btn.hidden=!!(w.club&&!w.admin);btn.textContent=on?'Abo verwalten & Rechnungen':'Abo wählen';
+  const k=$$('#kpKi');k.textContent='';
+  if(!KDPLAN.can('ki')){k.textContent='KI-Assistent: im Vollpaket enthalten.';return;}
+  try{const u=KD.auth.currentUser;const d=await KD.fs.doc('usage/'+u.uid).get();const v=d.exists?d.data():null;const now=new Date();const same=v&&v.y===now.getUTCFullYear()&&v.mo===now.getUTCMonth()+1;const n=same?+v.n||0:0;
+   k.textContent='KI-Assistent: noch '+Math.max(0,50-n)+' von 50 Anfragen diesen Monat';}catch{k.textContent='KI-Assistent: 50 Anfragen pro Monat';}};
  const close=()=>D.classList.remove('on');
  D.addEventListener('click',e=>{if(e.target===D)close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&D.classList.contains('on'))close();});
+ $$('#kpAboBtn').onclick=()=>{close();window.kdAbo&&kdAbo();};
  $$('#kpX').onclick=close;$$('#kpOut').onclick=()=>KD.signOut();
  $$('#kpSave').onclick=async()=>{const v=$$('#kpIn').value.trim();if(!v){$$('#kpMsg').textContent='Bitte einen Namen eintragen.';return;}try{const DB=await window.claude.use('db');await DB.doc('team/'+ME).update({name:v});NM=v;$$('#kpName').textContent=v;$$('#kpAv').textContent=ini(v);$$('#kpMsg').textContent='Name gespeichert.';}catch(e){$$('#kpMsg').textContent='Speichern fehlgeschlagen.';}};
  $$('#kpPw').onclick=async()=>{const u=KD.auth.currentUser;if(!u)return;try{await KD.auth.sendPasswordResetEmail(u.email,{url:location.origin+location.pathname});$$('#kpMsg').textContent='Wir haben dir eine E-Mail an '+u.email+' geschickt. Über den Link darin legst du dein neues Passwort fest.';}catch(e){$$('#kpMsg').textContent='Das hat nicht geklappt. Bitte später noch einmal versuchen.';}};

@@ -151,16 +151,33 @@ AUTH.onAuthStateChanged(async u=>{
   ME=r.id;$('#kdGate').hidden=true;team(r.id);
   ready();});
 
-const ERR={'auth/invalid-credential':'E-Mail oder Passwort falsch.','auth/wrong-password':'E-Mail oder Passwort falsch.','auth/user-not-found':'Kein Konto mit dieser E-Mail – unten „Konto anlegen“ wählen.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto – bitte anmelden.','auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.','auth/invalid-email':'Das ist keine gültige E-Mail-Adresse.','auth/too-many-requests':'Zu viele Versuche – bitte kurz warten.','auth/network-request-failed':'Keine Verbindung zum Internet.'};
+const ERR={'auth/invalid-credential':'E-Mail oder Passwort falsch.','auth/wrong-password':'E-Mail oder Passwort falsch.','auth/user-not-found':'Kein Konto mit dieser E-Mail – unten „Neues Konto erstellen“ wählen.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto – bitte anmelden.','auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.','auth/invalid-email':'Das ist keine gültige E-Mail-Adresse.','auth/too-many-requests':'Zu viele Versuche – bitte kurz warten.','auth/network-request-failed':'Keine Verbindung zum Internet.'};
 const em=e=>ERR[e&&e.code]||('Fehler: '+(e&&e.code||e));
 document.addEventListener('DOMContentLoaded',()=>{
-  let mode='in';
-  const setMode=m=>{mode=m;$('#kgGo').textContent=m==='in'?'Anmelden':'Konto anlegen';$('#kgSwitch').textContent=m==='in'?'Noch kein Konto? Konto anlegen':'Schon ein Konto? Anmelden';$('#kgPw').autocomplete=m==='in'?'current-password':'new-password';$('#kgMsg').textContent='';};
-  $('#kgSwitch').onclick=()=>setMode(mode==='in'?'up':'in');
+  /* Anmelden und Registrieren sind getrennte Fenster; Mails von Firebase auf Deutsch */
+  try{AUTH.languageCode='de';}catch(_){}
+  const show=v=>{$('#kgForm').hidden=v!=='in';$('#kgReg').hidden=v!=='up';$('#kgDone').hidden=v!=='done';const f=v==='in'?'#kgMail':v==='up'?'#krMail':'#kdDoneGo';setTimeout(()=>{const x=$(f);x&&x.focus();},30);};
+  $('#kgSwitch').onclick=()=>{$('#krMsg').textContent='';if($('#kgMail').value)$('#krMail').value=$('#kgMail').value;show('up');};
+  $('#krBack').onclick=()=>show('in');
+  $('#kdDoneGo').onclick=()=>{$('#kgMsg').textContent='';$('#kgResend').hidden=true;show('in');};
+  try{if(new URLSearchParams(location.search).has('neu'))show('up');}catch(_){}
   $('#kgForm').onsubmit=async e=>{e.preventDefault();const mail=$('#kgMail').value.trim(),pw=$('#kgPw').value;const b=$('#kgGo');b.disabled=true;$('#kgMsg').textContent='';
-    try{if(mode==='in')await AUTH.signInWithEmailAndPassword(mail,pw);
-      else{const c=await AUTH.createUserWithEmailAndPassword(mail,pw);await c.user.sendEmailVerification({url:location.origin+location.pathname});$('#kgMsg').textContent='Konto angelegt. Wir haben dir eine E-Mail geschickt – bitte den Link darin anklicken und dich dann hier anmelden.';setMode('in');}}
-    catch(x){$('#kgMsg').textContent=em(x);}finally{b.disabled=false;}};
+    try{await AUTH.signInWithEmailAndPassword(mail,pw);}catch(x){$('#kgMsg').textContent=em(x);}finally{b.disabled=false;}};
+  $('#kgReg').onsubmit=async e=>{e.preventDefault();const M=$('#krMsg'),mail=$('#krMail').value.trim(),name=$('#krName').value.trim(),pw=$('#krPw').value,pw2=$('#krPw2').value;
+    document.querySelectorAll('#kgReg input').forEach(i=>i.classList.remove('bad'));
+    const bad=(id,t)=>{$(id).classList.add('bad');$(id).focus();M.textContent=t;};
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return bad('#krMail','Bitte eine gültige E-Mail-Adresse eintragen.');
+    if(name.length<2)return bad('#krName','Bitte einen Benutzernamen eintragen.');
+    if(pw.length<8)return bad('#krPw','Das Passwort braucht mindestens 8 Zeichen.');
+    if(pw!==pw2)return bad('#krPw2','Die beiden Passwörter stimmen nicht überein.');
+    if(!$('#krAgb').checked){M.textContent='Bitte die AGB akzeptieren.';return;}
+    const b=$('#krGo');b.disabled=true;b.textContent='Wird erstellt …';M.textContent='';
+    try{const c=await AUTH.createUserWithEmailAndPassword(mail,pw);
+      try{await c.user.updateProfile({displayName:name});}catch(_){}
+      await c.user.sendEmailVerification({url:location.origin+location.pathname});
+      try{await AUTH.signOut();}catch(_){}
+      $('#kdDoneTxt').textContent='Wir haben eine E-Mail an '+mail+' geschickt.';$('#kgMail').value=mail;$('#kgPw').value='';$('#kgReg').reset();show('done');}
+    catch(x){M.textContent=em(x);}finally{b.disabled=false;b.textContent='Konto erstellen';}};
   $('#kgForgot').onclick=async()=>{const mail=$('#kgMail').value.trim();if(!mail){$('#kgMsg').textContent='Bitte zuerst die E-Mail-Adresse eintragen.';return;}try{await AUTH.sendPasswordResetEmail(mail);$('#kgMsg').textContent='Link zum Zurücksetzen wurde an '+mail+' geschickt.';}catch(x){$('#kgMsg').textContent=em(x);}};
   $('#kgResend').onclick=async()=>{try{await AUTH.currentUser.sendEmailVerification({url:location.origin+location.pathname});$('#kgMsg').textContent='Bestätigungs-Mail wurde erneut geschickt.';}catch(x){$('#kgMsg').textContent=em(x);}};
   $('#kgOut').onclick=()=>KD.signOut();
