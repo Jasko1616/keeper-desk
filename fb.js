@@ -12,7 +12,7 @@ try{FS.enablePersistence({synchronizeTabs:true}).catch(()=>{});}catch(_){}
    Neue Vereine und Einzeltrainer bekommen einen eigenen Bereich unter w/<id>/…
    Alle Pfade der App werden automatisch in den aktiven Bereich umgeleitet. */
 let WS='';
-const GLOBAL=/^(users|invites|w|pub|handoff)\//;
+const GLOBAL=/^(users|invites|w|pub|handoff|usage|kuendigungen)\//;
 const pre=p=>{p=String(p);return !WS||GLOBAL.test(p+'/')?p:WS+p;};
 const _doc=FS.doc.bind(FS),_col=FS.collection.bind(FS);
 FS.doc=p=>_doc(pre(p));FS.collection=p=>_col(pre(p));

@@ -4409,6 +4409,7 @@ function render(){const w=KD.ws(),B=$('#kaBody');msg('');
   +(subOn&&w.cancelAtEnd?' · gekündigt, läuft bis '+day(w.cancelAt||w.periodEnd)
    :subOn&&w.subStatus==='trialing'&&w.trialUntil?' · kostenlos bis '+day(w.trialUntil)+', danach wird abgerechnet'
    :subOn&&w.periodEnd?' · verlängert sich am '+day(w.periodEnd):'');
+ kiLeft();
  if(w.club&&!w.admin){B.innerHTML='<p class="muted" style="margin:0">Das Abo deines Vereins verwaltet der Admin.</p>';return;}
  const active=w.hasSub&&['active','trialing','past_due'].includes(w.subStatus);
  if(active){B.innerHTML='<p style="margin:0 0 10px">Ändern, Zahlungsart, Rechnungen oder Kündigen geht über das sichere Stripe-Kundenportal.</p><button type="button" class="btn" id="kaPortal">Abo verwalten oder kündigen</button><p class="muted ka-fine">Monatsabos sind zum Monatsende kündbar, Jahresabos zum Ende des Jahres. Deine Übungen bleiben nach einer Kündigung erhalten.</p>';
@@ -4421,6 +4422,10 @@ function render(){const w=KD.ws(),B=$('#kaBody');msg('');
   +'<p class="muted ka-fine">Preise inkl. MwSt. Bezahlt wird über Stripe. '+(iv==='month'?'Monatlich kündbar zum Monatsende.':'Jährlich kündbar zum Ende des Abo-Jahres.')+' Es gelten die <a href="agb.html" target="_blank" rel="noopener">AGB</a>; Infos zum <a href="widerruf.html" target="_blank" rel="noopener">Widerrufsrecht</a>. Kündigen geht jederzeit auch über <a href="kuendigen.html" target="_blank" rel="noopener">Verträge hier kündigen</a>.</p>';
  B.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{iv=b.dataset.iv;render();});
  B.querySelectorAll('[data-pl]').forEach(b=>b.onclick=go('/checkout',()=>({ws:w.id,plan:b.dataset.pl,interval:iv,extraSeats:b.dataset.pl==='verein'?Math.max(0,Math.min(50,parseInt(($('#kaSeat')||{}).value,10)||0)):0}),b));}
+async function kiLeft(){let el=$('#kaKi');if(!el){el=document.createElement('p');el.id='kaKi';el.className='muted';el.style.cssText='margin:-6px 0 14px;font-size:14px';$('#kaNow').after(el);}el.textContent='';
+ if(!KDPLAN.can('ki')){el.textContent='KI-Assistent: im Vollpaket enthalten (50 Anfragen pro Monat).';return;}
+ try{const u=firebase.auth().currentUser;const d=await KD.fs.doc('usage/'+u.uid).get();const v=d.exists?d.data():null;const now=new Date();const same=v&&v.y===now.getUTCFullYear()&&v.mo===now.getUTCMonth()+1;const n=same?+v.n||0:0;
+  el.textContent='KI-Assistent: noch '+Math.max(0,50-n)+' von 50 Anfragen diesen Monat.';}catch{el.textContent='KI-Assistent: 50 Anfragen pro Monat.';}}
 function go(path,body,btn){return async e=>{const b=btn||e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='Wird geöffnet …';msg('');
  try{location.href=await call(path,body());}catch(x){b.disabled=false;b.textContent=t;msg(x.message);}};}
 function open(){if(!window.KD||!KD.ws||KD.ws().root)return;render();D.classList.add('on');setTimeout(()=>{const f=D.querySelector('button');f&&f.focus();},50);}
