@@ -4200,7 +4200,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261227190920";
+window.KD_BUILD="20261227190950";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};
@@ -4760,7 +4760,7 @@ const SCOPE='https://www.googleapis.com/auth/youtube.readonly';
 let YT_UPLOAD=false;/* vorerst nur für den Chef (Test/Google-Prüfung); für alle nach erfolgreicher Prüfung */
 const UP_SCOPE='https://www.googleapis.com/auth/youtube.upload';
 const YT_REVIEW=['review@keeper-desk.de'];/* Prüfkonto für die Google-Prüfung */
-(async()=>{try{const u=await window.claude.use('user');const em=String((AUTH.currentUser||{}).email||'').toLowerCase();YT_UPLOAD=(!!(u&&await u.isOwner())&&KDROOT())||YT_REVIEW.includes(em);upUi();}catch{}})();
+(async()=>{try{const u=await window.claude.use('user');const em=String(((window.firebase&&firebase.auth().currentUser)||{}).email||'').toLowerCase();YT_UPLOAD=(!!(u&&await u.isOwner())&&KDROOT())||YT_REVIEW.includes(em);upUi();}catch{}})();
 const API='https://www.googleapis.com/youtube/v3/';
 const LOGO='<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
