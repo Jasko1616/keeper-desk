@@ -270,6 +270,47 @@ async function applySub(env, sub) {
   await patchDoc(env, `w/${ws}/config/meta`, data);
 }
 
+
+// ---------- Nutzer-Übersicht (nur für Jasi) ----------
+async function stats(env, req) {
+  const tok = (req.headers.get('authorization') || '').replace(/^Bearer /, '');
+  const user = tok && await fbUser(env, tok);
+  if (!user || user.email !== BOSS) return { status: 403, error: 'nur für Jasi' };
+  const gt = await googleToken(env), now = Date.now(), WEEK = 7 * 864e5;
+  // alle Anmelde-Konten
+  const acc = []; let next = '';
+  do {
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FB_PROJECT}/accounts:batchGet?maxResults=1000` + (next ? '&nextPageToken=' + encodeURIComponent(next) : ''), { headers: { authorization: 'Bearer ' + gt } });
+    if (!r.ok) throw new Error('Konten ' + r.status + ': ' + (await r.text()).slice(0, 150));
+    const d = await r.json(); (d.users || []).forEach((u) => acc.push(u)); next = d.nextPageToken || '';
+  } while (next);
+  const root = await getDoc(env, 'config/members') || {};
+  const team = new Set([BOSS, ...Object.keys(root).map((e) => e.toLowerCase())]);
+  const users = await fsPost(env, `https://firestore.googleapis.com/v1/${DOCS(env)}:runQuery`, { structuredQuery: { from: [{ collectionId: 'users' }], select: { fields: [{ fieldPath: 'own' }, { fieldPath: 'ws' }] } } });
+  const withWs = new Set(users.filter((x) => x.document).filter((x) => { const f = x.document.fields || {}; return fromFs(f.own) || fromFs(f.ws); }).map((x) => x.document.name.split('/').pop()));
+  const cfg = await fsPost(env, `https://firestore.googleapis.com/v1/${DOCS(env)}:runQuery`, { structuredQuery: { from: [{ collectionId: 'config', allDescendants: true }] } });
+  const plans = { trial: 0, trialAbgelaufen: 0, basis: 0, voll: 0, verein: 0, free: 0 };
+  let bereiche = 0;
+  for (const x of cfg) {
+    const n = x.document?.name || '';
+    if (!/\/documents\/w\/[^/]+\/config\/meta$/.test(n)) continue;
+    const f = Object.fromEntries(Object.entries(x.document.fields || {}).map(([k, v]) => [k, fromFs(v)]));
+    if (f.adminEmail === 'review@keeper-desk.de') continue;
+    bereiche++;
+    const p = f.plan || 'free';
+    if (p === 'trial') { if ((f.trialEnd || 0) > now) plans.trial++; else plans.trialAbgelaufen++; }
+    else if (plans[p] !== undefined) plans[p]++; else plans.free++;
+  }
+  const kunden = acc.filter((u) => !team.has((u.email || '').toLowerCase()) && u.email !== 'review@keeper-desk.de');
+  const wartend = kunden.filter((u) => !withWs.has(u.localId)).map((u) => ({ email: u.email || '', seit: Number(u.createdAt || 0), bestaetigt: !!u.emailVerified }));
+  const last = (u) => Math.max(Number(u.lastLoginAt || 0), Date.parse(u.lastRefreshAt || '') || 0);
+  return { status: 200,
+    konten: acc.length, team: team.size, kunden: kunden.length, pruef: acc.some((u) => u.email === 'review@keeper-desk.de') ? 1 : 0,
+    neu7: kunden.filter((u) => Number(u.createdAt || 0) > now - WEEK).length,
+    aktiv7: acc.filter((u) => last(u) > now - WEEK).length,
+    bereiche, plans, wartend, stand: now };
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
@@ -351,6 +392,11 @@ export default {
       if (path === '/konto-loeschen') {
         if (body.bestaetigung !== 'LÖSCHEN') return json(req, { error: 'Bestätigung fehlt' }, 400);
         const { status, ...out } = await deleteAccount(env, req, body);
+        return json(req, out, status);
+      }
+
+      if (path === '/statistik') {
+        const { status, ...out } = await stats(env, req);
         return json(req, out, status);
       }
 
