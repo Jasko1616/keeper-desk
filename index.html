@@ -4783,12 +4783,16 @@ async function api(path,interactive){let t=await token(interactive);let r=await 
 async function connect(){tok=null;try{sessionStorage.removeItem('kdYtTok');}catch{}await token('consent');const j=await api('channels?part=snippet,contentDetails&mine=true',true);const c=j.items&&j.items[0];
  if(!c)throw new Error('Zu diesem Google-Konto gibt es keinen YouTube-Kanal.');
  const v={name:c.snippet.title,thumb:(c.snippet.thumbnails&&c.snippet.thumbnails.default||{}).url||'',up:c.contentDetails.relatedPlaylists.uploads,at:Date.now()};setSt(v);profRender();return v;}
-function disconnect(){try{if(tok&&window.google)google.accounts.oauth2.revoke(tok,()=>{});}catch{}tok=null;try{sessionStorage.removeItem('kdYtTok');}catch{}setSt(null);profRender();}
+async function disconnect(){/* Trennen widerruft die Freigabe auch bei Google (alle Berechtigungen), nicht nur in der App */
+ let t=(tok&&tokExp>Date.now()+60000)?tok:(upTok&&upExp>Date.now()+60000?upTok:null);
+ if(!t){try{t=await token(false);}catch{t=null;}}
+ try{if(t){await gis();await new Promise(r=>{try{google.accounts.oauth2.revoke(t,()=>r());}catch{r();}setTimeout(r,4000);});}}catch{}
+ tok=null;tokExp=0;upTok=null;upExp=0;try{sessionStorage.removeItem('kdYtTok');}catch{}setSt(null);profRender();}
 /* ---- Konto-Dialog ---- */
 function profRender(){const P=$('#kdProf .panel');if(!P)return;let b=$('#kpYt');if(!b){b=document.createElement('div');b.id='kpYt';b.className='kp-yt';const a=P.querySelector('.kp-act');P.insertBefore(b,a);}
  const s=st();b.innerHTML=LOGO+(s?`<div><b>YouTube verbunden</b><small>${esc(s.name)}</small></div><button type="button" class="btn" data-yt="dis">Trennen</button>`:`<div><b>YouTube</b><small>Verbinde dein Konto, um Videos direkt auszuwählen.</small></div><button type="button" class="btn" data-yt="con">Mit YouTube verbinden</button>`);}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-yt]');if(!b)return;const m=$('#kpMsg');
- if(b.dataset.yt==='dis'){disconnect();if(m)m.textContent='YouTube-Verbindung getrennt.';return;}
+ if(b.dataset.yt==='dis'){b.disabled=true;if(m)m.textContent='Trenne …';await disconnect();if(m)m.textContent='YouTube-Verbindung getrennt – auch bei Google widerrufen.';return;}
  b.disabled=true;b.textContent='Verbinde …';try{const v=await connect();if(m)m.textContent='Verbunden mit '+v.name+'.';}catch(x){if(m)m.textContent=x.message;b.disabled=false;b.textContent='Mit YouTube verbinden';}});
 new MutationObserver(()=>{const d=$('#kdProf');if(d&&d.classList.contains('on')&&!$('#kpYt'))profRender();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 /* ---- Auswahl ---- */
