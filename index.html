@@ -4755,7 +4755,8 @@ const CID='197411569388-3bh5sc8mbhgiak4pc9tb6kefsoo0tcp4.apps.googleusercontent.
 const SCOPE='https://www.googleapis.com/auth/youtube.readonly';
 let YT_UPLOAD=false;/* vorerst nur für den Chef (Test/Google-Prüfung); für alle nach erfolgreicher Prüfung */
 const UP_SCOPE='https://www.googleapis.com/auth/youtube.upload';
-(async()=>{try{const u=await window.claude.use('user');YT_UPLOAD=!!(u&&await u.isOwner())&&KDROOT();upUi();}catch{}})();
+const YT_REVIEW=['review@keeper-desk.de'];/* Prüfkonto für die Google-Prüfung */
+(async()=>{try{const u=await window.claude.use('user');const em=String((AUTH.currentUser||{}).email||'').toLowerCase();YT_UPLOAD=(!!(u&&await u.isOwner())&&KDROOT())||YT_REVIEW.includes(em);upUi();}catch{}})();
 const API='https://www.googleapis.com/youtube/v3/';
 const LOGO='<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
