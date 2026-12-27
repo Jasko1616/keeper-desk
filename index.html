@@ -351,6 +351,7 @@ textarea{min-height:76px;resize:vertical}
  <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="kFilter" style="width:auto"><option value="">Alle Teams</option></select><button class="btn" id="catImp" hidden title="Catapult-Export (.csv) oder Excel-Tabelle (.xlsx) einlesen">Catapult importieren</button><button class="btn" id="catHelp" hidden title="Welche Werte braucht der Catapult-Import?" aria-label="Hilfe zum Catapult-Import">?</button><input type="file" id="catFile" accept=".csv,.xlsx,.xls" hidden><button class="btn" id="kOrdB" title="Reihenfolge der Torhüter festlegen">Reihenfolge ändern</button><button class="btn pri" id="addKeeper">Torhüter anlegen</button></div></div>
  <div class="kgrid" id="kList"></div>
 </section>
+<div class="dlg" id="akDlg" role="dialog" aria-modal="true" aria-labelledby="akDT"><div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><span class="tag" id="akDC"></span><h2 id="akDT" style="margin:6px 0 0"></h2></div><button type="button" class="btn" id="akDX" aria-label="Schließen">✕</button></div><div id="akDB" class="akdb"></div><p class="muted" style="font-size:13px;margin-top:14px">Aus der Übungssammlung von Alex.</p></div></div>
 <div class="dlg" id="pvDlg" role="dialog" aria-modal="true" aria-labelledby="pvT">
  <div class="panel pv"><div class="pvh"><h2 id="pvT">Trainingsplan</h2><div class="pvb"><button class="btn pri" type="button" id="pvDl">PDF herunterladen</button><button class="btn" type="button" id="pvPr">Drucken</button><a class="btn" id="pvYt" target="_blank" rel="noopener" style="display:none">Video der Einheit</a><button class="btn" type="button" id="pvEdit">Bearbeiten</button><button class="btn" type="button" id="pvX">Schließen</button></div></div>
  <div class="hint muted" id="pvMsg"></div><div id="pvPages"></div></div>
@@ -592,6 +593,19 @@ textarea{min-height:76px;resize:vertical}
 .drill .tag.hp{font-size:14px;padding:4px 12px;font-weight:750}
 .li .m{font-size:12.5px;color:var(--mute)}
 .li .z{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* Trainingsformen: Unterkategorien Meine / Alex */
+.aksw{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:99px;background:var(--sf);margin:0 0 14px;max-width:100%;overflow-x:auto}
+.aksw button{border:0;background:transparent;border-radius:99px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;color:inherit}
+.aksw button b{font-weight:500;margin-left:6px;opacity:.7}
+.aksw button[aria-selected="true"]{background:var(--rail);color:var(--k-ink)}
+.akl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.akc{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;color:inherit;font:inherit;transition:border-color .15s,transform .15s}
+.akc:hover{border-color:var(--turf);transform:translateY(-2px)}
+.akc h3{margin:0;font-size:16.5px;line-height:1.25}
+.akc p{margin:0;font-size:13.5px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.akc .tag{align-self:flex-start;margin:0}
+.akdb p{margin:12px 0 0;line-height:1.5}.akdb ul{margin:10px 0 0;padding-left:20px;line-height:1.5}
+@media(max-width:600px){.aksw{display:flex}.aksw button{flex:1;padding:8px 10px;font-size:13.5px}}
 .cats{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:thin}
 .cats button{flex:none;border:1px solid var(--line);background:var(--sf);border-radius:99px;padding:6px 12px;font-size:13.5px;font-weight:650;white-space:nowrap;cursor:pointer}
 .cats button b{font-weight:500;color:var(--mute);margin-left:4px}
@@ -713,10 +727,13 @@ textarea{min-height:76px;resize:vertical}
 </section>
 <section class="view" id="v-uebungen">
  <div class="vh"><div><h1>Trainingsformen</h1><p>Dein Trainingskatalog.</p></div><div class="actions" style="margin:0"><button type="button" class="btn pri" id="exNew">+ Neue Übung</button><a class="btn" href="#generator">✦ Übung mit KI erstellen</a></div></div>
- <div class="lib-tools"><input type="text" id="lSearch" placeholder="Suchen …" aria-label="Übungen suchen"><select id="lSrc" aria-label="Quelle filtern"><option value="">Alle Quellen</option><option value="pp">Aus PitchPlanner</option><option value="team">Eigene Übungen</option></select></div>
+ <div class="aksw" id="akSw" role="tablist" aria-label="Übungen wählen" hidden><button type="button" role="tab" data-ak="mine" aria-selected="true">Meine Übungen</button><button type="button" role="tab" data-ak="alex" aria-selected="false">Übungen von Alex<b id="akCnt"></b></button></div>
+ <div id="akView" hidden><div class="lib-tools"><input type="text" id="akQ" placeholder="In Alex’ Übungen suchen …" aria-label="Übungen von Alex suchen"></div><div class="cats" id="akCats" role="group" aria-label="Kategorien"></div><p class="muted" id="akMsg" aria-live="polite"></p><div class="akl" id="akList"></div><div style="text-align:center;margin:16px 0"><button type="button" class="btn" id="akMore" hidden>Mehr anzeigen</button></div></div>
+ <div id="akMine"><div class="lib-tools"><input type="text" id="lSearch" placeholder="Suchen …" aria-label="Übungen suchen"><select id="lSrc" aria-label="Quelle filtern"><option value="">Alle Quellen</option><option value="pp">Aus PitchPlanner</option><option value="team">Eigene Übungen</option></select></div>
  <details class="spf" id="lSpWrap"><summary><span>Nach Schwerpunkt filtern</span><span id="lSpSum" class="muted"></span><button type="button" class="btn" id="lSpClear" hidden>✕ Filter löschen</button></summary><div class="sw2 spg" id="lCats" role="group" aria-label="Schwerpunkte"></div></details>
  <div class="cats" id="lCatRow" role="group" aria-label="Kategorien"></div>
  <div class="ll" id="lList"></div>
+ </div>
 </section>
 <div class="dlg" id="lDlg" role="dialog" aria-modal="true" aria-label="Übung"><div class="panel"><button class="btn" type="button" id="lClose">Schließen ✕</button><div id="lDetail"></div></div></div>
 <style>
@@ -1660,7 +1677,7 @@ let fbAvgC=null,fbAvgS=null,fbAvgN=-1;
 function fbAvg(id){if(!id)return null;if(fbAvgS!==sessions||fbAvgN!==(sessions||[]).length){fbAvgS=sessions;fbAvgN=(sessions||[]).length;fbAvgC=new Map();for(const x of sessions||[]){const fb=x.fb||{};arr(x.teile).forEach((t,i)=>{if(!t||!t.src)return;const row=fb[i]||{};for(const k in row){const v=fbVal(row[k]);if(!v)continue;const a=fbAvgC.get(t.src)||{s:0,n:0};a.s+=v;a.n++;fbAvgC.set(t.src,a);}});}}
  const a=fbAvgC.get(id);return a&&a.n?{avg:a.s/a.n,n:a.n}:null;}
 const fbBadge=d=>{const f=fbAvg(d.id);if(!f)return '';const v=f.avg.toFixed(1).replace('.',','),c=f.avg>=7?'hi':f.avg>=5?'mid':'lo';return `<span class="fbb ${c}" title="Durchschnitt aller Torhüter-Bewertungen dieser Übung (${f.n} Bewertung${f.n===1?'':'en'})"><b>★ ${v}</b><span>Torhüter-Feedback <i>(${f.n}×)</i></span></span>`;};
-function renderLib(){const q=$('#lSearch').value.toLowerCase(),src=$('#lSrc').value;
+function renderLib(){if(akSync())return;const q=$('#lSearch').value.toLowerCase(),src=$('#lSrc').value;
  const base=allDrills().filter(d=>!src||(src==='pp')===!!(d.pp||d.source==='PitchPlanner')).filter(d=>!q||[d.titel,d.beschr,d.ziel,d.orig,arr(d.areas).join(' '),d.keeperName,d.source].join(' ').toLowerCase().includes(q));
  const cnt={};base.forEach(d=>arr(d.areas).forEach(a=>cnt[a]=(cnt[a]||0)+1));
  const extra=Object.keys(cnt).filter(a=>!ALL_SP.includes(a)),groups=extra.length?[...SCHWERPUNKTE,["Weitere",extra]]:SCHWERPUNKTE;
@@ -1676,7 +1693,42 @@ function renderLib(){const q=$('#lSearch').value.toLowerCase(),src=$('#lSrc').va
  {let wb=document.getElementById('wishBar');if(!wb){wb=document.createElement('div');wb.id='wishBar';$('#lList').before(wb);}wb.innerHTML=wishBarHtml();}
  $('#lList').innerHTML=ds.length?ds.map(d=>`<div class="liw">${!ro()&&d.id&&!d.pp&&okImg(vis(d).img)?`<button type="button" class="cutb" data-cut="${esc(d.id)}" title="Karten-Ausschnitt anpassen" aria-label="Karten-Ausschnitt anpassen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 2v16h16"/><path d="M2 6h16v16"/></svg></button>`:''}<button class="li${ytId(d.video)?' hv':''}" data-open="${esc(d.id)}"><span class="th">${thumb(d)}</span><span class="tx">${(()=>{const A=arr(d.areas),hp=dHaupt(d),rest=A.filter(a=>a!==hp),ct=dCustomTitle(d);return `<h3>${esc(hp||d.titel)}</h3>${hp&&ct?`<span class="tt">${esc(d.titel)}</span>`:''}${rest.length?`<span class="sps">${rest.slice(0,4).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}${rest.length>4?`<span class="tag more" title="${esc(rest.slice(4).join(', '))}">+${rest.length-4}</span>`:''}</span>`:''}`;})()}${d.beschr?`<span class="bs">${esc(d.beschr)}</span>`:''}<span class="m">${d.pp?'PitchPlanner · ':''}${esc(d.tw)} TW${d.game?' · spielnah':''}${d.keeperName?' · für '+esc(d.keeperName):''}${names[d.createdBy]?' · von '+esc(names[d.createdBy]):''}</span><span class="z">${esc(d.ziel)}</span>${fbBadge(d)}</span></button>${me===MALIK&&d.id?(()=>{const w=wishFor(d.id),on=w&&!wishDone(w);return `<button type="button" class="wishb${on?' on':''}" data-wish="${esc(d.id)}" aria-pressed="${on?'true':'false'}" title="${on?'Wunsch zurücknehmen':'Das will ich machen'}" aria-label="${on?'Wunsch zurücknehmen':'Das will ich machen'}">${on?'♥':'♡'}</button>`;})():''}${ytId(d.video)?`<a class="ytl" href="https://www.youtube.com/watch?v=${ytId(d.video)}" target="_blank" rel="noopener" aria-label="Video auf YouTube öffnen" title="Video auf YouTube öffnen">${YT_ICON}</a>`:''}</div>`).join('')
  :`<div class="empty" style="grid-column:1/-1"><h2 style="font-size:24px">${allDrills().length?'Keine Treffer':(KDROOT()?'Übungen werden geladen …':'Noch keine Übungen')}</h2><p class="muted">${KDROOT()?'Im Generator erstellte Übungen mit „In Bibliothek speichern“ hier ablegen.':'Leg mit „+ Neue Übung“ los oder übernimm fertige Übungen „Aus Bibliothek“.'}</p></div>`;}
-$('#lSearch').oninput=renderLib;$('#lSrc').onchange=renderLib;
+$('#lSearch').oninput=renderLib;
+/* ---- Übungen von Alex: nur in Jasis Bereich, nur für Jasi und Alex ---- */
+let akMode='mine',akData=null,akLoading=false,akCat='',akN=60;
+const AKCAT={'Erwärmung_vor_dem_Spiel':'Erwärmung vor dem Spiel','Volley_in_Hand':'Volley in Hand','Aufwärmen':'Aufwärmen','Koordination-Kondition':'Kondition','Koordination-Stabilisation':'Stabilisation','Koordination-Reaktion':'Reaktion','Koordination-Gleichgewicht-Bala':'Gleichgewicht & Balance','Physis-Beweglichkeit-Geschickli':'Beweglichkeit & Geschick','Physis-Kräftigung':'Kräftigung','Physis-Sprungkraft':'Sprungkraft','Physis-Schnellkraft':'Schnellkraft','Schnellkraft_Neu':'Schnellkraft (neu)','Physis-Gewandheit-Schnelligkeit':'Gewandtheit & Schnelligkeit','1_gegen_1':'1 gegen 1','Technik-Hechten':'Hechten','Technik-Fußballtechnik':'Fußballtechnik','Technik-Flanken-Hohe_Bälle':'Flanken & hohe Bälle','Technik_Beinarbeit':'Beinarbeit','Taktik-Stellungsspiel':'Stellungsspiel','Airbody':'Airbody','Aktivierung-Kräftigung_Stabilis':'Aktivierung','Übungen':'Weitere Übungen','Spielchen':'Spielformen','Life_Kinetik':'Life Kinetik','Traction_Belt':'Traction Belt','Langhantel':'Langhantel','Torwartcamp':'Torwartcamp','Rollertraining':'Rollertraining','Hittraining':'Hittraining / Parcours','Rückprallwand':'Rückprallwand','Dehnung_mit_Ball':'Dehnung mit Ball'};
+const akLbl=c=>AKCAT[c]||String(c||'').replace(/[_-]/g,' ');
+const akAllowed=()=>{try{return KDROOT()&&(area||me)===BOSSID&&(me===BOSSID||SOLO.has(me));}catch{return false;}};
+function akSync(){const ok=akAllowed();const sw=$('#akSw');if(sw)sw.hidden=!ok;if(!ok&&akMode!=='mine')akMode='mine';
+ sw&&sw.querySelectorAll('[data-ak]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.ak===akMode)));
+ const alex=ok&&akMode==='alex';$('#akView').hidden=!alex;$('#akMine').hidden=alex;
+ const ac=document.querySelector('#v-uebungen .vh .actions');if(ac)ac.style.display=alex?'none':'';
+ if(ok&&akData)$('#akCnt').textContent=akData.length;
+ if(alex){akLoad();akRender();}return alex;}
+async function akLoad(){if(akData||akLoading)return;akLoading=true;$('#akMsg').textContent='Übungen werden geladen …';
+ try{const q=await firebase.firestore().collection('alexuebungen').get();let L=[];q.forEach(d=>{const v=d.data();if(Array.isArray(v.items))L=L.concat(v.items);});
+  L.sort((a,b)=>a.i-b.i);akData=L;$('#akMsg').textContent=L.length?'':'Noch keine Übungen eingespielt.';$('#akCnt').textContent=L.length||'';}
+ catch(e){$('#akMsg').textContent='Übungen konnten nicht geladen werden ('+(e.code||e.message)+').';}
+ akLoading=false;akRender();}
+function akRender(){const D=akData||[];const q=$('#akQ').value.trim().toLowerCase();
+ const base=D.filter(o=>!q||[o.ti,o.t,(o.x||[]).join(' '),akLbl(o.cat)].join(' ').toLowerCase().includes(q));
+ const cnt={};base.forEach(o=>cnt[o.cat]=(cnt[o.cat]||0)+1);if(akCat&&!cnt[akCat])akCat='';
+ const order=[...new Set(D.map(o=>o.cat))];
+ $('#akCats').innerHTML=`<button type="button" data-akc="" aria-pressed="${!akCat}">Alle<b>${base.length}</b></button>`+order.filter(c=>cnt[c]).map(c=>`<button type="button" data-akc="${esc(c)}" aria-pressed="${akCat===c}">${esc(akLbl(c))}<b>${cnt[c]}</b></button>`).join('');
+ const L=base.filter(o=>!akCat||o.cat===akCat);
+ $('#akList').innerHTML=L.slice(0,akN).map(o=>`<button type="button" class="akc" data-aki="${o.i}"><span class="tag">${esc(akLbl(o.cat))}</span><h3>${esc(o.ti||o.t.slice(0,50))}</h3><p>${esc(o.t)}</p></button>`).join('')||(D.length?'<p class="muted">Keine Treffer.</p>':'');
+ $('#akMore').hidden=L.length<=akN;$('#akMore').textContent=`Mehr anzeigen (${L.length-akN} weitere)`;}
+$('#akSw').onclick=e=>{const b=e.target.closest('[data-ak]');if(!b)return;akMode=b.dataset.ak;akN=60;renderLib();};
+$('#akQ').oninput=()=>{akN=60;akRender();};
+$('#akCats').onclick=e=>{const b=e.target.closest('[data-akc]');if(!b)return;akCat=b.dataset.akc;akN=60;akRender();};
+$('#akMore').onclick=()=>{akN+=60;akRender();};
+$('#akList').onclick=e=>{const b=e.target.closest('[data-aki]');if(!b||!akData)return;const o=akData.find(x=>String(x.i)===b.dataset.aki);if(!o)return;
+ $('#akDC').textContent=akLbl(o.cat);$('#akDT').textContent=o.ti||'Übung';
+ const sub=(o.x||[]).filter(Boolean);$('#akDB').innerHTML=`<p>${esc(o.t)}</p>`+(sub.length?`<ul>${sub.map(t=>`<li>${esc(t.replace(/^[-–]\s*/,'').replace(/^Hinweise?:\s*/i,'Hinweis: '))}</li>`).join('')}</ul>`:'');
+ $('#akDlg').classList.add('on');};
+$('#akDX').onclick=()=>$('#akDlg').classList.remove('on');$('#akDlg').addEventListener('click',e=>{if(e.target.id==='akDlg')$('#akDlg').classList.remove('on');});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#akDlg').classList.remove('on');});
+$('#lSrc').onchange=renderLib;
 $('#lCats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b||b.disabled)return;const a=b.dataset.cat;if(libSel.has(a))libSel.delete(a);else libSel.add(a);renderLib();};
 $('#lCatRow').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;libCat=b.dataset.cat;renderLib();};
 $('#lSpClear').onclick=e=>{e.preventDefault();e.stopPropagation();libSel.clear();renderLib();};

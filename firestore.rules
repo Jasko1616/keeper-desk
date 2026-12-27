@@ -18,7 +18,7 @@ service cloud.firestore {
     // Alles außer Trainer-Bereichen: lesen alle Trainer, schreiben nur Jasi
     // Jasis Bereich: Kollegen dürfen sich selbst austragen (nur den eigenen Eintrag)
     match /config/members { allow update: if signedIn() && em() in resource.data && resource.data.diff(request.resource.data).affectedKeys().hasOnly([em()]) && !(em() in request.resource.data); }
-    match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers' && !(coll in ['w','users','invites','pub','handoff','kuendigungen','usage','allow']); allow write: if isBoss(); }
+    match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers' && !(coll in ['w','users','invites','pub','handoff','kuendigungen','usage','allow','alexuebungen']); allow write: if isBoss(); }
     // Trainer-Bereiche: lesen alle Trainer – Maliks Bereich nur Jasi und Malik
     match /trainers/{t}/{rest=**} {
       allow read: if t == 'p_malik' ? (isBoss() || isKid()) : (isStaff() && canSeeArea(t));
@@ -42,6 +42,8 @@ service cloud.firestore {
     match /pub/library/{rest=**} { allow read: if signedIn(); allow write: if isBoss(); }
     // Eigener Konto-Eintrag (welcher Bereich aktiv ist); Abo-Daten liegen NICHT hier
     // Vorab-Freischaltung einzelner E-Mail-Adressen: nur Jasi schreibt, jede Person liest nur ihren eigenen Eintrag
+    // Übungssammlung von Alex: nur Jasi und Alex lesen, nur Jasi schreibt
+    match /alexuebungen/{id} { allow read: if isBoss() || (signedIn() && myId() == 'u_d9d4bf7af7bc4b5c91f17b'); allow write: if isBoss(); }
     match /allow/{email} { allow read: if signedIn() && em() == email; allow write: if isBoss(); }
     match /users/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
     // KI-Monatszähler: nur lesen und um genau 1 erhöhen (im laufenden Monat, UTC) – nie zurücksetzen oder löschen
