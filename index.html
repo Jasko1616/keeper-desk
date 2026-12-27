@@ -4327,6 +4327,28 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  <p class="kp-msg" id="kpMsg" role="status"></p>
  <button type="button" class="kp-del" id="kpDel" hidden>Konto löschen</button>
 </div></div>
+<div class="dlg" id="phDlg" role="dialog" aria-modal="true" aria-labelledby="phT"><div class="panel ph-panel">
+ <div class="pathhd"><h2 id="phT" style="font-size:22px;margin:0;flex:1">Profilbild zuschneiden</h2><button type="button" class="btn" id="phX" aria-label="Schließen">✕</button></div>
+ <p class="muted" style="font-size:14px;margin:4px 0 12px">Verschieben mit Finger oder Maus, zoomen mit dem Regler.</p>
+ <div class="ph-stage"><canvas id="phCv" aria-label="Bildausschnitt"></canvas><div class="ph-ring" aria-hidden="true"></div></div>
+ <div class="ph-row"><span aria-hidden="true">−</span><input type="range" id="phZoom" min="1" max="4" step="0.01" aria-label="Zoom"><span aria-hidden="true">+</span></div>
+ <label class="ph-sw"><input type="checkbox" id="phBg"><span class="ph-tg" aria-hidden="true"></span><span>Hintergrund schwarz</span></label>
+ <div class="ph-pvr"><canvas id="phPv" width="80" height="80" aria-label="Vorschau"></canvas><span class="muted">So sieht es in der App aus.</span></div>
+ <p class="kp-msg" id="phMsg" role="status"></p>
+ <div class="kp-act"><button type="button" class="btn" id="phCancel">Abbrechen</button><button type="button" class="btn pri" id="phSave">Speichern</button></div>
+</div></div>
+<style>
+#phDlg .panel.ph-panel{width:min(420px,100%);max-width:420px}
+.ph-stage{position:relative;width:280px;height:280px;max-width:100%;margin:0 auto;border-radius:16px;overflow:hidden;touch-action:none;background:#000}
+#phCv{width:100%;height:100%;display:block;cursor:grab}#phCv:active{cursor:grabbing}
+.ph-ring{position:absolute;inset:0;pointer-events:none;border-radius:16px;background:radial-gradient(circle at center,transparent 69.5%,rgba(0,0,0,.62) 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ph-ring::after{content:'';position:absolute;inset:0;margin:auto;width:calc(70% * 2);height:calc(70% * 2);max-width:100%;max-height:100%;border-radius:50%;border:2px solid var(--k-acc,#c9a96e);box-sizing:border-box}
+.ph-row{display:flex;align-items:center;gap:10px;margin:14px 0 6px}.ph-row input{flex:1;accent-color:var(--k-acc,#c9a96e)}.ph-row span{font-size:18px;color:var(--mute,#94a3b8);width:14px;text-align:center}
+.ph-sw{display:flex;align-items:center;gap:10px;margin:10px 0;cursor:pointer;font-weight:600;font-size:15px}.ph-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.ph-tg{width:42px;height:24px;border-radius:12px;background:var(--k-line,#3f3f46);position:relative;flex:none;transition:background .15s}.ph-tg::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.ph-sw input:checked+.ph-tg{background:var(--k-acc,#c9a96e)}.ph-sw input:checked+.ph-tg::after{left:21px}.ph-sw input:focus-visible+.ph-tg{outline:2px solid var(--k-acc,#c9a96e);outline-offset:2px}.ph-sw input:disabled+.ph-tg{opacity:.5}
+.ph-pvr{display:flex;align-items:center;gap:12px;margin-top:6px}#phPv{width:40px;height:40px;border-radius:50%}
+</style>
 <div class="dlg" id="kdDel" role="dialog" aria-modal="true" aria-labelledby="kdDelT"><div class="panel">
  <h2 id="kdDelT" style="font-size:24px;margin:0 0 8px">Konto endgültig löschen?</h2>
  <div id="kdDelTxt" style="font-size:15px;line-height:1.5"></div>
@@ -4418,7 +4440,47 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  $$('#kpAv').onclick=()=>$$('#kpFile').click();
  $$('#kpFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const a=$$('#kpAv'),m=$$('#kpMsg');
   if(!/^image\//.test(f.type)){m.textContent='Bitte ein Bild auswählen.';return;}
-  a.classList.add('busy');m.textContent='';try{await savePh(await shrink(f));m.textContent='Profilbild gespeichert.';}catch(x){m.textContent='Das Bild konnte nicht gespeichert werden.';}finally{a.classList.remove('busy');}};
+  try{const img=await phLoad(f);phOpen(img);}catch(x){m.textContent='Das Bild konnte nicht gelesen werden.';}};
+ /* ---------- Zuschnitt-Fenster: Zoomen, Verschieben, Hintergrund schwarz ---------- */
+ const PV=280;let PH_S=null;/* {src,orig,w,h,cx,cy,z,bg} */
+ const phLoad=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const M=1200,k=Math.min(1,M/Math.max(i.naturalWidth,i.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c);};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'));};i.src=u;});
+ const phSide=()=>Math.min(PH_S.w,PH_S.h)/PH_S.z;
+ const phClamp=()=>{const h=phSide()/2;PH_S.cx=Math.min(PH_S.w-h,Math.max(h,PH_S.cx));PH_S.cy=Math.min(PH_S.h-h,Math.max(h,PH_S.cy));};
+ const phDraw=(ctx,size)=>{const sd=phSide();ctx.fillStyle='#000';ctx.fillRect(0,0,size,size);ctx.imageSmoothingQuality='high';ctx.drawImage(PH_S.src,PH_S.cx-sd/2,PH_S.cy-sd/2,sd,sd,0,0,size,size);};
+ const phRender=()=>{const c=$$('#phCv'),ctx=c.getContext('2d');phDraw(ctx,c.width);const p=$$('#phPv');phDraw(p.getContext('2d'),p.width);};
+ function phOpen(img){const w=img.width,h=img.height,por=h>w*1.15;
+  PH_S={src:img,orig:img,w,h,z:por?1.55:1,cx:w/2,cy:por?h*.27:h/2,bg:false,cut:null};phClamp();
+  $$('#phZoom').value=PH_S.z;$$('#phBg').checked=false;$$('#phMsg').textContent='';$$('#phSave').disabled=false;
+  const c=$$('#phCv'),dpr=Math.min(2,window.devicePixelRatio||1);c.width=c.height=Math.round(PV*dpr);
+  $$('#kdProf').classList.remove('on');$$('#phDlg').classList.add('on');phRender();}
+ const phClose=()=>{$$('#phDlg').classList.remove('on');$$('#kdProf').classList.add('on');PH_S=null;};
+ $$('#phX').onclick=phClose;$$('#phCancel').onclick=phClose;
+ $$('#phZoom').oninput=e=>{if(!PH_S)return;PH_S.z=+e.target.value;phClamp();phRender();};
+ (()=>{const c=$$('#phCv');let d=null;const pts=new Map();
+  c.addEventListener('pointerdown',e=>{if(!PH_S)return;c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});d={x:e.clientX,y:e.clientY,cx:PH_S.cx,cy:PH_S.cy,z:PH_S.z,dist:null};if(pts.size===2){const [a,b]=[...pts.values()];d.dist=Math.hypot(a.x-b.x,a.y-b.y);}});
+  c.addEventListener('pointermove',e=>{if(!PH_S||!d||!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(pts.size===2&&d.dist){const [a,b]=[...pts.values()];const nz=Math.min(4,Math.max(1,d.z*Math.hypot(a.x-b.x,a.y-b.y)/d.dist));PH_S.z=nz;$$('#phZoom').value=nz;}
+   else{const k=phSide()/c.getBoundingClientRect().width;PH_S.cx=d.cx-(e.clientX-d.x)*k;PH_S.cy=d.cy-(e.clientY-d.y)*k;}
+   phClamp();phRender();});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size===0)d=null;else if(PH_S){const [a]=[...pts.values()];d={x:a.x,y:a.y,cx:PH_S.cx,cy:PH_S.cy,z:PH_S.z,dist:null};}};
+  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+  c.addEventListener('wheel',e=>{if(!PH_S)return;e.preventDefault();PH_S.z=Math.min(4,Math.max(1,PH_S.z*(e.deltaY<0?1.08:1/1.08)));$$('#phZoom').value=PH_S.z;phClamp();phRender();},{passive:false});})();
+ /* Hintergrund: Personen-Erkennung (MediaPipe Selfie Segmentation, läuft im Browser, Bild bleibt auf dem Gerät) */
+ let SEG=null;const segLoad=()=>SEG||(SEG=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/mp/selfie_segmentation.js';sc.onload=()=>{try{const g=new window.SelfieSegmentation({locateFile:f=>'vendor/mp/'+f});g.setOptions({modelSelection:0});ok(g);}catch(x){no(x);}};sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc);}).catch(x=>{SEG=null;throw x;}));
+ async function phCut(img){const g=await segLoad();const res=await new Promise((ok,no)=>{g.onResults(ok);g.send({image:img}).catch(no);});
+  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');
+  x.drawImage(res.segmentationMask,0,0,c.width,c.height);x.globalCompositeOperation='source-in';x.drawImage(img,0,0);x.globalCompositeOperation='destination-over';x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);return c;}
+ $$('#phBg').onchange=async e=>{if(!PH_S)return;const on=e.target.checked,M=$$('#phMsg'),sv=$$('#phSave');
+  if(!on){PH_S.src=PH_S.orig;phRender();M.textContent='';return;}
+  if(PH_S.cut){PH_S.src=PH_S.cut;phRender();return;}
+  M.textContent='Hintergrund wird entfernt …';sv.disabled=true;e.target.disabled=true;
+  try{const st=PH_S;const cut=await phCut(st.orig);if(PH_S!==st)return;st.cut=cut;if($$('#phBg').checked){st.src=cut;phRender();}M.textContent='Fertig. Passt es nicht, schalte es einfach wieder aus.';}
+  catch(x){$$('#phBg').checked=false;M.textContent='Das hat nicht geklappt. Das Foto wird mit Originalhintergrund gespeichert.';}
+  finally{sv.disabled=false;e.target.disabled=false;}};
+ $$('#phSave').onclick=async()=>{if(!PH_S)return;const b=$$('#phSave');b.disabled=true;b.textContent='Wird gespeichert …';
+  try{const c=document.createElement('canvas');c.width=c.height=192;phDraw(c.getContext('2d'),192);await savePh(c.toDataURL('image/jpeg',.86));phClose();$$('#kpMsg').textContent='Profilbild gespeichert.';}
+  catch(x){$$('#phMsg').textContent='Speichern fehlgeschlagen. Bitte noch einmal versuchen.';}
+  finally{b.disabled=false;b.textContent='Speichern';}};
  $$('#kpPhX').onclick=async()=>{try{await savePh('');$$('#kpMsg').textContent='Profilbild entfernt.';}catch{$$('#kpMsg').textContent='Entfernen fehlgeschlagen.';}};
  $$('#kpX').onclick=close;$$('#kpOut').onclick=()=>KD.signOut();
  $$('#kpSave').onclick=async()=>{const v=$$('#kpIn').value.trim();if(!v){$$('#kpMsg').textContent='Bitte einen Namen eintragen.';return;}try{const DB=await window.claude.use('db');await DB.doc('team/'+ME).update({name:v});NM=v;$$('#kpName').textContent=v;paint();$$('#kpMsg').textContent='Name gespeichert.';}catch(e){$$('#kpMsg').textContent='Speichern fehlgeschlagen.';}};
