@@ -40,7 +40,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const A=lib&&lib.jsPDF&&lib.jsPDF.API;if(!A||A.__kdwm)return;A.__kdwm=1;const o=A.output;
 A.output=function(){try{if(window.KDPLAN&&KDPLAN.wm()&&!this.__wmDone){this.__wmDone=1;const n=this.getNumberOfPages(),W=this.internal.pageSize.getWidth(),H=this.internal.pageSize.getHeight();
-for(let i=1;i<=n;i++){this.setPage(i);this.setFontSize(8);this.setTextColor(140);this.text('Erstellt mit Keeper Desk (kostenlos) · keeper-desk.de',W/2,H-10,{align:'center'});}}}catch(e){}return o.apply(this,arguments);};};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=13"></script>
+for(let i=1;i<=n;i++){this.setPage(i);this.setFontSize(8);this.setTextColor(140);this.text('Erstellt mit Keeper Desk (kostenlos) · keeper-desk.de',W/2,H-10,{align:'center'});}}}catch(e){}return o.apply(this,arguments);};};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=14"></script>
 <style>
 #kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 20px calc(40px + env(safe-area-inset-bottom))}#kdGate>.kg{margin:auto;flex:none}
 #kdGate[hidden],#kdYt[hidden]{display:none}
@@ -108,6 +108,10 @@ body:has(#kdGate:not([hidden]))>:not(#kdGate):not(script):not(style):not(#kdYt){
 <button class="go" id="krGo">Konto erstellen</button>
 <div id="krMsg" role="status"></div>
 <button type="button" class="lk kg-back" id="krBack">← Zurück zur Anmeldung</button></form>
+<div class="kg" id="kgSoon" hidden><h1 id="ksT" tabindex="-1" style="outline:none">Keeper Desk startet in Kürze</h1><p>Du kannst im Moment noch kein neues Konto anlegen. Schau bald wieder vorbei!</p>
+<div class="kg-info">Fragen? Schreib uns an <a href="mailto:info@keeper-desk.de" style="color:var(--k-acc);white-space:nowrap">info@keeper-desk.de</a>.</div>
+<div class="kg-new"><span>Dein Verein hat dich schon eingeladen?</span><button type="button" class="kg-reg-btn" id="ksInv">Konto mit Einladung erstellen</button></div>
+<button type="button" class="lk kg-back" id="ksBack">← Zurück zur Anmeldung</button></div>
 <div class="kg" id="kgDone" hidden><div class="kg-ok" aria-hidden="true">✉</div><h1>Fast geschafft!</h1><p id="kdDoneTxt"></p>
 <div class="kg-info">Öffne die E-Mail und klicke auf den <b>Bestätigungs-Link</b> darin. Danach meldest du dich hier mit deiner E-Mail und deinem Passwort an. Keine E-Mail bekommen? Schau im Spam-Ordner nach – oder melde dich an, dann kannst du sie neu anfordern.</div>
 <button type="button" class="go" id="kdDoneGo">Zur Anmeldung</button></div></div>
@@ -4196,7 +4200,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="kd-sel-css">.kd-sel{outline:3px solid var(--k-acc)!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(255,210,0,.28)!important}
 .mn-day.kd-sel,.liw.kd-sel,.tp-card.kd-sel,.kc.kd-sel,.sp-row.kd-sel{outline-offset:-1px!important;border-radius:14px}</style>
 <script id="kd-ver">
-window.KD_BUILD="20261227131440";
+window.KD_BUILD="20261227163108";
 (()=>{let shown=false;const chk=async()=>{if(shown||document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(v&&v!==window.KD_BUILD){shown=true;document.querySelectorAll('#rlBtn,#mRl').forEach(b=>{b.classList.add('rl-new');b.title='Neue Version – jetzt neu laden';});
  const t=document.createElement('div');t.className='kd-upd';t.setAttribute('role','status');t.innerHTML='<span>Neue Version der App verfügbar – bitte neu laden.</span><button type="button" data-u="1">Neu laden</button><button type="button" class="x" aria-label="Später">✕</button>';
  t.onclick=e=>{if(e.target.closest('[data-u]')){const rb=document.getElementById('rlBtn');rb?rb.click():location.reload();}else if(e.target.closest('.x'))t.remove();};document.body.appendChild(t);}}catch(_){}};

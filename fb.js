@@ -156,11 +156,16 @@ const em=e=>ERR[e&&e.code]||('Fehler: '+(e&&e.code||e));
 document.addEventListener('DOMContentLoaded',()=>{
   /* Anmelden und Registrieren sind getrennte Fenster; Mails von Firebase auf Deutsch */
   try{AUTH.languageCode='de';}catch(_){}
-  const show=v=>{$('#kgForm').hidden=v!=='in';$('#kgReg').hidden=v!=='up';$('#kgDone').hidden=v!=='done';const f=v==='in'?'#kgMail':v==='up'?'#krMail':'#kdDoneGo';setTimeout(()=>{const x=$(f);x&&x.focus();},30);};
-  $('#kgSwitch').onclick=()=>{$('#krMsg').textContent='';if($('#kgMail').value)$('#krMail').value=$('#kgMail').value;show('up');};
+  const show=v=>{$('#kgForm').hidden=v!=='in';$('#kgReg').hidden=v!=='up';$('#kgSoon').hidden=v!=='soon';$('#kgDone').hidden=v!=='done';const f=v==='in'?'#kgMail':v==='up'?'#krMail':v==='soon'?'#ksT':'#kdDoneGo';setTimeout(()=>{const x=$(f);x&&x.focus();},30);};
+  /* Solange die Registrierung nicht freigegeben ist (pub/settings.open), kommt vor dem Formular der Hinweis „startet in Kürze“. Eingeladene kommen trotzdem weiter. */
+  let regOpen=false;const regP=_doc('pub/settings').get().then(d=>{regOpen=!!(d.exists&&d.data().open);}).catch(()=>{});
+  const askReg=async()=>{await Promise.race([regP,new Promise(r=>setTimeout(r,2500))]);show(regOpen?'up':'soon');};
+  $('#ksInv').onclick=()=>show('up');
+  $('#ksBack').onclick=()=>show('in');
+  $('#kgSwitch').onclick=()=>{$('#krMsg').textContent='';if($('#kgMail').value)$('#krMail').value=$('#kgMail').value;askReg();};
   $('#krBack').onclick=()=>show('in');
   $('#kdDoneGo').onclick=()=>{$('#kgMsg').textContent='';$('#kgResend').hidden=true;show('in');};
-  try{if(new URLSearchParams(location.search).has('neu'))show('up');}catch(_){}
+  try{if(new URLSearchParams(location.search).has('neu'))askReg();}catch(_){}
   $('#kgForm').onsubmit=async e=>{e.preventDefault();const mail=$('#kgMail').value.trim(),pw=$('#kgPw').value;const b=$('#kgGo');b.disabled=true;$('#kgMsg').textContent='';
     try{await AUTH.signInWithEmailAndPassword(mail,pw);}catch(x){$('#kgMsg').textContent=em(x);}finally{b.disabled=false;}};
   $('#kgReg').onsubmit=async e=>{e.preventDefault();const M=$('#krMsg'),mail=$('#krMail').value.trim(),name=$('#krName').value.trim(),pw=$('#krPw').value,pw2=$('#krPw2').value;
