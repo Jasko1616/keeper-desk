@@ -12,7 +12,7 @@ try{FS.enablePersistence({synchronizeTabs:true}).catch(()=>{});}catch(_){}
    Neue Vereine und Einzeltrainer bekommen einen eigenen Bereich unter w/<id>/…
    Alle Pfade der App werden automatisch in den aktiven Bereich umgeleitet. */
 let WS='';
-const GLOBAL=/^(users|invites|w|pub|handoff|usage|kuendigungen)\//;
+const GLOBAL=/^(users|invites|w|pub|handoff|usage|kuendigungen|allow)\//;
 const pre=p=>{p=String(p);return !WS||GLOBAL.test(p+'/')?p:WS+p;};
 const _doc=FS.doc.bind(FS),_col=FS.collection.bind(FS);
 FS.doc=p=>_doc(pre(p));FS.collection=p=>_col(pre(p));
@@ -107,7 +107,9 @@ async function resolveMember(u){
     if(ud&&ud.own)target=ud.own;
     else{
       const pub=await _doc('pub/settings').get().catch(()=>null);
-      const open=!!(pub&&pub.exists&&pub.data().open);
+      let open=!!(pub&&pub.exists&&pub.data().open);
+      /* Einzelne Personen vorab freischalten (nur Jasi trägt ein, jede Person sieht nur ihren eigenen Eintrag) */
+      if(!open){try{const a=await _doc('allow/'+em).get();open=!!(a&&a.exists);}catch(_){}}
       /* Wer aus Jasis Bereich ausgetreten ist, hat noch keinen Konto-Eintrag, aber übergebene Übungen */
       let left=false;if(!open&&!ud){try{const h=await _col('handoff/'+em+'/drills').limit(1).get();left=!h.empty;}catch(_){}}
       if(!open&&!ud&&!left)return {id:''};
