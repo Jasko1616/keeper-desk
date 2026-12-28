@@ -10,15 +10,23 @@ const ORIGINS = ['https://keeper-desk.de', 'https://www.keeper-desk.de', 'http:/
 const APP = 'https://keeper-desk.de/';
 const BASE_SEATS = 5;
 
-// Testmodus-Preise (Sandbox). Für live später austauschen.
-const PRICES = {
+// Preise: Sandbox (sk_test_…) und Live (sk_live_…). Welche gelten, entscheidet der hinterlegte Schlüssel.
+const TEST_PRICES = {
   basis:  { month: 'price_1UqeK1CP1EAQPABiXt0DaygI', year: 'price_1UqeK1CP1EAQPABirSioeIc5' },
   voll:   { month: 'price_1UqeKjCP1EAQPABiixXeLra4', year: 'price_1UqeKjCP1EAQPABiXVdg8eWz' },
   verein: { month: 'price_1UqeLBCP1EAQPABiOAkU75xq', year: 'price_1UqeLBCP1EAQPABiMXyNEkMk' },
   seat:   { month: 'price_1UqeLaCP1EAQPABiiVpeJz4o', year: 'price_1UqeLaCP1EAQPABinlWx5eP3' },
 };
+const LIVE_PRICES = {
+  basis:  { month: 'price_1UrmPECGMVdGHu4R44F637Xr', year: 'price_1UrmPFCGMVdGHu4RjRVYNgA5' },
+  voll:   { month: 'price_1UrmPFCGMVdGHu4RJdaVFaM4', year: 'price_1UrmPFCGMVdGHu4RCekkPRqP' },
+  verein: { month: 'price_1UrmPJCGMVdGHu4RvLzNlRBK', year: 'price_1UrmPICGMVdGHu4RtHfb6tQb' },
+  seat:   { month: 'price_1UrmPECGMVdGHu4RnoRin0qI', year: 'price_1UrmPECGMVdGHu4RbshKQZrY' },
+};
+const pricesFor = env => String(env.STRIPE_SECRET || '').startsWith('sk_live_') ? LIVE_PRICES : TEST_PRICES;
 const PLAN_OF = {};
-for (const [plan, p] of Object.entries(PRICES)) { PLAN_OF[p.month] = plan; PLAN_OF[p.year] = plan; }
+for (const P of [TEST_PRICES, LIVE_PRICES])
+  for (const [plan, p] of Object.entries(P)) { PLAN_OF[p.month] = plan; PLAN_OF[p.year] = plan; }
 
 function cors(req) {
   const o = req.headers.get('origin') || '';
@@ -345,8 +353,8 @@ export default {
         // Kundenfreundlich: Wer noch in der Testphase ist, zahlt erst ab deren Ende (Stripe verlangt mind. 48 h Vorlauf)
         const tEnd = a.meta.plan === 'trial' ? Number(a.meta.trialEnd || 0) : 0;
         const trialEnd = tEnd - Date.now() > 49 * 3600 * 1000 ? Math.floor(tEnd / 1000) : undefined;
-        const items = { 0: { price: PRICES[plan][iv], quantity: 1 } };
-        if (extra) items[1] = { price: PRICES.seat[iv], quantity: extra };
+        const items = { 0: { price: pricesFor(env)[plan][iv], quantity: 1 } };
+        if (extra) items[1] = { price: pricesFor(env).seat[iv], quantity: extra };
         const s = await stripe(env, 'POST', 'checkout/sessions', {
           mode: 'subscription',
           line_items: items,
