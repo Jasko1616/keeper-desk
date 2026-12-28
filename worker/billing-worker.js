@@ -1,6 +1,6 @@
 // Keeper Desk – Abo-Worker (Stripe Checkout, Kundenportal, Webhook)
 // Secrets (in Cloudflare selbst eintragen, NIE ins Repo):
-//   STRIPE_SECRET        sk_test_… bzw. später sk_live_…
+//   STRIPE_SECRET        sk_test_… bzw. live sk_live_… / eingeschränkt rk_live_…
 //   STRIPE_WEBHOOK_SECRET whsec_…
 //   FB_SA_EMAIL          client_email des Firebase-Dienstkontos
 //   FB_SA_KEY            private_key des Dienstkontos (PEM, mit \n)
@@ -23,7 +23,7 @@ const LIVE_PRICES = {
   verein: { month: 'price_1UrmPJCGMVdGHu4RvLzNlRBK', year: 'price_1UrmPICGMVdGHu4RtHfb6tQb' },
   seat:   { month: 'price_1UrmPECGMVdGHu4RnoRin0qI', year: 'price_1UrmPECGMVdGHu4RbshKQZrY' },
 };
-const isLive = env => String(env.STRIPE_SECRET || '').startsWith('sk_live_');
+const isLive = env => /^(sk|rk)_live_/.test(String(env.STRIPE_SECRET || ''));
 const pricesFor = env => isLive(env) ? LIVE_PRICES : TEST_PRICES;
 // Abo-Daten im Bereich gelten nur, wenn sie aus demselben Stripe-Modus stammen (alte Sandbox-Daten werden live ignoriert)
 const sameMode = (env, meta) => !!(meta && meta.stripeLive) === isLive(env);
