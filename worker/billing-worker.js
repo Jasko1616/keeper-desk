@@ -23,7 +23,11 @@ const LIVE_PRICES = {
   verein: { month: 'price_1UrmPJCGMVdGHu4RvLzNlRBK', year: 'price_1UrmPICGMVdGHu4RtHfb6tQb' },
   seat:   { month: 'price_1UrmPECGMVdGHu4RnoRin0qI', year: 'price_1UrmPECGMVdGHu4RbshKQZrY' },
 };
-const pricesFor = env => String(env.STRIPE_SECRET || '').startsWith('sk_live_') ? LIVE_PRICES : TEST_PRICES;
+const isLive = env => String(env.STRIPE_SECRET || '').startsWith('sk_live_');
+const pricesFor = env => isLive(env) ? LIVE_PRICES : TEST_PRICES;
+// Abo-Daten im Bereich gelten nur, wenn sie aus demselben Stripe-Modus stammen (alte Sandbox-Daten werden live ignoriert)
+const sameMode = (env, meta) => !!(meta && meta.stripeLive) === isLive(env);
+const subOf = (env, meta) => sameMode(env, meta) ? meta : {};
 const PLAN_OF = {};
 for (const P of [TEST_PRICES, LIVE_PRICES])
   for (const [plan, p] of Object.entries(P)) { PLAN_OF[p.month] = plan; PLAN_OF[p.year] = plan; }
@@ -195,7 +199,7 @@ async function deleteAccount(env, req, body) {
       const others = Object.keys(mem).filter((e) => e !== user.email);
       if (others.length && !body.mitMitgliedern) return { status: 409, error: 'mitglieder', n: others.length };
       // Abo sofort beenden, bevor irgendetwas gelöscht wird
-      if (!probe && meta.stripeSub && ['active', 'trialing', 'past_due', 'unpaid', 'incomplete'].includes(meta.subStatus)) {
+      if (!probe && sameMode(env, meta) && meta.stripeSub && ['active', 'trialing', 'past_due', 'unpaid', 'incomplete'].includes(meta.subStatus)) {
         try { await stripe(env, 'DELETE', 'subscriptions/' + meta.stripeSub); }
         catch (e) { if (!/No such subscription|canceled/i.test(e.message)) throw e; }
         cancelled = meta.stripeSub;
@@ -267,6 +271,7 @@ async function applySub(env, sub) {
     stripeCustomer: sub.customer,
     stripeSub: sub.id,
     subStatus: sub.status,
+    stripeLive: sub.livemode === true,
     periodEnd: (sub.current_period_end || sub.items?.data?.[0]?.current_period_end || 0) * 1000,
     // Neuere Stripe-Versionen setzen bei Kündigung cancel_at (Datum) statt cancel_at_period_end
     cancelAtEnd: !!(sub.cancel_at_period_end || sub.cancel_at),
@@ -347,7 +352,8 @@ export default {
         const extra = plan === 'verein' ? Math.max(0, Math.min(50, parseInt(body.extraSeats, 10) || 0)) : 0;
         const a = await adminOf(env, req, ws);
         if (a.err) return json(req, { error: a.err }, 403);
-        if (a.meta.stripeSub && ['active', 'trialing', 'past_due'].includes(a.meta.subStatus)) {
+        const sm = subOf(env, a.meta);
+        if (sm.stripeSub && ['active', 'trialing', 'past_due'].includes(sm.subStatus)) {
           return json(req, { error: 'schon ein Abo aktiv – bitte über „Abo verwalten“ ändern' }, 409);
         }
         // Kundenfreundlich: Wer noch in der Testphase ist, zahlt erst ab deren Ende (Stripe verlangt mind. 48 h Vorlauf)
@@ -358,8 +364,8 @@ export default {
         const s = await stripe(env, 'POST', 'checkout/sessions', {
           mode: 'subscription',
           line_items: items,
-          customer: a.meta.stripeCustomer || undefined,
-          customer_email: a.meta.stripeCustomer ? undefined : a.user.email || undefined,
+          customer: sm.stripeCustomer || undefined,
+          customer_email: sm.stripeCustomer ? undefined : a.user.email || undefined,
           client_reference_id: ws,
           metadata: { ws, uid: a.user.uid },
           subscription_data: { metadata: { ws, uid: a.user.uid }, trial_end: trialEnd },
@@ -411,8 +417,9 @@ export default {
       if (path === '/portal') {
         const a = await adminOf(env, req, body.ws);
         if (a.err) return json(req, { error: a.err }, 403);
-        if (!a.meta.stripeCustomer) return json(req, { error: 'noch kein Abo abgeschlossen' }, 400);
-        const s = await stripe(env, 'POST', 'billing_portal/sessions', { customer: a.meta.stripeCustomer, return_url: APP });
+        const sm = subOf(env, a.meta);
+        if (!sm.stripeCustomer) return json(req, { error: 'noch kein Abo abgeschlossen' }, 400);
+        const s = await stripe(env, 'POST', 'billing_portal/sessions', { customer: sm.stripeCustomer, return_url: APP });
         return json(req, { url: s.url });
       }
 
