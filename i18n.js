@@ -130,7 +130,17 @@ add({
 'Bitte einen Benutzernamen eintragen.':'Please enter a username.','Das Passwort braucht mindestens 8 Zeichen.':'The password needs at least 8 characters.',
 'Die beiden Passwörter stimmen nicht überein.':'The two passwords don\'t match.','Bitte die AGB akzeptieren.':'Please accept the terms.','Wird erstellt …':'Creating …',
 'Bitte zuerst die E-Mail-Adresse eintragen.':'Please enter your email address first.','Bestätigungs-Mail wurde erneut geschickt.':'Confirmation email sent again.',
-'Voriger Monat':'Previous month','Nächster Monat':'Next month','Kapitel':'Chapters','Maliks Bereich':'Malik\'s area'
+'Voriger Monat':'Previous month','Nächster Monat':'Next month',
+'Anwesenheit':'Attendance','Monat':'Month','Saison':'Season','+ Abwesenheit':'+ Absence','+ Zusatzspiel':'+ Extra match','Eigene Trainings':'Own sessions',
+'Vertretungen':'Cover sessions','für Kollegen geleitet':'led for colleagues','Spiele':'Matches','Fehltage':'Days absent','Meine Einträge':'My entries',
+'Noch keine Abwesenheiten oder Zusatzspiele eingetragen.':'No absences or extra matches entered yet.','Alle Trainer':'All coaches','· nur für dich sichtbar':'· visible only to you',
+'Trainer':'Coach','Vertreten worden':'Covered by others','Abwesenheit eintragen':'Enter absence','Zusatzspiel eintragen':'Enter extra match','Von':'From','Bis':'To','Grund':'Reason',
+'Urlaub':'Holiday','Krank':'Ill','Lehrgang / Fortbildung':'Course / training','Privat':'Personal','Sonstiges':'Other','Datum':'Date','Mannschaft / Spiel':'Team / match',
+'Notiz':'Note','(optional)':'(optional)','Abwesend':'Absent','Spiel':'Match',
+'Trainings zählen bis heute. Spiele: Spiele der eigenen Mannschaft (ohne Fehltage) plus selbst eingetragene Zusatzspiele.':'Sessions count up to today. Matches: your own team\'s matches (excluding days absent) plus extra matches entered yourself.',
+'Wer leitet das Training?':'Who is leading the session?','Pflicht':'Required','Bitte auswählen …':'Please choose …','Ich':'Me','Vertretung eintragen':'Enter cover session',
+'Wird bei dir als Vertretung gezählt.':'Counted for you as a cover session.','Nach dem Trainingstag fest – ändern kann es nur der Chef.':'Fixed after the training day – only the head coach can change it.',
+'Bitte zuerst angeben, wer das Training leitet.':'Please first select who is leading the session.','Noch nicht gespeichert – bitte angeben, wer das Training leitet':'Not saved yet – please select who is leading the session','Kapitel':'Chapters','Maliks Bereich':'Malik\'s area'
 });
 const MON={Januar:'January',Februar:'February','März':'March',April:'April',Mai:'May',Juni:'June',Juli:'July',August:'August',September:'September',Oktober:'October',November:'November',Dezember:'December'};
 const WDL={Sonntag:'Sunday',Montag:'Monday',Dienstag:'Tuesday',Mittwoch:'Wednesday',Donnerstag:'Thursday',Freitag:'Friday',Samstag:'Saturday'};
@@ -238,6 +248,11 @@ const RX=[
 [/^Catapult KW (\d+): (.+) Player Load · (\d+) Dives$/,(m,k,p,d)=>`Catapult week ${k}: ${p} player load · ${d} dives`],
 [/^Belastung (.+)$/,(m,l)=>'Load '+(D[l]||l)],
 [/^z\. ?B\. (.+)$/,(m,x)=>'e.g. '+x],
+[/^Vertretung: (.+)$/,(m,x)=>'Cover: '+x],[/^Saison (\d{4})\/(\d{2})$/,(m,a,b)=>`Season ${a}/${b}`],
+[/^Ich \(Vertretung für (.+)\)$/,(m,x)=>`Me (covering for ${x})`],[/^(.+) \(Bereichstrainer\)$/,(m,x)=>`${x} (area coach)`],
+[/^Du bist im Bereich von (.+)\. Hast du hier ein Training übernommen\?$/,(m,x)=>`You are in ${x}'s area. Did you lead a session here?`],
+[/^Vertretung: Du trägst hier ein Training ein, das du für (.+) geleitet hast\.$/,(m,x)=>`Cover: you are entering a session you led for ${x}.`],
+[/^Eingetragen von (.+) als Vertretung\.$/,(m,x)=>`Entered by ${x} as a cover session.`],
 [/^Übungsgrafik: (.+)$/,(m,x)=>'Drill graphic: '+(D[x]||x)],
 [/^Wir haben eine E-Mail an (.+) geschickt\.$/,(m,x)=>`We have sent an email to ${x}.`],
 [/^Link zum Zurücksetzen wurde an (.+) geschickt\.$/,(m,x)=>`A reset link has been sent to ${x}.`]
