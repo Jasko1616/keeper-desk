@@ -148,7 +148,7 @@ AUTH.onAuthStateChanged(async u=>{
     try{const r=await resolveMember(u);if(r.id!==fast||(r.ws||'')!==(c.ws||'')){save(r);location.reload();}else{WSINFO=r.info||WSINFO;save(r);}}catch(_){}
     return;}
   let r={id:''};try{r=await resolveMember(u);}catch(e){gate('Kein Zugriff auf die Daten ('+(e.code||'Fehler')+').');return;}
-  if(!r.id){save(r);gate('Diese E-Mail-Adresse ist noch nicht für Keeper Desk freigeschaltet. Bitte Jasi Bescheid geben.');$('#kgOut').hidden=false;return;}
+  if(!r.id){save(r);gate('Diese E-Mail-Adresse ist noch nicht für Keeper Desk freigeschaltet. Bitte melde dich bei info@keeper-desk.de.');$('#kgOut').hidden=false;return;}
   save(r);applyWs(r);
   ME=r.id;$('#kdGate').hidden=true;team(r.id);
   ready();});

@@ -122,7 +122,7 @@ add({
 'darin. Danach meldest du dich hier mit deiner E-Mail und deinem Passwort an. Keine E-Mail bekommen? Schau im Spam-Ordner nach – oder melde dich an, dann kannst du sie neu anfordern.':'in it. Then sign in here with your email and password. No email? Check your spam folder – or sign in to request a new one.',
 'Zur Anmeldung':'To sign in','auf YouTube':'on YouTube',
 'Bitte bestätige zuerst deine E-Mail-Adresse – wir haben dir einen Link geschickt. Danach hier neu anmelden.':'Please confirm your email address first – we have sent you a link. Then sign in here again.',
-'Diese E-Mail-Adresse ist noch nicht für Keeper Desk freigeschaltet. Bitte Jasi Bescheid geben.':'This email address has not been activated for Keeper Desk yet. Please contact info@keeper-desk.de.',
+'Diese E-Mail-Adresse ist noch nicht für Keeper Desk freigeschaltet. Bitte melde dich bei info@keeper-desk.de.':'This email address has not been activated for Keeper Desk yet. Please contact info@keeper-desk.de.',
 'E-Mail oder Passwort falsch.':'Wrong email or password.','Kein Konto mit dieser E-Mail – unten „Neues Konto erstellen“ wählen.':'No account with this email – choose “Create new account” below.',
 'Für diese E-Mail gibt es schon ein Konto – bitte anmelden.':'An account with this email already exists – please sign in.','Das Passwort braucht mindestens 6 Zeichen.':'The password needs at least 6 characters.',
 'Das ist keine gültige E-Mail-Adresse.':'That is not a valid email address.','Zu viele Versuche – bitte kurz warten.':'Too many attempts – please wait a moment.',
