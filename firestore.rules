@@ -55,6 +55,8 @@ service cloud.firestore {
     function wsMemberMap(ws) { return get(/databases/$(database)/documents/w/$(ws)/config/members).data; }
     function wsId(ws) { return wsMemberMap(ws).get(em(), ''); }
     function wsMember(ws) { return signedIn() && exists(/databases/$(database)/documents/w/$(ws)/config/members) && wsId(ws) != ''; }
+    function wsViewer(ws) { return wsMember(ws) && wsId(ws).matches('v_.*'); }
+    function wsWriter(ws) { return wsMember(ws) && !wsViewer(ws); }
     function wsAdmin(ws) { return signedIn() && exists(/databases/$(database)/documents/w/$(ws)/config/meta) && wsMeta(ws).admin == request.auth.uid; }
 
     // Schalter für die öffentliche Registrierung (nur Jasi)
@@ -92,7 +94,7 @@ service cloud.firestore {
       allow update: if isBoss()
         || (wsAdmin(ws) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'adminEmail', 'pendingAdmin', 'graceDone']))
         // Admin-Übergabe annehmen: nur wer als neuer Admin vorgesehen ist, und nur Admin-Felder
-        || (signedIn() && resource.data.get('pendingAdmin', '') == em() && wsMember(ws)
+        || (signedIn() && resource.data.get('pendingAdmin', '') == em() && wsWriter(ws)
             && request.resource.data.admin == request.auth.uid && request.resource.data.adminEmail == em() && request.resource.data.pendingAdmin == ''
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['admin', 'adminEmail', 'pendingAdmin']));
     }
@@ -111,19 +113,19 @@ service cloud.firestore {
     match /w/{ws}/trainers/{t}/{rest=**} { allow read: if wsMember(ws); allow write: if wsAdmin(ws) || wsId(ws) == t; }
     match /w/{ws}/team/{t} { allow read: if wsMember(ws); allow write: if wsAdmin(ws) || wsId(ws) == t; }
     match /w/{ws}/trainers/{t}/sessions/{sid} {
-      allow create, update: if wsMember(ws) && wsId(ws) != t && request.resource.data.vertretung == wsId(ws) && request.resource.data.leiter == wsId(ws)
+      allow create, update: if wsWriter(ws) && wsId(ws) != t && request.resource.data.vertretung == wsId(ws) && request.resource.data.leiter == wsId(ws)
         && (resource == null || resource.data.vertretung == wsId(ws));
       allow delete: if wsMember(ws) && resource.data.vertretung == wsId(ws);
     }
     match /w/{ws}/presence/{t}/{rest=**} {
-      allow read: if wsAdmin(ws) || (wsMember(ws) && wsId(ws) == t);
-      allow write: if wsMember(ws) && wsId(ws) == t;
+      allow read: if wsAdmin(ws) || wsViewer(ws) || (wsMember(ws) && wsId(ws) == t);
+      allow write: if wsWriter(ws) && wsId(ws) == t;
     }
     match /w/{ws}/matchcover/{t}/items/{mid} {
-      allow create: if wsMember(ws) && wsId(ws) != t && request.resource.data.by == wsId(ws);
+      allow create: if wsWriter(ws) && wsId(ws) != t && request.resource.data.by == wsId(ws);
       allow delete: if wsMember(ws) && resource.data.by == wsId(ws);
     }
-    match /w/{ws}/chat/{c} { allow read, create: if wsMember(ws); }
+    match /w/{ws}/chat/{c} { allow read: if wsMember(ws); allow create: if wsWriter(ws); }
     // config/meta (Abo) und config/members haben oben eigene Regeln – hier nicht freigeben
     match /w/{ws}/{coll}/{rest=**} { allow read: if wsMember(ws) && coll != 'presence'; allow write: if wsAdmin(ws) && coll != 'config' && coll != 'presence' && coll != 'matchcover'; }
     // Übrige Einstellungen (Design, Logos, Profil …) darf der Admin schreiben – nur nicht meta/members
