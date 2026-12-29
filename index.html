@@ -37,7 +37,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="i18n.js?v=7"></script>
+<script src="i18n.js?v=8"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const A=lib&&lib.jsPDF&&lib.jsPDF.API;if(!A||A.__kdwm)return;A.__kdwm=1;const o=A.output;
 A.output=function(){try{if(window.KDPLAN&&KDPLAN.wm()&&!this.__wmDone){this.__wmDone=1;const n=this.getNumberOfPages(),W=this.internal.pageSize.getWidth(),H=this.internal.pageSize.getHeight();
@@ -4729,10 +4729,54 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 <div class="dlg yt-dlg" id="ytDlg" role="dialog" aria-modal="true" aria-labelledby="ytT"><div class="panel">
  <div class="yt-hd"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><h2 id="ytT">Video aus YouTube wählen</h2><button type="button" class="btn" id="ytX" aria-label="Schließen">✕</button></div>
  <div class="yt-tools"><input type="search" id="ytQ" placeholder="In deinen Videos suchen …" aria-label="Videos durchsuchen"><a class="btn" id="ytUp" href="https://www.youtube.com/upload" target="_blank" rel="noopener">Bei YouTube hochladen</a></div>
+ <p class="yt-help-l"><button type="button" class="lnk" data-ythelp>So richtest du YouTube ein – Anleitung (einmalig, ca. 3 Min.)</button></p>
  <p class="yt-msg" id="ytMsg" aria-live="polite"></p>
  <div class="yt-list" id="ytList"></div>
  <div class="yt-ft"><button type="button" class="btn" id="ytMore" hidden>Mehr laden</button><button type="button" class="btn" id="ytRe">Liste aktualisieren</button></div>
 </div></div>
+<div class="dlg" id="ytHelp" role="dialog" aria-modal="true" aria-labelledby="ytHT"><div class="panel yt-help" data-notr></div></div>
+<style>
+.yt-help-l{margin:2px 0 6px}.yt-help-l .lnk,.kp-yt .lnk{background:none;border:0;padding:0;color:var(--acc,#d4b06a);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;text-align:left}
+.yt-help{width:min(620px,100%);max-height:88vh;overflow:auto}.yt-help h2{margin:0 0 4px}.yt-help .sub{color:var(--mute,#9a9aa2);font-size:14px;margin:0 0 12px}
+.yt-help ol{margin:0;padding:0;list-style:none;counter-reset:s}.yt-help ol>li{counter-increment:s;position:relative;padding:10px 0 12px 44px;border-top:1px solid rgba(255,255,255,.08)}
+.yt-help ol>li::before{content:counter(s);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;background:var(--acc,#d4b06a);color:#111;font-weight:800;display:grid;place-items:center}
+.yt-help b.t{display:block;font-size:16px;margin-bottom:3px}.yt-help p{margin:4px 0;font-size:14.5px;line-height:1.45}.yt-help .path{font-weight:700}
+.yt-help a.btn{display:inline-flex;margin:6px 8px 0 0;text-decoration:none}.yt-help .tip{font-size:13px;color:var(--mute,#9a9aa2)}.yt-help .opt{font-size:12px;font-weight:700;color:var(--acc,#d4b06a);text-transform:uppercase;letter-spacing:.04em}
+.yt-help .ft{display:flex;justify-content:flex-end;margin-top:12px}
+</style>
+<script id="kd-ythelp">
+/* Anleitung: YouTube-Kanal anlegen, Telefonnummer bestätigen (Videos über 15 Min.), mit Keeper Desk verbinden, hochladen.
+   Stand: YouTube-Hilfe, Dezember 2026 (support.google.com/youtube/answer/1646861, /71673, /9891124) */
+(()=>{const D=document.getElementById('ytHelp'),P=D.querySelector('.panel');
+const DE=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h2 id="ytHT">YouTube einrichten</h2><button type="button" class="btn" data-ythx aria-label="Schließen">✕</button></div>
+<p class="sub">Einmalig, dauert etwa 3 Minuten. Danach lädst du Videos direkt aus Keeper Desk hoch – sie landen „nicht gelistet“ auf deinem eigenen Kanal und sind nur über Keeper Desk zu sehen. Am einfachsten geht es am Computer.</p>
+<ol>
+<li><b class="t">Google-Konto bereithalten</b><p>Du brauchst ein Google-Konto – z.&nbsp;B. deine Gmail-Adresse oder das Konto von deinem Android-Handy. Noch keins? Lege eins an.</p><a class="btn" href="https://accounts.google.com/signup" target="_blank" rel="noopener">Google-Konto anlegen</a></li>
+<li><b class="t">YouTube-Kanal erstellen</b><p>Bei YouTube mit diesem Konto anmelden → oben rechts auf dein <span class="path">Profilbild</span> → <span class="path">Einstellungen</span> → <span class="path">Kanal erstellen</span>. Profilbild (optional), Namen und Alias bestätigen → <span class="path">Kanal erstellen</span>.</p><a class="btn" href="https://www.youtube.com/create_channel" target="_blank" rel="noopener">Kanal erstellen</a><p class="tip">Hast du schon einen Kanal? Dann diesen Schritt überspringen.</p></li>
+<li><span class="opt">Nur für Videos über 15 Minuten</span><b class="t">Telefonnummer bestätigen</b><p>Ohne Bestätigung sind nur Videos bis 15 Minuten möglich – ganze Trainingseinheiten sind meist länger. In <span class="path">YouTube Studio</span> → <span class="path">Einstellungen</span> → <span class="path">Kanal</span> → <span class="path">Verfügbarkeit der Funktionen</span> → <span class="path">Funktionen mittlerer Stufe</span> → <span class="path">Telefonnummer bestätigen</span>. Nummer eingeben, den Code per SMS oder Anruf bekommen und eintippen.</p>
+<a class="btn" href="https://www.youtube.com/verify" target="_blank" rel="noopener">Telefonnummer bestätigen</a><a class="btn" href="https://www.youtube.com/account_features" target="_blank" rel="noopener">Prüfen, ob es aktiv ist</a>
+<p class="tip">Bei „Funktionen, die eine Bestätigung per Telefon erfordern“ muss „Aktiviert“ stehen. Keine SMS? Ein paar Minuten warten und „Anruf“ wählen. Mit einer Nummer lassen sich höchstens zwei Kanäle bestätigen.</p></li>
+<li><b class="t">Mit Keeper Desk verbinden</b><p>In Keeper Desk oben auf <span class="path">Mein Konto</span> → <span class="path">Mit YouTube verbinden</span> → mit demselben Google-Konto anmelden und zustimmen.</p><button type="button" class="btn pri" data-ythcon>Jetzt mit YouTube verbinden</button></li>
+<li><b class="t">Video hochladen</b><p>In einer Übung oder Trainingseinheit auf <span class="path">Aus YouTube wählen</span> → <span class="path">Video hochladen</span>. Beim ersten Mal fragt Google einmal nach der Erlaubnis zum Hochladen. Danach Datei auswählen, Titel bestätigen – fertig. Das Video wird automatisch mit der Übung verknüpft.</p><p class="tip">Bei langen Videos das Fenster offen lassen, bis 100 % erreicht sind. YouTube braucht danach noch ein paar Minuten zur Verarbeitung.</p></li>
+</ol><div class="ft"><button type="button" class="btn" data-ythx>Schließen</button></div>`;
+const EN=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h2 id="ytHT">Set up YouTube</h2><button type="button" class="btn" data-ythx aria-label="Close">✕</button></div>
+<p class="sub">One-time, takes about 3 minutes. Afterwards you upload videos straight from Keeper Desk – they go to your own channel as “unlisted” and can only be watched via Keeper Desk. Easiest on a computer.</p>
+<ol>
+<li><b class="t">Have a Google account ready</b><p>You need a Google account – e.g. your Gmail address or the account on your Android phone. None yet? Create one.</p><a class="btn" href="https://accounts.google.com/signup" target="_blank" rel="noopener">Create Google account</a></li>
+<li><b class="t">Create a YouTube channel</b><p>Sign in to YouTube with this account → your <span class="path">profile picture</span> (top right) → <span class="path">Settings</span> → <span class="path">Create a channel</span>. Confirm picture (optional), name and handle → <span class="path">Create channel</span>.</p><a class="btn" href="https://www.youtube.com/create_channel" target="_blank" rel="noopener">Create channel</a><p class="tip">Already have a channel? Skip this step.</p></li>
+<li><span class="opt">Only for videos longer than 15 minutes</span><b class="t">Verify your phone number</b><p>Without verification only videos up to 15 minutes are possible – full sessions are usually longer. In <span class="path">YouTube Studio</span> → <span class="path">Settings</span> → <span class="path">Channel</span> → <span class="path">Feature eligibility</span> → <span class="path">Intermediate features</span> → <span class="path">Verify phone number</span>. Enter your number, get the code by text or call and type it in.</p>
+<a class="btn" href="https://www.youtube.com/verify" target="_blank" rel="noopener">Verify phone number</a><a class="btn" href="https://www.youtube.com/account_features" target="_blank" rel="noopener">Check if it is active</a>
+<p class="tip">“Features that require phone verification” must show “Enabled”. No text? Wait a few minutes and choose “call”. One number can verify at most two channels.</p></li>
+<li><b class="t">Connect to Keeper Desk</b><p>In Keeper Desk open <span class="path">My account</span> → <span class="path">Connect YouTube</span> → sign in with the same Google account and allow access.</p><button type="button" class="btn pri" data-ythcon>Connect YouTube now</button></li>
+<li><b class="t">Upload a video</b><p>In a drill or session tap <span class="path">Choose from YouTube</span> → <span class="path">Upload video</span>. The first time Google asks once for upload permission. Then choose the file, confirm the title – done. The video is linked to the drill automatically.</p><p class="tip">For long videos keep the window open until 100 %. YouTube then needs a few minutes to process.</p></li>
+</ol><div class="ft"><button type="button" class="btn" data-ythx>Close</button></div>`;
+function open(){P.innerHTML=window.KD_LANG==='en'?EN:DE;D.classList.add('on');}
+D.addEventListener('click',async e=>{if(e.target===D||e.target.closest('[data-ythx]')){D.classList.remove('on');return;}
+ const c=e.target.closest('[data-ythcon]');if(c){c.disabled=true;try{const v=await window.KD_YT.connect();c.textContent=(window.KD_LANG==='en'?'Connected: ':'Verbunden: ')+v.name;}catch(x){c.disabled=false;c.textContent=x.message;}}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-ythelp]')){e.preventDefault();open();}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&D.classList.contains('on'))D.classList.remove('on');});
+window.KD_YTHELP={open};})();
+</script>
 <script id="kd-onb">
 /* Erster Start in einem neuen Bereich: Name (und beim Admin der Vereinsname) */
 (()=>{const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -4949,7 +4993,7 @@ async function api(path,interactive){let t=await token(interactive);let r=await 
  if(r.status===401){tok=null;t=await token(true);r=await fetch(API+path,{headers:{Authorization:'Bearer '+t}});}
  if(!r.ok){let m='';try{m=(await r.json()).error.message;}catch{}throw new Error('YouTube: '+(m||r.status));}return r.json();}
 async function connect(){tok=null;try{sessionStorage.removeItem('kdYtTok');}catch{}await token('consent');const j=await api('channels?part=snippet,contentDetails&mine=true',true);const c=j.items&&j.items[0];
- if(!c)throw new Error('Zu diesem Google-Konto gibt es keinen YouTube-Kanal.');
+ if(!c){setTimeout(()=>{try{window.KD_YTHELP.open();}catch{}},300);throw new Error('Zu diesem Google-Konto gibt es noch keinen YouTube-Kanal. Erstelle ihn kurz (Schritt 2 der Anleitung) und verbinde dich dann erneut.');}
  const v={name:c.snippet.title,thumb:(c.snippet.thumbnails&&c.snippet.thumbnails.default||{}).url||'',up:c.contentDetails.relatedPlaylists.uploads,at:Date.now()};setSt(v);profRender();return v;}
 async function disconnect(){/* Trennen widerruft die Freigabe auch bei Google (alle Berechtigungen), nicht nur in der App */
  let t=(tok&&tokExp>Date.now()+60000)?tok:(upTok&&upExp>Date.now()+60000?upTok:null);
@@ -4958,7 +5002,7 @@ async function disconnect(){/* Trennen widerruft die Freigabe auch bei Google (a
  tok=null;tokExp=0;upTok=null;upExp=0;try{sessionStorage.removeItem('kdYtTok');}catch{}setSt(null);profRender();}
 /* ---- Konto-Dialog ---- */
 function profRender(){const P=$('#kdProf .panel');if(!P)return;let b=$('#kpYt');if(!b){b=document.createElement('div');b.id='kpYt';b.className='kp-yt';const a=P.querySelector('.kp-act');P.insertBefore(b,a);}
- const s=st();b.innerHTML=LOGO+(s?`<div><b>YouTube verbunden</b><small>${esc(s.name)}</small></div><button type="button" class="btn" data-yt="dis">Trennen</button>`:`<div><b>YouTube</b><small>Verbinde dein Konto, um Videos direkt auszuwählen.</small></div><button type="button" class="btn" data-yt="con">Mit YouTube verbinden</button>`);}
+ const s=st();b.innerHTML=LOGO+(s?`<div><b>YouTube verbunden</b><small>${esc(s.name)} · <button type="button" class="lnk" data-ythelp>Anleitung</button></small></div><button type="button" class="btn" data-yt="dis">Trennen</button>`:`<div><b>YouTube</b><small>Verbinde dein Konto, um Videos direkt auszuwählen und hochzuladen. <button type="button" class="lnk" data-ythelp>Anleitung</button></small></div><button type="button" class="btn" data-yt="con">Mit YouTube verbinden</button>`);}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-yt]');if(!b)return;const m=$('#kpMsg');
  if(b.dataset.yt==='dis'){b.disabled=true;if(m)m.textContent='Trenne …';await disconnect();if(m)m.textContent='YouTube-Verbindung getrennt – auch bei Google widerrufen.';return;}
  b.disabled=true;b.textContent='Verbinde …';try{const v=await connect();if(m)m.textContent='Verbunden mit '+v.name+'.';}catch(x){if(m)m.textContent=x.message;b.disabled=false;b.textContent='Mit YouTube verbinden';}});
@@ -4998,7 +5042,11 @@ async function upToken(){if(upTok&&upExp>Date.now()+60000)return upTok;await gis
 async function ytUpload(file,title,onP){if(!YT_UPLOAD)throw new Error('Hochladen ist noch nicht freigeschaltet.');
  const t=await upToken();const meta={snippet:{title:String(title||file.name).slice(0,100),description:'Hochgeladen mit Keeper Desk',categoryId:'17'},status:{privacyStatus:'unlisted',selfDeclaredMadeForKids:false}};
  const r=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'video/*','X-Upload-Content-Length':String(file.size)},body:JSON.stringify(meta)});
- if(!r.ok)throw new Error('Upload konnte nicht starten ('+r.status+')');const loc=r.headers.get('Location');
+ if(!r.ok){let why='';try{const j=await r.json();why=((j.error||{}).errors||[{}])[0].reason||'';}catch{}
+  if(why==='youtubeSignupRequired'){setTimeout(()=>{try{window.KD_YTHELP.open();}catch{}},300);throw new Error('Zu deinem Google-Konto gibt es noch keinen YouTube-Kanal. Erstelle ihn kurz (Schritt 2 der Anleitung) und versuche es dann erneut.');}
+  if(why==='uploadLimitExceeded'||why==='quotaExceeded')throw new Error('YouTube hat das Tageslimit für Uploads erreicht. Bitte morgen erneut versuchen.');
+  throw new Error('Upload konnte nicht starten ('+r.status+(why?', '+why:'')+')');}
+ const loc=r.headers.get('Location');
  return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('PUT',loc);x.setRequestHeader('Content-Type',file.type||'video/*');x.upload.onprogress=e=>{if(e.lengthComputable&&onP)onP(e.loaded/e.total);};
   x.onload=()=>{if(x.status>=200&&x.status<300){try{res(JSON.parse(x.responseText).id);}catch(e){rej(e);}}else rej(new Error('Upload fehlgeschlagen ('+x.status+')'));};x.onerror=()=>rej(new Error('Verbindung unterbrochen'));x.send(file);});}
 
@@ -5012,6 +5060,8 @@ function upUi(){const a=$('#ytUp');if(!a)return;if(!YT_UPLOAD){a.hidden=false;re
   f.click();};
  f.onchange=async()=>{const file=f.files&&f.files[0];f.value='';if(!file)return;const inp=target;
   let def=file.name.replace(/\.[^.]+$/,'');try{const tt=document.querySelector('#exTitel,#tpName,#exTitle');if(tt&&tt.value.trim())def=tt.value.trim();}catch{}
+  const dur=await new Promise(res=>{try{const v=document.createElement('video');v.preload='metadata';const u=URL.createObjectURL(file);let done=false;const fin=x=>{if(done)return;done=true;URL.revokeObjectURL(u);res(x);};v.onloadedmetadata=()=>fin(v.duration||0);v.onerror=()=>fin(0);setTimeout(()=>fin(0),5000);v.src=u;}catch{res(0);}});
+  if(dur>15*60&&!confirm('Das Video ist '+Math.round(dur/60)+' Minuten lang. YouTube nimmt Videos über 15 Minuten nur an, wenn deine Telefonnummer bestätigt ist (Schritt 3 der Anleitung) – sonst wird es nach dem Hochladen abgelehnt.\n\nIst deine Nummer schon bestätigt? „OK“ lädt jetzt hoch, „Abbrechen“ öffnet die Anleitung.')){try{window.KD_YTHELP.open();}catch{}return;}
   const title=prompt('Titel für YouTube:',def);if(title===null)return;
   b.disabled=true;msg.innerHTML='<span class="yt-prog"><i></i></span> Lade hoch …';const bar=msg.querySelector('.yt-prog i');
   try{const id=await ytUpload(file,title,q=>{if(bar)bar.style.width=Math.round(q*100)+'%';msg.lastChild.textContent=' Lade hoch … '+Math.round(q*100)+' %';});

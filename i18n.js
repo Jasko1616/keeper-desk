@@ -149,6 +149,8 @@ add({
 'Willkommen bei Keeper Desk':'Welcome to Keeper Desk','Neues Passwort':'New password','Passwort wiederholen':'Repeat password','Passwort speichern und loslegen':'Save password and start','Einladung senden':'Send invitation','Gesendet':'Sent','Wird gespeichert …':'Saving …',
 'Das Passwort braucht mindestens 8 Zeichen.':'The password needs at least 8 characters.','Die beiden Passwörter stimmen nicht überein.':'The two passwords do not match.',
 'Beobachter (z. B. NLZ-Leitung)':'Observer (e.g. academy director)',
+'So richtest du YouTube ein – Anleitung (einmalig, ca. 3 Min.)':'How to set up YouTube – guide (one-time, approx. 3 min)','Anleitung':'Guide',
+'Verbinde dein Konto, um Videos direkt auszuwählen und hochzuladen.':'Connect your account to pick and upload videos directly.',
 'Wer leitet das Training?':'Who is leading the session?','Pflicht':'Required','Bitte auswählen …':'Please choose …','Ich':'Me','Vertretung eintragen':'Enter cover session',
 'Wird bei dir als Vertretung gezählt.':'Counted for you as a cover session.','Nach dem Trainingstag fest – ändern kann es nur der Chef.':'Fixed after the training day – only the head coach can change it.',
 'Bitte zuerst angeben, wer das Training leitet.':'Please first select who is leading the session.','Noch nicht gespeichert – bitte angeben, wer das Training leitet':'Not saved yet – please select who is leading the session','Kapitel':'Chapters','Maliks Bereich':'Malik\'s area'
