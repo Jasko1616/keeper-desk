@@ -220,6 +220,9 @@ async function deleteAccount(env, req, body) {
       (await namesUnder(env, `w/${ud.ws}/trainers/${mid}`)).forEach((n) => names.add(n));
       names.add(full(env, `w/${ud.ws}/trainers/${mid}`));
       names.add(full(env, `w/${ud.ws}/team/${mid}`)); // Name und Profilbild im Verein
+      // Anwesenheit (Fehltage mit Grund, Zusatzspiele) gehört der Person und wird mit gelöscht
+      (await namesUnder(env, `w/${ud.ws}/presence/${mid}`)).forEach((n) => names.add(n));
+      names.add(full(env, `w/${ud.ws}/presence/${mid}`));
       if (!probe) await removeField(env, `w/${ud.ws}/config/members`, user.email);
     }
   }
