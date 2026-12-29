@@ -621,6 +621,13 @@ textarea{min-height:76px;resize:vertical}
 .akc .tag{align-self:flex-start;margin:0}
 .akdb p{margin:12px 0 0;line-height:1.5}.akdb ul{margin:10px 0 0;padding-left:20px;line-height:1.5}
 @media(max-width:600px){.aksw{display:flex}.aksw button{flex:1;padding:8px 10px;font-size:13.5px}}
+.kp-sth{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.6}
+.kp-stg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kp-stg3 div{background:var(--k-card2,rgba(255,255,255,.05));border-radius:12px;padding:10px 8px;text-align:center}
+.kp-stg3 div.hi{background:rgba(0,0,0,.35)}
+.kp-stg3 b{display:block;font-size:24px;line-height:1.1}.kp-stg3 span{display:block;font-size:12.5px;font-weight:600;margin-top:2px}
+.kp-stg3 small{display:block;font-size:10.5px;line-height:1.3;opacity:.6;margin-top:3px}
+@media(max-width:520px){.kp-stg3{grid-template-columns:1fr}.kp-stg3 div{display:grid;grid-template-columns:52px 1fr;text-align:left;align-items:center;column-gap:10px}.kp-stg3 b{grid-row:span 2;text-align:center}.kp-stg3 span,.kp-stg3 small{margin:0}}
 .kp-stx{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
 .kp-stx .kp-abo-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;opacity:.8;margin-bottom:8px}
 .kp-stx .lk{background:none;border:0;color:inherit;font-size:18px;cursor:pointer;padding:0 4px}
@@ -4485,7 +4492,7 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  <div class="kp-row"><input id="kpIn" type="text" autocomplete="name"><button type="button" class="btn" id="kpSave">Speichern</button></div>
  <div class="kp-st"><div><b id="kpD">–</b><span>Übungen</span></div><div><b id="kpS">–</b><span>Einheiten</span></div><div><b id="kpK">–</b><span>Torhüter</span></div></div>
  <div class="kp-abo" id="kpAbo" hidden><div class="kp-abo-h"><span>Abo</span><b id="kpPlan"></b></div><p id="kpPlanSt"></p><p id="kpKi" class="muted"></p><button type="button" class="btn" id="kpAboBtn">Abo verwalten</button></div>
- <div class="kp-stx" id="kpStx" hidden><div class="kp-abo-h"><span>Nutzer · nur für dich</span><button type="button" class="lk" id="kpStxR" aria-label="Zahlen aktualisieren">↻</button></div><div class="kp-stg" id="kpStxG"></div><p class="muted" id="kpStxW"></p></div>
+ <div class="kp-stx" id="kpStx" hidden><div class="kp-abo-h"><span>Keeper-Desk-Zahlen · nur für dich sichtbar</span><button type="button" class="lk" id="kpStxR" aria-label="Zahlen aktualisieren">↻</button></div><div id="kpStxG"></div><p class="muted" id="kpStxW"></p></div>
  <div class="kp-act"><button type="button" class="btn" id="kpPw">Passwort ändern</button><button type="button" class="btn" id="kpOut">Abmelden</button><button type="button" class="btn" id="kpX">Schließen</button></div>
  <p class="kp-msg" id="kpMsg" role="status"></p>
  <button type="button" class="kp-del" id="kpDel" hidden>Konto löschen</button>
@@ -4583,10 +4590,23 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
   const G=$$('#kpStxG'),W=$$('#kpStxW');G.innerHTML='<p class="muted">Zahlen werden geladen …</p>';W.textContent='';
   try{const r=await fetch(KD_BILL_URL+'/statistik',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await u.getIdToken()},body:'{}'});const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);
    const P=d.plans||{},abo=(P.basis||0)+(P.voll||0)+(P.verein||0);
-   const t=(n,l,h)=>`<div${h?' class="hi"':''}><b>${n}</b><span>${l}</span></div>`;
-   G.innerHTML=t(d.kunden,'Nutzer',1)+t(d.wartend.length,'warten auf Freischaltung')+t(d.bereiche,'eigene Bereiche')+t(P.trial||0,'in der Testphase')+t(abo,'mit Abo')+t(P.free||0,'kostenlos')+t(d.neu7,'neu (7 Tage)')+t(d.aktiv7,'aktiv (7 Tage)')+t(d.team,'dein Team');
-   const ab=abo?` Abos: Basis ${P.basis||0} · Vollpaket ${P.voll||0} · Verein ${P.verein||0}.`:'';
-   W.textContent=(d.wartend.length?'Warten: '+d.wartend.map(x=>x.email+(x.bestaetigt?'':' (E-Mail unbestätigt)')).join(', ')+'.':'')+ab+(P.trialAbgelaufen?` Testphase abgelaufen: ${P.trialAbgelaufen}.`:'')+' Stand '+new Date(d.stand).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr.';}
+   const t=(n,l,x,h)=>`<div${h?' class="hi"':''}><b>${n}</b><span>${l}</span><small>${x}</small></div>`;
+   const sec=(h,x)=>`<h4 class="kp-sth">${h}</h4><div class="kp-stg3">${x}</div>`;
+   const wl=d.wartend||[];
+   G.innerHTML=sec('Konten (ohne dein Team)',
+      t(d.kunden,'Registriert','Alle Konten von außerhalb deines Teams',1)
+     +t(d.bereiche,'Mit eigenem Bereich','Haben Keeper Desk schon geöffnet und einen Bereich')
+     +t(wl.length,'Noch ohne Bereich','Vor der Freischaltung registriert – bekommen beim nächsten Login die Testphase'))
+    +sec('Abos',
+      t(P.trial||0,'Testphase läuft','14 Tage kostenlos, noch nicht abgelaufen')
+     +t(abo,'Bezahltes Abo','Basis, Vollpaket oder Verein – auch gekündigte bis zum Ablauf')
+     +t((P.free||0)+(P.trialAbgelaufen||0),'Ohne Abo','Testphase vorbei und (noch) kein Abo'))
+    +sec('Aktivität',
+      t(d.neu7,'Neu','In den letzten 7 Tagen registriert')
+     +t(d.aktiv7,'Aktiv','In den letzten 7 Tagen angemeldet – inkl. deinem Team')
+     +t(d.team,'Dein Team','Du, deine Trainer, Beobachter und Malik'));
+   const ab=abo?` Bezahlte Abos: Basis ${P.basis||0} · Vollpaket ${P.voll||0} · Verein ${P.verein||0}.`:'';
+   W.textContent=(wl.length?'Noch ohne Bereich: '+wl.map(x=>x.email+(x.bestaetigt?'':' (E-Mail unbestätigt)')).join(', ')+'.':'')+ab+' Stand '+new Date(d.stand).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr.';}
   catch(e){G.innerHTML='';W.textContent='Zahlen konnten nicht geladen werden ('+e.message+').';}};
  $$('#kpStxR').onclick=stx;
  /* Abo-Übersicht (nicht im Stammbereich) */
