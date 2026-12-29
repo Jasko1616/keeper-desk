@@ -18,7 +18,7 @@ service cloud.firestore {
     // Alles außer Trainer-Bereichen: lesen alle Trainer, schreiben nur Jasi
     // Jasis Bereich: Kollegen dürfen sich selbst austragen (nur den eigenen Eintrag)
     match /config/members { allow update: if signedIn() && em() in resource.data && resource.data.diff(request.resource.data).affectedKeys().hasOnly([em()]) && !(em() in request.resource.data); }
-    match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers' && !(coll in ['w','users','invites','pub','handoff','kuendigungen','usage','allow','alexuebungen','presence']); allow write: if isBoss(); }
+    match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers' && !(coll in ['w','users','invites','pub','handoff','kuendigungen','usage','allow','alexuebungen','presence','matchcover']); allow write: if isBoss(); }
     // Trainer-Bereiche: lesen alle Trainer – Maliks Bereich nur Jasi und Malik
     match /trainers/{t}/{rest=**} {
       allow read: if t == 'p_malik' ? (isBoss() || isKid()) : (isStaff() && canSeeArea(t));
@@ -36,6 +36,12 @@ service cloud.firestore {
     match /presence/{t}/{rest=**} {
       allow read: if isBoss() || (isStaff() && myId() == t);
       allow write: if isStaff() && myId() == t;
+    }
+    // Spiel-Vertretung: der Vertreter trägt sich beim Spiel des Kollegen ein; nur er selbst kann den Eintrag wieder löschen
+    match /matchcover/{t}/items/{mid} {
+      allow read: if isStaff() && t != 'p_malik' && canSeeArea(t);
+      allow create: if isStaff() && t != myId() && t != 'p_malik' && canSeeArea(t) && request.resource.data.by == myId();
+      allow delete: if isStaff() && resource.data.by == myId();
     }
     // Kündigungen (vom Zahlungsdienst angelegt): nur Jasi liest und hakt ab
     match /kuendigungen/{id} { allow read: if isBoss(); }
@@ -110,9 +116,13 @@ service cloud.firestore {
       allow read: if wsAdmin(ws) || (wsMember(ws) && wsId(ws) == t);
       allow write: if wsMember(ws) && wsId(ws) == t;
     }
+    match /w/{ws}/matchcover/{t}/items/{mid} {
+      allow create: if wsMember(ws) && wsId(ws) != t && request.resource.data.by == wsId(ws);
+      allow delete: if wsMember(ws) && resource.data.by == wsId(ws);
+    }
     match /w/{ws}/chat/{c} { allow read, create: if wsMember(ws); }
     // config/meta (Abo) und config/members haben oben eigene Regeln – hier nicht freigeben
-    match /w/{ws}/{coll}/{rest=**} { allow read: if wsMember(ws) && coll != 'presence'; allow write: if wsAdmin(ws) && coll != 'config' && coll != 'presence'; }
+    match /w/{ws}/{coll}/{rest=**} { allow read: if wsMember(ws) && coll != 'presence'; allow write: if wsAdmin(ws) && coll != 'config' && coll != 'presence' && coll != 'matchcover'; }
     // Übrige Einstellungen (Design, Logos, Profil …) darf der Admin schreiben – nur nicht meta/members
     match /w/{ws}/config/{d} { allow write: if wsAdmin(ws) && !(d in ['meta', 'members']); }
   }
