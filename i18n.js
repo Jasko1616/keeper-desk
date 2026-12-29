@@ -135,6 +135,71 @@ add({
 const MON={Januar:'January',Februar:'February','März':'March',April:'April',Mai:'May',Juni:'June',Juli:'July',August:'August',September:'September',Oktober:'October',November:'November',Dezember:'December'};
 const WDL={Sonntag:'Sunday',Montag:'Monday',Dienstag:'Tuesday',Mittwoch:'Wednesday',Donnerstag:'Thursday',Freitag:'Friday',Samstag:'Saturday'};
 
+/* Startseite keeper-desk.de */
+add({
+'Funktionen':'Features','So startest du':'How to start','Fragen':'FAQ','Bald verfügbar':'Coming soon',
+'Von einem Torwarttrainer. Für Torwarttrainer.':'By a goalkeeper coach. For goalkeeper coaches.',
+'Dein Torwarttraining.':'Your goalkeeper training.','Auf einem Desk.':'All on one desk.',
+'Übungen zeichnen, Einheiten planen, Belastung steuern und Torhüter entwickeln – im Büro am Laptop, am Platz mit PDF oder Handy.':'Draw drills, plan sessions, manage load and develop your goalkeepers – at your laptop in the office, on the pitch with a PDF or your phone.',
+'Jetzt anmelden':'Sign in now',"So funktioniert's":'How it works','Läuft im Browser':'Runs in the browser','Laptop & Handy':'Laptop & phone',
+'Allein oder im Trainerteam':'Solo or as a coaching team','Belastung im Blick':'Load at a glance','Warnung bei +20 % über Schnitt':'Warning at +20% above average',
+'Einheit gespeichert':'Session saved','1vs1 + Abdruck · 62 Min.':'1v1 + take-off · 62 min','Video verknüpft':'Video linked','direkt aus deinem YouTube-Kanal':'straight from your YouTube channel',
+'Trainingsformen im Katalog':'drills in the catalogue','Torwart-Haltungen im Editor':'goalkeeper poses in the editor','Klick bis zum fertigen PDF':'click to the finished PDF',
+'Ort für das ganze Torwartteam':'place for the whole goalkeeping team','So arbeitet Keeper Desk':'How Keeper Desk works','Vom ersten Strich bis zum':'From the first sketch to',
+'Training am Platz':'training on the pitch','Alles, was ein Torwarttrainer jede Woche braucht – gebaut aus dem echten Trainingsalltag.':'Everything a goalkeeper coach needs every week – built from real day-to-day training.',
+'Übung zeichnen':'Draw a drill','Gezeichnet mit Keeper Desk':'Drawn with Keeper Desk','Echte Übungen aus dem':'Real drills from','Trainingsalltag':'everyday training',
+'Jede Grafik hier ist mit dem Keeper-Desk-Editor entstanden – vom Abdruck bis zur Spieleröffnung.':'Every graphic here was made with the Keeper Desk editor – from take-off to distribution.',
+'Und noch mehr':'And there\'s more','Alles, was dein Trainerteam':'Everything your coaching team needs','jeden Tag':'every day.','braucht.':'',
+'YouTube direkt verknüpft':'YouTube linked directly','Konto einmal verbinden, dann jedes Trainingsvideo mit einem Klick an Übung oder Einheit hängen.':'Connect your account once, then attach any training video to a drill or session with one click.',
+'Hast du die Flankenübung von gestern?':'Have you got yesterday\'s crossing drill?','Liegt in meinem Katalog 👍':'It\'s in my catalogue 👍','Übernehme ich für die U19.':'I\'ll use it for the U19s.',
+'Team-Chat':'Team chat','Gruppe und Einzelgespräche direkt in der App.':'Group and one-to-one chats right in the app.','Einheit MD-3, Schwerpunkt Flanken, 60 Min.':'Session MD-3, focus on crosses, 60 min',
+'Aufwärmen':'Warm-up','Abschluss':'Finish','KI-Assistent':'AI assistant','Einheiten und Abläufe vorschlagen lassen und sauber formulieren.':'Get sessions and drill sequences suggested and neatly written up.',
+'PDF für den Platz':'PDF for the pitch','Jede Einheit als PDF mit Grafiken und Zeiten, die Woche als Bericht.':'Every session as a PDF with graphics and timings, the week as a report.',
+'Dein Design':'Your design','Farben, Muster und Schriften – jeder Trainer stellt seinen eigenen Look ein.':'Colours, patterns and fonts – every coach sets their own look.',
+'Für jeden Torwarttrainer':'For every goalkeeper coach',
+'Ob Profi oder Amateur, allein oder im Torwart-Trainerteam: Keeper Desk passt sich deinem Training an. Deine Spieler- und Leistungsdaten bleiben geschützt und sind nie öffentlich.':'Professional or amateur, solo or in a goalkeeping coaching team: Keeper Desk adapts to your training. Your player and performance data stay protected and are never public.',
+'Entwicklung sichtbar':'Development made visible','Bewertungen, Feedback der Torhüter und Verlauf zeigen, wie sich jeder Torhüter entwickelt.':'Ratings, goalkeeper feedback and history show how each goalkeeper is developing.',
+'In drei Schritten':'On the pitch in','am Platz':'three steps',
+'E-Mail und Passwort eingeben, E-Mail bestätigen – 14 Tage kostenlos testen. Im Team lädt dich dein Admin ein.':'Enter your email and password, confirm your email – try it free for 14 days. In a team, your admin invites you.',
+'Woche planen':'Plan the week','Übungen zeichnen, Einheiten zusammenstellen, Belastung prüfen.':'Draw drills, build sessions, check the load.','Raus auf den Platz':'Out onto the pitch',
+"Einheit als PDF ausdrucken oder am Handy öffnen – und los geht's.":"Print the session as a PDF or open it on your phone – and off you go.",
+'Ich wollte ein Werkzeug, das so denkt wie ein Torwarttrainer: schnell eine Übung skizzieren, die Woche planen und sehen, wie es meinen Torhütern geht.':'I wanted a tool that thinks like a goalkeeper coach: sketch a drill quickly, plan the week and see how my goalkeepers are doing.',
+'Die Idee hinter Keeper Desk':'The idea behind Keeper Desk','Entwickelt von einem Torwarttrainer im Profifußball':'Developed by a goalkeeper coach in professional football',
+'Gut zu wissen.':'Good to know.','Noch etwas offen? Schreib uns:':'Anything else? Write to us:','Bereit für dein':'Ready for your','bestes Training?':'best training?',
+'Melde dich an und plane deine nächste Einheit in wenigen Minuten.':'Sign in and plan your next session in a few minutes.',
+'Impressum':'Legal notice','Datenschutz':'Privacy','Widerrufsbelehrung':'Right of withdrawal','Nutzungsbedingungen':'Terms of use',
+'Rundgang durch Keeper Desk':'Tour of Keeper Desk','Keeper Desk auf dem Handy am Platz':'Keeper Desk on a phone at the pitch',
+'Übungen zeichnen, Einheiten planen, Belastung steuern und Torhüter entwickeln. Keeper Desk ist das Werkzeug für Torwarttrainer und Trainerteams – im Büro und am Platz.':'Draw drills, plan sessions, manage load and develop goalkeepers. Keeper Desk is the tool for goalkeeper coaches and coaching teams – in the office and on the pitch.',
+'Abdruck':'Take-off','Umschaltspiel':'Transitions','Fußarbeit':'Footwork',
+'Zwei Paraden in Folge, dann spitzer Winkel':'Two saves in a row, then a tight angle','Fangen und schnell flach eröffnen':'Catch and distribute quickly along the ground',
+'Volleys, Koordination, Eröffnung ins Minitor':'Volleys, coordination, distribution into the mini goal','Langer Block, dann 1vs1 gegen den Trainer':'Long barrier, then 1v1 against the coach',
+'Am Dummy vorbei: innen Abschluss, außen 1vs1':'Past the dummy: shot inside, 1v1 outside','Block, Flanke abfangen, Eröffnung ins Minitor':'Block, claim the cross, distribute into the mini goal',
+'Rebounder oder Direktschuss':'Rebounder or direct shot','Minitor, Grundposition, zwei Angriffsoptionen':'Mini goal, starting position, two attacking options',
+'Pass, Schuss, Flanke, Laufweg und Dribbling':'Pass, shot, cross, run and dribble','Ablauf Schritt für Schritt abspielen':'Play the sequence step by step',
+'Über 40 Torwart-Haltungen, frei drehbar':'Over 40 goalkeeper poses, freely rotatable','Einheit planen':'Plan a session',
+'Torhüter auswählen, Belastung wird zugeordnet':'Select goalkeepers, load is assigned automatically','Warnung, wenn ein Torhüter über seinem Schnitt liegt':'Warning when a goalkeeper is above their average',
+'Als PDF drucken oder am Handy öffnen':'Print as PDF or open on your phone','Torhüter & Belastung':'Goalkeepers & load','Belastungspunkte pro Einheit und Woche':'Load points per session and week',
+'Vergleich mit den letzten vier Wochen':'Comparison with the last four weeks','Bewertungen und Entwicklungsverlauf':'Ratings and development history','Die Woche im Blick':'The week at a glance',
+'Spieltag-Logik von MD-4 bis MD+1':'Matchday logic from MD-4 to MD+1','Hinweis auf lange nicht trainierte Schwerpunkte':'Reminders for focus areas not trained for a while',
+'Wochenbericht als PDF auf Knopfdruck':'Weekly report as a PDF at the push of a button','Einheit als PDF: Grafik, Ablauf, Coaching, Material':'Session as PDF: graphic, sequence, coaching, equipment',
+'Ausdrucken oder als Datei weiterschicken':'Print it or send it on as a file','Wochenbericht mit Belastung und Schwerpunkten':'Weekly report with load and focus areas','Oder einfach am Handy':'Or simply on your phone',
+'Läuft im Browser, auch als App auf dem Homebildschirm':'Runs in the browser, also as an app on your home screen','Große Bedienflächen, wischbare Leisten':'Large touch targets, swipeable bars',
+'Alle Einheiten und Übungen immer dabei':'All sessions and drills always with you',
+'Spielfeld wählen, Torhüter und Spieler setzen, Flanke ziehen und Flugkurve biegen. In wenigen Sekunden steht eine Grafik, die jeder Torhüter versteht.':'Pick a pitch, place goalkeepers and players, draw a cross and bend its flight path. In seconds you have a graphic every goalkeeper understands.',
+'Übungen aus deinem Katalog per Klick in die Einheit holen, Durchgänge und Zeiten einstellen – die Gesamtzeit rechnet mit.':'Add drills from your catalogue to the session with one click, set reps and timings – the total time adds up automatically.',
+'Jeder Torhüter mit eigenem Profil, Stärken, Schwächen und Wochenbelastung. Auffälligkeiten siehst du, bevor sie zum Problem werden.':'Every goalkeeper with their own profile, strengths, weaknesses and weekly load. You spot warning signs before they become a problem.',
+'Der Monat auf einen Blick: Einheiten, Spieltage und Schwerpunkte. Ein Klick öffnet die Einheit mit allen Übungen.':'The month at a glance: sessions, matchdays and focus areas. One click opens the session with all its drills.',
+'Die meisten Trainer nehmen ihre Einheit ausgedruckt mit raus. Ein Klick, und das PDF steht – mit deinen Grafiken, Abläufen, Zeiten und Coaching-Punkten. Dazu der Wochenbericht für Trainerteam und Sportliche Leitung.':'Most coaches take their session out printed. One click and the PDF is ready – with your graphics, sequences, timings and coaching points. Plus the weekly report for the coaching staff and sporting management.',
+'Wer lieber digital arbeitet, öffnet die Einheit am Handy: große Grafiken, alle Übungen zum Durchwischen – ohne App-Store.':'Prefer digital? Open the session on your phone: large graphics, swipe through all drills – no app store needed.',
+'Für wen ist Keeper Desk?':'Who is Keeper Desk for?',
+'Für alle Torwarttrainer – vom Kreisliga- und Jugendtrainer bis zum Profi- oder NLZ-Trainer. Du kannst allein starten oder dein ganzes Torwart-Trainerteam dazuholen.':'For all goalkeeper coaches – from grassroots and youth coaches to professional and academy coaches. You can start on your own or bring in your whole goalkeeping coaching team.',
+'Brauche ich eine App aus dem Store?':'Do I need an app from the store?','Nein. Keeper Desk läuft im Browser und lässt sich auf dem Handy wie eine App auf den Homebildschirm legen.':'No. Keeper Desk runs in the browser and can be added to your phone\'s home screen like an app.',
+'Wer sieht meine Daten?':'Who can see my data?','Nur die Trainer, die freigeschaltet sind. Spieler- und Leistungsdaten liegen geschützt in der Datenbank und sind nicht öffentlich.':'Only the coaches who have been given access. Player and performance data are stored securely in the database and are not public.',
+'Wie bekomme ich Zugang?':'How do I get access?',
+'Konto erstellen, E-Mail bestätigen, loslegen – die ersten 14 Tage sind kostenlos. Im Trainerteam lädt der Admin seine Kollegen einfach per E-Mail ein. Die Registrierung für alle öffnet in Kürze.':'Create an account, confirm your email, get started – the first 14 days are free. In a coaching team, the admin simply invites colleagues by email. Registration for everyone opens soon.',
+'Wie funktioniert die YouTube-Verknüpfung?':'How does the YouTube link work?','Du verbindest dein Konto einmal mit YouTube. Danach wählst du deine Videos direkt aus deinem Kanal aus und hängst sie an Übungen und Einheiten.':'You connect your account to YouTube once. After that you pick your videos straight from your channel and attach them to drills and sessions.',
+'Kann ich meine Übungen ausdrucken?':'Can I print my drills?','Ja. Jede Einheit gibt es als PDF mit Grafiken, Zeiten und Notizen, die Woche zusätzlich als Bericht.':'Yes. Every session is available as a PDF with graphics, timings and notes, plus the week as a report.'
+});
 /* Muster für zusammengesetzte Texte */
 const RX=[
 [/^Test: noch (\d+) Tage?$/,(m,n)=>`Trial: ${n} day${n==='1'?'':'s'} left`],
@@ -173,6 +238,7 @@ const RX=[
 [/^Catapult KW (\d+): (.+) Player Load · (\d+) Dives$/,(m,k,p,d)=>`Catapult week ${k}: ${p} player load · ${d} dives`],
 [/^Belastung (.+)$/,(m,l)=>'Load '+(D[l]||l)],
 [/^z\. ?B\. (.+)$/,(m,x)=>'e.g. '+x],
+[/^Übungsgrafik: (.+)$/,(m,x)=>'Drill graphic: '+(D[x]||x)],
 [/^Wir haben eine E-Mail an (.+) geschickt\.$/,(m,x)=>`We have sent an email to ${x}.`],
 [/^Link zum Zurücksetzen wurde an (.+) geschickt\.$/,(m,x)=>`A reset link has been sent to ${x}.`]
 ];
@@ -236,6 +302,7 @@ function css(){if(document.getElementById('kdLangCss'))return;const s=document.c
   '.kd-lang button[aria-pressed="true"]{background:var(--k-acc,#c9a96e);color:#111}'+
   '.kd-lang button:focus-visible{outline:2px solid var(--k-acc,#c9a96e);outline-offset:2px}'+
   '.rail .kd-lang{margin-left:8px}'+
+  '.kd-lang-start{height:36px;border-color:rgba(255,255,255,.18);--k-acc:#c9a96e}.kd-lang-start button{height:28px;min-width:32px}'+
   '.kd-lang-gate{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:5;background:rgba(12,12,14,.6)}'+
   '@media(max-width:820px){.rail .kd-lang{display:none!important}}@media(min-width:821px){.m-top .kd-lang{display:none!important}}'+
   '@media(max-width:560px){.kd-lang{height:36px}.kd-lang button{min-width:30px;height:28px;padding:0 6px;font-size:11.5px}}';
@@ -247,6 +314,10 @@ function mount(){css();
     w.innerHTML='<button type="button" data-l="de" aria-pressed="'+(lang==='de')+'" title="Deutsch">DE</button><button type="button" data-l="en" aria-pressed="'+(lang==='en')+'" title="English">EN</button>';
     w.onclick=e=>{const b=e.target.closest('button[data-l]');if(b&&b.dataset.l!==lang)setLang(b.dataset.l);};
     const prof=par.querySelector(':scope > .kd-prof');(prof||o).before(w);}
+  const sn=document.querySelector('header.nav#nav > a.btn.p');
+  if(sn&&!sn.parentElement.querySelector('.kd-lang')){const w=document.createElement('div');w.className='kd-lang kd-lang-start';w.setAttribute('role','group');w.setAttribute('aria-label',lang==='en'?'Language':'Sprache');w.setAttribute('data-notr','');
+    w.innerHTML='<button type="button" data-l="de" aria-pressed="'+(lang==='de')+'" title="Deutsch">DE</button><button type="button" data-l="en" aria-pressed="'+(lang==='en')+'" title="English">EN</button>';
+    w.onclick=e=>{const b=e.target.closest('button[data-l]');if(b&&b.dataset.l!==lang)setLang(b.dataset.l);};sn.before(w);}
   const g=document.getElementById('kdGate');
   if(g&&!g.querySelector('.kd-lang')){const w=document.createElement('div');w.className='kd-lang kd-lang-gate';w.setAttribute('role','group');w.setAttribute('aria-label',lang==='en'?'Language':'Sprache');w.setAttribute('data-notr','');
     w.innerHTML='<button type="button" data-l="de" aria-pressed="'+(lang==='de')+'" title="Deutsch">DE</button><button type="button" data-l="en" aria-pressed="'+(lang==='en')+'" title="English">EN</button>';
