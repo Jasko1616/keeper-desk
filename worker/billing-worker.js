@@ -227,7 +227,7 @@ async function deleteAccount(env, req, body) {
     }
   }
   (await namesUnder(env, 'handoff/' + user.email)).forEach((n) => names.add(n));
-  ['users/' + user.uid, 'usage/' + user.uid, 'invites/' + user.email, 'handoff/' + user.email].forEach((p) => names.add(full(env, p)));
+  ['users/' + user.uid, 'usage/' + user.uid, 'helpusage/' + user.uid, 'invites/' + user.email, 'handoff/' + user.email].forEach((p) => names.add(full(env, p)));
   // Probelauf (nur für Tests): zeigt, was gelöscht würde, ohne etwas zu ändern
   if (probe) return { status: 200, probe: true, ownDeleted, names: [...names].map((x) => x.split('/documents/')[1]) };
   const n = await deleteNames(env, [...names]);
