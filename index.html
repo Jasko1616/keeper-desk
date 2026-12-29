@@ -37,7 +37,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="i18n.js?v=6"></script>
+<script src="i18n.js?v=7"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const A=lib&&lib.jsPDF&&lib.jsPDF.API;if(!A||A.__kdwm)return;A.__kdwm=1;const o=A.output;
 A.output=function(){try{if(window.KDPLAN&&KDPLAN.wm()&&!this.__wmDone){this.__wmDone=1;const n=this.getNumberOfPages(),W=this.internal.pageSize.getWidth(),H=this.internal.pageSize.getHeight();
@@ -192,7 +192,7 @@ body.ro .robar{display:flex}
 #tpLeiter.miss{outline:2px solid #e5484d;outline-offset:2px}.tp-lh{font-size:13px;margin:6px 0 0}.tp-lh:empty{display:none}
 body.ro.vert #tpSave,body.ro.vert #tpDel,body.ro.vert #tpOwn,body.ro.vert .tp-add,body.ro.vert .tp-ic{display:revert!important}
 body.ro.vert #tpTake,body.ro.vert .robar{display:none!important}
-body.viewer #tpState,body.viewer #tpLeiterW .req,body.viewer #roBack,body.viewer #tpTake,body.viewer #tpVertBar,body.viewer [data-act="mine"],body.viewer #chForm,body.viewer #hdPlan,body.viewer #nickEd,body.viewer .aw-acts,body.viewer #awMine,body.viewer .aw-d{display:none!important}
+body.viewer #tpState,body.viewer #tpLeiterW .req,body.viewer #chBtn,body.viewer #chPanel,body.viewer #chToasts,body.viewer #roBack,body.viewer #tpTake,body.viewer #tpVertBar,body.viewer [data-act="mine"],body.viewer #chForm,body.viewer #hdPlan,body.viewer #nickEd,body.viewer .aw-acts,body.viewer #awMine,body.viewer .aw-d{display:none!important}
 body.ro.vert #v-einheiten input,body.ro.vert #v-einheiten select,body.ro.vert #v-einheiten textarea,body.ro.vert .tp-part .kp button,body.ro.vert #tpLoad button,body.ro.vert #tpKeepers button{pointer-events:auto}
 body.ro #tpSave,body.ro #tpDel,body.ro #tpNew,body.ro #tpKi,body.ro #tpOwn,body.ro .tp-add,body.ro #exNew,body.ro a[href="#generator"],body.ro #addKeeper,body.ro #kOrdB,body.ro #vaNew,body.ro [data-vaedit],body.ro #vaVEdit,body.ro [data-edit],body.ro [data-gen],body.ro .tp-ic,body.ro #legacy,body.ro [data-start]{display:none!important}
 body.ro #v-einheiten input,body.ro #v-einheiten select,body.ro #v-einheiten textarea,body.ro .tp-part .kp button,body.ro #tpLoad button,body.ro #tpKeepers button,body.ro .stars button{pointer-events:none}
@@ -1833,7 +1833,7 @@ const kiAreas=new Set();
 /* ---- Wer leitet das Training? (Pflicht) + Vertretung im Bereich eines Kollegen ---- */
 let tpAutoL=false;
 function tpMates(){try{return team.filter(t=>t&&t.id&&!t.removed&&t.id!==MALIK&&!isV(t.id)&&canSee(t.id));}catch{return [];}}
-function tpSolo(){return tpMates().filter(t=>t.id!==me).length===0;}
+function tpSolo(){if(area===MALIK)return true;return tpMates().filter(t=>t.id!==me).length===0;}
 function tpVertOK(){if(VIEW())return false;return !!(typeof tp!=='undefined'&&tp&&me&&tp.vertretung===me&&area&&area!==me&&area!==MALIK);}
 function tpVertMode(){const v=tpVertOK();document.body.classList.toggle('vert',v);const bar=$('#tpVertBar');if(!bar)return;
  const show=!!(ro()&&area!==MALIK&&me&&!isBoss);bar.hidden=!show;
@@ -1842,6 +1842,8 @@ function tpVertMode(){const v=tpVertOK();document.body.classList.toggle('vert',v
 function tpLeiterLocked(){return !!(tp&&tp.id&&tp.leiter&&!isBoss&&String(tp.date||'')<isoD(new Date()));}
 function tpLeiterFill(){const w=$('#tpLeiterW'),sel=$('#tpLeiter');if(!w||!sel)return;const owner=area||me;
  if(tpSolo()&&!tp.vertretung){if(!tp.leiter){tp.leiter=owner||'';tpAutoL=true;}w.hidden=true;return;}
+ /* Einheiten von vor der Einführung (29.12.2026) gelten als vom Bereichstrainer geleitet */
+ if(tp.id&&!tp.leiter&&!tp.vertretung&&String(tp.date||'')<'2026-12-29'){tp.leiter=owner;}
  if(tpAutoL&&!tp.id){tp.leiter='';}tpAutoL=false;
  w.hidden=false;sel.classList.remove('miss');const h=$('#tpLeiterH');
  if(tpVertOK()){sel.innerHTML=`<option value="${esc(me)}">Ich (Vertretung für ${esc(nickOf(owner))})</option>`;sel.value=me;sel.disabled=true;h.textContent='Wird bei dir als Vertretung gezählt.';return;}

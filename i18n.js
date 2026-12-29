@@ -300,19 +300,24 @@ if(lang==='en'){
 const SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','SELECT','CODE','PRE','SVG','svg']);
 const ATTR=['placeholder','title','aria-label','data-s'];
 const noTr=el=>el.closest&&el.closest('[data-notr],[contenteditable="true"]');
+/* Auswahllisten: Text übersetzen, gespeicherter Wert bleibt deutsch */
+function trOpt(o){if(noTr(o))return;const t=o.textContent,v=tr(t);if(v===t)return;if(!o.hasAttribute('value'))o.setAttribute('value',t);o.textContent=v;}
+function trSel(sel){if(noTr(sel))return;for(const o of sel.querySelectorAll('option'))trOpt(o);}
 function walk(root){
   if(lang!=='en'||!root)return;
   if(root.nodeType===3){const p=root.parentElement;if(p&&!SKIP.has(p.tagName)&&!noTr(p)){const v=tr(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;}return;}
+  if(root.nodeType===1&&root.tagName==='SELECT'){trSel(root);return;}
   if(root.nodeType!==1||SKIP.has(root.tagName)||noTr(root))return;
   for(const a of ATTR){if(root.hasAttribute(a)){const v=root.getAttribute(a),n=tr(v);if(n!==v)root.setAttribute(a,n);}}
-  if(root.tagName==='OPTION'){const v=tr(root.textContent);if(v!==root.textContent)root.textContent=v;return;}
+  if(root.tagName==='OPTION'){trOpt(root);return;}
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+    if(n.nodeType===1&&n.tagName==='SELECT'){trSel(n);return NodeFilter.FILTER_REJECT;}
     if(n.nodeType===1)return SKIP.has(n.tagName)||n.hasAttribute('data-notr')||n.getAttribute('contenteditable')==='true'?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
     return NodeFilter.FILTER_ACCEPT;}});
   let n;while((n=tw.nextNode())){
     if(n.nodeType===3){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}
     else{for(const a of ATTR){if(n.hasAttribute(a)){const v=n.getAttribute(a),x=tr(v);if(x!==v)n.setAttribute(a,x);}}
-      if(n.tagName==='OPTION'){const v=tr(n.textContent);if(v!==n.textContent)n.textContent=v;}}
+      if(n.tagName==='OPTION')trOpt(n);}
   }
 }
 function observe(){
