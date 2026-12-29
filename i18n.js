@@ -160,7 +160,7 @@ const WDL={Sonntag:'Sunday',Montag:'Monday',Dienstag:'Tuesday',Mittwoch:'Wednesd
 
 /* Startseite keeper-desk.de */
 add({
-'Funktionen':'Features','So startest du':'How to start','Fragen':'FAQ','Bald verfügbar':'Coming soon',
+'Funktionen':'Features','So startest du':'How to start','Fragen':'FAQ','Bald verfügbar':'Coming soon','14 Tage kostenlos':'14 days free','Kostenlos testen':'Try for free','Teste Keeper Desk 14 Tage kostenlos und plane deine nächste Einheit in wenigen Minuten.':'Try Keeper Desk free for 14 days and plan your next session in minutes.',
 'Von einem Torwarttrainer. Für Torwarttrainer.':'By a goalkeeper coach. For goalkeeper coaches.',
 'Dein Torwarttraining.':'Your goalkeeper training.','Auf einem Desk.':'All on one desk.',
 'Übungen zeichnen, Einheiten planen, Belastung steuern und Torhüter entwickeln – im Büro am Laptop, am Platz mit PDF oder Handy.':'Draw drills, plan sessions, manage load and develop your goalkeepers – at your laptop in the office, on the pitch with a PDF or your phone.',
