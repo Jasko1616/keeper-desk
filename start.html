@@ -11,9 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+html{overflow-x:hidden}
 :root{--bg:#09090b;--c1:#111114;--c2:#17171b;--c3:#1f1f24;--ink:#f4f4f5;--mute:#a1a1aa;--dim:#71717a;--line:rgb(255 255 255/.08);--line2:rgb(255 255 255/.14);--acc:#c9a96e;--acc2:#e8d2a0;--e:cubic-bezier(.22,1,.36,1);--fh:'Sora',system-ui,sans-serif;--fb:'Inter',system-ui,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--fb);overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:var(--fh);margin:0;letter-spacing:-.025em;line-height:1.08;font-weight:700}
 a{color:inherit}img,video{display:block;max-width:100%}
 .w{width:min(1200px,100% - 40px);margin-inline:auto}
@@ -35,6 +36,7 @@ a{color:inherit}img,video{display:block;max-width:100%}
 .btn.g:hover{border-color:rgb(201 169 110/.6);background:rgb(201 169 110/.08)}
 .btn.lgx{padding:15px 26px;font-size:16px}
 .btn svg{width:16px;height:16px;transition:transform .25s var(--e)}.btn:hover svg{transform:translateX(3px)}
+@media(max-width:400px){.lgt{display:none}.lg{margin-right:4px}.nav{padding-left:10px}}
 @media(max-width:900px){.nav a.l{display:none}.nav{left:12px;right:12px;transform:none;width:auto;justify-content:space-between}}
 
 /* hero */
@@ -137,7 +139,7 @@ a{color:inherit}img,video{display:block;max-width:100%}
 .dots{display:flex;gap:6px}.dots i{width:26px;height:3px;border-radius:2px;background:var(--line2);overflow:hidden;position:relative}.dots i.on::after{content:'';position:absolute;inset:0;background:var(--acc)}
 @media(max-width:960px){.story{grid-template-columns:1fr;gap:0;margin-top:40px}.viewer{display:none}.step{min-height:0;opacity:1;padding:34px 0 34px 22px}.step .mob{display:block;margin-top:24px}.step .mob .frame{padding:6px;border-radius:14px}.step .mob .frame .bar{display:none}.step .mob .ph{width:min(260px,70%);margin:0 auto}.step .mob .ph .phone{position:relative;right:auto;bottom:auto;width:100%}}
 
-.gal{margin-top:60px;display:grid;gap:18px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.gal{margin-top:60px;display:grid;overflow:hidden;gap:18px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .gal .row{display:flex;gap:18px;width:max-content;animation:gal 70s linear infinite}
 .gal .row.r2{animation-direction:reverse;animation-duration:80s}
 .gal:hover .row{animation-play-state:paused}
@@ -251,7 +253,7 @@ footer nav{display:flex;gap:10px 22px;flex-wrap:wrap}footer a{text-decoration:no
 <body>
 <div id="prog"></div>
 <header class="nav" id="nav">
- <a class="lg" href="#top" aria-label="Keeper Desk"><i>K<b>D</b></i>Keeper Desk</a>
+ <a class="lg" href="#top" aria-label="Keeper Desk"><i>K<b>D</b></i><span class="lgt">Keeper Desk</span></a>
  <a class="l" href="#story">Funktionen</a><a class="l" href="#mehr">Mehr</a><a class="l" href="#start">So startest du</a><a class="l" href="#fragen">Fragen</a>
  <a class="btn p" href="/?login" style="padding:9px 18px;font-size:14px">Anmelden</a>
 </header>
