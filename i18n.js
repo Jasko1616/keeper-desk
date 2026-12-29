@@ -146,6 +146,8 @@ add({
 'Anwesenheit, Abwesenheiten mit Grund, Vertretungen, Trainingseinheiten, trainierte Bereiche, Spiele mit Bewertungen, Gegentor-Analysen und Torhüter.':'Attendance, absences with reasons, cover sessions, training sessions, areas trained, matches with ratings, goals-conceded analyses and goalkeepers.',
 'Beobachter (nur lesen)':'Observer (read-only)','Beobachter':'Observer','Rolle':'Role',
 'Beobachter (z. B. NLZ-Leitung) sehen alle Trainerbereiche, Anwesenheit mit Fehltagen und können den Bericht als PDF laden – ändern können sie nichts. Malik und Alex sehen sie nicht.':'Observers (e.g. academy director) see all coach areas and attendance incl. days absent and can download the PDF report – they cannot change anything.',
+'Willkommen bei Keeper Desk':'Welcome to Keeper Desk','Neues Passwort':'New password','Passwort wiederholen':'Repeat password','Passwort speichern und loslegen':'Save password and start','Einladung senden':'Send invitation','Gesendet':'Sent','Wird gespeichert …':'Saving …',
+'Das Passwort braucht mindestens 8 Zeichen.':'The password needs at least 8 characters.','Die beiden Passwörter stimmen nicht überein.':'The two passwords do not match.',
 'Wer leitet das Training?':'Who is leading the session?','Pflicht':'Required','Bitte auswählen …':'Please choose …','Ich':'Me','Vertretung eintragen':'Enter cover session',
 'Wird bei dir als Vertretung gezählt.':'Counted for you as a cover session.','Nach dem Trainingstag fest – ändern kann es nur der Chef.':'Fixed after the training day – only the head coach can change it.',
 'Bitte zuerst angeben, wer das Training leitet.':'Please first select who is leading the session.','Noch nicht gespeichert – bitte angeben, wer das Training leitet':'Not saved yet – please select who is leading the session','Kapitel':'Chapters','Maliks Bereich':'Malik\'s area'
@@ -260,6 +262,7 @@ const RX=[
 [/^Das Spiel zählt bei dir und nicht mehr bei (.+)\.$/,(m,x)=>`The match counts for you and no longer for ${x}.`],
 [/^Im Spielplan von (.+) steht kein Spiel \(letzte 4 Monate\), das noch nicht vertreten wurde\. Spiele außerhalb des Spielplans über „\+ Zusatzspiel“ eintragen\.$/,(m,x)=>`${x}'s fixtures have no match (last 4 months) that hasn't been covered yet. Enter matches outside the fixtures via “+ Extra match”.`],
 [/^Beobachter – nur ansehen\. Du siehst gerade den Bereich von (.+)\.$/,(m,x)=>`Observer – view only. You are viewing ${x}'s area.`],[/^Lade Daten von (.+) …$/,(m,x)=>`Loading data from ${x} …`],
+[/^Du wurdest eingeladen \((.+)\)\. Lege jetzt dein Passwort fest – damit meldest du dich künftig an\.$/,(m,x)=>`You have been invited (${x}). Now set your password – you will use it to sign in from now on.`],
 [/^Vertretung: (.+)$/,(m,x)=>'Cover: '+x],[/^Saison (\d{4})\/(\d{2})$/,(m,a,b)=>`Season ${a}/${b}`],
 [/^Ich \(Vertretung für (.+)\)$/,(m,x)=>`Me (covering for ${x})`],[/^(.+) \(Bereichstrainer\)$/,(m,x)=>`${x} (area coach)`],
 [/^Du bist im Bereich von (.+)\. Hast du hier ein Training übernommen\?$/,(m,x)=>`You are in ${x}'s area. Did you lead a session here?`],
