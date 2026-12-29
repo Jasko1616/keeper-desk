@@ -6,9 +6,11 @@ if(!window.KD_AI_URL)return;
 const EN=()=>window.KD_LANG==='en';
 const T=(de,en)=>EN()?en:de;
 const css=`
-.kh-btn{position:fixed;right:20px;bottom:80px;z-index:41;width:46px;height:46px;border-radius:50%;border:1px solid var(--k-line,#3f3f46);background:var(--k-card,#18181b);color:var(--k-ink,#f4f4f5);font:800 20px/1 inherit;cursor:pointer;box-shadow:0 6px 20px rgb(0 0 0/.35);display:flex;align-items:center;justify-content:center}
-.kh-btn:hover{border-color:var(--k-acc,#c9a96e)}
-.kh-p{position:fixed;right:20px;bottom:136px;z-index:60;width:min(400px,calc(100vw - 24px));height:min(560px,calc(100dvh - 170px));background:var(--k-card,#18181b);color:var(--k-ink,#f4f4f5);border:1px solid var(--k-line,#3f3f46);border-radius:18px;box-shadow:0 20px 60px rgb(0 0 0/.5);display:flex;flex-direction:column;overflow:hidden}
+.kh-btn{position:fixed;right:20px;bottom:78px;z-index:41;border:2px solid var(--k-acc,#c9a96e);border-radius:999px;background:var(--k-card,#18181b);color:var(--k-ink,#f4f4f5);font:inherit;font-weight:800;font-size:15px;padding:10px 16px;cursor:pointer;box-shadow:0 6px 20px rgb(0 0 0/.35);display:flex;align-items:center;gap:7px}
+.kh-btn b{color:var(--k-acc,#c9a96e);font-size:14px}
+.kh-btn:hover{background:var(--k-card2,#27272a)}
+body.kh-solo .kh-btn{bottom:20px}
+.kh-p{position:fixed;right:20px;bottom:132px;z-index:60;width:min(400px,calc(100vw - 24px));height:min(560px,calc(100dvh - 170px));background:var(--k-card,#18181b);color:var(--k-ink,#f4f4f5);border:1px solid var(--k-line,#3f3f46);border-radius:18px;box-shadow:0 20px 60px rgb(0 0 0/.5);display:flex;flex-direction:column;overflow:hidden}
 .kh-p[hidden]{display:none}
 .kh-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--k-line,#3f3f46)}
 .kh-h b{flex:1;font-size:15px}.kh-h small{display:block;font-weight:400;font-size:12px;opacity:.6}
@@ -26,23 +28,24 @@ const css=`
 .kh-f button{border:0;border-radius:12px;background:var(--k-acc,#c9a96e);color:var(--k-accf,#140f06);font:inherit;font-weight:700;padding:0 14px;cursor:pointer}
 .kh-f button:disabled{opacity:.5}
 .kh-mail{display:block;text-align:center;font-size:12.5px;padding:0 12px 10px;color:var(--k-acc,#c9a96e)}
-@media(max-width:820px){.kh-btn{right:12px;bottom:calc(132px + env(safe-area-inset-bottom));width:42px;height:42px;font-size:18px}
+@media(max-width:820px){.kh-btn{right:12px;bottom:calc(126px + env(safe-area-inset-bottom));padding:7px 13px;font-size:14px}
+ body.kh-solo .kh-btn{bottom:calc(78px + env(safe-area-inset-bottom))}
  .kh-p{right:0;left:0;bottom:0;top:0;width:100vw;height:100dvh;border-radius:0;border:0}}
 body.kh-open #chBtn{display:none!important}
+body.kh-solo .kh-p{bottom:74px}
 @media print{.kh-btn,.kh-p{display:none!important}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-const btn=document.createElement('button');btn.type='button';btn.className='kh-btn';btn.textContent='?';
+const btn=document.createElement('button');btn.type='button';btn.className='kh-btn';
 const P=document.createElement('div');P.className='kh-p';P.hidden=true;P.setAttribute('role','dialog');
 const KEY='kdHelp';let hist=[];try{hist=JSON.parse(sessionStorage.getItem(KEY)||'[]');}catch(_){}
 const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(hist.slice(-20)));}catch(_){}};
 function build(){
-  btn.title=T('Hilfe – Frage zu Keeper Desk','Help – ask about Keeper Desk');btn.setAttribute('aria-label',btn.title);
   P.setAttribute('aria-label',T('Keeper Desk Hilfe','Keeper Desk help'));
   P.innerHTML=`<div class="kh-h"><b>${T('Keeper Desk Hilfe','Keeper Desk help')}<small>${T('Frag mich alles zur Bedienung','Ask me anything about using the app')}</small></b><button type="button" class="kh-x" aria-label="${T('Schließen','Close')}">×</button></div>
   <div class="kh-l" aria-live="polite"></div><div class="kh-sg"></div>
   <form class="kh-f"><textarea rows="1" placeholder="${T('Deine Frage …','Your question …')}" aria-label="${T('Deine Frage','Your question')}"></textarea><button type="submit">${T('Senden','Send')}</button></form>
   <a class="kh-mail" href="#">${T('Nicht gelöst? Frage an Keeper Desk senden','Not solved? Send your question to Keeper Desk')}</a>`;
-  P.querySelector('.kh-x').onclick=close;
+  P.querySelector('.kh-x').onclick=()=>close();
   const f=P.querySelector('form'),ta=f.querySelector('textarea');
   f.onsubmit=e=>{e.preventDefault();ask(ta.value);};
   ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(ta.value);}});
@@ -77,12 +80,14 @@ function mail(){const u=window.KD&&KD.auth&&KD.auth.currentUser,c=ctx();
   const body=T('Hallo Keeper-Desk-Team,\n\nich komme mit folgender Frage nicht weiter:\n\n','Hello Keeper Desk team,\n\nI\u2019m stuck with this question:\n\n')+(txt||T('(bitte Frage hier eintragen)','(please describe your question here)'))
     +'\n\n---\n'+T('Konto: ','Account: ')+(u?u.email:'')+' · '+T('Seite: ','Page: ')+c.page+' · Abo: '+(c.plan||'–')+' · '+(c.mobile?'Handy':'Laptop');
   location.href='mailto:info@keeper-desk.de?subject='+encodeURIComponent(T('Frage zu Keeper Desk','Question about Keeper Desk'))+'&body='+encodeURIComponent(body.slice(0,1800));}
-function open(){if(!P.firstChild)build();else render();P.hidden=false;document.body.classList.add('kh-open');setTimeout(()=>{const t=P.querySelector('textarea');if(t&&!matchMedia('(max-width:820px)').matches)t.focus();},50);}
-function close(){P.hidden=true;document.body.classList.remove('kh-open');}
+function open(){if(!P.firstChild)build();else render();if(P.hidden&&window.kdPanel)kdPanel.opened();P.hidden=false;document.body.classList.add('kh-open');setTimeout(()=>{const t=P.querySelector('textarea');if(t&&!matchMedia('(max-width:820px)').matches)t.focus();},50);}
+function close(fromPop){if(P.hidden)return;P.hidden=true;document.body.classList.remove('kh-open');if(fromPop!==true&&window.kdPanel)kdPanel.closed();}
+if(window.kdPanel)kdPanel.reg({el:()=>P,isOpen:()=>!P.hidden,close,keep:['.kh-btn']});
 btn.onclick=()=>P.hidden?open():close();
+const lab=()=>{btn.innerHTML='<b>✦</b>'+T('Hilfe','Help');btn.title=T('Hilfe – Frage zu Keeper Desk','Help – ask about Keeper Desk');btn.setAttribute('aria-label',btn.title);};lab();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden)close();});
 /* erst zeigen, wenn jemand angemeldet ist und die App läuft */
-const show=()=>{if(!document.body.contains(btn)){document.body.appendChild(btn);document.body.appendChild(P);}btn.title=T('Hilfe – Frage zu Keeper Desk','Help – ask about Keeper Desk');};
+const show=()=>{if(!document.body.contains(btn)){document.body.appendChild(btn);document.body.appendChild(P);}lab();const c=document.getElementById('chBtn');document.body.classList.toggle('kh-solo',!c||c.hidden||getComputedStyle(c).display==='none'&&!document.body.classList.contains('kh-open'));};
 const chk=()=>{const g=document.getElementById('kdGate');const u=window.KD&&KD.auth&&KD.auth.currentUser;if(u&&(!g||g.hidden))show();};
 setInterval(chk,1500);document.addEventListener('DOMContentLoaded',chk);
 window.KD_HELP={open,close};
