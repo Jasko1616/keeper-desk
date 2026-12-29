@@ -138,7 +138,7 @@ async function resolveMember(u){
   return {id:mem[em],ws:'w/'+ws+'/',info:{root:false,id:ws,admin:meta.admin===u.uid,plan:meta.plan||'free',trialEnd:meta.trialEnd||0,name:meta.name||'',seats:meta.seats||5,own:ud.own||'',pendingAdmin:meta.pendingAdmin||'',club:ws!==ud.own,graceUntil:meta.graceUntil||0,hasSub:!!meta.stripeCustomer,subStatus:meta.subStatus||'',periodEnd:meta.periodEnd||0,cancelAtEnd:!!meta.cancelAtEnd,cancelAt:meta.cancelAt||0,trialUntil:meta.trialUntil||0}};}
 const applyWs=r=>{WS=r.ws||'';WSINFO=r.info||WSINFO;};
 AUTH.onAuthStateChanged(async u=>{
-  if(!u){try{const q=new URLSearchParams(location.search);if(!q.has('login')&&!sessionStorage.getItem('kdLogin')){location.replace('start.html?v=7');return;}sessionStorage.setItem('kdLogin','1');}catch(_){}gate();return;}
+  if(!u){try{const q=new URLSearchParams(location.search);if(!q.has('login')&&!sessionStorage.getItem('kdLogin')){location.replace('start.html?v=8');return;}sessionStorage.setItem('kdLogin','1');}catch(_){}gate();return;}
   if(!u.emailVerified){gate('Bitte bestätige zuerst deine E-Mail-Adresse – wir haben dir einen Link geschickt. Danach hier neu anmelden.');$('#kgResend').hidden=false;return;}
   const em=String(u.email||'').toLowerCase();let c=null;try{c=JSON.parse(localStorage.getItem('kd-me')||'null');}catch(_){}
   const fast=c&&c.em===em&&c.id?c.id:'';
