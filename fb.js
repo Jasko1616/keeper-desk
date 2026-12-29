@@ -49,7 +49,7 @@ const DL={save:async({filename,data})=>{const b=data instanceof Blob?data:new Bl
 const AI_URL=window.KD_AI_URL||'';
 const pickJson=t=>{t=String(t||'').replace(/```(?:json)?/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(a>=0&&b>a?t.slice(a,b+1):t);};
 if(AI_URL)window.KD_AI={json:async(prompt,opt={})=>{const tok=await AUTH.currentUser.getIdToken();
-  const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({prompt}),signal:opt.signal});
+  const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({prompt:window.KD_LANG==='en'?'WICHTIG: Schreibe alle für Menschen lesbaren Texte (Titel, Beschreibungen, Abläufe, Coaching-Hinweise, Erklärungen) auf Englisch (britisches Fußball-Englisch). JSON-Schlüssel und vorgegebene Bereichs-/Schwerpunktnamen bleiben exakt wie vorgegeben (deutsch).\n\n'+prompt:prompt}),signal:opt.signal});
   const o=await r.json().catch(()=>({}));if(!r.ok){if(o.error==='limit'){window.KD_AI_LEFT=0;try{toast(o.detail);}catch{}}throw Object.assign(new Error(o.detail||o.error||('KI-Fehler '+r.status)),{code:o.error||'ai'});}
   if(o.left!=null){window.KD_AI_LEFT=o.left;if(o.left<=10){try{toast(o.left?'Noch '+o.left+' KI-Anfragen diesen Monat.':'Das war deine letzte KI-Anfrage für diesen Monat.');}catch{}}}return pickJson(o.text);}};
 
@@ -148,7 +148,7 @@ AUTH.onAuthStateChanged(async u=>{
     try{const r=await resolveMember(u);if(r.id!==fast||(r.ws||'')!==(c.ws||'')){save(r);location.reload();}else{WSINFO=r.info||WSINFO;save(r);}}catch(_){}
     return;}
   let r={id:''};try{r=await resolveMember(u);}catch(e){gate('Kein Zugriff auf die Daten ('+(e.code||'Fehler')+').');return;}
-  if(!r.id){save(r);gate('Diese E-Mail-Adresse ist noch nicht für Keeper Desk freigeschaltet. Bitte Jasi Bescheid geben.');$('#kgOut').hidden=false;return;}
+  if(!r.id){save(r);gate('Diese E-Mail-Adresse ist noch nicht für Keeper Desk freigeschaltet. Bitte melde dich bei info@keeper-desk.de.');$('#kgOut').hidden=false;return;}
   save(r);applyWs(r);
   ME=r.id;$('#kdGate').hidden=true;team(r.id);
   ready();});
