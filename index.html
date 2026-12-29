@@ -89,6 +89,11 @@ body:has(#kdGate:not([hidden]))>:not(#kdGate):not(script):not(style):not(#kdYt){
  function show(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){try{if(window.kdRlY!=null)scrollTo(0,window.kdRlY);}catch(e){}h.classList.remove('kd-hold');});});}
  window.kdShow=show;window.kdReady=function(k){if(done||k!=='drills')return;var go=function(){show();};try{Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,350);})]).then(go);}catch(e){go();}};
  setTimeout(show,4500);})();</script>
+<style id="kdScroll">/* Scrollen bleibt im Bereich unter Maus/Finger */
+.kh-l,#chMsgs,.ch-p,.kh-p,.dlg{overscroll-behavior-y:contain}</style>
+<script>/* Jeder Bereich, der selbst scrollt, gibt das Scrollen nicht an die Seite weiter */
+(()=>{const mark=e=>{let el=e.target;while(el&&el.nodeType===1&&el!==document.body&&el!==document.documentElement){if(el.scrollHeight>el.clientHeight+1){const o=getComputedStyle(el).overflowY;if(o==='auto'||o==='scroll'){if(el.style.overscrollBehaviorY!=='contain')el.style.overscrollBehaviorY='contain';return;}}el=el.parentElement;}};
+addEventListener('wheel',mark,{capture:true,passive:true});addEventListener('touchstart',mark,{capture:true,passive:true});addEventListener('pointerover',mark,{capture:true,passive:true});})();</script>
 </head>
 <body>
 <div id="kdGate" hidden><form class="kg" id="kgForm"><svg class="kg-logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#0c0c0e" stroke="#fff" stroke-width="2"/><g fill="none" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 11.5V28.5M19 11.5L11.8 20L19 28.5" stroke="#fff"/><path d="M22.5 11.5V28.5Q30.5 28.5 30.5 20Q30.5 11.5 22.5 11.5" stroke="#fbe14a"/></g></svg><h1>Keeper Desk</h1><p>Das Werkzeug für Torwarttrainer</p>
