@@ -82,7 +82,10 @@ function planPill(){if(WSINFO.root)return;const mk=()=>{let d=document.getElemen
   if(document.body)mk();else document.addEventListener('DOMContentLoaded',mk);}
 let ready0;const readyP=new Promise(r=>ready0=r);const ready=()=>{ready0();try{planPill();}catch(_){}};
 window.claude={use:async cap=>{await readyP;if(cap==='db')return ME?DB:null;if(cap==='user')return ME?USER:null;if(cap==='downloads')return DL;if(cap==='sample')return KDPLAN.can('ki')?(window.KD_AI||null):null;throw new Error('nicht verfügbar');}};
-window.KD={auth:AUTH,fs:FS,boss:BOSS,ws:()=>({...WSINFO}),signOut:()=>{try{localStorage.removeItem('kd-me');}catch(_){}return AUTH.signOut().then(()=>location.reload());}};
+/* Einladung per Mail-Link: Jasi lädt ein, die Person klickt den Link, legt ein Passwort fest und ist drin */
+const INV_URL=()=>location.origin+'/index.html?einladung=1';
+const sendInvite=mail=>AUTH.sendSignInLinkToEmail(String(mail).trim().toLowerCase(),{url:INV_URL()+'&e='+encodeURIComponent(String(mail).trim().toLowerCase()),handleCodeInApp:true});
+window.KD={auth:AUTH,fs:FS,boss:BOSS,sendInvite,ws:()=>({...WSINFO}),signOut:()=>{try{localStorage.removeItem('kd-me');}catch(_){}return AUTH.signOut().then(()=>location.reload());}};
 
 /* ---------- Anmeldung ---------- */
 const $=s=>document.querySelector(s);
@@ -137,7 +140,22 @@ async function resolveMember(u){
   MEMBERS=mem;
   return {id:mem[em],ws:'w/'+ws+'/',info:{root:false,id:ws,admin:meta.admin===u.uid,plan:meta.plan||'free',trialEnd:meta.trialEnd||0,name:meta.name||'',seats:meta.seats||5,own:ud.own||'',pendingAdmin:meta.pendingAdmin||'',club:ws!==ud.own,graceUntil:meta.graceUntil||0,hasSub:!!meta.stripeCustomer,subStatus:meta.subStatus||'',periodEnd:meta.periodEnd||0,cancelAtEnd:!!meta.cancelAtEnd,cancelAt:meta.cancelAt||0,trialUntil:meta.trialUntil||0}};}
 const applyWs=r=>{WS=r.ws||'';WSINFO=r.info||WSINFO;};
+let LINKP=null;try{if(AUTH.isSignInWithEmailLink&&AUTH.isSignInWithEmailLink(location.href)){
+  LINKP=(async()=>{const q=new URLSearchParams(location.search);let mail=q.get('e')||'';
+    if(!mail)mail=prompt('Bitte bestätige deine E-Mail-Adresse:')||'';
+    try{await AUTH.signInWithEmailLink(mail.trim().toLowerCase(),location.href);sessionStorage.setItem('kdSetPw','1');}
+    catch(x){sessionStorage.setItem('kdLogin','1');setTimeout(()=>gate(x&&x.code==='auth/invalid-action-code'?'Dieser Einladungslink ist abgelaufen oder wurde schon benutzt. Melde dich mit E-Mail und Passwort an – oder bitte um eine neue Einladung.':'Anmeldung über den Link hat nicht geklappt ('+(x&&x.code||'Fehler')+').'),0);}
+    try{history.replaceState(null,'',location.pathname+'?login');}catch(_){}})();}}catch(_){}
+function askPw(u){const g=$('#kdGate');g.hidden=false;try{kdShow();}catch(_){}['#kgForm','#kgReg','#kgSoon','#kgDone'].forEach(s=>{const x=$(s);if(x)x.hidden=true;});
+  const f=$('#kgSet');f.hidden=false;$('#ksetTxt').textContent='Du wurdest eingeladen ('+u.email+'). Lege jetzt dein Passwort fest – damit meldest du dich künftig an.';setTimeout(()=>$('#ksetPw').focus(),50);
+  f.onsubmit=async e=>{e.preventDefault();const a=$('#ksetPw').value,b=$('#ksetPw2').value,M=$('#ksetMsg');
+    if(a.length<8){M.textContent='Das Passwort braucht mindestens 8 Zeichen.';return;}if(a!==b){M.textContent='Die beiden Passwörter stimmen nicht überein.';return;}
+    const B=$('#ksetGo');B.disabled=true;M.textContent='Wird gespeichert …';
+    try{await u.updatePassword(a);sessionStorage.removeItem('kdSetPw');location.replace(location.pathname+'?login');}
+    catch(x){M.textContent=x&&x.code==='auth/requires-recent-login'?'Bitte den Einladungslink noch einmal öffnen.':em(x);B.disabled=false;}};}
 AUTH.onAuthStateChanged(async u=>{
+  if(LINKP){const p=LINKP;LINKP=null;await p;u=AUTH.currentUser;}
+  if(u&&sessionStorage.getItem('kdSetPw')){askPw(u);return;}
   if(!u){try{const q=new URLSearchParams(location.search);if(!q.has('login')&&!sessionStorage.getItem('kdLogin')){location.replace('start.html?v=8');return;}sessionStorage.setItem('kdLogin','1');}catch(_){}gate();return;}
   if(!u.emailVerified){gate('Bitte bestätige zuerst deine E-Mail-Adresse – wir haben dir einen Link geschickt. Danach hier neu anmelden.');$('#kgResend').hidden=false;return;}
   const em=String(u.email||'').toLowerCase();let c=null;try{c=JSON.parse(localStorage.getItem('kd-me')||'null');}catch(_){}

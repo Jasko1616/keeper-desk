@@ -37,11 +37,11 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="i18n.js?v=4"></script>
+<script src="i18n.js?v=5"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const A=lib&&lib.jsPDF&&lib.jsPDF.API;if(!A||A.__kdwm)return;A.__kdwm=1;const o=A.output;
 A.output=function(){try{if(window.KDPLAN&&KDPLAN.wm()&&!this.__wmDone){this.__wmDone=1;const n=this.getNumberOfPages(),W=this.internal.pageSize.getWidth(),H=this.internal.pageSize.getHeight();
-for(let i=1;i<=n;i++){this.setPage(i);this.setFontSize(8);this.setTextColor(140);this.text('Erstellt mit Keeper Desk (kostenlos) · keeper-desk.de',W/2,H-10,{align:'center'});}}}catch(e){}return o.apply(this,arguments);};};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=16"></script>
+for(let i=1;i<=n;i++){this.setPage(i);this.setFontSize(8);this.setTextColor(140);this.text('Erstellt mit Keeper Desk (kostenlos) · keeper-desk.de',W/2,H-10,{align:'center'});}}}catch(e){}return o.apply(this,arguments);};};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=17"></script>
 <style>
 #kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 20px calc(40px + env(safe-area-inset-bottom))}#kdGate>.kg{margin:auto;flex:none}
 #kdGate[hidden],#kdYt[hidden]{display:none}
@@ -115,7 +115,11 @@ body:has(#kdGate:not([hidden]))>:not(#kdGate):not(script):not(style):not(#kdYt){
 <button type="button" class="lk kg-back" id="ksBack">← Zurück zur Anmeldung</button></div>
 <div class="kg" id="kgDone" hidden><div class="kg-ok" aria-hidden="true">✉</div><h1>Fast geschafft!</h1><p id="kdDoneTxt"></p>
 <div class="kg-info">Öffne die E-Mail und klicke auf den <b>Bestätigungs-Link</b> darin. Danach meldest du dich hier mit deiner E-Mail und deinem Passwort an. Keine E-Mail bekommen? Schau im Spam-Ordner nach – oder melde dich an, dann kannst du sie neu anfordern.</div>
-<button type="button" class="go" id="kdDoneGo">Zur Anmeldung</button></div></div>
+<button type="button" class="go" id="kdDoneGo">Zur Anmeldung</button></div>
+<form class="kg" id="kgSet" hidden><div class="kg-ok" aria-hidden="true">🔑</div><h1>Willkommen bei Keeper Desk</h1><p id="ksetTxt">Du wurdest eingeladen. Lege jetzt dein Passwort fest – damit meldest du dich künftig an.</p>
+<label for="ksetPw">Neues Passwort</label><input id="ksetPw" type="password" autocomplete="new-password" minlength="8" required>
+<label for="ksetPw2">Passwort wiederholen</label><input id="ksetPw2" type="password" autocomplete="new-password" minlength="8" required>
+<button type="submit" class="go" id="ksetGo">Passwort speichern und loslegen</button><p class="kg-msg" id="ksetMsg" aria-live="polite"></p></form></div>
 <div id="kdYt" hidden role="dialog" aria-label="Video"><div class="yt-b"><div class="yt-h"><b id="kdYtT">Video</b><a id="kdYtO" target="_blank" rel="noopener">auf YouTube</a><button type="button" id="kdYtX" aria-label="Schließen">✕</button></div><div id="kdYtF"></div></div></div>
 
 
@@ -2936,12 +2940,13 @@ async function copyCatalog(toId,msgEl){const src=await KD.fs.collection('trainer
 async function renderInv(){const L=$('#invList');L.innerHTML='<p class="muted">Lädt …</p>';let m={};try{m=await invMembers();}catch{L.innerHTML='<p class="muted">Liste konnte nicht geladen werden.</p>';return;}
  const rows=[{mail:myMail(),id:me,boss:true}].concat(Object.entries(m).filter(([mail])=>mail!==myMail()).map(([mail,id])=>({mail,id})));
  const wi=WSI();if(!wi.root){const n=rows.length;rows.seatInfo=n+' von '+(wi.seats||5)+' Plätzen belegt';}
- L.innerHTML=rows.map(r=>{const t=team.find(x=>x.id===r.id)||{};const joined=r.boss||t.joined;const vw=isV(r.id);return `<div class="inv-r"><b>${esc(vw?(t.nick||t.name||'Beobachter'):nickOf(r.id))}${r.boss?' (du)':''}${vw?' <span class="muted" style="font-weight:600">· Beobachter</span>':''}<small>${esc(r.mail)}</small></b><span class="st${joined?'':' w'}">${joined?'aktiv':'eingeladen'}</span>${!r.boss&&!WSI().root&&WSI().admin&&joined?`<button type="button" class="btn" data-invadm="${esc(r.mail)}" title="Diese Person übernimmt die Verwaltung und das Vereinsabo">${WSI().pendingAdmin===r.mail?'Übergabe läuft':'Zum Admin machen'}</button>`:''}${r.boss||vw?'':`<button type="button" class="btn" data-invcopy="${esc(r.id)}" title="Kopie meiner Übungen in seinen Bereich">Übungen übertragen</button>`}${r.boss?'':`<button type="button" class="btn" data-invdel="${esc(r.mail)}">Entfernen</button>`}</div>`;}).join('')
+ L.innerHTML=rows.map(r=>{const t=team.find(x=>x.id===r.id)||{};const joined=r.boss||t.joined;const vw=isV(r.id);return `<div class="inv-r"><b>${esc(vw?(t.nick||t.name||'Beobachter'):nickOf(r.id))}${r.boss?' (du)':''}${vw?' <span class="muted" style="font-weight:600">· Beobachter</span>':''}<small>${esc(r.mail)}</small></b><span class="st${joined?'':' w'}">${joined?'aktiv':'eingeladen'}</span>${!r.boss&&!WSI().root&&WSI().admin&&joined?`<button type="button" class="btn" data-invadm="${esc(r.mail)}" title="Diese Person übernimmt die Verwaltung und das Vereinsabo">${WSI().pendingAdmin===r.mail?'Übergabe läuft':'Zum Admin machen'}</button>`:''}${!r.boss&&!joined&&WSI().root?`<button type="button" class="btn" data-invsend="${esc(r.mail)}">Einladung senden</button>`:''}${r.boss||vw?'':`<button type="button" class="btn" data-invcopy="${esc(r.id)}" title="Kopie meiner Übungen in seinen Bereich">Übungen übertragen</button>`}${r.boss?'':`<button type="button" class="btn" data-invdel="${esc(r.mail)}">Entfernen</button>`}</div>`;}).join('')
  if(rows.seatInfo)L.insertAdjacentHTML('afterbegin','<p class="muted" style="margin:0 0 8px">'+esc(rows.seatInfo)+'</p>');}
 function openInv(){$('#invMsg').textContent='';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;$('#invRole').value='trainer';$('#invRoleHint').hidden=true;$('#invCopy').closest('label').hidden=false;$('#invDlg').classList.add('on');renderInv();}
 const closeInv=()=>$('#invDlg').classList.remove('on');$('#invX').onclick=closeInv;$('#invDlg').onclick=async e=>{if(e.target.id==='invDlg'){closeInv();return;}
  const ab=e.target.closest('[data-invadm]');if(ab){const mail=ab.dataset.invadm;if(ab.dataset.sure!=='1'){ab.dataset.sure='1';ab.textContent='Wirklich übergeben?';setTimeout(()=>{if(ab.isConnected){ab.dataset.sure='';ab.textContent='Zum Admin machen';}},5000);return;}
  ab.disabled=true;const msg=$('#invMsg');try{await KD.fs.doc('config/meta').set({pendingAdmin:mail},{merge:true});msg.textContent='Übergabe vorbereitet: Sobald sich '+mail+' das nächste Mal anmeldet, ist er Admin. Danach kannst du den Verein verlassen.';}catch(x){msg.textContent='Übergabe fehlgeschlagen ('+(x&&x.code||'Fehler')+').';ab.disabled=false;}return;}
+ const sb=e.target.closest('[data-invsend]');if(sb){sb.disabled=true;const msg=$('#invMsg');try{await KD.sendInvite(sb.dataset.invsend);msg.textContent='Einladungs-Mail an '+sb.dataset.invsend+' geschickt.';sb.textContent='Gesendet';}catch(x){msg.textContent='Mail konnte nicht geschickt werden ('+(x&&x.code||'Fehler')+').';sb.disabled=false;}return;}
  const cb=e.target.closest('[data-invcopy]');if(cb){const id=cb.dataset.invcopy;if(cb.dataset.sure!=='1'){cb.dataset.sure='1';cb.textContent='Wirklich übertragen?';setTimeout(()=>{if(cb.isConnected){cb.dataset.sure='';cb.textContent='Übungen übertragen';}},4000);return;}
  cb.disabled=true;const msg=$('#invMsg');try{const r=await copyCatalog(id,msg);msg.textContent=r.n?r.n+' Übungen an '+nickOf(id)+' übertragen.'+(r.skip?' '+r.skip+' hatte er schon.':''):nickOf(id)+' hat schon alle deine Übungen.';}catch(x){msg.textContent='Übertragen fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}cb.disabled=false;cb.dataset.sure='';cb.textContent='Übungen übertragen';return;}
  const b=e.target.closest('[data-invdel]');if(!b||b.disabled)return;const mail=b.dataset.invdel;
@@ -2966,6 +2971,8 @@ $('#invAdd').onclick=async()=>{const name=$('#invName').value.trim().slice(0,20)
   if(!WSI().root){await KD.fs.doc('invites/'+mail).set({ws:WSI().id,by:myMail(),at:Date.now()});}
   const t=await db.doc('team/'+id).get();const old=t.exists?t.data():{};await db.doc('team/'+id).set({...old,nick:name,name,email:mail,boss:false,invited:true,removed:false,joined:!!old.joined,at:old.at||Date.now(),...(asV?{viewer:true}:{})});
   let cp='';if(!asV&&$('#invCopy').checked){const r=await copyCatalog(id,msg);cp=' '+r.n+' Übungen wurden in seinen Bereich kopiert.';}
+  let sent=false;try{if(WSI().root&&window.KD&&KD.sendInvite){await KD.sendInvite(mail);sent=true;}}catch(x){console.warn('Einladungs-Mail',x);}
+  if(sent){msg.textContent=name+' ist '+(asV?'als Beobachter (nur lesen) ':'')+'eingeladen.'+cp+' Eine Einladungs-Mail mit Link ist an '+mail+' unterwegs – Link anklicken, Passwort festlegen, fertig.';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;renderInv();return;}
   msg.textContent=name+' ist '+(asV?'als Beobachter (nur lesen) ':'')+'eingeladen.'+cp+' Schick ihm den Link zur App: '+location.origin+location.pathname+' – er wählt „Konto anlegen“ mit '+mail+'.';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;renderInv();}
  catch(x){msg.textContent='Einladen fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}finally{btn.disabled=false;}};
 async function teamInit(){try{chInit();}catch{}try{const ref=db.doc('team/'+me);const g=await ref.get();if(!g.exists)await ref.set({boss:isBoss,nick:isBoss&&KDROOT()?'Jasi':'',at:Date.now()});else if(!!g.data().boss!==isBoss)await ref.update({boss:isBoss});}catch{}
