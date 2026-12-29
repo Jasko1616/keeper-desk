@@ -37,7 +37,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="i18n.js?v=3"></script>
+<script src="i18n.js?v=4"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const A=lib&&lib.jsPDF&&lib.jsPDF.API;if(!A||A.__kdwm)return;A.__kdwm=1;const o=A.output;
 A.output=function(){try{if(window.KDPLAN&&KDPLAN.wm()&&!this.__wmDone){this.__wmDone=1;const n=this.getNumberOfPages(),W=this.internal.pageSize.getWidth(),H=this.internal.pageSize.getHeight();
@@ -69,7 +69,7 @@ for(let i=1;i<=n;i++){this.setPage(i);this.setFontSize(8);this.setTextColor(140)
 .yt-h button{border:0;background:#333;color:var(--k-ink);border-radius:999px;width:36px;height:36px;font-size:18px;cursor:pointer}
 #kdYtF{aspect-ratio:16/9;background:#000}#kdYtF iframe{width:100%;height:100%;border:0;display:block}
 .out-btn{margin-left:8px}
-.inv-l{display:grid;gap:8px}.inv-r .btn.inv-sure{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}.inv-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf2)}.inv-r b{flex:1;min-width:0}.inv-r small{display:block;font-weight:400;color:var(--mute);overflow-wrap:anywhere}.inv-r .st{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--k-card2);color:var(--k-acc)}.inv-r .st.w{background:var(--k-card2);color:#fbbf24}.inv-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px}.inv-c{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:600;cursor:pointer}.inv-c input{width:20px;height:20px;accent-color:var(--k-acc)}.inv-f input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0}@media(max-width:560px){.inv-f{grid-template-columns:1fr}}.teambar button.tm small.inv{font-size:11px;font-weight:600;opacity:.7;margin-left:2px}
+.inv-l{display:grid;gap:8px}.inv-r .btn.inv-sure{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}.inv-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf2)}.inv-r b{flex:1;min-width:0}.inv-r small{display:block;font-weight:400;color:var(--mute);overflow-wrap:anywhere}.inv-r .st{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--k-card2);color:var(--k-acc)}.inv-r .st.w{background:var(--k-card2);color:#fbbf24}.inv-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px}#invRole{grid-column:1/-1;grid-row:2}.inv-c{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:600;cursor:pointer}.inv-c input{width:20px;height:20px;accent-color:var(--k-acc)}.inv-f input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0}@media(max-width:560px){.inv-f{grid-template-columns:1fr}}.teambar button.tm small.inv{font-size:11px;font-weight:600;opacity:.7;margin-left:2px}
 @media(max-width:820px){.rail .rl-btn{font-size:0;padding:0;width:40px;height:40px;margin-left:4px;flex:none;display:grid;place-items:center}.rail .rl-btn::before{content:"⟳";font-size:20px}.rail .out-btn::before{content:"⏻";font-size:18px}}
 
 /* Anmeldeseite im App-Look: dunkler Hintergrund mit Muster, Karte mit Logo */
@@ -188,6 +188,7 @@ body.ro .robar{display:flex}
 #tpLeiter.miss{outline:2px solid #e5484d;outline-offset:2px}.tp-lh{font-size:13px;margin:6px 0 0}.tp-lh:empty{display:none}
 body.ro.vert #tpSave,body.ro.vert #tpDel,body.ro.vert #tpOwn,body.ro.vert .tp-add,body.ro.vert .tp-ic{display:revert!important}
 body.ro.vert #tpTake,body.ro.vert .robar{display:none!important}
+body.viewer #tpState,body.viewer #tpLeiterW .req,body.viewer #roBack,body.viewer #tpTake,body.viewer #tpVertBar,body.viewer [data-act="mine"],body.viewer #chForm,body.viewer #hdPlan,body.viewer #nickEd,body.viewer .aw-acts,body.viewer #awMine,body.viewer .aw-d{display:none!important}
 body.ro.vert #v-einheiten input,body.ro.vert #v-einheiten select,body.ro.vert #v-einheiten textarea,body.ro.vert .tp-part .kp button,body.ro.vert #tpLoad button,body.ro.vert #tpKeepers button{pointer-events:auto}
 body.ro #tpSave,body.ro #tpDel,body.ro #tpNew,body.ro #tpKi,body.ro #tpOwn,body.ro .tp-add,body.ro #exNew,body.ro a[href="#generator"],body.ro #addKeeper,body.ro #kOrdB,body.ro #vaNew,body.ro [data-vaedit],body.ro #vaVEdit,body.ro [data-edit],body.ro [data-gen],body.ro .tp-ic,body.ro #legacy,body.ro [data-start]{display:none!important}
 body.ro #v-einheiten input,body.ro #v-einheiten select,body.ro #v-einheiten textarea,body.ro .tp-part .kp button,body.ro #tpLoad button,body.ro #tpKeepers button,body.ro .stars button{pointer-events:none}
@@ -495,7 +496,8 @@ textarea{min-height:76px;resize:vertical}
  <p class="muted" style="font-size:14px">Eingeladene Trainer bekommen einen eigenen Bereich und können die KI nutzen. Sie öffnen die App, wählen „Konto anlegen“ und benutzen genau diese E-Mail-Adresse.</p>
  <div id="invList" class="inv-l"></div>
  <h3 style="margin:18px 0 6px;font-size:16px">Neuen Trainer einladen</h3>
- <div class="inv-f"><input type="text" id="invName" placeholder="Name, z. B. Eddy" maxlength="20" aria-label="Name"><input type="email" id="invMail" placeholder="E-Mail-Adresse" aria-label="E-Mail-Adresse"><button type="button" class="btn pri" id="invAdd">Einladen</button></div>
+ <div class="inv-f"><input type="text" id="invName" placeholder="Name, z. B. Eddy" maxlength="20" aria-label="Name"><input type="email" id="invMail" placeholder="E-Mail-Adresse" aria-label="E-Mail-Adresse"><select id="invRole" aria-label="Rolle"><option value="trainer">Trainer</option><option value="viewer">Beobachter (nur lesen)</option></select><button type="button" class="btn pri" id="invAdd">Einladen</button></div>
+ <p class="muted" id="invRoleHint" style="font-size:13px;margin:4px 0 0" hidden>Beobachter (z. B. NLZ-Leitung) sehen alle Trainerbereiche, Anwesenheit mit Fehltagen und können den Bericht als PDF laden – ändern können sie nichts. Malik und Alex sehen sie nicht.</p>
  <label class="inv-c"><input type="checkbox" id="invCopy"> Meinen Übungskatalog übertragen (eine Kopie aller meiner Übungen)</label>
  <p class="muted" id="invMsg" style="font-size:14px;min-height:20px"></p>
 </div></div>
@@ -1826,9 +1828,9 @@ let tp=null,tpDirty=false,tpTimer=null,calMonth=null,calDay=null;
 const kiAreas=new Set();
 /* ---- Wer leitet das Training? (Pflicht) + Vertretung im Bereich eines Kollegen ---- */
 let tpAutoL=false;
-function tpMates(){try{return team.filter(t=>t&&t.id&&!t.removed&&t.id!==MALIK&&canSee(t.id));}catch{return [];}}
+function tpMates(){try{return team.filter(t=>t&&t.id&&!t.removed&&t.id!==MALIK&&!isV(t.id)&&canSee(t.id));}catch{return [];}}
 function tpSolo(){return tpMates().filter(t=>t.id!==me).length===0;}
-function tpVertOK(){return !!(typeof tp!=='undefined'&&tp&&me&&tp.vertretung===me&&area&&area!==me&&area!==MALIK);}
+function tpVertOK(){if(VIEW())return false;return !!(typeof tp!=='undefined'&&tp&&me&&tp.vertretung===me&&area&&area!==me&&area!==MALIK);}
 function tpVertMode(){const v=tpVertOK();document.body.classList.toggle('vert',v);const bar=$('#tpVertBar');if(!bar)return;
  const show=!!(ro()&&area!==MALIK&&me&&!isBoss);bar.hidden=!show;
  if(show)$('#tpVertTx').textContent=v?'Vertretung: Du trägst hier ein Training ein, das du für '+nickOf(area)+' geleitet hast.':'Du bist im Bereich von '+nickOf(area)+'. Hast du hier ein Training übernommen?';
@@ -2934,9 +2936,9 @@ async function copyCatalog(toId,msgEl){const src=await KD.fs.collection('trainer
 async function renderInv(){const L=$('#invList');L.innerHTML='<p class="muted">Lädt …</p>';let m={};try{m=await invMembers();}catch{L.innerHTML='<p class="muted">Liste konnte nicht geladen werden.</p>';return;}
  const rows=[{mail:myMail(),id:me,boss:true}].concat(Object.entries(m).filter(([mail])=>mail!==myMail()).map(([mail,id])=>({mail,id})));
  const wi=WSI();if(!wi.root){const n=rows.length;rows.seatInfo=n+' von '+(wi.seats||5)+' Plätzen belegt';}
- L.innerHTML=rows.map(r=>{const t=team.find(x=>x.id===r.id)||{};const joined=r.boss||t.joined;return `<div class="inv-r"><b>${esc(nickOf(r.id))}${r.boss?' (du)':''}<small>${esc(r.mail)}</small></b><span class="st${joined?'':' w'}">${joined?'aktiv':'eingeladen'}</span>${!r.boss&&!WSI().root&&WSI().admin&&joined?`<button type="button" class="btn" data-invadm="${esc(r.mail)}" title="Diese Person übernimmt die Verwaltung und das Vereinsabo">${WSI().pendingAdmin===r.mail?'Übergabe läuft':'Zum Admin machen'}</button>`:''}${r.boss?'':`<button type="button" class="btn" data-invcopy="${esc(r.id)}" title="Kopie meiner Übungen in seinen Bereich">Übungen übertragen</button>`}${r.boss?'':`<button type="button" class="btn" data-invdel="${esc(r.mail)}">Entfernen</button>`}</div>`;}).join('')
+ L.innerHTML=rows.map(r=>{const t=team.find(x=>x.id===r.id)||{};const joined=r.boss||t.joined;const vw=isV(r.id);return `<div class="inv-r"><b>${esc(vw?(t.nick||t.name||'Beobachter'):nickOf(r.id))}${r.boss?' (du)':''}${vw?' <span class="muted" style="font-weight:600">· Beobachter</span>':''}<small>${esc(r.mail)}</small></b><span class="st${joined?'':' w'}">${joined?'aktiv':'eingeladen'}</span>${!r.boss&&!WSI().root&&WSI().admin&&joined?`<button type="button" class="btn" data-invadm="${esc(r.mail)}" title="Diese Person übernimmt die Verwaltung und das Vereinsabo">${WSI().pendingAdmin===r.mail?'Übergabe läuft':'Zum Admin machen'}</button>`:''}${r.boss||vw?'':`<button type="button" class="btn" data-invcopy="${esc(r.id)}" title="Kopie meiner Übungen in seinen Bereich">Übungen übertragen</button>`}${r.boss?'':`<button type="button" class="btn" data-invdel="${esc(r.mail)}">Entfernen</button>`}</div>`;}).join('')
  if(rows.seatInfo)L.insertAdjacentHTML('afterbegin','<p class="muted" style="margin:0 0 8px">'+esc(rows.seatInfo)+'</p>');}
-function openInv(){$('#invMsg').textContent='';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;$('#invDlg').classList.add('on');renderInv();}
+function openInv(){$('#invMsg').textContent='';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;$('#invRole').value='trainer';$('#invRoleHint').hidden=true;$('#invCopy').closest('label').hidden=false;$('#invDlg').classList.add('on');renderInv();}
 const closeInv=()=>$('#invDlg').classList.remove('on');$('#invX').onclick=closeInv;$('#invDlg').onclick=async e=>{if(e.target.id==='invDlg'){closeInv();return;}
  const ab=e.target.closest('[data-invadm]');if(ab){const mail=ab.dataset.invadm;if(ab.dataset.sure!=='1'){ab.dataset.sure='1';ab.textContent='Wirklich übergeben?';setTimeout(()=>{if(ab.isConnected){ab.dataset.sure='';ab.textContent='Zum Admin machen';}},5000);return;}
  ab.disabled=true;const msg=$('#invMsg');try{await KD.fs.doc('config/meta').set({pendingAdmin:mail},{merge:true});msg.textContent='Übergabe vorbereitet: Sobald sich '+mail+' das nächste Mal anmeldet, ist er Admin. Danach kannst du den Verein verlassen.';}catch(x){msg.textContent='Übergabe fehlgeschlagen ('+(x&&x.code||'Fehler')+').';ab.disabled=false;}return;}
@@ -2951,30 +2953,34 @@ const closeInv=()=>$('#invDlg').classList.remove('on');$('#invX').onclick=closeI
   if(!WSI().root){try{await KD.fs.doc('invites/'+mail).delete();}catch{}}
   const row=b.closest('.inv-r');row&&row.remove();msg.textContent=nickOf(id)+' hat keinen Zugriff mehr. Seine Übungen bekommt er in seinen eigenen Bereich, Einheiten und Torhüter bleiben im Verein.';msg.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(renderInv,600);}
  catch(x){b.disabled=false;b.dataset.sure='';b.classList.remove('inv-sure');b.textContent='Entfernen';msg.textContent='Entfernen fehlgeschlagen ('+(x&&x.code||'Fehler')+'). Bitte nochmal versuchen.';msg.scrollIntoView({block:'nearest',behavior:'smooth'});}};
+$('#invRole').onchange=()=>{const v=$('#invRole').value==='viewer';$('#invRoleHint').hidden=!v;$('#invCopy').closest('label').hidden=v;};
 $('#invAdd').onclick=async()=>{const name=$('#invName').value.trim().slice(0,20),mail=$('#invMail').value.trim().toLowerCase(),msg=$('#invMsg');
  if(!name){msg.textContent='Bitte einen Namen eintragen.';$('#invName').focus();return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){msg.textContent='Bitte eine gültige E-Mail-Adresse eintragen.';$('#invMail').focus();return;}
  if(mail===myMail()){msg.textContent='Das ist deine eigene Adresse.';return;}
  const wi=WSI();if(!wi.root){if(wi.plan!=='verein'){msg.textContent='Trainer einladen geht mit dem Vereinsabo (bis 5 Trainer). Das Vereinsabo kannst du bald direkt hier buchen.';return;}
   const cur=await invMembers().catch(()=>({}));if(!cur[mail]&&Object.keys(cur).length>=(wi.seats||5)){msg.textContent='Alle '+(wi.seats||5)+' Plätze sind belegt. Jeder weitere Trainer kostet 6,99 € im Monat – das kannst du bald hier dazubuchen.';return;}}
  const btn=$('#invAdd');btn.disabled=true;try{const m=await invMembers();let id=m[mail];
-  if(!id){id='u_'+crypto.randomUUID().replace(/-/g,'').slice(0,22);await KD.fs.doc('config/members').set({[mail]:id},{merge:true});}
+  const asV=$('#invRole').value==='viewer'&&WSI().root;
+  if(id&&asV!==isV(id)){msg.textContent=mail+' ist schon als '+(isV(id)?'Beobachter':'Trainer')+' eingetragen. Zum Ändern erst entfernen und neu einladen.';return;}
+  if(!id){id=(asV?'v_':'u_')+crypto.randomUUID().replace(/-/g,'').slice(0,22);await KD.fs.doc('config/members').set({[mail]:id},{merge:true});}
   if(!WSI().root){await KD.fs.doc('invites/'+mail).set({ws:WSI().id,by:myMail(),at:Date.now()});}
-  const t=await db.doc('team/'+id).get();const old=t.exists?t.data():{};await db.doc('team/'+id).set({...old,nick:name,name,email:mail,boss:false,invited:true,removed:false,joined:!!old.joined,at:old.at||Date.now()});
-  let cp='';if($('#invCopy').checked){const r=await copyCatalog(id,msg);cp=' '+r.n+' Übungen wurden in seinen Bereich kopiert.';}
-  msg.textContent=name+' ist eingeladen.'+cp+' Schick ihm den Link zur App: '+location.origin+location.pathname+' – er wählt „Konto anlegen“ mit '+mail+'.';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;renderInv();}
+  const t=await db.doc('team/'+id).get();const old=t.exists?t.data():{};await db.doc('team/'+id).set({...old,nick:name,name,email:mail,boss:false,invited:true,removed:false,joined:!!old.joined,at:old.at||Date.now(),...(asV?{viewer:true}:{})});
+  let cp='';if(!asV&&$('#invCopy').checked){const r=await copyCatalog(id,msg);cp=' '+r.n+' Übungen wurden in seinen Bereich kopiert.';}
+  msg.textContent=name+' ist '+(asV?'als Beobachter (nur lesen) ':'')+'eingeladen.'+cp+' Schick ihm den Link zur App: '+location.origin+location.pathname+' – er wählt „Konto anlegen“ mit '+mail+'.';$('#invName').value='';$('#invMail').value='';$('#invCopy').checked=false;renderInv();}
  catch(x){msg.textContent='Einladen fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}finally{btn.disabled=false;}};
 async function teamInit(){try{chInit();}catch{}try{const ref=db.doc('team/'+me);const g=await ref.get();if(!g.exists)await ref.set({boss:isBoss,nick:isBoss&&KDROOT()?'Jasi':'',at:Date.now()});else if(!!g.data().boss!==isBoss)await ref.update({boss:isBoss});}catch{}
  db.collection('team').onSnapshot(async s=>{team=s.docs.map(d=>({id:d.id,...d.data()}));try{chRender();}catch{}const ids=team.map(t=>t.id);
   try{const ps=await user.profiles(ids);ids.forEach(i=>{const n=(ps[i]&&ps[i].name)||'';teamNames[i]=n.split(' ')[0]||'';});}catch{}
   const a=team.find(t=>t.id===area);areaBoss=!!(a&&a.boss);renderTeam();renderLib();},()=>{});}
 const BOSSID='u_AuNhXa8EKTCZL_tnnzXsdg',SOLO=new Set(['u_d9d4bf7af7bc4b5c91f17b']);
-const canSee=id=>isBoss||id===me||(SOLO.has(me)?id===BOSSID:!SOLO.has(id));
+const isV=id=>String(id||'').startsWith('v_'),VIEW=()=>isV(me);
+const canSee=id=>id===me||(!isV(id)&&(isBoss||(SOLO.has(me)?id===BOSSID:!SOLO.has(id))));
 function renderTeam(){try{if(typeof tp!=='undefined'&&tp){tpLeiterFill();tpVertMode();}}catch{}const el=$('#teamBar');if(!el||!me||!db)return;el.hidden=false;
  const others=team.filter(t=>t.id!==me&&!t.removed&&canSee(t.id)).sort((a,b)=>nickOf(a.id).localeCompare(nickOf(b.id)));
- el.innerHTML='<span class="l">Bereich:</span>'+`<button type="button" class="tm" data-area="${esc(me)}" aria-pressed="${area===me}">${avOf(me)}${esc(nickOf(me))} (ich)</button>`+(nickEdit?`<input type="text" id="nickIn" value="${esc(nickOf(me))}" maxlength="20" aria-label="Mein Name in der App"><button type="button" class="btn" id="nickOk">OK</button>`:`<button type="button" class="ed" id="nickEd" aria-label="Meinen Namen ändern">✎</button>`)
+ el.innerHTML='<span class="l">Bereich:</span>'+(VIEW()?'':`<button type="button" class="tm" data-area="${esc(me)}" aria-pressed="${area===me}">${avOf(me)}${esc(nickOf(me))} (ich)</button>`+(nickEdit?`<input type="text" id="nickIn" value="${esc(nickOf(me))}" maxlength="20" aria-label="Mein Name in der App"><button type="button" class="btn" id="nickOk">OK</button>`:`<button type="button" class="ed" id="nickEd" aria-label="Meinen Namen ändern">✎</button>`))
   +others.map(t=>`<button type="button" class="tm" data-area="${esc(t.id)}" aria-pressed="${area===t.id}">${avOf(t.id)}${esc(nickOf(t.id))}${t.invited&&!t.joined?'<small class="inv">eingeladen</small>':''}</button>`).join('')+(isBoss?'<button type="button" class="ed" id="tmInv" title="Trainer verwalten">+ Trainer</button>':'')
-  +(SOLO.has(me)?'':(()=>{const have=new Set(others.map(t=>nickOf(t.id).toLowerCase()));const miss=TEAM_PLAN.filter(n=>!have.has(n.toLowerCase()));return miss.map(n=>`<button type="button" class="tm wait" disabled title="Noch nicht beigetreten"><i>${esc(initials(n))}</i>${esc(n)}<small>noch nicht beigetreten</small></button>`).join('')+(miss.length?'<span class="hint">Grau = hat die App noch nicht geöffnet. Lade die Trainer über „Teilen“ als Bearbeiter ein.</span>':'');})());
- $('#roTxt').textContent=ro()?`Du schaust bei ${nickOf(area)} – nur ansehen. Übungen und Einheiten kannst du in deinen Bereich übernehmen.`:'';}
+  +(SOLO.has(me)||VIEW()?'':(()=>{const have=new Set(others.map(t=>nickOf(t.id).toLowerCase()));const miss=TEAM_PLAN.filter(n=>!have.has(n.toLowerCase()));return miss.map(n=>`<button type="button" class="tm wait" disabled title="Noch nicht beigetreten"><i>${esc(initials(n))}</i>${esc(n)}<small>noch nicht beigetreten</small></button>`).join('')+(miss.length?'<span class="hint">Grau = hat die App noch nicht geöffnet. Lade die Trainer über „Teilen“ als Bearbeiter ein.</span>':'');})());
+ $('#roTxt').textContent=VIEW()?`Beobachter – nur ansehen. Du siehst gerade den Bereich von ${nickOf(area)}.`:ro()?`Du schaust bei ${nickOf(area)} – nur ansehen. Übungen und Einheiten kannst du in deinen Bereich übernehmen.`:'';}
 $('#teamBar').onclick=async e=>{const b=e.target.closest('[data-area]');if(b){if(b.dataset.area!==area){const a=team.find(t=>t.id===b.dataset.area);areaBoss=!!(a&&a.boss);await subscribeArea(b.dataset.area);}return;}
  if(e.target.closest('#tmInv')){openInv();return;}
  if(e.target.closest('#nickEd')){nickEdit=true;renderTeam();$('#nickIn').focus();return;}
@@ -3763,7 +3769,7 @@ function exitMalik(){document.body.classList.remove('mal');try{sessionStorage.re
 document.querySelector('.nav-mal').onclick=e=>{e.preventDefault();enterMalik();};
 document.querySelector('.nav-ex').onclick=e=>{e.preventDefault();exitMalik();};
 $('#malBack').onclick=exitMalik;
-async function subscribeArea(uid){if(uid&&me&&!canSee(uid))uid=me;subs.forEach(u=>{try{typeof u==='function'&&u();}catch{}});subs=[];area=uid;ratings=[];impm=[];lsSel=null;lsM=null;keepers=[];drills=[];sessions=[];analyses=[];matches=[];tabelle=null;videos=[];woche=null;pens={};
+async function subscribeArea(uid){if(uid&&me&&!canSee(uid))uid=me;if(VIEW()&&(!uid||uid===me))uid=BOSSID;subs.forEach(u=>{try{typeof u==='function'&&u();}catch{}});subs=[];area=uid;ratings=[];impm=[];lsSel=null;lsM=null;keepers=[];drills=[];sessions=[];analyses=[];matches=[];tabelle=null;videos=[];woche=null;pens={};
  document.body.classList.toggle('ro',ro());renderTeam();
  const lt=setTimeout(()=>status('Daten laden dauert länger …'),10000);
 subs.push(db.collection(TP('keepers')).onSnapshot(s=>{clearTimeout(lt);status(ro()?'Nur ansehen':'Verbunden · Mein Bereich');keepers=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((a.ord??1e6)-(b.ord??1e6))||TEAMS.indexOf(a.team)-TEAMS.indexOf(b.team)||String(a.name).localeCompare(b.name));renderKeepers();if(typeof renderVideos==="function")renderVideos();keeperOptions();sessionKeeperChecks();$('#aKeeper').innerHTML='<option value="">–</option>'+keepers.map(k=>opt(k.id,k.name)).join('');renderSessions();renderAnalyses();},()=>status('Torhüter konnten nicht geladen werden')));
@@ -3792,6 +3798,7 @@ subs.push(db.collection(TP('analyses')).onSnapshot(s=>{analyses=s.docs.map(d=>({
  renderLib();
  status('Verbunden');
  if(isBoss)checkLegacy();
+ if(VIEW())document.body.classList.add('viewer');
  db.collection('meta').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='pitchplanner');pp=d?d.data():null;renderCov();drawAreaChips();},()=>{});
  if(me===MALIK){/* Maliks eigenes Konto: nur sein Bereich */wishSub();document.body.classList.add('mal','kid');try{$('#malBar b').textContent='Mein Bereich';$('#malBar span').textContent='Deine Trainingsformen, Einheiten und dein Feedback';}catch{}await subscribeArea(me);if(!['heute','monat','uebungen','einheiten','analysen','torhueter'].includes(location.hash.slice(1)))location.hash='monat';route();return;}
  teamInit();
@@ -3853,7 +3860,7 @@ function pfSub(){if(pfSubbed)return;if(!(window.KD&&KD.fs&&me)){setTimeout(pfSub
 pfSub();
 addEventListener('hashchange',()=>{if(location.hash==='#profil')renderProfil();});
 /* Brücke für anw.js (Anwesenheit) */
-window.KD_CTX={db:()=>db,me:()=>me,isBoss:()=>isBoss,team:()=>team,area:()=>area,MALIK,esc,isoD,nickOf,canSee,mnMonth:()=>mnMonth};
+window.KD_CTX={db:()=>db,me:()=>me,isBoss:()=>isBoss,team:()=>team,area:()=>area,MALIK,esc,isoD,nickOf,canSee,isV,VIEW,mnMonth:()=>mnMonth,loadJsPdf,pdfTheme,pdfFonts,pdfHeadImg,pdfSafe,sessMin,LOADS,RT,rtGes,ABS_T};
 
 }
 </script>
@@ -5049,6 +5056,6 @@ const scan=()=>{const h=document.querySelector('#v-heute.on, #v-torhueter.on, #v
 let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,120);}).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',()=>setTimeout(scan,150));setTimeout(scan,1500);
 })();
 </script>
-<script src="anw.js?v=1"></script>
+<script src="anw.js?v=2"></script><script src="nlz.js?v=1"></script>
 </body>
 </html>

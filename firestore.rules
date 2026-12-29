@@ -8,7 +8,10 @@ service cloud.firestore {
     function isMember() { return signedIn() && (isBoss() || myId() != ''); }
     // Malik: eigenes Konto, sieht nur seinen eigenen Bereich
     function isKid() { return signedIn() && !isBoss() && myId() == 'p_malik'; }
-    function isStaff() { return isMember() && !isKid(); }
+    // Beobachter (z. B. NLZ-Leitung): Kennung beginnt mit v_, darf alles lesen außer Malik und Alex, aber nichts schreiben
+    function isViewer() { return signedIn() && !isBoss() && myId().matches('v_.*'); }
+    function isStaff() { return isMember() && !isKid() && !isViewer(); }
+    function isReader() { return isStaff() || isViewer(); }
     // Alex: sieht nur Jasis Bereich und seinen eigenen; die anderen sehen ihn nicht
     function soloIds() { return ['u_d9d4bf7af7bc4b5c91f17b']; }
     function isSolo() { return isStaff() && !isBoss() && myId() in soloIds(); }
@@ -18,13 +21,13 @@ service cloud.firestore {
     // Alles außer Trainer-Bereichen: lesen alle Trainer, schreiben nur Jasi
     // Jasis Bereich: Kollegen dürfen sich selbst austragen (nur den eigenen Eintrag)
     match /config/members { allow update: if signedIn() && em() in resource.data && resource.data.diff(request.resource.data).affectedKeys().hasOnly([em()]) && !(em() in request.resource.data); }
-    match /{coll}/{rest=**} { allow read: if isStaff() && coll != 'trainers' && !(coll in ['w','users','invites','pub','handoff','kuendigungen','usage','allow','alexuebungen','presence','matchcover']); allow write: if isBoss(); }
+    match /{coll}/{rest=**} { allow read: if isReader() && coll != 'trainers' && !(coll in ['w','users','invites','pub','handoff','kuendigungen','usage','allow','alexuebungen','presence','matchcover']); allow write: if isBoss(); }
     // Trainer-Bereiche: lesen alle Trainer – Maliks Bereich nur Jasi und Malik
     match /trainers/{t}/{rest=**} {
-      allow read: if t == 'p_malik' ? (isBoss() || isKid()) : (isStaff() && canSeeArea(t));
+      allow read: if t == 'p_malik' ? (isBoss() || isKid()) : (isReader() && canSeeArea(t));
       allow write: if isBoss() || (t == 'p_malik' ? isKid() : (isStaff() && myId() == t));
     }
-    match /team/{t} { allow write: if isStaff() && myId() == t; }
+    match /team/{t} { allow write: if (isStaff() || isViewer()) && myId() == t; }
     // Vertretung: ein Kollege trägt im Bereich des anderen eine Einheit ein, die er selbst geleitet hat
     match /trainers/{t}/sessions/{sid} {
       allow create, update: if isStaff() && t != myId() && t != 'p_malik' && canSeeArea(t)
@@ -34,12 +37,12 @@ service cloud.firestore {
     }
     // Anwesenheit (Fehltage, Zusatzspiele): lesen nur die Person selbst und der Chef
     match /presence/{t}/{rest=**} {
-      allow read: if isBoss() || (isStaff() && myId() == t);
+      allow read: if isBoss() || isViewer() || (isStaff() && myId() == t);
       allow write: if isStaff() && myId() == t;
     }
     // Spiel-Vertretung: der Vertreter trägt sich beim Spiel des Kollegen ein; nur er selbst kann den Eintrag wieder löschen
     match /matchcover/{t}/items/{mid} {
-      allow read: if isStaff() && t != 'p_malik' && canSeeArea(t);
+      allow read: if isReader() && t != 'p_malik' && canSeeArea(t);
       allow create: if isStaff() && t != myId() && t != 'p_malik' && canSeeArea(t) && request.resource.data.by == myId();
       allow delete: if isStaff() && resource.data.by == myId();
     }

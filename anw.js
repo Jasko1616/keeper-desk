@@ -13,8 +13,8 @@ const GRUND=['Urlaub','Krank','Lehrgang / Fortbildung','Privat','Sonstiges'];
 let per='monat',cache=null,cacheAt=0,busy=false;
 
 function ok(){sync();try{return !!(window.KD_CTX&&db&&me&&area!==MALIK);}catch{return false;}}
-function mates(){try{return team.filter(t=>t&&t.id&&!t.removed&&t.id!==MALIK&&canSee(t.id));}catch{return [];}}
-function chef(){try{return !!isBoss;}catch{return false;}}
+function mates(){try{const iv=X().isV||(()=>false);return team.filter(t=>t&&t.id&&!t.removed&&t.id!==MALIK&&!iv(t.id)&&canSee(t.id));}catch{return [];}}
+function chef(){try{return !!isBoss||!!(X().VIEW&&X().VIEW());}catch{return false;}}
 const today=()=>isoD(new Date());
 function range(){const m=(typeof mnMonth!=='undefined'&&mnMonth)?new Date(mnMonth):new Date();const y=m.getFullYear(),mo=m.getMonth();
   if(per==='saison'){const sy=mo>=6?y:y-1;return {from:sy+'-07-01',to:(sy+1)+'-06-30',label:'Saison '+sy+'/'+String(sy+1).slice(2)};}
@@ -27,7 +27,7 @@ function days(a,b){const out=[];let d=new Date(a+'T12:00:00'),e=new Date((b||a)+
 async function load(force){
   if(!force&&cache&&Date.now()-cacheAt<60000)return cache;
   const ids=chef()?mates().map(t=>t.id):[...new Set([me,...mates().map(t=>t.id)])];
-  if(!ids.includes(me))ids.push(me);
+  if(!ids.includes(me)&&!(X().VIEW&&X().VIEW()))ids.push(me);
   const ses={},mat={},pres={},cov={};
   await Promise.all(ids.map(async t=>{
     try{const q=await db.collection('trainers/'+t+'/sessions').get();ses[t]=q.docs.map(d=>({id:d.id,...d.data()}));}catch{ses[t]=[];}
@@ -63,9 +63,9 @@ async function render(force){
       const t=x.type==='fehl'?`<b>${esc(x.grund||'Abwesend')}</b>`:x.type==='spielv'?`<b>${esc('Spiel vertreten für '+nickOf(x.owner))}</b> ${esc(x.label||'')}`:`<b>Spiel</b> ${esc(x.label||'')}`;
       return `<li><span>${t}<small>${d}${x.note?' · '+esc(x.note):''}</small></span><button type="button" class="btn sm ghost" data-awdel="${esc(x.id)}"${x.type==='spielv'?` data-awown="${esc(x.owner)}"`:''} aria-label="Eintrag löschen">✕</button></li>`;}).join(''):'<li class="muted">Noch keine Abwesenheiten oder Zusatzspiele eingetragen.</li>';
     const T=$('#awTeam');
-    if(chef()&&mates().length>1){T.hidden=false;
+    if(chef()&&mates().length>=1){T.hidden=false;
       const rows=mates().map(t=>({t,s:stats(t.id,C,r)})).sort((a,b)=>(b.s.own+b.s.vert)-(a.s.own+a.s.vert));
-      T.innerHTML=`<h3>Alle Trainer <span class="muted">· nur für dich sichtbar</span></h3><div class="aw-tw"><table class="aw-tb"><thead><tr><th>Trainer</th><th>Eigene Trainings</th><th>Vertretungen</th><th>Vertreten worden</th><th>Spiele</th><th>Spiele vertreten</th><th>Fehltage</th></tr></thead><tbody>`+
+      T.innerHTML=`<h3>Alle Trainer <span class="muted">· nicht für die anderen Trainer sichtbar</span></h3><div class="aw-rep"><button type="button" class="btn pri" id="nlzOpen">Bericht als PDF</button></div><div class="aw-tw"><table class="aw-tb"><thead><tr><th>Trainer</th><th>Eigene Trainings</th><th>Vertretungen</th><th>Vertreten worden</th><th>Spiele</th><th>Spiele vertreten</th><th>Fehltage</th></tr></thead><tbody>`+
         rows.map(({t,s})=>`<tr><td>${esc(nickOf(t.id))}</td><td>${s.own}</td><td>${s.vert}</td><td>${s.vertBy}</td><td>${s.sp}</td><td>${s.spv}</td><td>${s.fehl}</td></tr>`).join('')+`</tbody></table></div>
         <p class="muted aw-note">Trainings zählen bis heute. Spiele: Spiele der eigenen Mannschaft (ohne Fehltage und ohne Spiele, die ein Kollege vertreten hat) plus vertretene Spiele und Zusatzspiele.</p>`;
     }else{T.hidden=true;T.innerHTML='';}
@@ -127,7 +127,7 @@ const css=document.createElement('style');css.textContent=`
 .aw-l li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sf2);border-radius:12px;padding:8px 12px}.aw-l li span{display:flex;flex-direction:column}.aw-l small{color:var(--mute);font-size:12.5px}
 #awTeam h3{font-size:17px;margin:18px 0 8px}.aw-tw{overflow-x:auto;-webkit-overflow-scrolling:touch}.aw-tb th:first-child,.aw-tb td:first-child{position:sticky;left:0;background:var(--sf,#1b1b1b);z-index:1}.aw-tb{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
 .aw-tb th,.aw-tb td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}.aw-tb th{font-size:12px;color:var(--mute);font-weight:700}.aw-tb td:not(:first-child),.aw-tb th:not(:first-child){text-align:center}
-.aw-note{font-size:12.5px;margin-top:8px}
+.aw-note{font-size:12.5px;margin-top:8px}.aw-rep{margin:-2px 0 10px}
 @media(max-width:820px){.aw-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.aw-acts{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr}.aw-acts .btn{white-space:normal;padding-left:8px;padding-right:8px}.aw-acts #awAbs{grid-column:1/-1}}`;
 document.head.appendChild(css);
 
@@ -135,7 +135,7 @@ function hook(){build();
   const re=()=>{if(location.hash==='#monat')render();};
   addEventListener('hashchange',re);
   ['mnPrev','mnNext','mnToday'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>setTimeout(()=>render(),50));});
-  window.KD_ANW={render,reset:()=>{cache=null;}};
+  window.KD_ANW={render,reset:()=>{cache=null;},load,stats,mates,days};
   let n=0;const iv=setInterval(()=>{if(ok()&&location.hash==='#monat'){render();clearInterval(iv);}if(++n>60)clearInterval(iv);},1000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
 })();
