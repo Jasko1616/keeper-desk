@@ -33,7 +33,10 @@ body.kh-solo .kh-btn{bottom:20px}
  .kh-p{right:0;left:0;bottom:0;top:0;width:100vw;height:100dvh;border-radius:0;border:0}}
 body.kh-open #chBtn{display:none!important}
 body.kh-solo .kh-p{bottom:74px}
-@media print{.kh-btn,.kh-p{display:none!important}}`;
+@media print{.kh-btn,.kh-p{display:none!important}}
+body .ch-btn,body .kh-btn{box-sizing:border-box;width:116px;height:46px;padding:0 12px;justify-content:center;font-size:15px;line-height:1}
+@media(max-width:820px){body .ch-btn,body .kh-btn{width:104px;height:40px;padding:0 10px;font-size:14px}}
+`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const btn=document.createElement('button');btn.type='button';btn.className='kh-btn';
 const P=document.createElement('div');P.className='kh-p';P.hidden=true;P.setAttribute('role','dialog');
