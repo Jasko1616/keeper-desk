@@ -10,6 +10,7 @@ const css=`
 .kh-btn b{color:var(--k-acc,#c9a96e);font-size:14px}
 .kh-btn:hover{background:var(--k-card2,#27272a)}
 body.kh-solo .kh-btn{bottom:20px}
+body:has(.dlg.on) .kh-btn{display:none!important}
 .kh-p{position:fixed;right:20px;bottom:132px;z-index:60;width:min(400px,calc(100vw - 24px));height:min(560px,calc(100dvh - 170px));background:var(--k-card,#18181b);color:var(--k-ink,#f4f4f5);border:1px solid var(--k-line,#3f3f46);border-radius:18px;box-shadow:0 20px 60px rgb(0 0 0/.5);display:flex;flex-direction:column;overflow:hidden}
 .kh-p[hidden]{display:none}
 .kh-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--k-line,#3f3f46)}
@@ -93,12 +94,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden)close();}
 const show=()=>{if(!document.body.contains(btn)){document.body.appendChild(btn);document.body.appendChild(P);}lab();const c=document.getElementById('chBtn');document.body.classList.toggle('kh-solo',!c||c.hidden||getComputedStyle(c).display==='none'&&!document.body.classList.contains('kh-open'));};
 /* Hilfe-Knopf immer mit kleinem Abstand direkt über dem Chat-Knopf, egal wo der gerade sitzt */
 const place=()=>{if(document.body.classList.contains('kh-open'))return;const c=document.getElementById('chBtn');const on=c&&!c.hidden&&getComputedStyle(c).display!=='none';
-  if(!on){btn.style.bottom='';return;}const r=c.getBoundingClientRect();if(!r.height){btn.style.bottom='';return;}
+  if(!on)return;const r=c.getBoundingClientRect();if(!r.height)return;
   btn.style.bottom=Math.round(innerHeight-r.top+8)+'px';};
 /* Hilfe-Knopf ausblenden, solange der Team-Chat offen ist – sonst liegt er über dem Senden-Knopf */
 const chWatch=()=>{const cp=document.getElementById('chPanel');if(!cp||cp.__khw)return;cp.__khw=1;const up=()=>{btn.style.visibility=cp.hidden?'':'hidden';};new MutationObserver(up).observe(cp,{attributes:true,attributeFilter:['hidden']});up();};
 addEventListener('resize',place);if(window.visualViewport)visualViewport.addEventListener('resize',place);
 const chk=()=>{const g=document.getElementById('kdGate');const u=window.KD&&KD.auth&&KD.auth.currentUser;if(u&&(!g||g.hidden)){show();place();chWatch();}};
-setInterval(chk,1500);document.addEventListener('DOMContentLoaded',chk);
+setInterval(chk,1500);setInterval(()=>{try{place();}catch(e){}},300);document.addEventListener('DOMContentLoaded',chk);
 window.KD_HELP={open,close};
 })();
