@@ -3080,7 +3080,7 @@ async function pdfBuild(P,opt={}){const {jsPDF}=await loadJsPdf();const doc=new 
   // Kopf: Kreide
   font(false,8.5);const matL=mats.length?doc.splitTextToSize(pdfSafe(mats.join('  ·  ')),W-2*M-60).slice(0,3):[];
   const HH=118+(matL.length?matL.length*11+10:0);const O=24;doc.addImage(await pdfHeadImg(TC,W,HH),'JPEG',0,O,W,HH);fill(ACC);doc.rect(0,O+HH-3,W,3,'F');
-  logo(M,O+20,15);T(M+21,O+31,'KEEPER DESK · TRAININGSPLAN',true,8,ACC);
+  logo(M,O+20,15);T(M+21,O+31,'KEEPER DESK · TRAININGSPLAN',true,8,KD_GOLD);
   T(M,O+62,title,true,24,HINK);
   T(M,O+82,[fmtDay(P.date),P.time?P.time+' Uhr':'',P.phase,total+' Min.'].filter(Boolean).join('  ·  '),false,10.5,HINK);
   let hx=M;if(ld){const lab=ld[2];font(true,9);const lw=doc.getTextWidth(lab)+16;fill(P.load==='hoch'?[239,68,68]:P.load==='niedrig'?[122,208,143]:P.load==='regeneration'?[201,201,201]:ACC);doc.roundedRect(M,O+91,lw,15,7.5,7.5,'F');T(M+8,O+101.5,lab,true,9,P.load==='hoch'?[255,255,255]:(P.load==='mittel'?TH.accf:[40,40,10]));hx=M+lw+10;}
@@ -3351,7 +3351,7 @@ async function wbBuild(mon){const {jsPDF}=await loadJsPdf();const doc=new jsPDF(
  const need=h=>{if(y+h>H-44){foot();doc.addPage();page++;y=M;}};
  const sec=t=>{need(40);y+=8;T(M,y,t,true,13,INK,undefined,true);y+=5;doc.setDrawColor(...ACC);doc.setLineWidth(1.5);doc.line(M,y,M+28,y);doc.setLineWidth(.5);y+=14;};
  const HH=104,O=24;doc.addImage(await pdfHeadImg(TC,W,HH),'JPEG',0,O,W,HH);doc.setFillColor(...ACC);doc.rect(0,O+HH-3,W,3,'F');
- logo(M,O+19,15);T(M+21,O+30,'KEEPER DESK · WOCHENBERICHT TORHÜTER',true,8,ACC);T(M,O+68,'KW '+isoWeek(mon)+' · '+shortD(mon)+' – '+shortD(end)+parseD(end).getFullYear(),true,22,TH.ink,undefined,true);
+ logo(M,O+19,15);T(M+21,O+30,'KEEPER DESK · WOCHENBERICHT TORHÜTER',true,8,KD_GOLD);T(M,O+68,'KW '+isoWeek(mon)+' · '+shortD(mon)+' – '+shortD(end)+parseD(end).getFullYear(),true,22,TH.ink,undefined,true);
  T(M,O+88,(area===MALIK?'Maliks Bereich':'Bereich '+nickOf(area))+' · erstellt am '+fmtD(isoD(new Date())),false,9.5,TH.mute);
  y=O+HH+26;
  {const K=wbKi[mon];if(K&&K.text){sec('Zusammenfassung');font(false,10);const ls=doc.splitTextToSize(pdfSafe(K.text),W-2*M);need(ls.length*13+6);ls.forEach(l=>{T(M,y,l,false,10,INK);y+=13;});y+=4;arr(K.punkte).forEach(p=>{font(false,9.5);const pl=doc.splitTextToSize(pdfSafe(p),W-2*M-14);need(pl.length*12+4);T(M,y,'•',true,10,NUM);pl.forEach(l=>{T(M+12,y,l,false,9.5,INK);y+=12;});y+=3;});y+=6;}}
