@@ -4633,7 +4633,44 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 .kp-del:hover{color:#f87171}
 .btn.kp-danger{background:#dc2626;border-color:#dc2626;color:#fff}.btn.kp-danger:disabled{opacity:.45;cursor:not-allowed}
 #kdDel ul{margin:8px 0;padding-left:20px}#kdDel li{margin:3px 0}
-</style>
+
+/* ===== Mein Konto im Startseiten-Look (fest, unabhängig vom Vereinsdesign) ===== */
+#kdProf .panel{max-width:720px!important;width:min(720px,100%);padding:34px 36px 28px!important;border-radius:26px!important;border:1px solid rgba(201,169,110,.22)!important;background:radial-gradient(120% 60% at 50% -10%,rgba(201,169,110,.14),transparent 60%),linear-gradient(180deg,#141416,#0d0d0f)!important;color:#f4f4f5;font-family:Inter,system-ui,sans-serif!important;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+#kdProf .panel *{font-family:inherit}
+#kdProf .kp-head{gap:22px;margin-bottom:22px}
+#kdProf .kp-av{width:92px;height:92px;font-size:32px;font-family:Sora,system-ui,sans-serif!important;background-color:#1c1c20;color:#e8d2a0;box-shadow:0 0 0 2px #c9a96e,0 0 0 7px rgba(201,169,110,.14)}
+#kdProf .kp-av::after{width:28px;height:28px;right:-2px;bottom:-2px;background-size:16px;border-color:#c9a96e}
+#kdProf .kp-head h2{font-family:Sora,system-ui,sans-serif!important;font-size:30px;font-weight:700;letter-spacing:-.02em;color:#f4f4f5}
+#kdProf .kp-head p{font-size:15px;color:#a1a1aa;margin-top:4px}
+#kdProf .kp-phx{font-size:13px;color:#a1a1aa}
+#kdProf label.muted{font-size:12px!important;text-transform:uppercase;letter-spacing:.08em;color:#e8d2a0!important;font-weight:600}
+#kdProf .kp-row input{min-height:48px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#f4f4f5;font-size:16px;padding:0 16px}
+#kdProf .kp-row .btn{min-height:48px;border-radius:14px}
+#kdProf .kp-st{gap:0;margin:22px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+#kdProf .kp-st div{background:none!important;border-radius:0;padding:18px 8px}
+#kdProf .kp-st div+div{border-left:1px solid rgba(255,255,255,.08)}
+#kdProf .kp-st b{font-family:Sora,system-ui,sans-serif!important;font-size:34px;font-weight:800;letter-spacing:-.03em;background:linear-gradient(100deg,#b8955a 0%,#f1dcab 45%,#c9a96e 70%,#a7844c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#kdProf .kp-st span{font-size:13px;color:#a1a1aa;letter-spacing:.02em}
+#kdProf .kp-abo,#kdProf .kp-yt,#kdProf .kp-stx,#kdProf #kpLeave,#kdProf #kpSpShow{border:1px solid rgba(255,255,255,.08)!important;border-radius:18px!important;background:rgba(255,255,255,.025)!important;padding:18px 20px!important;margin:12px 0!important}
+#kdProf .kp-abo-h span{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#e8d2a0;font-weight:600}
+#kdProf .kp-abo-h b{font-family:Sora,system-ui,sans-serif!important;font-size:20px;background:linear-gradient(100deg,#b8955a 0%,#f1dcab 45%,#c9a96e 70%,#a7844c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#kdProf .kp-abo p{font-size:15px;color:#d4d4d8}
+#kdProf .kp-abo .btn{justify-self:start!important;margin-top:10px}
+#kdProf .kp-yt b{font-size:16px}
+#kdProf .kp-yt small{font-size:13.5px;color:#a1a1aa}#kdProf .kp-yt .lnk,#kdProf a{color:#e8d2a0!important}
+#kdProf .kp-stx .kp-abo-h{font-size:12px!important;text-transform:uppercase;letter-spacing:.08em;color:#e8d2a0;opacity:1!important}
+#kdProf .kp-sth{font-size:11.5px;color:#a1a1aa;opacity:1;margin:18px 0 8px;letter-spacing:.1em}
+#kdProf .kp-stg3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px}
+#kdProf .kp-stg3 div{display:flex!important;flex-direction:column;align-items:flex-start;text-align:left!important;background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:14px 14px 12px}
+#kdProf .kp-stg3 div.hi{border-color:rgba(201,169,110,.4);background:rgba(201,169,110,.07)!important}
+#kdProf .kp-stg3 b{font-family:Sora,system-ui,sans-serif!important;font-size:28px;font-weight:800;text-align:left!important;color:#f1dcab}
+#kdProf .kp-stg3 span{font-size:13.5px;font-weight:600;margin-top:4px!important;color:#f4f4f5}
+#kdProf .kp-stg3 small{font-size:12px;color:#8b8b93;opacity:1;margin-top:4px!important;line-height:1.4}
+#kdProf #kpStxW{font-size:12.5px;line-height:1.5;margin-top:14px;word-break:break-word}
+#kdProf .kp-act{flex-direction:row!important;flex-wrap:wrap;gap:10px;margin-top:22px}
+#kdProf .kp-act .btn{width:auto!important;flex:1 1 150px;min-height:48px;border-radius:14px}
+#kdProf .kp-del{margin-top:18px;font-size:13px;color:#71717a}body:has(#kdProf.on) .kh-btn,body:has(#kdProf.on) .kh-p{display:none!important}
+@media(max-width:640px){#kdProf .panel{padding:24px 18px 20px!important;border-radius:22px!important}#kdProf .kp-av{width:76px;height:76px;font-size:26px}#kdProf .kp-head h2{font-size:24px}#kdProf .kp-st b{font-size:28px}#kdProf .kp-stg3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}#kdProf .kp-stg3 div{padding:11px 10px 10px}#kdProf .kp-stg3 b{font-size:24px}#kdProf .kp-stg3 span{font-size:12px;line-height:1.25}#kdProf .kp-stg3 small{display:none!important}#kdProf .kp-act .btn{flex:1 1 100%}}</style>
 <script id="kd-del">
 /* Konto löschen: Abo endet sofort, alle eigenen Daten und das Anmeldekonto werden entfernt (nicht im Stammbereich) */
 (()=>{const $$=s=>document.querySelector(s),D=$$('#kdDel'),B=$$('#kpDel');let withMem=false,mem=0;
