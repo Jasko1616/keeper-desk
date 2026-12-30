@@ -91,7 +91,12 @@ const lab=()=>{btn.innerHTML='<b>✦</b>'+T('Hilfe','Help');btn.title=T('Hilfe �
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden)close();});
 /* erst zeigen, wenn jemand angemeldet ist und die App läuft */
 const show=()=>{if(!document.body.contains(btn)){document.body.appendChild(btn);document.body.appendChild(P);}lab();const c=document.getElementById('chBtn');document.body.classList.toggle('kh-solo',!c||c.hidden||getComputedStyle(c).display==='none'&&!document.body.classList.contains('kh-open'));};
-const chk=()=>{const g=document.getElementById('kdGate');const u=window.KD&&KD.auth&&KD.auth.currentUser;if(u&&(!g||g.hidden))show();};
+/* Hilfe-Knopf immer mit kleinem Abstand direkt über dem Chat-Knopf, egal wo der gerade sitzt */
+const place=()=>{if(document.body.classList.contains('kh-open'))return;const c=document.getElementById('chBtn');const on=c&&!c.hidden&&getComputedStyle(c).display!=='none';
+  if(!on){btn.style.bottom='';return;}const r=c.getBoundingClientRect();if(!r.height){btn.style.bottom='';return;}
+  btn.style.bottom=Math.round(innerHeight-r.top+8)+'px';};
+addEventListener('resize',place);if(window.visualViewport)visualViewport.addEventListener('resize',place);
+const chk=()=>{const g=document.getElementById('kdGate');const u=window.KD&&KD.auth&&KD.auth.currentUser;if(u&&(!g||g.hidden)){show();place();}};
 setInterval(chk,1500);document.addEventListener('DOMContentLoaded',chk);
 window.KD_HELP={open,close};
 })();
