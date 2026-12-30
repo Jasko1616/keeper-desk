@@ -95,8 +95,10 @@ const show=()=>{if(!document.body.contains(btn)){document.body.appendChild(btn);
 const place=()=>{if(document.body.classList.contains('kh-open'))return;const c=document.getElementById('chBtn');const on=c&&!c.hidden&&getComputedStyle(c).display!=='none';
   if(!on){btn.style.bottom='';return;}const r=c.getBoundingClientRect();if(!r.height){btn.style.bottom='';return;}
   btn.style.bottom=Math.round(innerHeight-r.top+8)+'px';};
+/* Hilfe-Knopf ausblenden, solange der Team-Chat offen ist – sonst liegt er über dem Senden-Knopf */
+const chWatch=()=>{const cp=document.getElementById('chPanel');if(!cp||cp.__khw)return;cp.__khw=1;const up=()=>{btn.style.visibility=cp.hidden?'':'hidden';};new MutationObserver(up).observe(cp,{attributes:true,attributeFilter:['hidden']});up();};
 addEventListener('resize',place);if(window.visualViewport)visualViewport.addEventListener('resize',place);
-const chk=()=>{const g=document.getElementById('kdGate');const u=window.KD&&KD.auth&&KD.auth.currentUser;if(u&&(!g||g.hidden)){show();place();}};
+const chk=()=>{const g=document.getElementById('kdGate');const u=window.KD&&KD.auth&&KD.auth.currentUser;if(u&&(!g||g.hidden)){show();place();chWatch();}};
 setInterval(chk,1500);document.addEventListener('DOMContentLoaded',chk);
 window.KD_HELP={open,close};
 })();
