@@ -39,9 +39,11 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="i18n.js?v=9"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
-<script>window.kdWmHook=lib=>{const A=lib&&lib.jsPDF&&lib.jsPDF.API;if(!A||A.__kdwm)return;A.__kdwm=1;const o=A.output;
-A.output=function(){try{if(window.KDPLAN&&KDPLAN.wm()&&!this.__wmDone){this.__wmDone=1;const n=this.getNumberOfPages(),W=this.internal.pageSize.getWidth(),H=this.internal.pageSize.getHeight();
-for(let i=1;i<=n;i++){this.setPage(i);this.setFontSize(8);this.setTextColor(140);this.text('Erstellt mit Keeper Desk (kostenlos) · keeper-desk.de',W/2,H-10,{align:'center'});}}}catch(e){}return o.apply(this,arguments);};};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=17"></script>
+<script>window.kdWmHook=lib=>{const J=lib&&lib.jsPDF,A=J&&J.API;if(!A||A.__kdwm)return;A.__kdwm=1;
+const wm=d=>{try{if(window.KDPLAN&&KDPLAN.wm()&&!d.__wmDone){d.__wmDone=1;const n=d.getNumberOfPages(),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();
+for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(140);d.text('Erstellt mit Keeper Desk (kostenlos) · keeper-desk.de',W/2,H-10,{align:'center'});}}}catch(e){}};
+/* Hinweis erst beim Ausgeben setzen: die echte output-Funktion jeder neuen PDF umhüllen (nicht API.output überschreiben – das hat das Speichern kaputt gemacht) */
+(A.events=A.events||[]).push(['initialized',function(){const d=this,real=d.output;if(typeof real!=='function'||real.__kd)return;const f=function(){wm(d);return real.apply(d,arguments);};f.__kd=1;d.output=f;}]);};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=17"></script>
 <style>
 #kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 20px calc(40px + env(safe-area-inset-bottom))}#kdGate>.kg{margin:auto;flex:none}
 #kdGate[hidden],#kdYt[hidden]{display:none}
@@ -5151,6 +5153,6 @@ const scan=()=>{const h=document.querySelector('#v-heute.on, #v-torhueter.on, #v
 let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,120);}).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',()=>setTimeout(scan,150));setTimeout(scan,1500);
 })();
 </script>
-<script src="anw.js?v=2"></script><script src="help.js?v=4"></script><script src="nlz.js?v=1"></script>
+<script src="anw.js?v=2"></script><script src="help.js?v=5"></script><script src="nlz.js?v=1"></script>
 </body>
 </html>
