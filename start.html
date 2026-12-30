@@ -6,8 +6,8 @@
 <title>Keeper Desk – Das Werkzeug für Torwarttrainer</title>
 <meta name="description" content="Übungen zeichnen, Einheiten planen, Belastung steuern und Torhüter entwickeln. Keeper Desk ist das Werkzeug für Torwarttrainer und Trainerteams – im Büro und am Platz.">
 <meta name="theme-color" content="#09090b">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,7 @@ a{color:inherit}img,video{display:block;max-width:100%}
 .nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;padding:7px 7px 7px 16px;border-radius:999px;background:rgb(17 17 20/.55);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);transition:background .3s,box-shadow .3s;width:max-content;max-width:calc(100% - 24px)}
 .nav.s{background:rgb(17 17 20/.82);box-shadow:0 10px 40px rgb(0 0 0/.45)}
 .lg{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:14px;font-family:var(--fh);font-weight:700;font-size:16px;letter-spacing:-.02em;white-space:nowrap}
-.lg i{width:30px;height:30px;border-radius:9px;background:#000;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:12px;letter-spacing:-.04em}.lg i b{color:var(--acc)}
+.lg .lgi{width:32px;height:32px;flex:none;display:block}
 .nav a.l{text-decoration:none;color:var(--mute);font-size:14.5px;font-weight:500;padding:8px 13px;border-radius:999px;transition:color .2s,background .2s}
 .nav a.l:hover{color:var(--ink);background:rgb(255 255 255/.06)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:600;font-size:15px;border-radius:999px;padding:11px 20px;border:1px solid transparent;cursor:pointer;transition:transform .25s var(--e),box-shadow .25s,background .25s,border-color .25s;white-space:nowrap}
@@ -253,7 +253,7 @@ footer nav{display:flex;gap:10px 22px;flex-wrap:wrap}footer a{text-decoration:no
 <body>
 <div id="prog"></div>
 <header class="nav" id="nav">
- <a class="lg" href="#top" aria-label="Keeper Desk"><i>K<b>D</b></i><span class="lgt">Keeper Desk</span></a>
+ <a class="lg" href="#top" aria-label="Keeper Desk"><svg class="lgi" viewBox="56 56 400 400" aria-hidden="true"><defs><linearGradient id="kdg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8955a"/><stop offset=".45" stop-color="#f1dcab"/><stop offset=".7" stop-color="#c9a96e"/><stop offset="1" stop-color="#a7844c"/></linearGradient></defs><rect x="72" y="72" width="368" height="368" rx="80" fill="none" stroke="url(#kdg1)" stroke-width="26"/><path d="M162 168V340M162 258L240 168M182 238L244 340" fill="none" stroke="url(#kdg1)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 148H304C362 148 390 196 390 254C390 312 362 360 304 360H276Z M316 196V312C334 308 342 286 342 254C342 222 334 200 316 196Z" fill="url(#kdg1)" fill-rule="evenodd"/></svg><span class="lgt gold">Keeper Desk</span></a>
  <a class="l" href="#story">Funktionen</a><a class="l" href="#mehr">Mehr</a><a class="l" href="#start">So startest du</a><a class="l" href="#fragen">Fragen</a>
  <a class="btn p" href="/?login" style="padding:9px 18px;font-size:14px">Anmelden</a>
 </header>
