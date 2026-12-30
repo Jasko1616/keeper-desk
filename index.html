@@ -4669,7 +4669,7 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 #kdProf #kpStxW{font-size:12.5px;line-height:1.5;margin-top:14px;word-break:break-word}
 #kdProf .kp-act{flex-direction:row!important;flex-wrap:wrap;gap:10px;margin-top:22px}
 #kdProf .kp-act .btn{width:auto!important;flex:1 1 150px;min-height:48px;border-radius:14px}
-#kdProf .kp-del{margin-top:18px;font-size:13px;color:#71717a}body:has(#kdProf.on) .kh-btn,body:has(#kdProf.on) .kh-p{display:none!important}
+#kdProf .kp-del{margin-top:18px;font-size:13px;color:#71717a}
 @media(max-width:640px){#kdProf .panel{padding:24px 18px 20px!important;border-radius:22px!important}#kdProf .kp-av{width:76px;height:76px;font-size:26px}#kdProf .kp-head h2{font-size:24px}#kdProf .kp-st b{font-size:28px}#kdProf .kp-stg3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}#kdProf .kp-stg3 div{padding:11px 10px 10px}#kdProf .kp-stg3 b{font-size:24px}#kdProf .kp-stg3 span{font-size:12px;line-height:1.25}#kdProf .kp-stg3 small{display:none!important}#kdProf .kp-act .btn{flex:1 1 100%}}</style>
 <script id="kd-del">
 /* Konto löschen: Abo endet sofort, alle eigenen Daten und das Anmeldekonto werden entfernt (nicht im Stammbereich) */
@@ -5278,6 +5278,6 @@ const scan=()=>{const h=document.querySelector('#v-heute.on, #v-torhueter.on, #v
 let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,120);}).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',()=>setTimeout(scan,150));setTimeout(scan,1500);
 })();
 </script>
-<script src="anw.js?v=2"></script><script src="help.js?v=5"></script><script src="nlz.js?v=1"></script>
+<script src="anw.js?v=2"></script><script src="help.js?v=6"></script><script src="nlz.js?v=1"></script>
 </body>
 </html>
