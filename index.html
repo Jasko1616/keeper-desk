@@ -176,7 +176,7 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1320px;width:100%}
 </aside>
 
 <main>
-<div class="m-top"><span class="m-brand"><svg viewBox="56 56 400 400" aria-hidden="true"><defs><linearGradient id="kdg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8955a"/><stop offset=".45" stop-color="#f1dcab"/><stop offset=".7" stop-color="#c9a96e"/><stop offset="1" stop-color="#a7844c"/></linearGradient></defs><rect x="72" y="72" width="368" height="368" rx="80" fill="none" stroke="url(#kdg3)" stroke-width="26"/><path d="M162 168V340M162 258L240 168M182 238L244 340" fill="none" stroke="url(#kdg3)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 148H304C362 148 390 196 390 254C390 312 362 360 304 360H276Z M316 196V312C334 308 342 286 342 254C342 222 334 200 316 196Z" fill="url(#kdg3)" fill-rule="evenodd"/></svg>Keeper Desk</span><button type="button" class="m-ib" id="mRl" aria-label="App neu laden" onclick="document.getElementById('rlBtn').click()"></button><button type="button" class="m-ib m-out" aria-label="Abmelden" onclick="KD.signOut()"></button></div>
+<div class="m-top"><span class="m-brand"><svg viewBox="56 56 400 400" aria-hidden="true"><defs><linearGradient id="kdg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8955a"/><stop offset=".45" stop-color="#f1dcab"/><stop offset=".7" stop-color="#c9a96e"/><stop offset="1" stop-color="#a7844c"/></linearGradient></defs><rect x="72" y="72" width="368" height="368" rx="80" fill="none" stroke="url(#kdg3)" stroke-width="26"/><path d="M162 168V340M162 258L240 168M182 238L244 340" fill="none" stroke="url(#kdg3)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 148H304C362 148 390 196 390 254C390 312 362 360 304 360H276Z M316 196V312C334 308 342 286 342 254C342 222 334 200 316 196Z" fill="url(#kdg3)" fill-rule="evenodd"/></svg><span class="kd-gt">Keeper Desk</span></span><button type="button" class="m-ib" id="mRl" aria-label="App neu laden" onclick="document.getElementById('rlBtn').click()"></button><button type="button" class="m-ib m-out" aria-label="Abmelden" onclick="KD.signOut()"></button></div>
 <style>
 a.btn{text-decoration:none;color:inherit}
 .teambar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:8px 10px;margin-bottom:14px}
@@ -4065,7 +4065,7 @@ a{color:var(--k-ink)}
  .nav a[data-v=einheiten]{flex-grow:.95!important}
  .nav a[data-v=monat]::after,.nav a[data-v=torhueter]::after{letter-spacing:-.04em}
  .m-top{display:flex;align-items:center;gap:8px;margin:-6px 0 12px}
- .m-brand{display:flex;align-items:center;gap:8px;color:var(--k-ink);font-weight:800;font-size:18px;flex:1}.m-brand svg{width:30px;height:30px}
+ .m-brand{display:flex;align-items:center;gap:8px;color:var(--k-ink);font-weight:800;font-size:18px;flex:1}.m-brand svg{width:36px;height:36px;flex:none}.m-brand{min-width:0}.m-brand .kd-gt{display:block;width:min-content;font-size:16px;line-height:1.02;letter-spacing:-.01em}.m-brand .kd-gt{background:linear-gradient(100deg,#b8955a 0%,#f1dcab 45%,#c9a96e 70%,#a7844c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
  .m-ib{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:var(--k-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
  .m-ib::before{content:"";width:24px;height:24px;background:currentColor;-webkit-mask:var(--rlm) center/contain no-repeat;mask:var(--rlm) center/contain no-repeat}
  .m-out::before{width:19px;height:19px;-webkit-mask:var(--pwm) center/contain no-repeat;mask:var(--pwm) center/contain no-repeat}
@@ -4085,7 +4085,7 @@ a{color:var(--k-ink)}
 </style>
 <style id="kd-theme">
 .kd-logo-row{display:flex;gap:14px;align-items:center}.kd-lp{width:72px;height:72px;flex:none;border-radius:16px;border:1px dashed var(--k-line);display:grid;place-items:center;background:rgb(255 255 255/.03);overflow:hidden}.kd-lp img{width:100%;height:100%;object-fit:contain;padding:6px}.kd-lp span{font-size:11px;color:var(--k-mute);text-align:center}
-img.kd-logo{width:38px;height:38px;object-fit:contain;flex:none}.m-brand img.kd-logo{width:30px;height:30px}.kd-haslogo .brand>svg,.kd-haslogo .m-brand>svg{display:none}
+img.kd-logo{width:38px;height:38px;object-fit:contain;flex:none}.m-brand img.kd-logo{width:36px;height:36px}.kd-haslogo .brand>svg,.kd-haslogo .m-brand>svg{display:none}
 :root{--k-bg:#0c0c0e;--k-acc:#ffd200;--k-accf:#0c0c0e;--k-ink:#f2f2f4;--k-mute:#a1a1aa;--k-card:#17171b;--k-card2:#1f1f24;--k-card3:#2a2a31;--k-line:rgba(255,255,255,.12);--k-pri:var(--k-acc);--k-prif:var(--k-accf);--k-hl:rgba(255,210,0,.14);--k-fh:'Plus Jakarta Sans';--k-fb:'Plus Jakarta Sans';--k-patop:.07}
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:var(--k-bg);--sf:var(--k-card);--sf2:var(--k-card2);--ink:var(--k-ink);--mute:var(--k-mute);--line:var(--k-line);--turf:var(--k-acc);--turf2:var(--k-acc);--hi:var(--k-acc);--acc:var(--k-acc);--rail:color-mix(in srgb,var(--k-bg) 82%,#000)}
 html{background:radial-gradient(ellipse 120% 70% at 50% -10%,color-mix(in srgb,var(--k-bg),var(--k-ink) 7%),transparent 70%) fixed,var(--k-bg)}
