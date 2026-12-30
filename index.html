@@ -5095,27 +5095,33 @@ const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"'
 let tok=null,tokExp=0,tc=null,gisP=null;
 const st=()=>{try{return JSON.parse(localStorage.getItem('kdYt')||'null');}catch{return null;}};
 const setSt=v=>{try{v?localStorage.setItem('kdYt',JSON.stringify(v)):localStorage.removeItem('kdYt');}catch{}};
-try{const t=JSON.parse(sessionStorage.getItem('kdYtTok')||'null');if(t&&t.e>Date.now()+60000){tok=t.t;tokExp=t.e;}}catch{}
+try{const t=JSON.parse(localStorage.getItem('kdYtTok')||sessionStorage.getItem('kdYtTok')||'null');if(t&&t.e>Date.now()+60000){tok=t.t;tokExp=t.e;}}catch{}
+const ytHint=()=>(st()||{}).hint||(window.KD&&KD.auth&&KD.auth.currentUser&&KD.auth.currentUser.email)||undefined;
+/* Verbindung im Konto speichern (ohne Zugangsschlüssel) – dann gilt sie auf allen Geräten und in allen Bereichen */
+const ytRef=()=>{try{const u=KD.auth.currentUser;return u?KD.fs.doc('users/'+u.uid):null;}catch{return null;}};
+function ytSave(v){const r=ytRef();if(!r)return;try{r.set({yt:v?{name:v.name||'',thumb:v.thumb||'',up:v.up||'',at:v.at||Date.now()}:firebase.firestore.FieldValue.delete()},{merge:true}).catch(()=>{});}catch{}}
+let ytPulled=false;async function ytPull(){if(ytPulled)return;const r=ytRef();if(!r)return;ytPulled=true;try{const d=await r.get();const y=d.exists&&d.data().yt;if(y&&y.up){if(!st()){setSt(y);try{profRender();}catch{}}}else if(st()){ytSave(st());}}catch{ytPulled=false;}}
+{const iv=setInterval(()=>{if(window.KD&&KD.auth&&KD.auth.currentUser){clearInterval(iv);ytPull();}},1500);setTimeout(()=>clearInterval(iv),60000);}
 function gis(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();if(gisP)return gisP;
  gisP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>{gisP=null;rej(new Error('Google-Anmeldung konnte nicht geladen werden'));};document.head.appendChild(s);});return gisP;}
 async function token(interactive){if(tok&&tokExp>Date.now()+60000)return tok;
  if(!CID||CID.startsWith('__'))throw new Error('YouTube-Verknüpfung ist noch nicht eingerichtet.');
  await gis();
- return new Promise((res,rej)=>{tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,prompt:interactive==='consent'?'consent':(interactive?'':'none'),hint:(st()||{}).hint||undefined,
-  callback:r=>{if(r.error){rej(new Error(r.error==='access_denied'?'Zugriff wurde abgelehnt.':r.error));return;}tok=r.access_token;tokExp=Date.now()+(+r.expires_in||3600)*1000;try{sessionStorage.setItem('kdYtTok',JSON.stringify({t:tok,e:tokExp}));}catch{}res(tok);},
+ return new Promise((res,rej)=>{tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,prompt:interactive==='consent'?'consent':(interactive?'':'none'),hint:ytHint(),
+  callback:r=>{if(r.error){rej(new Error(r.error==='access_denied'?'Zugriff wurde abgelehnt.':r.error));return;}tok=r.access_token;tokExp=Date.now()+(+r.expires_in||3600)*1000;try{localStorage.setItem('kdYtTok',JSON.stringify({t:tok,e:tokExp}));}catch{}res(tok);},
   error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Fenster geschlossen.':'Anmeldung bei Google fehlgeschlagen.'))});
   tc.requestAccessToken();});}
 async function api(path,interactive){let t=await token(interactive);let r=await fetch(API+path,{headers:{Authorization:'Bearer '+t}});
  if(r.status===401){tok=null;t=await token(true);r=await fetch(API+path,{headers:{Authorization:'Bearer '+t}});}
  if(!r.ok){let m='';try{m=(await r.json()).error.message;}catch{}throw new Error('YouTube: '+(m||r.status));}return r.json();}
-async function connect(){tok=null;try{sessionStorage.removeItem('kdYtTok');}catch{}await token('consent');const j=await api('channels?part=snippet,contentDetails&mine=true',true);const c=j.items&&j.items[0];
+async function connect(){tok=null;try{sessionStorage.removeItem('kdYtTok');localStorage.removeItem('kdYtTok');}catch{}await token('consent');const j=await api('channels?part=snippet,contentDetails&mine=true',true);const c=j.items&&j.items[0];
  if(!c){setTimeout(()=>{try{window.KD_YTHELP.open();}catch{}},300);throw new Error('Zu diesem Google-Konto gibt es noch keinen YouTube-Kanal. Erstelle ihn kurz (Schritt 2 der Anleitung) und verbinde dich dann erneut.');}
- const v={name:c.snippet.title,thumb:(c.snippet.thumbnails&&c.snippet.thumbnails.default||{}).url||'',up:c.contentDetails.relatedPlaylists.uploads,at:Date.now()};setSt(v);profRender();return v;}
+ const v={name:c.snippet.title,thumb:(c.snippet.thumbnails&&c.snippet.thumbnails.default||{}).url||'',up:c.contentDetails.relatedPlaylists.uploads,at:Date.now()};setSt(v);ytSave(v);profRender();return v;}
 async function disconnect(){/* Trennen widerruft die Freigabe auch bei Google (alle Berechtigungen), nicht nur in der App */
  let t=(tok&&tokExp>Date.now()+60000)?tok:(upTok&&upExp>Date.now()+60000?upTok:null);
  if(!t){try{t=await token(false);}catch{t=null;}}
  try{if(t){await gis();await new Promise(r=>{try{google.accounts.oauth2.revoke(t,()=>r());}catch{r();}setTimeout(r,4000);});}}catch{}
- tok=null;tokExp=0;upTok=null;upExp=0;try{sessionStorage.removeItem('kdYtTok');}catch{}setSt(null);profRender();}
+ tok=null;tokExp=0;upTok=null;upExp=0;try{sessionStorage.removeItem('kdYtTok');localStorage.removeItem('kdYtTok');localStorage.removeItem('kdYtUp');localStorage.removeItem('kdYtUpOk');}catch{}setSt(null);ytSave(null);profRender();}
 /* ---- Konto-Dialog ---- */
 function profRender(){const P=$('#kdProf .panel');if(!P)return;let b=$('#kpYt');if(!b){b=document.createElement('div');b.id='kpYt';b.className='kp-yt';const a=P.querySelector('.kp-act');P.insertBefore(b,a);}
  const s=st();b.innerHTML=LOGO+(s?`<div><b>YouTube verbunden</b><small>${esc(s.name)} · <button type="button" class="lnk" data-ythelp>Anleitung</button></small></div><button type="button" class="btn" data-yt="dis">Trennen</button>`:`<div><b>YouTube</b><small>Verbinde dein Konto, um Videos direkt auszuwählen und hochzuladen. <button type="button" class="lnk" data-ythelp>Anleitung</button></small></div><button type="button" class="btn" data-yt="con">Mit YouTube verbinden</button>`);}
@@ -5135,7 +5141,7 @@ function draw(){const q=$('#ytQ').value.trim().toLowerCase();const L=items.filte
  list.innerHTML=L.map(v=>`<button type="button" class="yt-it" data-ytv="${esc(v.id)}"><img src="${esc(v.img)}" alt="" loading="lazy"><div><b>${esc(v.t)}</b><small>${esc(fmtD(v.d))}${v.s?`<span class="yt-st ${esc(v.s)}">${esc(stl[v.s]||v.s)}</span>`:''}</small></div></button>`).join('');
  msg.textContent=!items.length?'In deinem Kanal sind noch keine Videos.':(!L.length?'Kein Video passt zur Suche.':'');$('#ytMore').hidden=!next;}
 async function load(more){const s=st();if(!s)return;msg.textContent='Lade deine Videos …';
- try{const j=await api(`playlistItems?part=snippet,status,contentDetails&maxResults=50&playlistId=${encodeURIComponent(s.up)}${more&&next?'&pageToken='+encodeURIComponent(next):''}`,false);
+ try{const j=await api(`playlistItems?part=snippet,status,contentDetails&maxResults=50&playlistId=${encodeURIComponent(s.up)}${more&&next?'&pageToken='+encodeURIComponent(next):''}`,true);
   const L=(j.items||[]).map(i=>({id:i.contentDetails.videoId,t:i.snippet.title,d:i.contentDetails.videoPublishedAt||i.snippet.publishedAt,s:i.status&&i.status.privacyStatus,img:((i.snippet.thumbnails||{}).medium||(i.snippet.thumbnails||{}).default||{}).url||''}));
   items=more?items.concat(L):L;next=j.nextPageToken||'';draw();}catch(x){msg.textContent=x.message;}}
 $('#ytQ').oninput=draw;$('#ytMore').onclick=()=>load(true);$('#ytRe').onclick=()=>{items=[];next='';load(false);};
@@ -5153,8 +5159,8 @@ function deco(){document.querySelectorAll(SEL).forEach(inp=>{if(inp.dataset.ytd)
  const after=inp.nextElementSibling&&inp.nextElementSibling.matches('[data-act="vid"]')?inp.nextElementSibling:inp;after.insertAdjacentElement('afterend',b);});}
 new MutationObserver(deco).observe(document.body,{childList:true,subtree:true});deco();
 /* ---- Upload (vorbereitet; aktiv erst nach Google-Prüfung) ---- */
-let upTok=null,upExp=0;
-async function upToken(){if(upTok&&upExp>Date.now()+60000)return upTok;await gis();return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:CID,scope:UP_SCOPE+' '+SCOPE,include_granted_scopes:true,prompt:'consent',hint:(st()||{}).hint||undefined,callback:r=>{if(r.error){rej(new Error(r.error==='access_denied'?'Zugriff wurde abgelehnt.':r.error));return;}if(!google.accounts.oauth2.hasGrantedAllScopes(r,UP_SCOPE)){rej(new Error('Ohne die Erlaubnis zum Hochladen geht es nicht.'));return;}upTok=r.access_token;upExp=Date.now()+(+r.expires_in||3600)*1000;res(upTok);},error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Fenster geschlossen.':'Anmeldung bei Google fehlgeschlagen.'))});c.requestAccessToken();});}
+let upTok=null,upExp=0;try{const t=JSON.parse(localStorage.getItem('kdYtUp')||'null');if(t&&t.e>Date.now()+60000){upTok=t.t;upExp=t.e;}}catch{}
+async function upToken(){if(upTok&&upExp>Date.now()+60000)return upTok;await gis();return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:CID,scope:UP_SCOPE+' '+SCOPE,include_granted_scopes:true,prompt:localStorage.getItem('kdYtUpOk')?'':'consent',hint:ytHint(),callback:r=>{if(r.error){rej(new Error(r.error==='access_denied'?'Zugriff wurde abgelehnt.':r.error));return;}if(!google.accounts.oauth2.hasGrantedAllScopes(r,UP_SCOPE)){rej(new Error('Ohne die Erlaubnis zum Hochladen geht es nicht.'));return;}upTok=r.access_token;upExp=Date.now()+(+r.expires_in||3600)*1000;try{localStorage.setItem('kdYtUp',JSON.stringify({t:upTok,e:upExp}));localStorage.setItem('kdYtUpOk','1');}catch{}res(upTok);},error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Fenster geschlossen.':'Anmeldung bei Google fehlgeschlagen.'))});c.requestAccessToken();});}
 async function ytUpload(file,title,onP){if(!YT_UPLOAD)throw new Error('Hochladen ist noch nicht freigeschaltet.');
  const t=await upToken();const meta={snippet:{title:String(title||file.name).slice(0,100),description:'Hochgeladen mit Keeper Desk',categoryId:'17'},status:{privacyStatus:'unlisted',selfDeclaredMadeForKids:false}};
  const r=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'video/*','X-Upload-Content-Length':String(file.size)},body:JSON.stringify(meta)});
