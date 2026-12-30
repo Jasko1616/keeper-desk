@@ -95,7 +95,7 @@ const show=()=>{if(!document.body.contains(btn)){document.body.appendChild(btn);
 /* Hilfe-Knopf immer mit kleinem Abstand direkt über dem Chat-Knopf, egal wo der gerade sitzt */
 const place=()=>{if(document.body.classList.contains('kh-open'))return;const c=document.getElementById('chBtn');const on=c&&!c.hidden&&getComputedStyle(c).display!=='none';
   if(!on)return;const r=c.getBoundingClientRect();if(!r.height)return;
-  btn.style.bottom=Math.round(innerHeight-r.top+8)+'px';};
+  const cb=parseFloat(getComputedStyle(c).bottom);if(!isFinite(cb))return;const v=Math.round(cb+r.height+8)+'px';if(btn.style.bottom!==v)btn.style.bottom=v;};
 /* Hilfe-Knopf ausblenden, solange der Team-Chat offen ist – sonst liegt er über dem Senden-Knopf */
 const chWatch=()=>{const cp=document.getElementById('chPanel');if(!cp||cp.__khw)return;cp.__khw=1;const up=()=>{btn.style.visibility=cp.hidden?'':'hidden';};new MutationObserver(up).observe(cp,{attributes:true,attributeFilter:['hidden']});up();};
 addEventListener('resize',place);if(window.visualViewport)visualViewport.addEventListener('resize',place);
