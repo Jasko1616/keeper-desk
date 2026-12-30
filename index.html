@@ -50,6 +50,7 @@ input[type=time]{width:100%;padding:8px 12px;border-radius:12px;border:1.5px sol
 .back-b{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 14px;font-size:14px;margin:0 0 12px;text-decoration:none}
 @media(max-width:700px){#aSits .sit{grid-template-columns:minmax(0,1fr) 76px 44px}#aSits .sit>[data-txt]{grid-column:1/-1;grid-row:2;width:100%;box-sizing:border-box}#aSits .sit>[data-rm]{grid-column:3;grid-row:1}}
 .has-xc{position:relative}.has-xc #pvX{display:none}.dlg .x-corner{position:absolute;top:16px;right:16px;z-index:5;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:20px;line-height:1;margin:0;flex:none}.has-xc>h2:first-of-type,.has-xc>.pvh>h2,.has-xc>div:nth-child(2)>div:first-child,.has-xc>.kp-head,.has-xc .va-vimg{padding-right:56px}.dlg .x-corner:focus:not(:focus-visible){outline:none;box-shadow:none;border-color:var(--line)}
+.ch-h #chX{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid color-mix(in srgb,var(--k-prif) 35%,transparent);background:transparent;color:var(--k-prif);font-size:20px;font-weight:650;line-height:1}.ch-h #chX:active{background:color-mix(in srgb,var(--k-prif) 14%,transparent)}
 .two>*{min-width:0}
 .two select{min-height:46px;box-sizing:border-box}
 </style>
@@ -404,7 +405,7 @@ textarea{min-height:76px;resize:vertical}
 <div class="ch-ts" id="chToasts" aria-live="polite"></div>
 <button type="button" class="ch-btn" id="chBtn" aria-label="Chat öffnen" hidden>💬 Chat<b id="chBadge" hidden>0</b></button>
 <div class="ch-p" id="chPanel" role="dialog" aria-label="Chat" hidden>
- <div class="ch-h"><b>Chat</b><button type="button" id="chX" aria-label="Chat schließen">✕</button></div>
+ <div class="ch-h"><b>Chat</b><button type="button" id="chX" aria-label="Chat schließen">×</button></div>
  <div class="ch-rooms" id="chRooms" role="tablist" aria-label="Unterhaltungen"></div>
  <div class="ch-sub" id="chSub"></div>
  <div class="ch-msgs" id="chMsgs" aria-live="polite"></div>
@@ -5298,7 +5299,7 @@ const scan=()=>{const h=document.querySelector('#v-heute.on, #v-torhueter.on, #v
 let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,120);}).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',()=>setTimeout(scan,150));setTimeout(scan,1500);
 })();
 </script>
-<script src="anw.js?v=2"></script><script src="help.js?v=7"></script><script src="nlz.js?v=1"></script>
+<script src="anw.js?v=2"></script><script src="help.js?v=8"></script><script src="nlz.js?v=1"></script>
 
 <script>
 /* Einheitliches Schließen-× oben rechts in jedem Fenster */

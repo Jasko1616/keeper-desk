@@ -15,7 +15,7 @@ body:has(.dlg.on) .kh-btn{display:none!important}
 .kh-p[hidden]{display:none}
 .kh-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--k-line,#3f3f46)}
 .kh-h b{flex:1;font-size:15px}.kh-h small{display:block;font-weight:400;font-size:12px;opacity:.6}
-.kh-x{background:none;border:0;color:inherit;font-size:22px;cursor:pointer;padding:2px 6px;line-height:1}
+.kh-x{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid color-mix(in srgb,var(--k-ink,#f4f4f5) 22%,transparent);background:transparent;color:inherit;font-size:20px;font-weight:650;line-height:1;cursor:pointer}.kh-x:hover{background:color-mix(in srgb,var(--k-ink,#f4f4f5) 8%,transparent)}
 .kh-l{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
 .kh-m{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
 .kh-m.u{align-self:flex-end;background:var(--k-acc,#c9a96e);color:var(--k-accf,#140f06);border-bottom-right-radius:4px}
