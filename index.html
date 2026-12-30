@@ -32,18 +32,27 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 .th>img,.th>.gdcrop{opacity:0;transition:opacity .22s ease}
 .th>img.ld,.th>.gdcrop.ld{opacity:1}
 .th>.ld.now{transition:none}
+
+/* Optik-Feinschliff */
+.li h3{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.vh .actions{flex-wrap:wrap}.vh .actions .btn{white-space:nowrap;flex:none;max-width:100%}
+.kd-pr i{-webkit-mask-image:linear-gradient(to left,#000 0,#000 22%,transparent 72%);mask-image:linear-gradient(to left,#000 0,#000 22%,transparent 72%)}
+.kd-pr b,.kd-pr small{text-shadow:0 1px 3px rgb(0 0 0/.55)}
+#imFn{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;align-self:center}
+main:has(>section.view){padding-bottom:150px}
+@media(max-width:820px){main:has(>section.view){padding-bottom:calc(170px + env(safe-area-inset-bottom))}}
 </style>
 <meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Keeper Desk"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" href="icon-192.png?v=2">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="i18n.js?v=12"></script>
+<script src="i18n.js?v=13"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const J=lib&&lib.jsPDF,A=J&&J.API;if(!A||A.__kdwm)return;A.__kdwm=1;
 const wm=d=>{try{if(window.KDPLAN&&KDPLAN.wm()&&!d.__wmDone){d.__wmDone=1;const n=d.getNumberOfPages(),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();
 for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(140);d.text('Erstellt mit Keeper Desk (kostenlos) · keeper-desk.de',W/2,H-10,{align:'center'});}}}catch(e){}};
 /* Hinweis erst beim Ausgeben setzen: die echte output-Funktion jeder neuen PDF umhüllen (nicht API.output überschreiben – das hat das Speichern kaputt gemacht) */
-(A.events=A.events||[]).push(['initialized',function(){const d=this,real=d.output;if(typeof real!=='function'||real.__kd)return;const f=function(){wm(d);return real.apply(d,arguments);};f.__kd=1;d.output=f;}]);};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=18"></script>
+(A.events=A.events||[]).push(['initialized',function(){const d=this,real=d.output;if(typeof real!=='function'||real.__kd)return;const f=function(){wm(d);return real.apply(d,arguments);};f.__kd=1;d.output=f;}]);};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=19"></script>
 <style>
 #kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 20px calc(40px + env(safe-area-inset-bottom))}#kdGate>.kg{margin:auto;flex:none}
 #kdGate[hidden],#kdYt[hidden]{display:none}
@@ -484,7 +493,7 @@ textarea{min-height:76px;resize:vertical}
  <div class="pathhd"><h2 id="imT" style="font-size:22px;margin:0;flex:1">IMPECT-Datei importieren</h2><button type="button" class="btn" id="imHelpB" aria-label="So exportierst du aus IMPECT">?</button><button type="button" class="btn" id="imX" aria-label="Schließen">✕</button></div>
  <p class="muted" style="font-size:14px;margin:4px 0 10px">Übernimm die Werte eines Spiels aus der IMPECT-Analyseplattform. <button type="button" class="lk im-hl" id="imHelpL">So exportierst du die Datei</button></p>
  <label class="f" for="imMatch">Zu welchem Spiel gehört die Datei?</label><select id="imMatch"></select>
- <label class="f" for="imFile" style="margin-top:10px">Excel-Datei aus IMPECT (.xlsx)</label><input type="file" id="imFile" accept=".xlsx,.xls,.csv">
+ <label class="f" for="imFile" style="margin-top:10px">Excel-Datei aus IMPECT (.xlsx)</label><div class="gd-row"><label class="btn">Datei wählen<input type="file" id="imFile" accept=".xlsx,.xls,.csv" hidden></label><span class="muted" id="imFn">Keine Datei gewählt</span></div>
  <div id="imRows"></div><p class="im-msg" id="imMsg" role="status"></p>
  <div class="actions"><button type="button" class="btn" id="imCancel">Abbrechen</button><button type="button" class="btn pri" id="imSave" disabled>Übernehmen</button></div>
 </div></div>
@@ -760,7 +769,7 @@ textarea{min-height:76px;resize:vertical}
  <label class="f" for="exCoach">Coaching-Punkte <span class="muted">(einer pro Zeile)</span></label><textarea id="exCoach"></textarea>
  <label class="f" for="exVar">Variationen <span class="muted">(eine pro Zeile, z. B. „Ball von der schwachen Seite“)</span></label><textarea id="exVar" placeholder="Variation 1&#10;Variation 2"></textarea>
  <label class="f" for="exMat">Material <span class="muted">(mit Komma getrennt)</span></label><input type="text" id="exMat" placeholder="Hütchen, 2 Stangen, Bälle">
- <label class="f" for="exImg">Grafik <span class="muted">(selbst zeichnen oder Bild hochladen, z. B. aus easy Sports-Graphics)</span></label><div class="gd-row"><button type="button" class="btn pri" id="exDraw">✏️ Grafik zeichnen</button><button type="button" class="btn" id="exCutBtn" title="Festlegen, welcher Ausschnitt auf der Karte zu sehen ist">🔍 Karten-Ausschnitt</button><input type="file" id="exImg" accept="image/*"></div><img id="exImgPrev" alt="" hidden>
+ <label class="f" for="exImg">Grafik <span class="muted">(selbst zeichnen oder Bild hochladen, z. B. aus easy Sports-Graphics)</span></label><div class="gd-row"><button type="button" class="btn pri" id="exDraw">✏️ Grafik zeichnen</button><button type="button" class="btn" id="exCutBtn" title="Festlegen, welcher Ausschnitt auf der Karte zu sehen ist">🔍 Karten-Ausschnitt</button><label class="btn">🖼️ Bild hochladen<input type="file" id="exImg" accept="image/*" hidden></label></div><img id="exImgPrev" alt="" hidden>
  <div class="actions"><button type="submit" class="btn pri" id="exSave">Speichern</button><span class="muted" id="exMsg" style="font-size:14px"></span></div>
 </form></div>
 <div class="gd-dlg" id="gdDlg" role="dialog" aria-modal="true" aria-label="Grafik zeichnen">
@@ -3521,14 +3530,14 @@ function imDetail(m,k){const r=imFor(m.id,k.id);if(!r)return '';return `<div cla
 function imOpen(){if(ro())return;const ms=rtPlayed().slice().reverse();const sel=$('#imMatch');
  sel.innerHTML=ms.length?ms.map(m=>`<option value="${esc(m.id)}">${shortD(m.date)} · ${esc(oppOf(m))}${m.result?' · '+esc(rtRes(m)):''}${keepers.some(k=>imFor(m.id,k.id))?' · bereits importiert':''}</option>`).join(''):'<option value="">Noch keine gespielten Spiele</option>';
  sel.disabled=!ms.length;if(lsM&&ms.some(m=>m.id===lsM))sel.value=lsM;
- imCur=null;$('#imFile').value='';$('#imRows').innerHTML='';$('#imSave').disabled=true;
+ imCur=null;$('#imFile').value='';$('#imFn').textContent='Keine Datei gewählt';$('#imRows').innerHTML='';$('#imSave').disabled=true;
  $('#imMsg').className='im-msg';$('#imMsg').textContent=ms.length?'':'Trag das Spiel zuerst im Spielplan ein – danach kannst du die Datei hier zuordnen.';
  $('#imDlg').classList.add('on');}
 const imClose=()=>$('#imDlg').classList.remove('on');
 $('#imX').onclick=imClose;$('#imCancel').onclick=imClose;$('#imDlg').addEventListener('click',e=>{if(e.target.id==='imDlg')imClose();});
 const imHelpOpen=()=>$('#imHelp').classList.add('on'),imHelpClose=()=>$('#imHelp').classList.remove('on');
 $('#imHelpB').onclick=imHelpOpen;$('#imHelpL').onclick=imHelpOpen;$('#imHelpX').onclick=imHelpClose;$('#imHelpOk').onclick=imHelpClose;$('#imHelp').addEventListener('click',e=>{if(e.target.id==='imHelp')imHelpClose();});
-$('#imFile').onchange=async e=>{const f=e.target.files&&e.target.files[0],M=$('#imMsg'),R=$('#imRows');R.innerHTML='';imCur=null;$('#imSave').disabled=true;M.className='im-msg';M.textContent='';if(!f)return;
+$('#imFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];$('#imFn').textContent=f?f.name:'Keine Datei gewählt';const M=$('#imMsg'),R=$('#imRows');R.innerHTML='';imCur=null;$('#imSave').disabled=true;M.className='im-msg';M.textContent='';if(!f)return;
  const bad=t=>{M.className='im-msg err';M.textContent=t;};
  let rows=[];try{if(/\.csv$/i.test(f.name)){const X=await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX');const wb=X.read(await f.text(),{type:'string'});rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});}
   else{const X=await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX');const wb=X.read(await f.arrayBuffer(),{cellDates:false});rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});}}
@@ -4083,7 +4092,7 @@ a{color:var(--k-ink)}
 .va-sz{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}.va-sz li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;padding:6px 8px;background:var(--k-card2);border-radius:8px}
 .va-t{font-weight:800;min-width:48px;color:var(--k-acc)!important}.va-n{white-space:pre-wrap;margin:10px 0 0;font-size:14px}
 #vaDlg .panel{max-width:760px;width:min(760px,96vw)}.va-r{display:grid;grid-template-columns:80px 150px minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
-@media(max-width:600px){.va-r{grid-template-columns:70px minmax(0,1fr) 44px}.va-r input:nth-of-type(2){grid-column:1/-1}}
+@media(max-width:600px){.va-r{grid-template-columns:70px minmax(0,1fr) 44px}.va-r input:nth-of-type(2){grid-column:1/-1;grid-row:2}.va-r>button{grid-column:3;grid-row:1}}
 .va-img{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.va-img #vaImgPrev{width:120px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;display:block}.va-img #vaImgPrev>*{width:100%;height:100%;object-fit:cover;display:block}
 #vaView .panel{max-width:760px;width:min(760px,96vw)}.va-vimg{aspect-ratio:16/7;max-height:260px;border-radius:14px;overflow:hidden;margin-bottom:12px;background:var(--k-card3)}.va-vimg>*{width:100%;height:100%;object-fit:cover;display:block}
 #vaView h2{margin:2px 0 8px}#vaVYt{display:inline-flex;align-items:center;gap:8px}#vaVYt .yt{width:22px;height:16px}
@@ -5051,7 +5060,7 @@ function render(){const w=KD.ws(),B=$('#kaBody');msg('');
   $('#kaPortal').onclick=go('/portal',()=>({ws:w.id}));return;}
  B.innerHTML='<div class="ka-iv" role="group" aria-label="Zahlweise"><button type="button" data-iv="month" aria-pressed="'+(iv==='month')+'">Monatlich</button><button type="button" data-iv="year" aria-pressed="'+(iv==='year')+'">Jährlich · 2 Monate gratis</button></div>'
   +'<div class="ka-pl">'+PL.map(p=>'<div class="ka-c"><b>'+p.n+'</b><span class="ka-p">'+eur(iv==='month'?p.m:p.y)+(iv==='month'?' / Monat':' / Jahr')+'</span><p class="muted">'+p.t+'</p>'
-   +(p.seat?'<label class="ka-seat">Weitere Trainer ab dem 6.: <input type="number" min="0" max="50" value="0" id="kaSeat" inputmode="numeric"> je '+eur(iv==='month'?p.seat.m:p.seat.y)+'</label>':'')
+   +(p.seat?'<label class="ka-seat"><span>Weitere Trainer ab dem 6.:</span><input type="number" min="0" max="50" value="0" id="kaSeat" inputmode="numeric"><span style="white-space:nowrap">je '+eur(iv==='month'?p.seat.m:p.seat.y)+'</span></label>':'')
    +'<button type="button" class="btn" data-pl="'+p.id+'">'+p.n+' wählen</button></div>').join('')+'</div>'
   +(tl>2?'<p class="ka-fine" style="margin-top:12px"><b>Deine Testphase läuft weiter:</b> Bezahlt wird erst ab dem '+day(w.trialEnd)+'. Vorher kannst du jederzeit kostenlos kündigen.</p>':'')
   +'<p class="muted ka-fine">Endpreise – gemäß § 19 UStG wird keine Umsatzsteuer berechnet. Bezahlt wird über Stripe. '+(iv==='month'?'Monatlich kündbar zum Monatsende.':'Jährlich kündbar zum Ende des Abo-Jahres.')+' Es gelten die <a href="agb.html" target="_blank" rel="noopener">AGB</a>; Infos zum <a href="widerruf.html" target="_blank" rel="noopener">Widerrufsrecht</a>. Kündigen geht jederzeit auch über <a href="kuendigen.html" target="_blank" rel="noopener">Verträge hier kündigen</a>.</p>';
