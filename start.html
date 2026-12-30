@@ -247,14 +247,36 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(34px + env(safe-area
 footer .w{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 footer nav{display:flex;gap:10px 22px;flex-wrap:wrap}footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.fade,.hero h1 .wd>span{opacity:1!important;transform:none!important;filter:none!important}.tilt{transform:none!important}}
+
+.pr-tg{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgb(255 255 255/.03);margin:26px auto 0}
+.pr-tg button{border:0;background:none;color:var(--mute);font:600 14.5px/1 var(--fb);padding:10px 18px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.pr-tg button[aria-pressed=true]{background:linear-gradient(180deg,#e2c68c,#c9a96e);color:#140f06}
+.pr-tg small{font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:999px;background:rgb(201 169 110/.18);color:var(--acc2)}
+.pr-tg button[aria-pressed=true] small{background:rgb(20 15 6/.15);color:#140f06}
+.prc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px;align-items:stretch}
+.pc{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:22px;padding:30px 26px 26px;background:linear-gradient(180deg,rgb(255 255 255/.04),rgb(255 255 255/.015))}
+.pc.hl{border-color:rgb(201 169 110/.55);background:linear-gradient(180deg,rgb(201 169 110/.10),rgb(255 255 255/.02));box-shadow:0 20px 60px rgb(201 169 110/.10)}
+.pc .bd{position:absolute;top:-12px;left:26px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:linear-gradient(180deg,#e2c68c,#c9a96e);color:#140f06}
+.pc h3{font-family:var(--fh);font-size:21px;font-weight:700;margin:0}
+.pc .ds{color:var(--mute);font-size:15px;margin:6px 0 20px;min-height:2.6em}
+.pc .pr{display:flex;align-items:baseline;gap:6px;font-family:var(--fh)}
+.pc .pr b{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.pc .pr span{color:var(--mute);font-size:15px}
+.pc .eq{color:var(--dim);font-size:13.5px;min-height:1.4em;margin:6px 0 18px}
+.pc ul{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:10px;flex:1}
+.pc li{display:flex;gap:10px;font-size:15px;line-height:1.4;color:var(--ink)}
+.pc li::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:rgb(201 169 110/.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e2c68c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5'/%3E%3C/svg%3E") center/12px no-repeat}
+.pc .btn{justify-content:center;width:100%}
+.pr-ft{color:var(--dim);font-size:13.5px;text-align:center;max-width:720px;margin:26px auto 0;line-height:1.6}
+@media(max-width:900px){.prc{grid-template-columns:1fr;max-width:460px;margin-inline:auto}.pc.hl{order:-1}.pc .ds{min-height:0}}
 </style>
-<script src="/i18n.js?v=9"></script>
+<script src="/i18n.js?v=12"></script>
 </head>
 <body>
 <div id="prog"></div>
 <header class="nav" id="nav">
  <a class="lg" href="#top" aria-label="Keeper Desk"><svg class="lgi" viewBox="56 56 400 400" aria-hidden="true"><defs><linearGradient id="kdg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8955a"/><stop offset=".45" stop-color="#f1dcab"/><stop offset=".7" stop-color="#c9a96e"/><stop offset="1" stop-color="#a7844c"/></linearGradient></defs><rect x="72" y="72" width="368" height="368" rx="80" fill="none" stroke="url(#kdg1)" stroke-width="26"/><path d="M162 168V340M162 258L240 168M182 238L244 340" fill="none" stroke="url(#kdg1)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 148H304C362 148 390 196 390 254C390 312 362 360 304 360H276Z M316 196V312C334 308 342 286 342 254C342 222 334 200 316 196Z" fill="url(#kdg1)" fill-rule="evenodd"/></svg><span class="lgt gold">Keeper Desk</span></a>
- <a class="l" href="#story">Funktionen</a><a class="l" href="#mehr">Mehr</a><a class="l" href="#start">So startest du</a><a class="l" href="#fragen">Fragen</a>
+ <a class="l" href="#story">Funktionen</a><a class="l" href="#mehr">Mehr</a><a class="l" href="#start">So startest du</a><a class="l" href="#preise">Preise</a><a class="l" href="#fragen">Fragen</a>
  <a class="btn p" href="/?login" style="padding:9px 18px;font-size:14px">Anmelden</a>
 </header>
 
@@ -355,6 +377,28 @@ footer nav{display:flex;gap:10px 22px;flex-wrap:wrap}footer a{text-decoration:no
  </div>
 </section>
 
+<section class="sec" id="preise" style="padding-top:0">
+ <div class="w">
+  <div class="sh c rv"><span class="eyebrow">Preise</span><h2>Einfach. <span class="gold">Fair.</span></h2><p>14 Tage kostenlos testen – die erste Zahlung kommt erst nach der Testphase.</p>
+   <div class="pr-tg" role="group" aria-label="Abrechnung"><button type="button" data-per="m" aria-pressed="true">Monatlich</button><button type="button" data-per="y" aria-pressed="false">Jährlich <small>2 Monate gratis</small></button></div></div>
+  <div class="prc rv d1">
+   <div class="pc"><h3>Basis</h3><p class="ds">Für Torwarttrainer, die strukturiert planen wollen.</p>
+    <div class="pr"><b data-m="5,99 €" data-y="59,90 €">5,99 €</b><span class="per">/ Monat</span></div><p class="eq" data-y="entspricht 4,99 € im Monat"></p>
+    <ul><li>Unbegrenzt Übungen und Trainingseinheiten hochladen</li><li>Bis zu 5 Torhüter</li><li>Wochenplaner mit Spieltag-Logik</li><li>PDFs für den Platz</li></ul>
+    <a class="btn g" href="/?login&amp;neu">14 Tage kostenlos testen</a></div>
+   <div class="pc hl"><span class="bd">Empfohlen</span><h3>Vollpaket</h3><p class="ds">Alles, was Keeper Desk kann – für dich als Trainer.</p>
+    <div class="pr"><b data-m="9,99 €" data-y="99,90 €">9,99 €</b><span class="per">/ Monat</span></div><p class="eq" data-y="entspricht 8,33 € im Monat"></p>
+    <ul><li>Alles aus Basis</li><li>KI-Assistent (50 Anfragen im Monat)</li><li>YouTube-Anbindung und Videoanalyse</li><li>Belastungssteuerung und Entwicklungsverlauf</li><li>Eigenes Design und Übungsbibliothek</li></ul>
+    <a class="btn p" href="/?login&amp;neu">14 Tage kostenlos testen</a></div>
+   <div class="pc"><h3>Verein</h3><p class="ds">Für NLZ und Vereine mit mehreren Torwarttrainern.</p>
+    <div class="pr"><b data-m="39,99 €" data-y="399,90 €">39,99 €</b><span class="per">/ Monat</span></div><p class="eq" data-y="entspricht 33,33 € im Monat"></p>
+    <ul><li>Vollpaket für bis zu 5 Trainer</li><li>2 kostenlose Beobachter, z. B. NLZ-Leitung</li><li>Gemeinsamer Vereinsbereich mit Logo, Chat und Rechten</li><li data-m="Jeder weitere Trainer 6,99 € im Monat" data-y="Jeder weitere Trainer 69,90 € im Jahr">Jeder weitere Trainer 6,99 € im Monat</li></ul>
+    <a class="btn g" href="/?login&amp;neu">14 Tage kostenlos testen</a></div>
+  </div>
+  <p class="pr-ft">Monatsabo jederzeit zum Monatsende kündbar. Alle Preise sind Endpreise – als Kleinunternehmer weisen wir keine Umsatzsteuer aus (§ 19 UStG). Details in den <a href="/agb.html" style="color:var(--acc2)">AGB</a>.</p>
+ </div>
+</section>
+
 <section class="sec" id="fragen" style="padding-top:0">
  <div class="w faq">
   <div class="sh rv"><span class="eyebrow">Fragen</span><h2>Gut zu wissen.</h2><p>Noch etwas offen? Schreib uns: <a href="mailto:info@keeper-desk.de" style="color:var(--acc2)">info@keeper-desk.de</a></p></div>
@@ -371,7 +415,7 @@ footer nav{display:flex;gap:10px 22px;flex-wrap:wrap}footer a{text-decoration:no
  </div>
 </section>
 
-<footer><div class="w"><a class="lg" href="#top"><i>K<b>D</b></i>Keeper Desk</a><span>© 2026 Keeper Desk</span><nav><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="/agb.html">AGB</a><a href="/widerruf.html">Widerrufsbelehrung</a><a href="/nutzungsbedingungen.html">Nutzungsbedingungen</a><a href="/kuendigen.html">Verträge hier kündigen</a><a href="/?login">Anmelden</a></nav></div></footer>
+<footer><div class="w"><a class="lg" href="#top"><svg class="lgi" viewBox="56 56 400 400" aria-hidden="true"><defs><linearGradient id="kdgf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8955a"/><stop offset=".45" stop-color="#f1dcab"/><stop offset=".7" stop-color="#c9a96e"/><stop offset="1" stop-color="#a7844c"/></linearGradient></defs><rect x="72" y="72" width="368" height="368" rx="80" fill="none" stroke="url(#kdgf)" stroke-width="26"/><path d="M162 168V340M162 258L240 168M182 238L244 340" fill="none" stroke="url(#kdgf)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 148H304C362 148 390 196 390 254C390 312 362 360 304 360H276Z M316 196V312C334 308 342 286 342 254C342 222 334 200 316 196Z" fill="url(#kdgf)" fill-rule="evenodd"/></svg><span class="gold">Keeper Desk</span></a><span>© 2026 Keeper Desk</span><nav><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="/agb.html">AGB</a><a href="/widerruf.html">Widerrufsbelehrung</a><a href="/nutzungsbedingungen.html">Nutzungsbedingungen</a><a href="/kuendigen.html">Verträge hier kündigen</a><a href="/?login">Anmelden</a></nav></div></footer>
 
 <script>
 {
@@ -424,7 +468,7 @@ const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)retur
 $$('[data-n]').forEach(el=>cio.observe(el));
 
 /* faq */
-const Q=[['Für wen ist Keeper Desk?','Für alle Torwarttrainer – vom Kreisliga- und Jugendtrainer bis zum Profi- oder NLZ-Trainer. Du kannst allein starten oder dein ganzes Torwart-Trainerteam dazuholen.'],['Brauche ich eine App aus dem Store?','Nein. Keeper Desk läuft im Browser und lässt sich auf dem Handy wie eine App auf den Homebildschirm legen.'],['Wer sieht meine Daten?','Nur die Trainer, die freigeschaltet sind. Spieler- und Leistungsdaten liegen geschützt in der Datenbank und sind nicht öffentlich.'],['Wie bekomme ich Zugang?','Konto erstellen, E-Mail bestätigen, loslegen – die ersten 14 Tage sind kostenlos. Im Trainerteam lädt der Admin seine Kollegen einfach per E-Mail ein. Die Registrierung für alle öffnet in Kürze.'],['Wie funktioniert die YouTube-Verknüpfung?','Du verbindest dein Konto einmal mit YouTube. Danach wählst du deine Videos direkt aus deinem Kanal aus und hängst sie an Übungen und Einheiten.'],['Kann ich meine Übungen ausdrucken?','Ja. Jede Einheit gibt es als PDF mit Grafiken, Zeiten und Notizen, die Woche zusätzlich als Bericht.']];
+const Q=[['Für wen ist Keeper Desk?','Für alle Torwarttrainer – vom Kreisliga- und Jugendtrainer bis zum Profi- oder NLZ-Trainer. Du kannst allein starten oder dein ganzes Torwart-Trainerteam dazuholen.'],['Brauche ich eine App aus dem Store?','Nein. Keeper Desk läuft im Browser und lässt sich auf dem Handy wie eine App auf den Homebildschirm legen.'],['Wer sieht meine Daten?','Nur die Trainer, die freigeschaltet sind. Spieler- und Leistungsdaten liegen geschützt in der Datenbank und sind nicht öffentlich.'],['Wie bekomme ich Zugang?','Konto erstellen, E-Mail bestätigen, loslegen – die ersten 14 Tage sind kostenlos. Im Trainerteam lädt der Admin seine Kollegen einfach per E-Mail ein. Die Registrierung für alle öffnet in Kürze.'],['Wie funktioniert die YouTube-Verknüpfung?','Du verbindest dein Konto einmal mit YouTube. Danach wählst du deine Videos direkt aus deinem Kanal aus und hängst sie an Übungen und Einheiten.'],['Kann ich meine Übungen ausdrucken?','Ja. Jede Einheit gibt es als PDF mit Grafiken, Zeiten und Notizen, die Woche zusätzlich als Bericht.'],['Was kostet Keeper Desk?','Basis 5,99 €, Vollpaket 9,99 € und Verein 39,99 € im Monat – jährlich bekommst du zwei Monate geschenkt. Alle Stufen kannst du 14 Tage kostenlos testen; die erste Zahlung kommt erst nach der Testphase.']];
 $('#faq').innerHTML=Q.map(([q,a])=>`<details><summary>${esc(q)}<i></i></summary><div class="a"><p>${esc(a)}</p></div></details>`).join('');
 $$('#faq details').forEach(d=>{const a=d.querySelector('.a');d.querySelector('summary').addEventListener('click',e=>{if(RED)return;e.preventDefault();if(d.open){a.animate([{height:a.scrollHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:350,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>d.open=false;}else{d.open=true;a.animate([{height:'0px',opacity:0},{height:a.scrollHeight+'px',opacity:1}],{duration:450,easing:'cubic-bezier(.22,1,.36,1)'});}});});
 
@@ -452,6 +496,15 @@ if(!MOB){const sio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecti
 /* magnetic buttons */
 if(!MOB&&!RED)$$('.btn.lgx').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.28}px)`;});b.addEventListener('pointerleave',()=>b.style.transform='');});
 }
+</script>
+<script>
+(()=>{const g=document.querySelector('.pr-tg');if(!g)return;const en=()=>window.KD_LANG==='en';
+ const tr=t=>{if(!en())return t;return t.replace('entspricht ','equals ').replace(' im Monat',' per month').replace(' im Jahr',' per year').replace('Jeder weitere Trainer','Each additional coach').replace(/(\d+),(\d\d) €/g,'€$1.$2');};
+ const set=p=>{g.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===p));
+  document.querySelectorAll('#preise [data-m],#preise [data-y]').forEach(el=>{const v=el.dataset[p]||'';el.textContent=tr(v);});
+  document.querySelectorAll('#preise .per').forEach(el=>el.textContent=p==='y'?(en()?'/ year':'/ Jahr'):(en()?'/ month':'/ Monat'));};
+ g.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(b)set(b.dataset.per);});
+ if(en())set('m');})();
 </script>
 </body>
 </html>
