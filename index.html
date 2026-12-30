@@ -393,15 +393,23 @@ textarea{min-height:76px;resize:vertical}
 <div class="dlg" id="spTeamDlg" role="dialog" aria-modal="true" aria-labelledby="spTeamT"><div class="panel">
  <div class="pathhd"><h2 id="spTeamT" style="font-size:24px;margin:0;flex:1">Deine Mannschaft</h2><button type="button" class="btn" data-spx>✕</button></div>
  <p class="muted" style="font-size:14px;margin:4px 0 6px">Automatisch geht es für die <b>1. und 2. Bundesliga, die 3. Liga und die Frauen-Bundesliga</b>: Spielplan, Ergebnisse und Tabelle kommen dann von selbst. Für alle anderen Ligen (Regionalligen, Amateur- und Jugendligen) gibt es keine freien Daten – dort trägst du deine Spiele selbst ein oder blendest den Bereich einfach aus.</p>
- <div id="stNameBox"><label class="f" for="stName">Name deiner Mannschaft</label><input type="text" id="stName" placeholder="z. B. SV Rheinau U17" maxlength="80"></div>
+ <div id="stNameBox"><label class="f" for="stName">Name deiner Mannschaft</label><input type="text" id="stName" placeholder="z. B. SV Rheinau U17" maxlength="80"><label class="f" for="stLabel">Kurzname <span class="muted" style="font-weight:400">(für den Reiter, wenn du mehrere Mannschaften hast)</span></label><input type="text" id="stLabel" placeholder="z. B. U15" maxlength="20"></div>
  <label class="f" for="stMode">Woher kommen Spielplan und Tabelle?</label>
  <select id="stMode"><option value="ol">1. bis 3. Liga oder Frauen-Bundesliga – automatisch</option><option value="manual">Andere Liga – Spiele selbst eintragen</option><option value="off">Tabelle/Spielplan ausblenden</option></select>
  <p class="muted" id="stHint" style="font-size:13px;margin:8px 0 0"></p>
  <div id="stOl" hidden><label class="f" for="stLeague">Liga</label><select id="stLeague"><option value="bl1">1. Bundesliga</option><option value="bl2">2. Bundesliga</option><option value="bl3">3. Liga</option><option value="ffb1">Frauen-Bundesliga</option></select>
  <label class="f" for="stOlTeam">Mannschaft</label><select id="stOlTeam"><option value="">– wird geladen –</option></select>
  <p class="muted" style="font-size:13px;margin:8px 0 0">Spielplan, Ergebnisse und Tabelle werden automatisch aktualisiert (Daten: OpenLigaDB).</p></div>
+ <div class="st-x" id="stX"><label class="f">Weitere Mannschaften</label><p class="muted" style="font-size:13px;margin:2px 0 8px">Du betreust mehrere Mannschaften, z. B. U15 und U14? Jede bekommt ihren eigenen Spielplan, umschaltbar über Reiter.</p><div id="stXList"></div><button type="button" class="btn" id="stXAdd">+ Weitere Mannschaft</button></div>
  <p class="kp-msg" id="stMsg" role="status"></p>
  <div class="kp-act"><button type="button" class="btn" data-spx>Abbrechen</button><button type="button" class="btn pri" id="stSave">Speichern</button></div></div></div>
+<div class="dlg" id="spXDlg" role="dialog" aria-modal="true" aria-labelledby="spXT"><div class="panel">
+ <div class="pathhd"><h2 id="spXT" style="font-size:24px;margin:0;flex:1">Weitere Mannschaft</h2><button type="button" class="btn" data-spx>✕</button></div>
+ <p class="muted" style="font-size:14px;margin:4px 0 6px">Spiele trägst du mit „+ Spiel“ ein oder fügst sie aus fussball.de ein. Torhüter legst du wie gewohnt an – sie können für beide Mannschaften trainieren.</p>
+ <label class="f" for="sxLabel">Kurzname (für den Reiter)</label><input type="text" id="sxLabel" placeholder="z. B. U14" maxlength="20">
+ <label class="f" for="sxName">Name der Mannschaft (wie bei fussball.de)</label><input type="text" id="sxName" placeholder="z. B. SV Rheinau U14" maxlength="80">
+ <p class="kp-msg" id="sxMsg" role="status"></p>
+ <div class="kp-act"><button type="button" class="btn" id="sxDel" hidden>Entfernen</button><button type="button" class="btn" data-spx>Abbrechen</button><button type="button" class="btn pri" id="sxSave">Speichern</button></div></div></div>
 <div class="dlg" id="spMatchDlg" role="dialog" aria-modal="true" aria-labelledby="spMatchT"><div class="panel">
  <div class="pathhd"><h2 id="spMatchT" style="font-size:24px;margin:0;flex:1">Spiel</h2><button type="button" class="btn" data-spx>✕</button></div>
  <div class="sm-g"><div><label class="f" for="smDate">Datum</label><input type="date" id="smDate"></div><div><label class="f" for="smTime">Uhrzeit</label><input type="time" id="smTime"></div></div>
@@ -693,6 +701,7 @@ textarea{min-height:76px;resize:vertical}
 </style>
 <section class="view" id="v-spielplan">
  <div class="vh"><div><h1>Tabelle/Spielplan</h1><p id="spSub">Saison 2026/27</p></div><div class="actions" id="spAct"><div id="spNextPen"></div><button type="button" class="btn" id="spTeamBtn">Mannschaft</button><button type="button" class="btn" id="spPasteBtn">Aus fussball.de einfügen</button><button type="button" class="btn pri" id="spAddBtn">+ Spiel</button></div></div>
+ <div class="sp-tabs" id="spTabs" hidden></div>
  <div class="sp2"><div class="panel"><h2 id="spTabT">Tabelle</h2><div id="spTab"></div></div><div class="panel"><h2>Spielplan</h2><div id="spPlan"></div></div></div>
 </section>
 <section class="view" id="v-leistung">
@@ -2106,17 +2115,23 @@ $('#vaForm').onsubmit=async e=>{e.preventDefault();const m=$('#vaMsg');if(!db){m
 $('#vaDel').onclick=async e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';return;}
  try{await wdoc(TP('videos/')+vaEdit).delete();closeVa();}catch{$('#vaMsg').textContent='Löschen fehlgeschlagen.';}};
 let tabelle=null,freiDays=new Set();
-function renderSpielplan(){if(!$('#spTab'))return;const T=tabelle;
- $('#spTabT').textContent=T&&T.comp?'Tabelle · '+T.comp:'Tabelle';
+function renderSpielplan(){if(!$('#spTab'))return;const ct=curTeam();const T=ct==='main'?tabelle:null;spTabsDraw();
+ $('#spTabT').textContent=(T&&T.comp?'Tabelle · '+T.comp:'Tabelle')+(xTeams().length&&!(T&&T.comp)?' · '+teamLabel(ct):'');
  $('#spSub').textContent='Saison 2026/27'+(T&&T.stand?' · Tabelle Stand '+T.stand:'');
- $('#spTab').innerHTML=T&&arr(T.rows).length?`<table class="sp-tab"><thead><tr><th>#</th><th class="l">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>+/-</th><th>Pkt</th></tr></thead><tbody>${arr(T.rows).map(r=>`<tr class="${isOwn(r.t,r.t)?'me':''}${r.mark?' z-'+esc(r.mark):''}"><td>${esc(r.p)}</td><td class="l"><span class="tl">${logoImg(r.t)}${esc(r.t)}</span></td><td>${esc(r.sp)}</td><td>${esc(r.s)}</td><td>${esc(r.u)}</td><td>${esc(r.n)}</td><td>${esc(r.tore)}</td><td>${esc(r.diff)}</td><td><b>${esc(r.pkt)}</b></td></tr>`).join('')}</tbody></table>${T.note?`<p class="muted" style="font-size:13px">${esc(T.note)}</p>`:''}${T.src==='ol'?`<p class="muted" style="font-size:12px;margin-top:6px">Daten: <a href="https://www.openligadb.de" target="_blank" rel="noopener">OpenLigaDB</a> (ODbL) – von Freiwilligen gepflegt, ohne Gewähr.</p>`:''}`:(KDROOT()?'<p class="muted">Noch keine Tabelle hinterlegt.</p>':teamMode()==='manual'?'<p class="muted">Eine Tabelle gibt es nur automatisch für 1. bis 3. Liga und die Frauen-Bundesliga. Deine aktuelle Tabelle findest du bei fussball.de.</p>':'<p class="muted">Noch nicht eingerichtet. Tippe auf <b>„Mannschaft“</b>: Für 1. bis 3. Liga und die Frauen-Bundesliga kommen Spielplan, Ergebnisse und Tabelle automatisch. Für alle anderen Ligen trägst du deine Spiele selbst ein – oder blendest diesen Bereich aus.</p>');
- const ms=[...matches].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||'').localeCompare(String(b.time||'')));const today=isoD(new Date());const nx=ms.find(x=>!x.result&&x.date>=today);
+ $('#spTab').innerHTML=T&&arr(T.rows).length?`<table class="sp-tab"><thead><tr><th>#</th><th class="l">Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>+/-</th><th>Pkt</th></tr></thead><tbody>${arr(T.rows).map(r=>`<tr class="${isOwn(r.t,r.t)?'me':''}${r.mark?' z-'+esc(r.mark):''}"><td>${esc(r.p)}</td><td class="l"><span class="tl">${logoImg(r.t)}${esc(r.t)}</span></td><td>${esc(r.sp)}</td><td>${esc(r.s)}</td><td>${esc(r.u)}</td><td>${esc(r.n)}</td><td>${esc(r.tore)}</td><td>${esc(r.diff)}</td><td><b>${esc(r.pkt)}</b></td></tr>`).join('')}</tbody></table>${T.note?`<p class="muted" style="font-size:13px">${esc(T.note)}</p>`:''}${T.src==='ol'?`<p class="muted" style="font-size:12px;margin-top:6px">Daten: <a href="https://www.openligadb.de" target="_blank" rel="noopener">OpenLigaDB</a> (ODbL) – von Freiwilligen gepflegt, ohne Gewähr.</p>`:''}`:(ct!=='main'?'<p class="muted">Eine Tabelle gibt es nur automatisch für 1. bis 3. Liga und die Frauen-Bundesliga. Die aktuelle Tabelle dieser Mannschaft findest du bei fussball.de.</p>':KDROOT()?'<p class="muted">Noch keine Tabelle hinterlegt.</p>':teamMode()==='manual'?'<p class="muted">Eine Tabelle gibt es nur automatisch für 1. bis 3. Liga und die Frauen-Bundesliga. Deine aktuelle Tabelle findest du bei fussball.de.</p>':'<p class="muted">Noch nicht eingerichtet. Tippe auf <b>„Mannschaft“</b>: Für 1. bis 3. Liga und die Frauen-Bundesliga kommen Spielplan, Ergebnisse und Tabelle automatisch. Für alle anderen Ligen trägst du deine Spiele selbst ein – oder blendest diesen Bereich aus.</p>');
+ const ms=matches.filter(x=>teamOf(x)===ct).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||'').localeCompare(String(b.time||'')));const today=isoD(new Date());const nx=ms.find(x=>!x.result&&x.date>=today);
  const ebs=c=>isOwn(c,c);
  $('#spPlan').innerHTML=ms.length?ms.map(x=>{let o='';if(x.result){const [h,a]=String(x.result).split(':').map(Number);const me=ebs(x.home)?h:a,op=ebs(x.home)?a:h;o=me>op?'w':me<op?'l':'d';}
   return `<div class="sp-row${x===nx?' next':''}${o?' o-'+o:''}"${x===nx?' id="spNext"':''}${!ro()&&x.src!=='ol'?` data-mid="${esc(x.id)}" title="Zum Bearbeiten antippen"`:''}><div class="sp-d">${fmtDay(x.date)}<small>${esc(x.time||'')}</small></div><div class="sp-m"><span class="tl r">${esc(clubName(x.home))}${logoImg(x.home)}</span><b>${x.result?esc(x.result):'–'}</b><span class="tl">${logoImg(x.away)}${esc(clubName(x.away))}</span></div><div class="sp-c">${esc(x.round||'')}<small>${esc(x.comp||'')}</small>${rtFor(x.id).map(r=>`<small class="imp-s ${rtCls(rtGes(r))}" title="Eigene Bewertung ${esc(keeperName(r.kid))}">TW ${rtFmt(rtGes(r))}</small>`).join('')}${impMatch(x.date).map(({k,m})=>`<small class="imp-s ${m[5]>80?'top':m[5]<20?'lo':'mid'}" title="IMPECT-Note ${esc(k.name)}: besser als ${m[5]} % der Torhüter">TW ${m[5]} %</small>`).join('')}</div><button type="button" class="sp-pen" data-pen="${esc(oppOf(x))}" title="Elfmeterschützen ${esc(oppOf(x))}">Elfer${penCount(oppOf(x))?' · '+penCount(oppOf(x)):''}</button></div>`;}).join(''):'<p class="muted">Noch kein Spielplan hinterlegt.</p>';
  $('#spNextPen').innerHTML=nx?`<button type="button" class="btn pri" data-pen="${esc(oppOf(nx))}">Elfmeterschützen ${esc(oppOf(nx))}${penCount(oppOf(nx))?' ('+penCount(oppOf(nx))+')':''}</button>`:'';}
 /* ===== Spielplan für alle: eigene Mannschaft, Spiele eintragen, fussball.de einfügen, Profi-Ligen automatisch (OpenLigaDB) ===== */
 let TEAM=null;
+const xTeams=()=>arr(TEAM&&TEAM.extra).filter(t=>t&&t.id);const teamOf=m=>m&&m.team||'main';
+let SPT=(()=>{try{return localStorage.getItem('kdSpTeam')||'main';}catch{return 'main';}})();
+const curTeam=()=>SPT!=='main'&&xTeams().some(t=>t.id===SPT)?SPT:'main';
+const teamLabel=id=>{if(id==='main')return (TEAM&&(TEAM.label||TEAM.name))||'Mannschaft';const t=xTeams().find(x=>x.id===id);return t?(t.label||t.name):'';};
+const teamNameOf=id=>id==='main'?(TEAM&&TEAM.name)||'':((xTeams().find(x=>x.id===id)||{}).name||'');
+const teamTag=m=>xTeams().length?`<span class="sp-tt">${esc(teamLabel(teamOf(m)))}</span>`:'';
 const normTeam=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(e\.?\s?v\.?|1\.|fc|sv|tsv|vfl|vfb|sc|tus|ssv|fsv|spvgg|sg|jsg|bsc|ev)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
 function sameTeam(a,b){const x=normTeam(a),y=normTeam(b);if(!x||!y)return false;return x===y||(x.length>3&&y.length>3&&(x.includes(y)||y.includes(x)));}
 const OL='https://api.openligadb.de';
@@ -2124,9 +2139,27 @@ const olSeason=()=>{const d=new Date();return d.getMonth()>=6?d.getFullYear():d.
 const spOpen=id=>{const d=$(id);d.classList.add('on');setTimeout(()=>{const f=d.querySelector('input,select,textarea');f&&f.focus();},60);};
 document.addEventListener('click',e=>{if(e.target.closest('[data-spx]')){const d=e.target.closest('.dlg');d&&d.classList.remove('on');}});
 function spActSync(){const a=$('#spAct');if(!a)return;const edit=!ro();const md=teamMode();['#spTeamBtn','#spPasteBtn','#spAddBtn'].forEach(x=>{const b=$(x);if(b)b.hidden=!edit;});
- if(md==='ol'){['#spPasteBtn','#spAddBtn'].forEach(x=>{const b=$(x);if(b)b.hidden=true;});}
+ if(md==='ol'&&curTeam()==='main'){['#spPasteBtn','#spAddBtn'].forEach(x=>{const b=$(x);if(b)b.hidden=true;});}
  const nav=document.querySelector('.nav a[data-v="spielplan"]');const off=!KDROOT()&&md==='off';if(nav)nav.hidden=off;if(off&&location.hash==='#spielplan')location.hash='#heute';}
 function teamFromMeta(s){const t=s.docs.find(x=>x.id==='team');TEAM=t?t.data():null;spActSync();olMaybeSync();try{renderSpielplan();}catch{}}
+function spTabsDraw(){const el=$('#spTabs');if(!el)return;const X=xTeams();if(!X.length||teamMode()==='off'){el.hidden=true;el.innerHTML='';return;}const ct=curTeam();
+ el.hidden=false;el.innerHTML=[['main',teamLabel('main')],...X.map(t=>[t.id,t.label||t.name])].map(([id,l])=>`<button type="button" class="btn${id===ct?' pri':''}" data-spt="${esc(id)}" aria-pressed="${id===ct}">${esc(l)}</button>`).join('')+(ro()?'':`<button type="button" class="btn sp-add" data-sptadd>+ Mannschaft</button>`);}
+$('#spTabs')&&$('#spTabs').addEventListener('click',e=>{if(e.target.closest('[data-sptadd]')){sxOpen(null);return;}const b=e.target.closest('[data-spt]');if(!b)return;
+ if(b.dataset.spt===curTeam()&&!ro()){if(b.dataset.spt==='main')spOpenTeam();else sxOpen(b.dataset.spt);return;}
+ SPT=b.dataset.spt;try{localStorage.setItem('kdSpTeam',SPT);}catch{}spActSync();renderSpielplan();});
+let sxEdit=null;
+function sxOpen(id){if(ro())return;if(!TEAM||!TEAM.name){spOpenTeam();$('#stMsg').textContent='Lege zuerst deine erste Mannschaft fest.';return;}const t=xTeams().find(x=>x.id===id);sxEdit=t||null;
+ $('#spXT').textContent=t?'Mannschaft bearbeiten':'Weitere Mannschaft';$('#sxLabel').value=t?t.label||'':'';$('#sxName').value=t?t.name||'':'';$('#sxDel').hidden=!t;$('#sxDel').dataset.sure='';$('#sxDel').textContent='Entfernen';$('#sxMsg').textContent='';spOpen('#spXDlg');}
+function stXDraw(){const L=$('#stXList');if(!L)return;const X=xTeams();L.innerHTML=X.map(t=>`<div class="st-xr"><span><b>${esc(t.label||t.name)}</b> <span class="muted">${esc(t.label&&t.name!==t.label?t.name:'')}</span></span><button type="button" class="btn sm" data-stx="${esc(t.id)}">Bearbeiten</button></div>`).join('');}
+$('#stXAdd')&&($('#stXAdd').onclick=()=>{$('#spTeamDlg').classList.remove('on');sxOpen(null);});
+$('#stXList')&&$('#stXList').addEventListener('click',e=>{const b=e.target.closest('[data-stx]');if(!b)return;$('#spTeamDlg').classList.remove('on');sxOpen(b.dataset.stx);});
+$('#sxSave')&&($('#sxSave').onclick=async()=>{if(ro()||!TEAM)return;const m=$('#sxMsg');const label=$('#sxLabel').value.trim(),name=$('#sxName').value.trim();
+ if(!name){m.textContent='Bitte gib den Namen der Mannschaft ein.';$('#sxName').focus();return;}
+ const X=xTeams().map(t=>({...t}));let id;if(sxEdit){id=sxEdit.id;const t=X.find(x=>x.id===id);t.label=label;t.name=name;}else{id='t'+Date.now().toString(36);X.push({id,label,name});}
+ try{await db.doc(TP('meta/team')).set({...TEAM,extra:X});SPT=id;try{localStorage.setItem('kdSpTeam',id);}catch{}$('#spXDlg').classList.remove('on');}catch{m.textContent='Speichern fehlgeschlagen.';}});
+$('#sxDel')&&($('#sxDel').onclick=async e=>{if(ro()||!sxEdit)return;const b=e.currentTarget;const own=matches.filter(x=>teamOf(x)===sxEdit.id);
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=own.length?'Wirklich entfernen? ('+own.length+' Spiele werden gelöscht)':'Wirklich entfernen?';return;}
+ try{await Promise.all(own.map(x=>db.doc(TP('matches/')+x.id).delete()));await db.doc(TP('meta/team')).set({...TEAM,extra:xTeams().filter(t=>t.id!==sxEdit.id)});SPT='main';try{localStorage.setItem('kdSpTeam','main');}catch{}$('#spXDlg').classList.remove('on');}catch{$('#sxMsg').textContent='Entfernen fehlgeschlagen.';}});
 /* Mannschaft */
 async function olTeams(lg){const sel=$('#stOlTeam');sel.innerHTML='<option value="">– wird geladen –</option>';
  try{const r=await fetch(OL+'/getavailableteams/'+lg+'/'+olSeason());const L=await r.json();L.sort((a,b)=>String(a.teamName).localeCompare(String(b.teamName),'de'));
@@ -2134,7 +2167,7 @@ async function olTeams(lg){const sel=$('#stOlTeam');sel.innerHTML='<option value
   if(TEAM&&TEAM.olTeam)sel.value=String(TEAM.olTeam);}catch{sel.innerHTML='<option value="">Liste konnte nicht geladen werden</option>';}}
 const teamMode=()=>TEAM?(TEAM.mode||(TEAM.ol?'ol':'manual')):'';
 function stModeUi(){const v=$('#stMode').value;$('#stOl').hidden=v!=='ol';$('#stNameBox').hidden=v==='off';$('#stHint').textContent=v==='ol'?'Wähle Liga und Mannschaft – Keeper Desk aktualisiert alles automatisch.':v==='manual'?'Du trägst Spiele mit „+ Spiel“ ein oder fügst deinen Spielplan aus fussball.de ein. Ergebnisse trägst du nach dem Spiel selbst nach; eine Tabelle gibt es hier nicht.':'Der Reiter „Tabelle/Spielplan“ wird ausgeblendet. Einblenden kannst du ihn jederzeit wieder unter „Mein Konto“.';if(v==='ol')olTeams($('#stLeague').value);}
-function spOpenTeam(){$('#stName').value=TEAM&&TEAM.name||(KDROOT()?'Eintracht Braunschweig':'');$('#stMode').value=teamMode()||'ol';$('#stLeague').value=TEAM&&TEAM.ol||'bl2';$('#stMsg').textContent='';stModeUi();spOpen('#spTeamDlg');}
+function spOpenTeam(){$('#stName').value=TEAM&&TEAM.name||(KDROOT()?'Eintracht Braunschweig':'');$('#stLabel').value=TEAM&&TEAM.label||'';stXDraw();$('#stMode').value=teamMode()||'ol';$('#stLeague').value=TEAM&&TEAM.ol||'bl2';$('#stMsg').textContent='';stModeUi();spOpen('#spTeamDlg');}
 window.kdSpTeam=spOpenTeam;window.KD_TEAMMODE=()=>teamMode();$('#spTeamBtn')&&($('#spTeamBtn').onclick=spOpenTeam);
 $('#stMode')&&($('#stMode').onchange=stModeUi);
 $('#stLeague')&&($('#stLeague').onchange=()=>olTeams($('#stLeague').value));
@@ -2142,7 +2175,7 @@ $('#stOlTeam')&&($('#stOlTeam').onchange=()=>{const o=$('#stOlTeam').selectedOpt
 $('#stSave')&&($('#stSave').onclick=async()=>{if(ro())return;const m=$('#stMsg');const name=$('#stName').value.trim();const mode=$('#stMode').value;const ol=mode==='ol';
  if(mode==='off'){try{await db.doc(TP('meta/team')).set({...(TEAM||{}),name:TEAM&&TEAM.name||'',mode:'off',ol:'',olTeam:0});$('#spTeamDlg').classList.remove('on');location.hash='#heute';}catch{m.textContent='Speichern fehlgeschlagen.';}return;}
  if(ol&&!$('#stOlTeam').value){m.textContent='Bitte wähle deine Mannschaft aus der Liste.';return;}
- const o=$('#stOlTeam').selectedOptions[0];const t={mode,name:name||(o&&o.dataset.n)||'',ol:ol?$('#stLeague').value:'',olTeam:ol?Number($('#stOlTeam').value):0,olName:ol&&o?o.dataset.n:'',synced:0};
+ const o=$('#stOlTeam').selectedOptions[0];const t={mode,name:name||(o&&o.dataset.n)||'',label:$('#stLabel').value.trim(),extra:xTeams(),ol:ol?$('#stLeague').value:'',olTeam:ol?Number($('#stOlTeam').value):0,olName:ol&&o?o.dataset.n:'',synced:0};
  if(!t.name){m.textContent='Bitte gib den Namen deiner Mannschaft ein.';return;}
  try{await db.doc(TP('meta/team')).set(t);m.textContent='Gespeichert.';$('#spTeamDlg').classList.remove('on');if(ol)olSync(true);}catch(x){m.textContent='Speichern fehlgeschlagen.';}});
 /* OpenLigaDB-Abgleich: höchstens alle 6 Stunden, nur im eigenen Bereich */
@@ -2171,12 +2204,12 @@ function smOpenFor(m){smEdit=m||null;const own=m?isOwn(m.home,m.homeName):true;$
 $('#spAddBtn')&&($('#spAddBtn').onclick=()=>{if(!TEAM||!TEAM.name){spOpenTeam();$('#stMode').value='manual';stModeUi();$('#stMsg').textContent='Lege zuerst den Namen deiner Mannschaft fest.';return;}smOpenFor(null);});
 $('#spPlan')&&$('#spPlan').addEventListener('click',e=>{if(ro()||e.target.closest('button,a'))return;const r=e.target.closest('[data-mid]');if(!r)return;const m=matches.find(x=>x.id===r.dataset.mid);if(m&&m.src==='ol'){return;}if(m)smOpenFor(m);});
 $('#smSave')&&($('#smSave').onclick=async()=>{if(ro())return;const g=$('#smMsg');const date=$('#smDate').value,opp=$('#smOpp').value.trim();if(!date||!opp){g.textContent='Bitte Datum und Gegner angeben.';return;}
- const me=TEAM&&TEAM.name||(KDROOT()?'Eintracht Braunschweig':'Wir');const h=document.querySelector('[name=smHa]:checked').value==='h';
+ const tm=smEdit?teamOf(smEdit):curTeam();const me=(tm!=='main'&&teamNameOf(tm))||TEAM&&TEAM.name||(KDROOT()?'Eintracht Braunschweig':'Wir');const h=document.querySelector('[name=smHa]:checked').value==='h';
  let res=$('#smRes').value.trim().replace(/\s/g,'').replace('-',':');if(res&&!/^\d{1,2}:\d{1,2}$/.test(res)){g.textContent='Ergebnis bitte so: 2:1';return;}
  if(res&&!h){const [a,b]=res.split(':');res=b+':'+a;}
  const home=h?me:opp,away=h?opp:me;const keep=!!(smEdit&&KDROOT()&&(smEdit.home==='EBS'||smEdit.away==='EBS'));
  const d={date,time:$('#smTime').value,comp:$('#smComp').value.trim(),result:res,
-  home:keep&&h?'EBS':home,away:keep&&!h?'EBS':away,homeName:home,awayName:away};
+  home:keep&&h?'EBS':home,away:keep&&!h?'EBS':away,homeName:home,awayName:away,...(tm!=='main'?{team:tm}:{})};
  try{const id=smEdit?smEdit.id:crypto.randomUUID();const {id:_i,...base}=smEdit||{};await db.doc(TP('matches/')+id).set(smEdit?{...base,...d}:d);$('#spMatchDlg').classList.remove('on');}catch{g.textContent='Speichern fehlgeschlagen.';}});
 $('#smDel')&&($('#smDel').onclick=async()=>{if(ro()||!smEdit)return;if(!confirm('Dieses Spiel löschen?'))return;try{await db.doc(TP('matches/')+smEdit.id).delete();$('#spMatchDlg').classList.remove('on');}catch{$('#smMsg').textContent='Löschen fehlgeschlagen.';}});
 /* fussball.de einfügen */
@@ -2197,7 +2230,7 @@ function parseFbde(txt){const L=String(txt||'').split(/\r?\n/).map(x=>x.replace(
  const seen=new Set();return out.filter(x=>{const k=x.date+x.home+x.away;if(seen.has(k))return false;seen.add(k);return true;});}
 function guessOwn(list){const c={};list.forEach(x=>{c[x.home]=(c[x.home]||0)+1;c[x.away]=(c[x.away]||0)+1;});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';}
 let spParsed=[];
-function spPasteDraw(){const ta=$('#spPasteTa').value;spParsed=parseFbde(ta);const own=$('#spPasteOwn');if(!own.dataset.touched)own.value=(TEAM&&TEAM.name&&spParsed.some(x=>sameTeam(x.home,TEAM.name)||sameTeam(x.away,TEAM.name)))?(spParsed.map(x=>sameTeam(x.home,TEAM.name)?x.home:sameTeam(x.away,TEAM.name)?x.away:'').find(Boolean)):guessOwn(spParsed);
+function spPasteDraw(){const ta=$('#spPasteTa').value;spParsed=parseFbde(ta);const own=$('#spPasteOwn');const ctn=curTeam()!=='main'?teamNameOf(curTeam()):'';if(!own.dataset.touched&&ctn&&spParsed.some(x=>sameTeam(x.home,ctn)||sameTeam(x.away,ctn)))own.value=spParsed.map(x=>sameTeam(x.home,ctn)?x.home:sameTeam(x.away,ctn)?x.away:'').find(Boolean);else if(!own.dataset.touched)own.value=(TEAM&&TEAM.name&&spParsed.some(x=>sameTeam(x.home,TEAM.name)||sameTeam(x.away,TEAM.name)))?(spParsed.map(x=>sameTeam(x.home,TEAM.name)?x.home:sameTeam(x.away,TEAM.name)?x.away:'').find(Boolean)):guessOwn(spParsed);
  const O=$('#spPasteOut');$('#spPasteSave').disabled=!spParsed.length;
  if(!ta.trim()){O.innerHTML='';$('#spPasteMsg').textContent='';return;}
  if(!spParsed.length){O.innerHTML='';$('#spPasteMsg').textContent='Keine Spiele erkannt. Markiere bei fussball.de die ganze Spielplan-Liste und kopiere sie erneut.';return;}
@@ -2212,7 +2245,7 @@ $('#spPasteSave')&&($('#spPasteSave').onclick=async()=>{if(ro())return;const own
  try{const W=[];
   if(!TEAM||!TEAM.name)W.push(db.doc(TP('meta/team')).set({name:own,ol:'',olTeam:0,olName:'',synced:0}));
   for(const x of pick){const key=('fb-'+x.date+'-'+normTeam(x.home)+'-'+normTeam(x.away)).replace(/\s+/g,'_').slice(0,140);
-   W.push(db.doc(TP('matches/')+key).set({date:x.date,time:x.time,home:x.home,away:x.away,homeName:x.home,awayName:x.away,result:x.result,comp:x.comp,src:'fbde'}));}
+   const tm=curTeam();W.push(db.doc(TP('matches/')+(tm!=='main'?tm+'-':'')+key).set({date:x.date,time:x.time,home:x.home,away:x.away,homeName:x.home,awayName:x.away,result:x.result,comp:x.comp,src:'fbde',...(tm!=='main'?{team:tm}:{})}));}
   await Promise.all(W);m.textContent=pick.length+' Spiele übernommen.';setTimeout(()=>$('#spPasteDlg').classList.remove('on'),700);}catch(x){console.error('spPaste',x);m.textContent='Speichern fehlgeschlagen.';}b.disabled=false;});
 addEventListener('hashchange',()=>{if(location.hash==='#spielplan')setTimeout(()=>{const n=$('#spNext');if(n)n.scrollIntoView({block:'center'});},60);});
 /* ---------- Spracheingabe (gemeinsam) ---------- */
@@ -3315,9 +3348,9 @@ const MON_N=['Januar','Februar','März','April','Mai','Juni','Juli','August','Se
 const WD_L=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 function hdNote(x){if(impArea()){const o=impMatch(x.date);return o.map(({k,m})=>`<div class="hd-n"><span>${esc(k.name)}</span><span class="nt ${m[5]>80?'top':m[5]<20?'lo':'mid'}">${m[5]} %</span><small>IMPECT · ${m[4]} Min.</small></div>`).join('');}
  const r=rtFor(x.id);return r.map(v=>`<div class="hd-n"><span>${esc(keeperName(v.kid))}</span><span class="nt ${rtCls(rtGes(v))}">${rtFmt(rtGes(v))}</span><small>eigene Bewertung</small></div>`).join('');}
-function hdMatch(x,lab){if(!x)return '';const h=isOwn(x.home,x.homeName);const opp=h?x.away:x.home;
+function hdMatch(x,lab,nx2){if(!x)return '';const h=isOwn(x.home,x.homeName);const opp=h?x.away:x.home;
  const dd=Math.round((parseD(x.date)-parseD(isoD(new Date())))/864e5);const when=dd===0?'heute':dd===1?'morgen':dd>1?'in '+dd+' Tagen':dd===-1?'gestern':'vor '+(-dd)+' Tagen';
- return `<div class="panel hd-c"><div class="hd-h"><b>${lab}</b><span class="muted">${when}</span></div><div class="hd-m">${logoImg(x.home,'big')}<div><b>${esc(clubName(x.home))} – ${esc(clubName(x.away))}</b><small>${fmtDay(x.date)}${x.time?' · '+esc(x.time)+' Uhr':''}${x.round?' · '+esc(x.round):''}${x.comp?' · '+esc(x.comp):''}</small></div>${logoImg(x.away,'big')}</div>
+ return `<div class="panel hd-c"><div class="hd-h"><b>${lab}</b><span class="muted">${when}</span></div><div class="hd-m">${logoImg(x.home,'big')}<div><b>${teamTag(x)}${esc(clubName(x.home))} – ${esc(clubName(x.away))}</b><small>${fmtDay(x.date)}${x.time?' · '+esc(x.time)+' Uhr':''}${x.round?' · '+esc(x.round):''}${x.comp?' · '+esc(x.comp):''}</small></div>${logoImg(x.away,'big')}</div>${nx2?`<p class="muted" style="font-size:13px;margin:8px 0 0">Danach: ${teamTag(nx2)}${fmtDay(nx2.date)}${nx2.time?' · '+esc(nx2.time)+' Uhr':''} gegen ${esc(oppOf(nx2))}</p>`:''}
  ${x.result?`<div class="hd-res">${typeof rtRes==='function'?rtRes(x):esc(x.result)}</div>${hdNote(x)||(impArea()?'':`<p class="muted" style="font-size:13px;margin:6px 0 0">Noch nicht bewertet – <a href="#leistung">jetzt bewerten</a></p>`)}`:`<div class="hd-a"><button type="button" class="btn" data-pen="${esc(oppOf(x))}">Elfmeterschützen ${esc(oppOf(x))}${penCount(oppOf(x))?' ('+penCount(oppOf(x))+')':''}</button></div>`}</div>`;}
 function renderHeute(){const B=$('#hdBody');if(!B)return;const now=new Date(),today=isoD(now);
  $('#hdT').textContent=WD_L[now.getDay()]+', '+now.getDate()+'. '+MON_N[now.getMonth()];$('#hdSub').textContent=ro()?'Nur ansehen':'Dein Tag auf einen Blick';$('#hdPlan').hidden=ro();
@@ -3331,7 +3364,7 @@ function renderHeute(){const B=$('#hdBody');if(!B)return;const now=new Date(),to
  const load=ks.length?`<div class="panel hd-c"><div class="hd-h"><b>Belastung diese Woche</b><a href="#torhueter" class="muted">Details</a></div>${ks.map(k=>{const i=loadInfo(k,today);const lvl=!i.ratio?'':i.ratio>1.3?'hi':i.ratio<.7?'lo':'ok';const W=catFor(k),c=W&&W.length?W[W.length-1]:null;
    return `<div class="hd-l"><span class="hd-ln">${esc(k.name)}</span><span><b>${i.cur.n}</b> Einh. · <b>${i.cur.min}</b> Min. · <b>${i.cur.pts.toLocaleString('de-DE')}</b> Pkt.</span><span class="ld-r ${lvl}">${i.ratio?(i.ratio>1.3?'↑ hoch':i.ratio<.7?'↓ niedrig':'✓ im Rahmen'):'–'}</span>${c?`<small>Catapult KW ${c.kw}: ${fmtN(c.pl)} Player Load · ${c.dv} Dives</small>`:''}${i.warn.map(w=>`<small class="hd-w">⚠ ${esc(w)}</small>`).join('')}</div>`;}).join('')}</div>`:'';
  const c=abdeckung();const gaps=`<div class="panel hd-c"><div class="hd-h"><b>Lange nicht trainiert</b><span class="muted">3+ Wochen</span></div><div class="cv-gaps">${c.gaps.length?c.gaps.slice(0,8).map(x=>`<button type="button" class="cv-c" data-cov="${esc(x.a)}">${esc(x.a)}<small>${x.days===null?'noch nie':'vor '+x.days+' Tagen'}</small></button>`).join(''):'<span class="muted">Alle Kernbereiche wurden in den letzten 3 Wochen trainiert. 👍</span>'}</div></div>`;
- B.innerHTML=`<div class="hd-g"><div class="hd-col">${wishHeute()}${train}${load}</div><div class="hd-col">${hdMatch(nx,'Nächstes Spiel')}${hdMatch(last,'Letztes Spiel')}${gaps}</div></div>`;}
+ B.innerHTML=`<div class="hd-g"><div class="hd-col">${wishHeute()}${train}${load}</div><div class="hd-col">${hdMatch(nx,'Nächstes Spiel',xTeams().length&&nx?ms.find(x=>!x.result&&x.date>=today&&teamOf(x)!==teamOf(nx)):null)}${hdMatch(last,'Letztes Spiel')}${gaps}</div></div>`;}
 $('#hdBody').addEventListener('click',e=>{const pf=e.target.closest('[data-daypdf]');if(pf){const x=sessions.find(v=>v.id===pf.dataset.daypdf);if(x)pdfPreview(x);return;}
  const op=e.target.closest('[data-dayopen]');if(op){const x=sessions.find(v=>v.id===op.dataset.dayopen);if(x){location.hash='einheiten';tpLoad(x);scrollTo({top:0});}return;}
  const pn=e.target.closest('[data-pen]');if(pn)openPen(pn.dataset.pen);});
@@ -3635,7 +3668,7 @@ function covGo(a){location.hash='einheiten';setTimeout(()=>{const s=$('#tpCat');
 /* ===== Elfmeterschützen ===== */
 let pens={};let penKey=null,penName='';
 const slugOf=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'gegner';
-const isOwn=(c,n)=>(KDROOT()&&(c==='EBS'||/braunschweig/i.test(String(n||c||''))))||!!(TEAM&&TEAM.name&&(sameTeam(n,TEAM.name)||sameTeam(c,TEAM.name)));
+const isOwn=(c,n)=>(KDROOT()&&(c==='EBS'||/braunschweig/i.test(String(n||c||''))))||!!(TEAM&&TEAM.name&&(sameTeam(n,TEAM.name)||sameTeam(c,TEAM.name)))||xTeams().some(t=>sameTeam(n,t.name)||sameTeam(c,t.name));
 function oppOf(x){return isOwn(x.home,x.homeName)?(x.awayName||clubName(x.away)):(x.homeName||clubName(x.home));}
 const ECKEN=[['ol','oben links'],['om','oben Mitte'],['or','oben rechts'],['ul','unten links'],['um','unten Mitte'],['ur','unten rechts']];
 const ANLAUF=['','kurz','lang','gerade','schräg','mit Stopp / Verzögerung','Hüpfer'];
@@ -4141,7 +4174,7 @@ body.mal .nav a[data-v=leistung]{display:none!important}
 .rt-g{display:flex;flex-direction:column;align-items:flex-end}.rt-g span{font-size:13px;color:var(--k-mute)}.rt-g b{font-size:30px;line-height:1.1}.rt-g b.top{color:#4ade80}.rt-g b.hi{color:#a3e635}.rt-g b.mid{color:var(--k-acc)}.rt-g b.lo{color:#fb923c}.rt-g b.vlo{color:#f87171}.rt-g small{font-size:11px;color:var(--k-mute)}
 .rt-n{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--k-mute)}
 .pc.top{color:#0c0c0e}
-.ls-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.ls-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.sp-tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.sp-tabs .btn{min-height:40px}.sp-tabs .sp-add{border-style:dashed;opacity:.85}.st-x{margin-top:16px;padding-top:12px;border-top:1px solid var(--k-line)}.st-xr{display:flex;align-items:center;gap:8px;margin:0 0 8px}.st-xr span{flex:1}.sp-tt{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--k-hl);color:var(--k-acc);margin-right:6px;vertical-align:1px}
 .ls-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:center}@media(max-width:760px){.ls-head{grid-template-columns:1fr}}
 .ls-head h2{margin:2px 0 8px;font-size:26px}.ls-meta{font-size:13px;color:var(--k-mute)}
 .ls-prof{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--k-hl);color:var(--k-acc)}
