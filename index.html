@@ -1261,6 +1261,7 @@ async function generate(variantOf){
   if(!r||typeof r!=='object'||!r.titel)throw {message:'leer'};
   current={...r,areas:req.areas,age:req.age,phase:req.phase,dur:req.dur,tw:req.tw,game:req.game,keeperName:k?k.name:'',source:'KI',saved:false};
   renderDrill($('#drillOut'),current,true);
+  {const cur=current;if(await kiGrafik(cur)&&current===cur)renderDrill($('#drillOut'),cur,true);}
  }catch(e){if(e&&e.name==='AbortError')return;
   $('#drillOut').innerHTML=`<div class="empty"><h2 style="font-size:26px">${esc(errMsg(e))}</h2></div>`;
  }finally{$('#genBtn').disabled=false;}}
@@ -2836,6 +2837,24 @@ function gdOpen(scene){f3Load();$('#gdAbl').value=$('#exAblauf').value;gd={f:'bo
  if(!F3&&F3!==false){gd.wait=true;const g=gd;Promise.race([f3Load(),new Promise(r=>setTimeout(r,8000))]).then(()=>{if(gd===g&&gd.wait){gd.wait=false;gdPalette();gdDraw();gdProps();}});}gdPalette();gdDraw();gdProps();$('#gdMsg').textContent='';$('#gdDlg').classList.add('on');document.body.style.overflow='hidden';}
 let gdCb=null;
 function gdClose(){gdCb=null;$('#gdDlg').classList.remove('on');document.body.style.overflow='';gd=null;}
+/* KI-Skizze (alte Elemente) in eine Grafik des neuen Editors umwandeln – mit den neuen Torwart-Haltungen */
+function skToGrafik(items){const it=prep(items).map(e=>({...e,x:cl(e.x),y:cl(e.y),x2:e.x2!=null?cl(e.x2):null,y2:e.y2!=null?cl(e.y2):null}));
+ const PM={ready:'ready',stand:'upright',kick:'shotBack',pass:'pass1',throw:'overarm',sprint:'sprint',kneel:'kneel',lie:'lie',dive:'diveMid',high:'high',low:'smother',jump:'high'};
+ const OBJ=new Set(GD_M.map(m=>m[0]));const out=[];let maxY=0;
+ for(const e of it){maxY=Math.max(maxY,e.y,e.y2||0);
+  if(LINE.includes(e.t)){if(e.x2==null||e.y2==null)continue;out.push({id:gdId(),t:e.t,x:e.x,y:e.y,x2:e.x2,y2:e.y2});continue;}
+  if(e.t==='tw'||e.t==='tr'||e.t==='sp'){const o={id:gdId(),t:e.t,x:e.x,y:e.y,p:PM[e.p]||(e.t==='tw'?'ready':'upright')};
+   if(e.t!=='tr')o.c=e.c||(e.t==='tw'?'gelb':'rot');
+   if(e.t!=='tw'||e.y>14)o.r=Math.round(KI_R0+Math.atan2(50-e.x,e.y-4)*180/Math.PI*KI_RS);
+   out.push(o);continue;}
+  if(OBJ.has(e.t))out.push({id:gdId(),t:e.t,x:e.x,y:e.y,...(e.t==='ba'?{s:.7}:{})});}
+ return {f:maxY>66?'half':'box',num:true,ps:1.25,it:out,a43:1};}
+let KI_R0=180,KI_RS=1;
+async function kiGrafik(d){if(!d||d.grafik||!arr(d.skizze).length)return false;try{await f3Load();const G=skToGrafik(d.skizze);if(G.it.length<2)return false;let u=await gdExport({...G,_exp:1});if(!okImg(u))return false;
+ /* Bild auf den benutzten Bereich zuschneiden (4:3), damit die Figuren groß genug sind */
+ try{const g=gdCrop(G);if(g){const im=new Image();im.src=u;await im.decode();const W=im.naturalWidth,H=im.naturalHeight,sx=(g.cx-g.vx)/g.vw*W,sy=(g.cy-g.vy)/g.vh*H,sw=g.cw/g.vw*W,sh=g.ch/g.vh*H;
+  if(sw>50&&sh>40){const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d');x.fillStyle='#5aa648';x.fillRect(0,0,1200,900);x.drawImage(im,sx,sy,sw,sh,0,0,1200,900);u=c.toDataURL('image/jpeg',.86);d.ausschnitt={x:0,y:0,w:1,r:.75};}}}catch{}
+ d.grafik=G;d.img=u;return true;}catch(e){console.warn('KI-Grafik',e);return false;}}
 async function gdExport(S){let svg=gdSvg({...S,sel:null},false).replace(/font-family="Archivo"/g,'font-family="Arial, Helvetica, sans-serif"');
  const [,,vw,vh]=gdView(S.f),W=1400,H=Math.round(W*vh/vw);
  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
