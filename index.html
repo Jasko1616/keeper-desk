@@ -49,6 +49,7 @@ input[type=date]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit{
 input[type=time]{width:100%;padding:8px 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.45);background:var(--sf2);color:var(--k-ink);font:inherit;font-size:16px}
 .back-b{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 14px;font-size:14px;margin:0 0 12px;text-decoration:none}
 @media(max-width:700px){#aSits .sit{grid-template-columns:minmax(0,1fr) 76px 44px}#aSits .sit>[data-txt]{grid-column:1/-1;grid-row:2;width:100%;box-sizing:border-box}#aSits .sit>[data-rm]{grid-column:3;grid-row:1}}
+.has-xc{position:relative}.has-xc #pvX{display:none}.dlg .x-corner{position:absolute;top:16px;right:16px;z-index:5;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:20px;line-height:1;margin:0;flex:none}.has-xc>h2:first-of-type,.has-xc>.pvh>h2,.has-xc>div:nth-child(2)>div:first-child,.has-xc>.kp-head,.has-xc .va-vimg{padding-right:56px}.dlg .x-corner:focus:not(:focus-visible){outline:none;box-shadow:none;border-color:var(--line)}
 .two>*{min-width:0}
 .two select{min-height:46px;box-sizing:border-box}
 </style>
@@ -5082,7 +5083,7 @@ async function kiLeft(){let el=$('#kaKi');if(!el){el=document.createElement('p')
   el.textContent='KI-Assistent: noch '+Math.max(0,50-n)+' von 50 Anfragen diesen Monat.';}catch{el.textContent='KI-Assistent: 50 Anfragen pro Monat.';}}
 function go(path,body,btn){return async e=>{const b=btn||e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='Wird geöffnet …';msg('');
  try{location.href=await call(path,body());}catch(x){b.disabled=false;b.textContent=t;msg(x.message);}};}
-function open(){if(!window.KD||!KD.ws||KD.ws().root)return;render();D.classList.add('on');setTimeout(()=>{const f=D.querySelector('button');f&&f.focus();},50);}
+function open(){if(!window.KD||!KD.ws||KD.ws().root)return;render();D.classList.add('on');setTimeout(()=>{const f=D.querySelector('button:not(.x-corner)');f&&f.focus();},50);}
 function close(){D.classList.remove('on');}
 $('#kaX').onclick=close;D.addEventListener('click',e=>{if(e.target===D)close();});D.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 window.addEventListener('kd-abo',open);window.kdAbo=open;
@@ -5298,5 +5299,18 @@ let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,120);}).o
 })();
 </script>
 <script src="anw.js?v=2"></script><script src="help.js?v=7"></script><script src="nlz.js?v=1"></script>
+
+<script>
+/* Einheitliches Schließen-× oben rechts in jedem Fenster */
+(()=>{const isX=b=>/^(×|✕|Schließen ✕)$/.test(b.textContent.trim())&&!/entfernen/i.test(b.getAttribute('aria-label')||'');
+const fix=d=>{const p=d.firstElementChild;if(!p||p.querySelector(':scope>.x-corner'))return;
+ if([...d.querySelectorAll('.pathhd button,.yt-hd button')].some(isX))return;
+ let x=[...p.querySelectorAll('button')].find(isX);
+ if(x){x.textContent='×';}else{const c=[...p.querySelectorAll('button,a.btn')].find(b=>/^(Abbrechen|Schließen|Cancel|Close)$/.test(b.textContent.trim()));
+  x=document.createElement('button');x.type='button';x.className='btn';x.textContent='×';x.onclick=()=>{if(c)c.click();else d.classList.remove('on');};}
+ x.setAttribute('aria-label','Schließen');x.title='Schließen';x.classList.add('x-corner');p.classList.add('has-xc');p.prepend(x);};
+const run=()=>document.querySelectorAll('.dlg.on').forEach(d=>{try{fix(d);}catch(e){}});
+new MutationObserver(run).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});run();})();
+</script>
 </body>
 </html>
