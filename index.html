@@ -37,7 +37,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="i18n.js?v=10"></script>
+<script src="i18n.js?v=11"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const J=lib&&lib.jsPDF,A=J&&J.API;if(!A||A.__kdwm)return;A.__kdwm=1;
 const wm=d=>{try{if(window.KDPLAN&&KDPLAN.wm()&&!d.__wmDone){d.__wmDone=1;const n=d.getNumberOfPages(),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();
@@ -715,7 +715,7 @@ textarea{min-height:76px;resize:vertical}
  <div id="pfBody"><p class="muted">Lädt …</p></div>
 </section>
 <section class="view" id="v-analysen">
- <div class="vh"><div><h1>Analyse</h1><p>Videoanalysen deiner Torhüter. Video auf YouTube hochladen („Nicht gelistet“), Link hier eintragen, Analyse speichern.</p></div>
+ <div class="vh"><div><h1>Analyse</h1><p>Videoanalysen deiner Torhüter. Spielvideo direkt hier hochladen (landet „nicht gelistet“ in deinem YouTube-Kanal) oder aus deinem Kanal wählen – Szenen eintragen, speichern.</p></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" id="vaNew">+ Neue Analyse</button><a class="btn" href="#analyse" title="Gegentore je Spiel erfassen – sehen, was sich häuft, und passende Übungen erstellen">Gegentore → Übungen</a></div></div>
  <div class="panel va-f"><input type="search" id="vaQ" placeholder="Suchen (Titel, Gegner, Notizen)"><select id="vaK"><option value="">Alle Torhüter</option></select><select id="vaA"><option value="">Spiel &amp; Training</option><option>Spiel</option><option>Training</option><option>Sonstiges</option></select></div>
  <div class="ll" id="vaList"></div>
@@ -727,7 +727,7 @@ textarea{min-height:76px;resize:vertical}
   <h2 id="vaDlgT">Neue Analyse</h2>
   <div class="two"><div><label class="f" for="vaDate">Datum</label><input type="date" id="vaDate" required></div><div><label class="f" for="vaArt">Art</label><select id="vaArt"><option>Spiel</option><option>Training</option><option>Sonstiges</option></select></div></div>
   <label class="f" for="vaTitel">Titel</label><input type="text" id="vaTitel" placeholder="z. B. Braunschweig – Karlsruhe, Gegentore & Spieleröffnung" required>
-  <label class="f" for="vaYt">YouTube-Link</label><input type="url" id="vaYt" placeholder="https://youtu.be/…" required><div class="hint muted" id="vaYtH"></div>
+  <label class="f" for="vaYt">Video <span class="muted" style="font-weight:400">(wird auf YouTube „nicht gelistet“ gespeichert)</span></label><input type="url" id="vaYt" placeholder="YouTube-Link einfügen – oder unten hochladen" required><div class="hint muted" id="vaYtH"></div>
   <label class="f">Torhüter</label><div class="chips" id="vaKp"></div>
   <label class="f">Szenen <span class="muted" style="font-weight:400">(Minute im Video, z. B. 12:30)</span></label><div id="vaSz"></div><button class="btn" type="button" id="vaSzAdd">+ Szene</button>
   <label class="f">Bild <span class="muted" style="font-weight:400">(optional – sonst Keeper-Desk-Logo)</span></label><div class="va-img"><span id="vaImgPrev"></span><label class="btn">Bild wählen<input type="file" id="vaImgIn" accept="image/*" hidden></label><button class="btn ghost" type="button" id="vaImgDel">Bild entfernen</button></div>
@@ -5108,8 +5108,8 @@ list.addEventListener('click',e=>{const b=e.target.closest('[data-ytv]');if(!b||
  const sv=inp.parentElement&&inp.parentElement.querySelector('[data-act="vid"]');close();if(sv)sv.click();
  if(v&&v.s==='private'){setTimeout(()=>alert('Hinweis: Dieses Video ist auf YouTube „privat“. Deine Kollegen können es nicht abspielen. Stell es in YouTube Studio auf „nicht gelistet“.'),50);}});
 /* Knopf „Aus YouTube wählen“ neben jedem Video-Feld */
-const SEL='#exVid,#tpVideo,input[data-vid]';
-function deco(){document.querySelectorAll(SEL).forEach(inp=>{if(inp.dataset.ytd)return;inp.dataset.ytd='1';const b=document.createElement('button');b.type='button';b.className='yt-pick';b.innerHTML=LOGO+'Aus YouTube wählen';b.onclick=()=>open(inp);
+const SEL='#exVid,#tpVideo,#vaYt,input[data-vid]';
+function deco(){document.querySelectorAll(SEL).forEach(inp=>{if(inp.dataset.ytd)return;inp.dataset.ytd='1';const b=document.createElement('button');b.type='button';b.className='yt-pick';b.innerHTML=LOGO+(inp.id==='vaYt'?'Video hochladen oder aus YouTube wählen':'Aus YouTube wählen');b.onclick=()=>open(inp);
  const after=inp.nextElementSibling&&inp.nextElementSibling.matches('[data-act="vid"]')?inp.nextElementSibling:inp;after.insertAdjacentElement('afterend',b);});}
 new MutationObserver(deco).observe(document.body,{childList:true,subtree:true});deco();
 /* ---- Upload (vorbereitet; aktiv erst nach Google-Prüfung) ---- */
@@ -5135,13 +5135,13 @@ function upUi(){const a=$('#ytUp');if(!a)return;if(!YT_UPLOAD){a.hidden=false;re
    try{await upToken();b.innerHTML=LOGO+' Datei auswählen';msg.textContent='Erlaubnis erteilt. Jetzt auf „Datei auswählen“ klicken.';}catch(x){msg.textContent=x.message;}finally{b.disabled=false;}return;}
   f.click();};
  f.onchange=async()=>{const file=f.files&&f.files[0];f.value='';if(!file)return;const inp=target;
-  let def=file.name.replace(/\.[^.]+$/,'');try{const tt=document.querySelector('#exTitel,#tpName,#exTitle');if(tt&&tt.value.trim())def=tt.value.trim();}catch{}
+  let def=file.name.replace(/\.[^.]+$/,'');try{const sc=inp&&inp.closest('.dlg,form,section');const q='#exTitel,#tpName,#exTitle,#vaTitel';const tt=(sc&&sc.querySelector(q))||document.querySelector(q);if(tt&&tt.value.trim())def=tt.value.trim();}catch{}
   const dur=await new Promise(res=>{try{const v=document.createElement('video');v.preload='metadata';const u=URL.createObjectURL(file);let done=false;const fin=x=>{if(done)return;done=true;URL.revokeObjectURL(u);res(x);};v.onloadedmetadata=()=>fin(v.duration||0);v.onerror=()=>fin(0);setTimeout(()=>fin(0),5000);v.src=u;}catch{res(0);}});
   if(dur>15*60&&!confirm('Das Video ist '+Math.round(dur/60)+' Minuten lang. YouTube nimmt Videos über 15 Minuten nur an, wenn deine Telefonnummer bestätigt ist (Schritt 3 der Anleitung) – sonst wird es nach dem Hochladen abgelehnt.\n\nIst deine Nummer schon bestätigt? „OK“ lädt jetzt hoch, „Abbrechen“ öffnet die Anleitung.')){try{window.KD_YTHELP.open();}catch{}return;}
   const title=prompt('Titel für YouTube:',def);if(title===null)return;
   b.disabled=true;msg.innerHTML='<span class="yt-prog"><i></i></span> Lade hoch …';const bar=msg.querySelector('.yt-prog i');
   try{const id=await ytUpload(file,title,q=>{if(bar)bar.style.width=Math.round(q*100)+'%';msg.lastChild.textContent=' Lade hoch … '+Math.round(q*100)+' %';});
-   msg.textContent='Hochgeladen als „nicht gelistet“. Das Video ist mit der Übung verknüpft. YouTube braucht noch einen Moment zur Verarbeitung.';
+   msg.textContent='Hochgeladen als „nicht gelistet“. Das Video ist verknüpft. YouTube braucht noch einen Moment zur Verarbeitung.';
    items.unshift({id,t:title,d:new Date().toISOString(),s:'unlisted',img:'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'});draw();
    if(inp){inp.value='https://youtu.be/'+id;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));const sv=inp.parentElement&&inp.parentElement.querySelector('[data-act="vid"]');if(sv)sv.click();}
   }catch(x){msg.textContent=x.message;}finally{b.disabled=false;b.innerHTML=LOGO+' Video hochladen';}};}
