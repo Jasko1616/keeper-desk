@@ -85,7 +85,7 @@ window.claude={use:async cap=>{await readyP;if(cap==='db')return ME?DB:null;if(c
 /* Einladung per Mail-Link: Jasi lädt ein, die Person klickt den Link, legt ein Passwort fest und ist drin */
 const INV_URL=()=>location.origin+'/index.html?einladung=1';
 const sendInvite=mail=>AUTH.sendSignInLinkToEmail(String(mail).trim().toLowerCase(),{url:INV_URL()+'&e='+encodeURIComponent(String(mail).trim().toLowerCase()),handleCodeInApp:true});
-window.KD={auth:AUTH,fs:FS,boss:BOSS,sendInvite,ws:()=>({...WSINFO}),signOut:()=>{try{localStorage.removeItem('kd-me');}catch(_){}return AUTH.signOut().then(()=>location.reload());}};
+window.KD={auth:AUTH,fs:FS,boss:BOSS,sendInvite,ws:()=>({...WSINFO}),signOut:()=>{try{localStorage.removeItem('kd-me');localStorage.removeItem('kd-auth');}catch(_){}return AUTH.signOut().then(()=>location.reload());}};
 
 /* ---------- Anmeldung ---------- */
 const $=s=>document.querySelector(s);
@@ -156,6 +156,7 @@ function askPw(u){const g=$('#kdGate');g.hidden=false;try{kdShow();}catch(_){}['
 AUTH.onAuthStateChanged(async u=>{
   if(LINKP){const p=LINKP;LINKP=null;await p;u=AUTH.currentUser;}
   if(u&&sessionStorage.getItem('kdSetPw')){askPw(u);return;}
+  try{if(u)localStorage.setItem('kd-auth','1');else localStorage.removeItem('kd-auth');}catch(_){}
   if(!u){try{const q=new URLSearchParams(location.search);if(!q.has('login')&&!sessionStorage.getItem('kdLogin')){location.replace('start.html?v='+Date.now().toString(36));return;}sessionStorage.setItem('kdLogin','1');}catch(_){}gate();return;}
   if(!u.emailVerified){gate('Bitte bestätige zuerst deine E-Mail-Adresse – wir haben dir einen Link geschickt. Danach hier neu anmelden.');$('#kgResend').hidden=false;return;}
   const em=String(u.email||'').toLowerCase();let c=null;try{c=JSON.parse(localStorage.getItem('kd-me')||'null');}catch(_){}
