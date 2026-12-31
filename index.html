@@ -2270,7 +2270,7 @@ $('#spPasteSave')&&($('#spPasteSave').onclick=async()=>{if(ro())return;const own
   for(const x of pick){const key=('fb-'+x.date+'-'+normTeam(x.home)+'-'+normTeam(x.away)).replace(/\s+/g,'_').slice(0,140);
    const tm=curTeam();W.push(db.doc(TP('matches/')+(tm!=='main'?tm+'-':'')+key).set({date:x.date,time:x.time,home:x.home,away:x.away,homeName:x.home,awayName:x.away,result:x.result,comp:x.comp,src:'fbde',...(tm!=='main'?{team:tm}:{})}));}
   await Promise.all(W);m.textContent=pick.length+' Spiele übernommen.';setTimeout(()=>$('#spPasteDlg').classList.remove('on'),700);}catch(x){console.error('spPaste',x);m.textContent='Speichern fehlgeschlagen.';}b.disabled=false;});
-addEventListener('hashchange',()=>{if(location.hash==='#spielplan')setTimeout(()=>{const n=$('#spNext');if(n)n.scrollIntoView({block:'center'});},60);});
+addEventListener('hashchange',()=>{if(location.hash==='#spielplan')setTimeout(()=>{const n=$('#spNext');if(!n)return;const p=$('#spPlan');if(innerWidth>820&&p&&p.scrollHeight>p.clientHeight+4){p.scrollTop=Math.max(0,n.getBoundingClientRect().top-p.getBoundingClientRect().top+p.scrollTop-p.clientHeight/3);}else n.scrollIntoView({block:'center'});},60);});
 /* ---------- Spracheingabe (gemeinsam) ---------- */
 let kdRec=null;
 function kdDictate(ta,btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alertBox('Spracheingabe geht in diesem Browser nicht – nimm die Diktier-Taste der Tastatur.');return;}
