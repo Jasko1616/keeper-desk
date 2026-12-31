@@ -5316,6 +5316,52 @@ const scan=()=>{const h=document.querySelector('#v-heute.on, #v-torhueter.on, #v
 let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,120);}).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',()=>{shown.clear();setTimeout(scan,150);});setTimeout(scan,1500);
 })();
 </script>
+<style id="kd-howto">
+.kh-how{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--k-acc) 45%,var(--k-line));background:color-mix(in srgb,var(--k-acc) 10%,transparent);color:var(--k-ink);font:600 13.5px/1 var(--k-fb),system-ui,sans-serif;cursor:pointer;white-space:nowrap;min-height:34px}
+.kh-how i{width:20px;height:20px;border-radius:50%;background:var(--k-acc);display:grid;place-items:center;flex:none}
+.kh-how i::after{content:'';border-left:7px solid var(--k-accf);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:2px}
+.kh-how:hover{background:color-mix(in srgb,var(--k-acc) 18%,transparent)}
+.kh-how.new{animation:khPulse 1.6s ease-in-out 3}
+@keyframes khPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--k-acc) 0%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--k-acc) 28%,transparent)}}
+.mn-h .kh-how{margin:0 0 0 4px}
+#khDlg .panel{width:min(960px,100%);padding:18px}
+#khDlg h2{font-size:20px;margin:0 44px 12px 0}
+.kh-v{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 80% 70% at 50% 0%,color-mix(in srgb,var(--k-acc) 22%,#0b0b0c),#0b0b0c 70%);border:1px solid var(--k-line)}
+.kh-v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.kh-play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:none;border:0;color:#f2f2f4;cursor:pointer;font:500 13px/1.4 var(--k-fb),system-ui,sans-serif;padding:16px;text-align:center}
+.kh-play b{width:76px;height:54px;border-radius:16px;background:var(--k-acc);display:grid;place-items:center;box-shadow:0 10px 30px rgb(0 0 0/.4)}
+.kh-play b::after{content:'';border-left:20px solid var(--k-accf);border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
+.kh-play span{opacity:.75;max-width:420px}
+.kh-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.kh-tab{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--k-line);background:transparent;color:var(--k-ink);font:600 14px var(--k-fb),system-ui,sans-serif;cursor:pointer}.kh-tab.on{background:var(--k-acc);color:var(--k-accf);border-color:var(--k-acc)}
+@media(max-width:600px){#khDlg .panel{padding:14px}.kh-how{margin-top:8px}}
+</style>
+<script id="kd-howto-js">
+(()=>{
+/* Erklärvideos je Reiter: Reiter-ID → YouTube-Video-ID. Leer = kein Knopf. */
+const HOWTO={uebungen:[['Übung anlegen','How to create a drill','zCHcYGxlOBA'],['Übung mit KI','Drill with AI','B_rBgmTyVzs']],heute:[],einheiten:[],monat:[],spielplan:[],analysen:[],torhueter:[],leistung:[]};
+const vids=k=>(HOWTO[k]||[]).filter(v=>v&&v[2]);
+const TIT={uebungen:'Trainingsformen',heute:'Heute',einheiten:'Training planen',monat:'Übersicht',spielplan:'Tabelle & Spielplan',analysen:'Analyse',torhueter:'Torhüter',leistung:'Leistungsdaten'};
+const L=()=>(document.documentElement.lang||'de').startsWith('en');
+const T=(de,en)=>L()?en:de;
+let seen={};try{seen=JSON.parse(localStorage.getItem('kdHowSeen')||'{}');}catch{}
+function dlg(){let d=document.getElementById('khDlg');if(d)return d;d=document.createElement('div');d.className='dlg';d.id='khDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ d.innerHTML='<div class="panel"><h2 id="khT"></h2><div class="kh-tabs" id="khTabs" hidden></div><div class="kh-v" id="khV"></div><div class="actions" style="margin-top:12px;justify-content:flex-end"><button type="button" class="btn" id="khX">'+T('Schließen','Close')+'</button></div></div>';
+ document.body.appendChild(d);const close=()=>{d.classList.remove('on');document.getElementById('khV').innerHTML='';document.body.style.overflow='';};
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('#khX')||e.target.closest('.x-corner'))close();});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&d.classList.contains('on'))close();});return d;}
+function open(k,ix){const L2=vids(k);if(!L2.length)return;ix=Math.min(ix||0,L2.length-1);const id=L2[ix][2];const d=dlg();d.querySelector('#khT').textContent=T('So funktioniert’s: ','How it works: ')+(TIT[k]||'');
+ const tb=d.querySelector('#khTabs');tb.innerHTML='';tb.hidden=L2.length<2;L2.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.className='kh-tab'+(i===ix?' on':'');b.textContent=T(x[0],x[1]);b.onclick=()=>open(k,i);tb.appendChild(b);});
+ const v=d.querySelector('#khV');v.innerHTML='';const b=document.createElement('button');b.type='button';b.className='kh-play';b.innerHTML='<b></b><span>'+T('Video abspielen. Es wird von YouTube geladen (Datenschutz-Modus, erst nach dem Klick).','Play video. It is loaded from YouTube (privacy mode, only after you click).')+'</span>';
+ b.onclick=()=>{v.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="'+T('Erklärvideo','Tutorial')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';};
+ v.appendChild(b);d.classList.add('on');document.body.style.overflow='hidden';if(!seen[k]){seen[k]=1;try{localStorage.setItem('kdHowSeen',JSON.stringify(seen));}catch{}}
+ document.querySelectorAll('.kh-how[data-k="'+k+'"]').forEach(x=>x.classList.remove('new'));}
+function add(){Object.keys(HOWTO).forEach(k=>{if(!vids(k).length)return;const sec=document.getElementById('v-'+k);if(!sec)return;const vh=sec.querySelector(':scope>.vh');if(!vh||vh.querySelector('.kh-how'))return;const host=vh.firstElementChild;if(!host)return;
+ const b=document.createElement('button');b.type='button';b.className='kh-how'+(seen[k]?'':' new');b.dataset.k=k;b.innerHTML='<i></i>'+T('So funktioniert’s','How it works');b.onclick=()=>open(k);
+ if(host.classList.contains('mn-h'))host.appendChild(b);else{const w=document.createElement('div');w.appendChild(b);host.appendChild(w);}});}
+window.KD_HOWTO={open,add,list:HOWTO};
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',add);else add();setTimeout(add,1500);
+})();
+</script>
 <script src="anw.js?v=2"></script><script src="help.js?v=8"></script><script src="nlz.js?v=1"></script>
 
 <script>
