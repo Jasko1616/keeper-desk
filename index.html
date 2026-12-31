@@ -5311,7 +5311,7 @@ if(FINE&&!RED){let cur=null;document.addEventListener('pointermove',e=>{const c=
 /* Leiste bekommt Schatten beim Scrollen */
 const rail=document.querySelector('.rail');addEventListener('scroll',()=>{if(rail)rail.classList.toggle('kd-s',scrollY>10);},{passive:true});
 /* Zahlen auf Heute zählen hoch */
-const seen=new WeakSet(),shown=new Map();const slot=el=>{const v=el.closest('section.view');const all=v?[...v.querySelectorAll('b,strong,.mn-kpi b')]:[];return (v&&v.id||'')+'|'+all.indexOf(el)+'|'+((el.nextElementSibling&&el.nextElementSibling.textContent)||'').slice(0,40);};const countUp=el=>{if(RED)return;const t=el.textContent.trim();if(!/^\d{1,3}(\.\d{3})*$/.test(t))return;const n=+t.replace(/\./g,'');const k=slot(el);const was=shown.has(k);if(seen.has(el)){if(!was)shown.set(k,n);return;}seen.add(el);shown.set(k,n);if(was||!n||n<2)return;const fmt=v=>v.toLocaleString('de-DE');const t0=performance.now(),D=900;const st=k=>{const q=Math.min(1,(k-t0)/D);el.textContent=fmt(Math.round(n*(1-Math.pow(1-q,3))));if(q<1)requestAnimationFrame(st);else el.textContent=t;};requestAnimationFrame(st);};
+const seen=new WeakSet(),shown=new Map();const slot=el=>{const v=el.closest('section.view');const all=v?[...v.querySelectorAll('b,strong,.mn-kpi b')]:[];return (v&&v.id||'')+'|'+all.indexOf(el)+'|'+((el.nextElementSibling&&el.nextElementSibling.textContent)||'').slice(0,40);};const countUp=el=>{if(RED)return;const t=el.textContent.trim();if(!/^\d{1,3}(\.\d{3})*$/.test(t))return;const n=+t.replace(/\./g,'');const k=slot(el);const was=shown.has(k);if(seen.has(el)){if(!was)shown.set(k,n);return;}seen.add(el);shown.set(k,n);if(was||!n||n<2)return;const fmt=v=>v.toLocaleString('de-DE');const t0=performance.now(),D=900;const st=k=>{const q=Math.max(0,Math.min(1,(k-t0)/D));el.textContent=fmt(Math.round(n*(1-Math.pow(1-q,3))));if(q<1)requestAnimationFrame(st);else el.textContent=t;};requestAnimationFrame(st);};
 const scan=()=>{const h=document.querySelector('#v-heute.on, #v-torhueter.on, #v-monat.on');if(!h)return;h.querySelectorAll('b,strong,.mn-kpi b').forEach(b=>{if(b.children.length===0)countUp(b);});};
 let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,120);}).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',()=>{shown.clear();setTimeout(scan,150);});setTimeout(scan,1500);
 })();
@@ -5338,7 +5338,7 @@ let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,120);}).o
 <script id="kd-howto-js">
 (()=>{
 /* Erklärvideos je Reiter: Reiter-ID → YouTube-Video-ID. Leer = kein Knopf. */
-const HOWTO={uebungen:[['Übung anlegen','How to create a drill','zCHcYGxlOBA'],['Übung mit KI','Drill with AI','B_rBgmTyVzs']],heute:[],einheiten:[],monat:[],spielplan:[],analysen:[],torhueter:[],leistung:[]};
+const HOWTO={uebungen:[['Übung anlegen','How to create a drill','zCHcYGxlOBA'],['Übung mit KI','Drill with AI','B_rBgmTyVzs']],heute:[['Der Reiter Heute','The Today tab','3E4UDD9OndY']],einheiten:[],monat:[],spielplan:[],analysen:[],torhueter:[],leistung:[]};
 const vids=k=>(HOWTO[k]||[]).filter(v=>v&&v[2]);
 const TIT={uebungen:'Trainingsformen',heute:'Heute',einheiten:'Training planen',monat:'Übersicht',spielplan:'Tabelle & Spielplan',analysen:'Analyse',torhueter:'Torhüter',leistung:'Leistungsdaten'};
 const L=()=>(document.documentElement.lang||'de').startsWith('en');
