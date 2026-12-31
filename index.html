@@ -5338,7 +5338,7 @@ let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,120);}).o
 <script id="kd-howto-js">
 (()=>{
 /* Erklärvideos je Reiter: Reiter-ID → YouTube-Video-ID. Leer = kein Knopf. */
-const HOWTO={uebungen:[['Übung anlegen','How to create a drill','zCHcYGxlOBA'],['Übung mit KI','Drill with AI','B_rBgmTyVzs']],heute:[['Der Reiter Heute','The Today tab','3E4UDD9OndY']],einheiten:[['Training planen','Plan a session','9H51qlONxd4']],monat:[['Die Übersicht','The Overview','S6R0HJdQHM4']],spielplan:[['Tabelle & Spielplan','Table & fixtures','9_JDUzWTz2w']],analysen:[['Analyse','Analysis','-FDcTZ0y9UQ']],torhueter:[],leistung:[]};
+const HOWTO={uebungen:[['Übung anlegen','How to create a drill','zCHcYGxlOBA'],['Übung mit KI','Drill with AI','B_rBgmTyVzs']],heute:[['Der Reiter Heute','The Today tab','3E4UDD9OndY']],einheiten:[['Training planen','Plan a session','9H51qlONxd4']],monat:[['Die Übersicht','The Overview','S6R0HJdQHM4']],spielplan:[['Tabelle & Spielplan','Table & fixtures','9_JDUzWTz2w']],analysen:[['Analyse','Analysis','-FDcTZ0y9UQ']],torhueter:[['Torhüter','Goalkeepers','pXwT-4FzyqE']],leistung:[]};
 const vids=k=>(HOWTO[k]||[]).filter(v=>v&&v[2]);
 const TIT={uebungen:'Trainingsformen',heute:'Heute',einheiten:'Training planen',monat:'Übersicht',spielplan:'Tabelle & Spielplan',analysen:'Analyse',torhueter:'Torhüter',leistung:'Leistungsdaten'};
 const L=()=>(document.documentElement.lang||'de').startsWith('en');
