@@ -5323,7 +5323,7 @@ let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,120);}).o
 .kh-how:hover{background:color-mix(in srgb,var(--k-acc) 18%,transparent)}
 .kh-how.new{animation:khPulse 1.6s ease-in-out 3}
 @keyframes khPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--k-acc) 0%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--k-acc) 28%,transparent)}}
-.mn-h .kh-how{margin:0 0 0 4px}
+.mn-h .kh-how{margin:0 0 0 4px}.tp-bar .kh-how{margin:0}
 #khDlg .panel{width:min(960px,100%);padding:18px}
 #khDlg h2{font-size:20px;margin:0 44px 12px 0}
 .kh-v{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 80% 70% at 50% 0%,color-mix(in srgb,var(--k-acc) 22%,#0b0b0c),#0b0b0c 70%);border:1px solid var(--k-line)}
@@ -5355,9 +5355,9 @@ function open(k,ix){const L2=vids(k);if(!L2.length)return;ix=Math.min(ix||0,L2.l
  b.onclick=()=>{v.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="'+T('Erklärvideo','Tutorial')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';};
  v.appendChild(b);d.classList.add('on');document.body.style.overflow='hidden';if(!seen[k]){seen[k]=1;try{localStorage.setItem('kdHowSeen',JSON.stringify(seen));}catch{}}
  document.querySelectorAll('.kh-how[data-k="'+k+'"]').forEach(x=>x.classList.remove('new'));}
-function add(){Object.keys(HOWTO).forEach(k=>{if(!vids(k).length)return;const sec=document.getElementById('v-'+k);if(!sec)return;const vh=sec.querySelector(':scope>.vh');if(!vh||vh.querySelector('.kh-how'))return;const host=vh.firstElementChild;if(!host)return;
+function add(){Object.keys(HOWTO).forEach(k=>{if(!vids(k).length)return;const sec=document.getElementById('v-'+k);if(!sec)return;if(sec.querySelector('.kh-how'))return;const vh=sec.querySelector(':scope>.vh');const bar=!vh&&sec.querySelector('.tp-bar');if(!vh&&!bar)return;const host=vh?vh.firstElementChild:bar;if(!host)return;
  const b=document.createElement('button');b.type='button';b.className='kh-how'+(seen[k]?'':' new');b.dataset.k=k;b.innerHTML='<i></i>'+T('So funktioniert’s','How it works');b.onclick=()=>open(k);
- if(host.classList.contains('mn-h'))host.appendChild(b);else{const w=document.createElement('div');w.appendChild(b);host.appendChild(w);}});}
+ if(bar){const st=bar.querySelector('#tpState');bar.insertBefore(b,st||null);}else if(host.classList.contains('mn-h'))host.appendChild(b);else{const w=document.createElement('div');w.appendChild(b);host.appendChild(w);}});}
 window.KD_HOWTO={open,add,list:HOWTO};
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',add);else add();setTimeout(add,1500);
 })();
