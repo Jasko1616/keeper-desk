@@ -72,7 +72,7 @@ async function report(r,only,prog){
       cols.forEach((c,i)=>ls[i].forEach((l,j)=>T(c.x,y+j*(sz+2.5),l,c.b,sz,c.c,c.a?{align:c.a}:undefined)));y+=h;});y+=4;};
 
   // Kopf
-  const HH=104,O=24;doc.addImage(await call('pdfHeadImg',TC,W,HH),'JPEG',0,O,W,HH);doc.setFillColor(...ACC);doc.rect(0,O+HH-3,W,3,'F');
+  const HH=104,O=24;doc.addImage(await call('pdfHeadImg',TC,W,HH+O),'JPEG',0,0,W,HH+O);doc.setFillColor(...ACC);doc.rect(0,O+HH-3,W,3,'F');
   T(M,O+40,'BERICHT TORWARTTRAINING',true,9,ACC);if(TC.logo){try{doc.addImage(TC.logo,'PNG',W-M-58,O+18,58,58);}catch(e){}}
   T(M,O+68,per,true,22,TH.ink,undefined,true);T(M,O+88,(only?'Trainer: '+nick(only):'Alle Trainer ('+ms.length+')')+' · erstellt am '+fd(iso(new Date())),false,9.5,TH.mute);
   y=O+HH+26;
