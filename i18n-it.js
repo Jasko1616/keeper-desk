@@ -1665,7 +1665,17 @@ const D=Object.assign(Object.create(null),{
 "KW": "Sett.",
 "Sobald du Einheiten speicherst, siehst du hier die Belastung pro Woche.": "Appena salvi delle sedute, qui vedi il carico per settimana.",
 "In den letzten 4 Wochen ist noch kein Training eingetragen.": "Nelle ultime 4 settimane non è ancora stato inserito alcun allenamento.",
-"Ältere Wochen: Mannschaftsteil geschätzt": "Settimane precedenti: parte con la squadra stimata"
+"Ältere Wochen: Mannschaftsteil geschätzt": "Settimane precedenti: parte con la squadra stimata",
+"Übungen auswählen, Zeiten setzen, speichern.": "Scegli gli esercizi, imposta i tempi, salva.",
+"Verteilung im Monat": "Distribuzione nel mese",
+"Trainingszeit": "Tempo di allenamento",
+"von 10": "su 10",
+"Noch kein Feedback": "Ancora nessun feedback",
+"Mannschaftsteil": "Parte con la squadra",
+"Min. je Durchgang": "Min per serie",
+"Sek.": "Sec.",
+"Pause (Min.)": "Pausa (min)",
+"Hauptteil": "Parte centrale"
 });
 const dm=x=>x;
 const P=(n,s,p)=>n+' '+(String(n)==='1'?s:p);
@@ -1706,7 +1716,7 @@ const RX=[
 [/^IMPECT-Note (.+): besser als (\d+) % der Torhüter$/,(m,x,a)=>`Voto IMPECT ${x}: meglio del ${a} % dei portieri`],
 [/^· ganze Saison: (.+)$/,(m,x)=>`· tutta la stagione: ${x}`],
 [/^(Saison): (.+)$/,(m,a,x)=>`Stagione: ${x}`],
-[/^(\d+) fertig, (\d+) offen$/,(m,a,b)=>`${a} fatte, ${b} da fare`],[/^Vorwoche ([\d.]+)$/,(m,a)=>`Settimana prec. ${a}`],[/^KW (\d+)$/,(m,k)=>`sett. ${k}`],[/^Catapult · KW (\d+)$/,(m,k)=>`Catapult · sett. ${k}`],
+[/^Vormonat ([\d.,]+)( h)?$/,(m,a,h)=>`Mese prec. ${a}${h||''}`],[/^Weitere Bereiche \((\d+)\)$/,(m,a)=>`Altre aree (${a})`],[/^– (.+): eher entlasten \(weniger Durchgänge, mehr Pause oder eine intensive Übung tauschen\)\.$/,(m,a)=>`– ${a}: meglio alleggerire (meno serie, più pausa o sostituire un esercizio intenso).`],[/^(\d+) fertig, (\d+) offen$/,(m,a,b)=>`${a} fatte, ${b} da fare`],[/^Vorwoche ([\d.]+)$/,(m,a)=>`Settimana prec. ${a}`],[/^KW (\d+)$/,(m,k)=>`sett. ${k}`],[/^Catapult · KW (\d+)$/,(m,k)=>`Catapult · sett. ${k}`],
 [/^KW (\d+): (.+) Player Load · (\d+) Dives · (\d+) Sprünge$/,(m,k,p,d,j)=>`Settimana ${k}: ${p} Player Load · ${d} dive · ${j} salti`],
 [/^(.+) Player Load · (\d+) Dives · (\d+) Sprünge(?: \((\d+) über 40 cm\))? · (\d+) Explosive$/,(m,p,d,j,o,e)=>`${p} Player Load · ${d} dive · ${j} salti${o?` (${o} oltre 40 cm)`:''} · ${e} azioni esplosive`],
 [/^Durchschnitt aller Torhüter-Bewertungen dieser Übung \((\d+) Bewertung(?:en)?\)$/,(m,n)=>`Media di tutte le valutazioni dei portieri per questo esercizio (${P(n,'valutazione','valutazioni')})`],
