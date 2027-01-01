@@ -118,6 +118,7 @@ add({
 "z. B. SV Rheinau":"e.g. SV Rheinau",
 "Neue Version ist da":"New version available",
 "Einmal neu laden, dann ist alles aktuell.":"Reload once and you're up to date.",
+"Ball":"Ball",
 'Täglich':'Daily','Katalog':'Library','Formen':'Drills','Training planen':'Plan training','Planen':'Plan','Übersicht':'Overview',
 'Tabelle/Spielplan':'Table/Fixtures','Tabelle':'Table','Analyse':'Analysis','Torhüter':'Goalkeepers','Profil':'Profile','Leistungsdaten':'Performance data',
 'Leistung':'Stats','Keeper Desk – Das Werkzeug für Torwarttrainer':'Keeper Desk – The tool for goalkeeper coaches','Abmelden':'Sign out','⟳ Neu laden':'⟳ Reload','App neu laden':'Reload app','Verbinde …':'Connecting …','Bereiche':'Sections',

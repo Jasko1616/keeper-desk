@@ -1739,7 +1739,8 @@ const D=Object.assign(Object.create(null),{
 "Graphit mit Weiß": "Grafite con bianco",
 "Zwei kurze Fragen, dann los.": "Due domande e si parte.",
 "Neue Version ist da": "Nuova versione disponibile",
-"Einmal neu laden, dann ist alles aktuell.": "Ricarica una volta e sei aggiornato."
+"Einmal neu laden, dann ist alles aktuell.": "Ricarica una volta e sei aggiornato.",
+"Ball": "Pallone"
 });
 const dm=x=>x;
 const P=(n,s,p)=>n+' '+(String(n)==='1'?s:p);
