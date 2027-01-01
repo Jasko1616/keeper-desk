@@ -59,14 +59,14 @@ input[type=time]{width:100%;padding:8px 12px;border-radius:12px;border:1.5px sol
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>try{if(localStorage.getItem('kdLang')==='it')document.write('<script src="i18n-it.js?v=3"><\/script>')}catch(e){}</script>
-<script src="i18n.js?v=19"></script>
+<script>try{if(localStorage.getItem('kdLang')==='it')document.write('<script src="i18n-it.js?v=4"><\/script>')}catch(e){}</script>
+<script src="i18n.js?v=20"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const J=lib&&lib.jsPDF,A=J&&J.API;if(!A||A.__kdwm)return;A.__kdwm=1;
 const wm=d=>{try{if(window.KDPLAN&&KDPLAN.wm()&&!d.__wmDone){d.__wmDone=1;const n=d.getNumberOfPages(),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();
 for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(140);d.text('Erstellt mit Keeper Desk (kostenlos) · keeper-desk.de',W/2,H-10,{align:'center'});}}}catch(e){}};
 /* Hinweis erst beim Ausgeben setzen: die echte output-Funktion jeder neuen PDF umhüllen (nicht API.output überschreiben – das hat das Speichern kaputt gemacht) */
-(A.events=A.events||[]).push(['initialized',function(){const d=this,real=d.output;if(typeof real!=='function'||real.__kd)return;const f=function(){wm(d);return real.apply(d,arguments);};f.__kd=1;d.output=f;}]);};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=21"></script>
+(A.events=A.events||[]).push(['initialized',function(){const d=this,real=d.output;if(typeof real!=='function'||real.__kd)return;const f=function(){wm(d);return real.apply(d,arguments);};f.__kd=1;d.output=f;}]);};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=22"></script>
 <style>
 #kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 20px calc(40px + env(safe-area-inset-bottom))}#kdGate>.kg{margin:auto;flex:none}
 #kdGate[hidden],#kdYt[hidden]{display:none}
@@ -4367,7 +4367,7 @@ a{color:var(--k-acc)}
 .kd-pre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .kd-pr{position:relative;min-height:84px;border-radius:12px;border:2px solid var(--k-line);cursor:pointer;overflow:hidden;padding:12px 12px 16px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
 .kd-pr i{position:absolute;inset:0;pointer-events:none}.kd-pr b{position:relative;font-size:17px;line-height:1.1}.kd-pr small{position:relative;font-size:11.5px;opacity:.8}
-.kd-pr{min-height:116px!important;padding:12px!important}.kd-pr u{position:absolute;left:-25%;top:30%;width:150%;aspect-ratio:1;border-radius:50%;border-top:1.5px solid}.kd-n{margin:0 0 9px!important}.kd-pr-c{position:absolute;right:10px;top:10px;display:flex;gap:5px}.kd-pr-c s{width:14px;height:14px;border-radius:5px;box-shadow:inset 0 0 0 1px rgb(255 255 255/.2)}.kd-pr.on{border-color:var(--k-acc);box-shadow:0 0 0 2px var(--k-acc)}
+.kd-pr{min-height:116px!important;padding:12px!important}.kd-pr u{position:absolute;left:-25%;top:30%;width:150%;aspect-ratio:1;border-radius:50%;border-top:1.5px solid}.kd-n{margin:0 0 9px!important}.kd-pr.lt b,.kd-pr.lt small{text-shadow:none!important}.kd-pr-c{position:absolute;right:10px;top:10px;display:flex;gap:5px}.kd-pr-c s{width:14px;height:14px;border-radius:5px;box-shadow:inset 0 0 0 1px rgb(255 255 255/.2)}.kd-pr.on{border-color:var(--k-acc);box-shadow:0 0 0 2px var(--k-acc)}
 .kd-pats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kd-pat{position:relative;aspect-ratio:4/3;border-radius:10px;border:2px solid var(--k-line);background:var(--k-bg);cursor:pointer;overflow:hidden;padding:0;color:var(--k-ink)}
 .kd-pat i{position:absolute;inset:0;opacity:.35}
@@ -4404,7 +4404,7 @@ const LAND={acc:'#c9a96e',bg:'#0b0b0c',pat:'bogen',op:12,fh:'Sora',fb:'Inter',pl
 const ACC=[['Eintracht-Gelb','#ffd200'],['Sonnengelb','#facc15'],['Gold matt','#c9a96e'],['Champagner','#e6d3a3'],['Kupfer','#c98a5a'],['Orange','#f97316'],['Rot','#ef4444'],['Bordeaux','#be123c'],['Pink','#ec4899'],['Violett','#8b5cf6'],['Indigo','#6366f1'],['Royalblau','#2563eb'],['Blau','#3b82f6'],['Himmelblau','#38bdf8'],['Türkis','#22d3ee'],['Petrol','#14b8a6'],['Mint','#34d399'],['Grün','#22c55e'],['Limette','#a3e635'],['Silber','#cbd5e1'],['Weiß','#ffffff']];
 const BG=[['Schwarz','#0c0c0e'],['Anthrazit','#18191d'],['Graphit','#24262c'],['Nachtblau','#0b1426'],['Marine','#10203f'],['Stahlblau','#1b2a3a'],['Petrol','#0b2428'],['Dunkelgrün','#0c1f16'],['Oliv','#1d2114'],['Bordeaux','#2a0e14'],['Aubergine','#1e1028'],['Schoko','#1f1712'],['Kaffee','#2a211a'],['Hellgrau','#eceef2'],['Weiß','#f7f7f5']];
 const PRE=[
- ['Lichtbogen','Schwarz und mattes Gold',{acc:'#c9a96e',bg:'#0b0b0c',pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:''}],
+ ['Lichtbogen','Schwarz mit Gold',{acc:'#c9a96e',bg:'#0b0b0c',pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:''}],
  ['Klassisch Gold','Altgold mit Hellgold',{acc:'#f5ba45',bg:'#221a0c',sec:'#826731',pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:''}],
  ['Tanne & Gold','Tannengrün mit Gold',{acc:'#f7bf31',bg:'#121815',sec:'#184b33',pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:''}],
  ['Kupfer','Braun mit Kupfer',{acc:'#f57733',bg:'#120e0c',sec:'#653115',pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:''}],
@@ -4484,7 +4484,7 @@ function build(){dlg=document.createElement('div');dlg.className='kd-th';dlg.inn
  fe('#kdFH','fh');fe('#kdFB','fb');
  const o=dlg.querySelector('#kdO');o.oninput=()=>set({op:+o.value});
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]')){apply(saved);close();}else if(e.target.closest('[data-r]'))BOSS?set({...DEF}):reset();else if(e.target.closest('[data-s1]'))save(1);else if(e.target.closest('[data-s]'))save();});}
-function preCard(n,sub,p){const b=document.createElement('button');b.type='button';b.className='kd-pr';const lt=lum(p.bg)>.5,se=p.sec||p.hd||p.acc;b.style.background=`radial-gradient(90% 90% at 88% 0%,color-mix(in srgb,${se} ${p.sec||p.hd?62:26}%,transparent),transparent 75%),${p.bg}`;b.style.color=lt?'#111':'#fff';b.innerHTML=`<u style="border-color:${p.acc};background:${p.bg};box-shadow:0 -2px 8px color-mix(in srgb,${p.acc} 60%,transparent),0 -14px 34px ${se}"></u><b style="font-family:'${p.fh}',system-ui">${n}</b><small style="font-family:'${p.fb}',system-ui">${sub}</small><span class="kd-pr-c"><s style="background:${se}"></s><s style="background:${p.acc}"></s></span>`;b.onclick=()=>set({hd:'',hs:'',hp:'',sec:'',...p});return b;}
+function preCard(n,sub,p){const b=document.createElement('button');b.type='button';b.className='kd-pr';const lt=lum(p.bg)>.5,se=p.sec||p.hd||p.acc;b.style.background=`radial-gradient(90% 90% at 88% 0%,color-mix(in srgb,${se} ${p.sec||p.hd?62:26}%,transparent),transparent 75%),${p.bg}`;b.style.color=lt?'#111':'#fff';b.classList.toggle('lt',lt);b.innerHTML=`<u style="border-color:${p.acc};background:${p.bg};box-shadow:0 -2px 8px color-mix(in srgb,${p.acc} 60%,transparent),0 -14px 34px ${se}"></u><b style="font-family:'${p.fh}',system-ui">${n}</b><small style="font-family:'${p.fb}',system-ui">${sub}</small><span class="kd-pr-c"><s style="background:${se}"></s><s style="background:${p.acc}"></s></span>`;b.onclick=()=>set({hd:'',hs:'',hp:'',sec:'',...p});return b;}
 const hx=(h,s2,l)=>{s2=Math.max(0,Math.min(1,s2));l=Math.max(0,Math.min(1,l));const k=n=>(n+h/30)%12,a=s2*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');};
 const toHsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,sa=0;if(mx!==mn){const d=mx-mn;sa=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4);h*=60;}return [h,sa,l];};
 let clubKey=null,clubList=[];
@@ -4494,11 +4494,11 @@ function clubDesigns(src){return new Promise(res=>{const im=new Image();im.onloa
  const cs=bins.map((B,i)=>({...B,i})).filter(B=>B.n>tot*.02).sort((a,b)=>b.n-a.n).map(B=>toHsl(B.r/B.n,B.g/B.n,B.b/B.n));
  let c1=cs[0];let c2=cs.find(c=>c1&&Math.min(Math.abs(c[0]-c1[0]),360-Math.abs(c[0]-c1[0]))>=40);const lum=c=>{const t=hx(c[0],c[1],c[2]);const n=parseInt(t.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255);};if(c1&&c2&&lum(c2)>lum(c1)){const t=c1;c1=c2;c2=t;}
  const L=[];const acc=c=>hx(c[0],Math.max(.65,c[1]),Math.min(.62,Math.max(.5,c[2])));const head=c=>(c[0]>=38&&c[0]<=72)?hx(c[0],Math.max(.85,c[1]),.52):hx(c[0],Math.max(.6,c[1]),Math.min(.42,Math.max(.3,c[2])));const B='#0d0f13';
- if(!c1){L.push(['Vereinsstil','Graphit mit Weiß, Wappen im Hintergrund',{acc:'#ffffff',bg:B,pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:'',hd:'#5d5f65',hs:'#ffffff'}],['Vereinsstil hell','Helle Seite mit Schwarz',{acc:'#16181d',bg:'#f4f5f7',pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:'',hd:'#16181d',hs:'#ffffff'}]);}
+ if(!c1){L.push(['Vereinsstil','Graphit mit Weiß',{acc:'#ffffff',bg:B,pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:'',hd:'#5d5f65',hs:'#ffffff'}],['Vereinsstil hell','Helle Seite mit Schwarz',{acc:'#16181d',bg:'#f4f5f7',pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:'',hd:'#16181d',hs:'#ffffff'}]);}
  else{const a1=acc(c1),white=light>tot*.08;const dk=c2||c1;const hD=head(dk),aL=c2?a1:(white?'#ffffff':a1);
-  L.push(['Vereinsstil','Karten und Schein in Vereinsfarbe, Wappen im Hintergrund',{acc:aL,bg:B,pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:'',hd:hD,hs:aL}]);
-  if(c2)L.push(['Vereinsstil getauscht','Mit der zweiten Vereinsfarbe',{acc:acc(c2),bg:B,pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:'',hd:head(c1),hs:head(c2)}]);
-  L.push(['Vereinsstil hell','Helle Seite in Vereinsfarbe',{acc:hD,bg:'#f4f5f7',pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:'',hd:hD,hs:aL}]);}
+  L.push(['Vereinsstil','In deinen Vereinsfarben',{acc:aL,bg:B,pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:'',hd:hD,hs:aL}]);
+  if(c2)L.push(['Vereinsstil getauscht','Farben umgekehrt',{acc:acc(c2),bg:B,pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:'',hd:head(c1),hs:head(c2)}]);
+  L.push(['Vereinsstil hell','Helle Seite',{acc:hD,bg:'#f4f5f7',pat:'bogen',op:12,fh:'Sora',fb:'Inter',play:'',hd:hD,hs:aL}]);}
  res(L);}catch(e){res([]);}};im.onerror=()=>res([]);im.src=src;});}
 async function renderClub(){if(!dlg)return;const W=dlg.querySelector('#kdClubW'),box=dlg.querySelector('#kdClub');if(!W)return;const lg=cur.logo||'';
  if(!lg){W.hidden=true;clubKey=null;return;}
@@ -4514,7 +4514,9 @@ function open(){if(!dlg)build();wireLogo();loadAll();sync();dlg.querySelector('#
 async function reset(){const m=dlg.querySelector('#kdM');m.textContent='Setze zurück …';try{await mineRef().delete();mine=null;saved={...DEF,...house};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}apply(saved);sync();m.textContent=KDROOT()?'Zurückgesetzt – du hast jetzt wieder Jasis Design.':'Zurückgesetzt – du hast jetzt wieder das Vereinsdesign.';}catch(e){m.textContent='Zurücksetzen fehlgeschlagen: '+(e&&e.message||e);}}
 function close(){dlg.classList.remove('on');}
 async function save(only){const m=dlg.querySelector('#kdM');m.textContent='Speichere …';const all=BOSS&&!only;try{await (all?KD.fs.doc('config/theme'):mineRef()).set({...cur,t:Date.now()});if(all){house={...cur};if(mine){mine=null;try{await mineRef().delete();}catch{}}}else mine={...cur};saved={...cur};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}m.textContent=all?'Gespeichert – gilt für alle ohne eigenes Design.':'Gespeichert – gilt nur für dich.';setTimeout(close,700);}catch(e){m.textContent='Speichern fehlgeschlagen: '+(e&&e.message||e);}}
-window.KD_THEME={open,apply,DEF,PAT,PRE,get cur(){return eff(cur);}};
+window.KD_THEME={open,apply,DEF,PAT,PRE,get cur(){return eff(cur);},back:()=>apply(saved),logoFile,clubDesigns,card:preCard,
+ /* vom Willkommensfenster: Design für den neuen Bereich speichern */
+ store:async t=>{const v={...DEF,...t};await KD.fs.doc('config/theme').set({...v,t:Date.now()});house={...v};saved={...v};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}}};
 const addGear=async()=>{if(!(BOSS||(ME&&ME!=='p_malik')))return;
  const rl=document.getElementById('rlBtn');if(rl&&!document.querySelector('.rail .kd-gear')){const g=document.createElement('button');g.type='button';g.className='rl-btn kd-gear';g.title='Design einstellen';g.setAttribute('aria-label','Design einstellen');g.onclick=openGated;rl.before(g);}
  const mr=document.getElementById('mRl');if(mr&&!document.querySelector('.m-top .kd-gear')){const g=document.createElement('button');g.type='button';g.className='m-ib kd-gear';g.title='Design einstellen';g.setAttribute('aria-label','Design einstellen');g.onclick=openGated;mr.before(g);}};
@@ -4526,7 +4528,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="kd-sel">
 (()=>{const SEL='button,a[href],[role=button],[data-open],[data-msid],[data-mday],[data-mmatch],.tp-card,.li,summary';
  const CARD='.tp-card,.liw,.mn-day,.kc,.day-s,.day-m,.inv-r,.sp-row,.tp-part,.va-r,.pen-r,.ev-r';
- const SKIP='.nav a,.rl-btn,.m-ib,#chBtn,#kdYt *,.kd-upd *,#kdGate *';
+ const SKIP='#onbDlg *,.nav a,.rl-btn,.m-ib,#chBtn,#kdYt *,.kd-upd *,#kdGate *';
  let key=null,cur=null;
  const keyOf=el=>{if(el.id)return '#'+CSS.escape(el.id);for(const a of el.attributes){if(a.name.startsWith('data-')&&a.name!=='data-sure'&&a.value)return `[${a.name}="${CSS.escape(a.value)}"]`;}return null;};
  const target=el=>el.closest(CARD)||el;
@@ -4662,6 +4664,7 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  <div class="kp-head"><button type="button" class="kp-av" id="kpAv" title="Profilbild ändern" aria-label="Profilbild ändern"></button><input type="file" id="kpFile" accept="image/*" hidden><div><h2 id="kpName">Mein Konto</h2><p id="kpMail"></p><button type="button" class="kp-phx" id="kpPhX" hidden>Bild entfernen</button></div></div>
  <label class="muted" for="kpIn" style="font-size:13px">Name</label>
  <div class="kp-row"><input id="kpIn" type="text" autocomplete="name"><button type="button" class="btn" id="kpSave">Speichern</button></div>
+ <div id="kpCW" hidden><label class="muted" for="kpC" style="font-size:13px">Verein</label><div class="kp-row"><input id="kpC" type="text" maxlength="40" placeholder="ohne Verein"><button type="button" class="btn" id="kpCs">Speichern</button></div></div>
  <div class="kp-st"><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></i><b id="kpD">–</b><span>Übungen</span></div><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><b id="kpS">–</b><span>Einheiten</span></div><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg></i><b id="kpK">–</b><span>Torhüter</span></div></div>
  <div class="kp-abo" id="kpAbo" hidden><div class="kp-abo-h"><span>Abo</span><b id="kpPlan"></b></div><p id="kpPlanSt"></p><p id="kpKi" class="muted"></p><button type="button" class="btn" id="kpAboBtn">Abo verwalten</button></div>
  <div class="kp-stx" id="kpStx" hidden><div class="kp-abo-h"><span>Keeper-Desk-Zahlen · nur für dich sichtbar</span><button type="button" class="lk" id="kpStxR" aria-label="Zahlen aktualisieren">↻</button></div><div id="kpStxG"></div><p class="muted" id="kpStxW"></p></div>
@@ -4827,7 +4830,8 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  $$('#kpStxR').onclick=stx;
  /* Abo-Übersicht (nicht im Stammbereich) */
  const day=t=>new Date(t).toLocaleDateString('de-DE');
- const abo=async()=>{const w=KD.ws&&KD.ws(),A=$$('#kpAbo');if(!w||w.root||!window.KDPLAN){A.hidden=true;return;}A.hidden=false;
+ $$('#kpCs').onclick=async()=>{const v=$$('#kpC').value.trim();try{await KD.club(v);$$('#kpMsg').textContent=v?'Verein gespeichert.':'Verein entfernt.';}catch(e){$$('#kpMsg').textContent='Speichern fehlgeschlagen.';}};
+ const abo=async()=>{const w=KD.ws&&KD.ws(),A=$$('#kpAbo');{const C=$$('#kpCW');C.hidden=!(w&&!w.root&&w.admin);if(!C.hidden)$$('#kpC').value=w.name||'';}if(!w||w.root||!window.KDPLAN){A.hidden=true;return;}A.hidden=false;
   const tl=KDPLAN.trialLeft(),on=w.hasSub&&['active','trialing','past_due'].includes(w.subStatus);
   $$('#kpPlan').textContent=KDPLAN.name()+(tl>0?' · Testphase':'');
   let st='';
@@ -5024,20 +5028,71 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 addEventListener('keydown',e=>{if(e.key==='Escape'&&D.classList.contains('on'))D.classList.remove('on');});
 window.KD_YTHELP={open};})();
 </script>
+<style id="kd-onb-css">
+#onbDlg{z-index:70}#onbDlg .panel{max-width:520px;padding:26px 26px 22px}
+#onbDlg .ob-h{display:flex;align-items:center;gap:14px;margin-bottom:20px}#onbDlg .ob-h svg{width:52px;height:52px;flex:none}
+#onbDlg h2{margin:0;font-size:25px;line-height:1.15;letter-spacing:-.02em}#onbDlg .ob-h p{margin:4px 0 0;color:var(--k-mute);font-size:14.5px;line-height:1.4}
+#onbDlg .ob-l{display:block;font-weight:650;font-size:14.5px;margin:18px 0 8px}#onbDlg .ob-l small{font-weight:500;font-size:13px;color:var(--k-mute)}
+#onbDlg input[type=text]{width:100%;height:48px;font-size:16px;border-radius:14px}
+#onbDlg .ob-c{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#onbDlg .ob-o{display:flex;flex-direction:column;gap:3px;text-align:left;padding:15px;border-radius:18px;border:1px solid var(--k-line);background:color-mix(in srgb,var(--k-ink) 6%,transparent);color:var(--k-ink);font:inherit;cursor:pointer;transition:border-color .25s,background .25s,transform .25s cubic-bezier(.22,1,.36,1)}
+#onbDlg .ob-o:hover{transform:translateY(-2px)}#onbDlg .ob-o i{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--k-acc) 16%,transparent);color:var(--k-acc);margin-bottom:8px;transition:.25s}#onbDlg .ob-o i svg{width:20px;height:20px}
+#onbDlg .ob-o b{font-size:15.5px;font-weight:650;line-height:1.25}#onbDlg .ob-o small{font-size:13px;color:var(--k-mute);line-height:1.35}
+#onbDlg .ob-o[aria-checked=true]{border-color:var(--k-acc);background:color-mix(in srgb,var(--k-acc) 13%,transparent);box-shadow:0 0 0 1px var(--k-acc)}#onbDlg .ob-o[aria-checked=true] i{background:linear-gradient(135deg,var(--k-g1),var(--k-g2));color:var(--k-accf)}
+#onbDlg .ob-v{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1);visibility:hidden}#onbDlg .ob-v>div{overflow:hidden;min-height:0;margin:0 -4px;padding:0 4px}#onbDlg .ob-v.on>div{padding-bottom:5px}#onbDlg .ob-v.on{grid-template-rows:1fr;visibility:visible}
+#onbDlg .ob-lg{display:flex;align-items:center;gap:14px}#onbDlg .ob-p{width:64px;height:64px;border-radius:18px;flex:none;display:grid;place-items:center;border:1px dashed color-mix(in srgb,var(--k-ink) 28%,transparent);color:var(--k-mute)}#onbDlg .ob-p svg{width:26px;height:26px}#onbDlg .ob-p.has{border-style:solid;border-color:var(--k-line)}#onbDlg .ob-p img{width:50px;height:50px;object-fit:contain}
+#onbDlg .ob-b{display:flex;gap:8px;min-width:0}
+#onbDlg .ob-d{display:grid;grid-template-columns:1fr 1fr;gap:10px}#onbDlg .ob-d .kd-pr{min-height:104px!important}
+#onbDlg .ob-m{min-height:18px;margin:12px 0 0;font-size:13.5px;color:#ff9a7d}#onbDlg .ob-n{margin:12px 0 0;font-size:13px;color:var(--k-mute);line-height:1.45;text-align:center}
+#onbDlg #onbGo{width:100%;justify-content:center;min-height:50px;font-size:16px;margin-top:6px}
+html[style*="color-scheme: light"] #onbDlg .ob-m{color:#b42318}
+@media(max-width:480px){#onbDlg .panel{padding:20px 16px 18px}#onbDlg .ob-c{grid-template-columns:1fr}#onbDlg .ob-o{display:grid;grid-template-columns:38px 1fr;column-gap:12px;padding:12px}#onbDlg .ob-o i{grid-row:span 2;margin:0;align-self:center}#onbDlg .ob-o b{align-self:end}#onbDlg h2{font-size:22px}#onbDlg .ob-b .btn{padding:0 14px;font-size:14px}#onbDlg .ob-lg{gap:10px}}
+@media(prefers-reduced-motion:reduce){#onbDlg *{transition:none!important}}
+</style>
 <script id="kd-onb">
-/* Erster Start in einem neuen Bereich: Name (und beim Admin der Vereinsname) */
+/* Erster Start in einem neuen Bereich. Pflicht ist nur der Name (steht vom Anlegen des Kontos schon da).
+   Wer den Bereich angelegt hat, wählt mit oder ohne Verein; zum Verein gehören Name, Logo und Design, alles freiwillig. */
 (()=>{const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={club:ic('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'),solo:ic('<circle cx="12" cy="7" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/>'),up:ic('<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>')};
+const vor=()=>{const u=firebase.auth().currentUser,d=String(u&&u.displayName||'').trim();return d.length<=20?d:d.split(/\s+/)[0].slice(0,20);};
 async function run(){if(!window.KD||!KD.ws)return;const w=KD.ws();if(w.root)return;let db,me;try{db=await claude.use('db');const u=await claude.use('user');me=u&&await u.id();}catch{return;}if(!db||!me)return;
- let t={};try{const d=await db.doc('team/'+me).get();t=d.exists?d.data()||{}:{};}catch{}
- const needName=!t.nick,needClub=w.admin&&!w.name&&!t.nick;if(!needName&&!needClub)return;
- const dl=document.createElement('div');dl.className='dlg on';dl.id='onbDlg';dl.setAttribute('role','dialog');dl.setAttribute('aria-modal','true');
- dl.innerHTML=`<div class="panel" style="max-width:440px"><h2 style="margin:0 0 6px">Willkommen bei Keeper Desk</h2><p class="muted" style="margin:0 0 14px">Noch kurz zwei Angaben, dann kann es losgehen.</p>
-  ${needName?'<label style="display:block;font-weight:700;font-size:14px;margin:8px 0 4px" for="onbN">Dein Name</label><input id="onbN" type="text" maxlength="20" placeholder="z. B. Daniel" style="width:100%">':''}
-  ${needClub?'<label style="display:block;font-weight:700;font-size:14px;margin:12px 0 4px" for="onbC">Verein (optional)</label><input id="onbC" type="text" maxlength="40" placeholder="z. B. SV Rheinau" style="width:100%">':''}
-  <p id="onbM" class="muted" style="min-height:18px;margin:10px 0 0"></p><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button type="button" class="btn pri" id="onbGo">Los geht's</button></div></div>`;
- document.body.appendChild(dl);const n=dl.querySelector('#onbN'),c=dl.querySelector('#onbC');(n||c).focus();
- dl.querySelector('#onbGo').onclick=async()=>{const nv=n?n.value.trim():'',cv=c?c.value.trim():'';if(n&&!nv){dl.querySelector('#onbM').textContent='Bitte deinen Namen eintragen.';n.focus();return;}
-  try{if(n)await db.doc('team/'+me).set({...t,nick:nv,name:nv});if(c&&cv)await KD.fs.doc('config/meta').set({name:cv},{merge:true});dl.remove();location.reload();}catch(x){dl.querySelector('#onbM').textContent='Speichern fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}};}
+ let t={};try{const d=await db.doc('team/'+me).get();t=d.exists?d.data()||{}:{};}catch{return;}
+ if(t.nick)return;const neu=w.admin&&!w.name,logoOk=neu&&window.KD_THEME&&KDPLAN.can('design');
+ const dl=document.createElement('div');dl.className='dlg on';dl.id='onbDlg';dl.setAttribute('role','dialog');dl.setAttribute('aria-modal','true');dl.setAttribute('aria-labelledby','obT');
+ const lg=(document.querySelector('.brand svg')||{}).outerHTML||'';
+ dl.innerHTML=`<div class="panel"><div class="ob-h">${lg.replace(/kdg(\w+)/g,'kdgO$1')}<div><h2 id="obT">Willkommen bei Keeper Desk</h2><p>${neu?'Zwei kurze Fragen, dann los.':'So sehen dich die anderen Trainer.'}</p></div></div>
+  <label class="ob-l" for="onbN" style="margin-top:0">Dein Name</label><input id="onbN" type="text" maxlength="20" autocomplete="name" placeholder="z. B. Daniel" value="${esc(vor())}">
+  ${neu?`<span class="ob-l" id="obQ">Arbeitest du für einen Verein?</span><div class="ob-c" role="radiogroup" aria-labelledby="obQ">
+   <button type="button" class="ob-o" role="radio" aria-checked="false" data-o="club"><i>${I.club}</i><b>Ja, bei einem Verein</b><small>Mit Wappen und Vereinsfarben</small></button>
+   <button type="button" class="ob-o" role="radio" aria-checked="false" data-o="solo"><i>${I.solo}</i><b>Nein, ohne Verein</b><small>Direkt loslegen</small></button></div>
+  <div class="ob-v"><div><label class="ob-l" for="onbC">Name des Vereins <small>freiwillig</small></label><input id="onbC" type="text" maxlength="40" placeholder="z. B. SV Rheinau">
+   ${logoOk?`<span class="ob-l">Vereinslogo <small>freiwillig</small></span><div class="ob-lg"><div class="ob-p" id="obP">${I.club}</div><div class="ob-b"><button type="button" class="btn" id="obUp">Logo hochladen</button><button type="button" class="btn" id="obX" hidden>Entfernen</button></div><input type="file" id="obF" accept="image/*" hidden></div>
+   <div id="obDW" hidden><span class="ob-l">Passend zu deinem Verein</span><div class="ob-d" id="obD"></div></div>`:''}</div></div>`:''}
+  <p class="ob-m" id="onbM" role="alert"></p><button type="button" class="btn pri" id="onbGo">Los geht's</button>
+  ${neu?'<p class="ob-n">Alles lässt sich später ändern: Name und Verein in „Mein Konto“, Logo und Design über das Zahnrad.</p>':''}</div>`;
+ document.body.appendChild(dl);const $=q=>dl.querySelector(q),n=$('#onbN'),c=$('#onbC'),M=$('#onbM');if(!n.value)n.focus();
+ let wahl='',logo='',thema=null;
+ const zeig=()=>{if(!window.KD_THEME)return;if(wahl==='club'&&logo)KD_THEME.apply({...KD_THEME.cur,sec:'',hd:'',hs:'',hp:'',...(thema||KD_THEME.PRE[0][2]),logo});else KD_THEME.back();};
+ const nimm=o=>{wahl=o;dl.querySelectorAll('.ob-o').forEach(b=>b.setAttribute('aria-checked',b.dataset.o===o));$('.ob-v').classList.toggle('on',o==='club');M.textContent='';zeig();};
+ dl.querySelectorAll('.ob-o').forEach(b=>{b.onclick=()=>nimm(b.dataset.o);});
+ if(logoOk){const P=$('#obP'),F=$('#obF'),D=$('#obD');
+  const weg=()=>{logo='';thema=null;P.className='ob-p';P.innerHTML=I.club;$('#obX').hidden=true;$('#obUp').textContent='Logo hochladen';$('#obDW').hidden=true;D.innerHTML='';zeig();};
+  $('#obUp').onclick=()=>F.click();$('#obX').onclick=weg;
+  F.onchange=async()=>{const f=F.files&&F.files[0];F.value='';if(!f)return;M.textContent='';try{logo=await KD_THEME.logoFile(f);}catch{M.textContent='Das Bild konnte nicht gelesen werden.';return;}
+   P.className='ob-p has';P.innerHTML='<img alt="Vereinslogo">';P.firstChild.src=logo;$('#obX').hidden=false;$('#obUp').textContent='Anderes Logo';
+   const L=[...await KD_THEME.clubDesigns(logo),KD_THEME.PRE[0]];D.innerHTML='';
+   L.forEach(([a,b,p],i)=>{const k=KD_THEME.card(a,b,p);k.setAttribute('aria-pressed',!i);k.classList.toggle('on',!i);k.onclick=()=>{D.querySelectorAll('.kd-pr').forEach(x=>{x.classList.toggle('on',x===k);x.setAttribute('aria-pressed',x===k);});thema=p;zeig();};D.appendChild(k);});
+   thema=L[0][2];$('#obDW').hidden=false;zeig();};}
+ const los=async()=>{const nv=n.value.trim(),cv=wahl==='club'&&c?c.value.trim():'';if(!nv){M.textContent='Bitte deinen Namen eintragen.';n.focus();return;}
+  const B=$('#onbGo');B.disabled=true;M.textContent='';
+  try{if(wahl==='club'&&logo)await KD_THEME.store({...(thema||KD_THEME.PRE[0][2]),logo});if(cv)await KD.club(cv);
+   /* der Name zuletzt: geht vorher etwas schief, kommt das Fenster beim nächsten Start wieder */
+   await db.doc('team/'+me).set({...t,nick:nv,name:nv});dl.remove();location.reload();}
+  catch(x){B.disabled=false;M.textContent='Speichern fehlgeschlagen ('+(x&&x.code||'Fehler')+').';}};
+ /* ✕ = später: Vorschau zurücknehmen, beim nächsten Start wird wieder gefragt */
+ dl.addEventListener('click',e=>{if(e.target.closest('.x-corner')){if(window.KD_THEME)KD_THEME.back();setTimeout(()=>dl.remove(),0);}});
+ $('#onbGo').onclick=los;dl.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[type=text]')){e.preventDefault();los();}});}
 const go=()=>setTimeout(run,1500);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>

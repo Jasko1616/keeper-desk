@@ -85,7 +85,7 @@ window.claude={use:async cap=>{await readyP;if(cap==='db')return ME?DB:null;if(c
 /* Einladung per Mail-Link: Jasi lädt ein, die Person klickt den Link, legt ein Passwort fest und ist drin */
 const INV_URL=()=>location.origin+'/index.html?einladung=1';
 const sendInvite=mail=>AUTH.sendSignInLinkToEmail(String(mail).trim().toLowerCase(),{url:INV_URL()+'&e='+encodeURIComponent(String(mail).trim().toLowerCase()),handleCodeInApp:true});
-window.KD={auth:AUTH,fs:FS,boss:BOSS,sendInvite,ws:()=>({...WSINFO}),signOut:()=>{try{localStorage.removeItem('kd-me');localStorage.removeItem('kd-auth');}catch(_){}return AUTH.signOut().then(()=>location.reload());}};
+window.KD={auth:AUTH,fs:FS,boss:BOSS,sendInvite,ws:()=>({...WSINFO}),club:async n=>{await FS.doc('config/meta').set({name:n},{merge:true});WSINFO={...WSINFO,name:n};try{const c=JSON.parse(localStorage.getItem('kd-me')||'null');if(c){c.info=WSINFO;localStorage.setItem('kd-me',JSON.stringify(c));}}catch(_){}},signOut:()=>{try{localStorage.removeItem('kd-me');localStorage.removeItem('kd-auth');}catch(_){}return AUTH.signOut().then(()=>location.reload());}};
 
 /* ---------- Anmeldung ---------- */
 const $=s=>document.querySelector(s);
