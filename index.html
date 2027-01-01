@@ -4687,7 +4687,7 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
  <div class="kp-head"><button type="button" class="kp-av" id="kpAv" title="Profilbild ändern" aria-label="Profilbild ändern"></button><input type="file" id="kpFile" accept="image/*" hidden><div><h2 id="kpName">Mein Konto</h2><p id="kpMail"></p><button type="button" class="kp-phx" id="kpPhX" hidden>Bild entfernen</button></div></div>
  <label class="muted" for="kpIn" style="font-size:13px">Name</label>
  <div class="kp-row"><input id="kpIn" type="text" autocomplete="name"><button type="button" class="btn" id="kpSave">Speichern</button></div>
- <div class="kp-st"><div><b id="kpD">–</b><span>Übungen</span></div><div><b id="kpS">–</b><span>Einheiten</span></div><div><b id="kpK">–</b><span>Torhüter</span></div></div>
+ <div class="kp-st"><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></i><b id="kpD">–</b><span>Übungen</span></div><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><b id="kpS">–</b><span>Einheiten</span></div><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg></i><b id="kpK">–</b><span>Torhüter</span></div></div>
  <div class="kp-abo" id="kpAbo" hidden><div class="kp-abo-h"><span>Abo</span><b id="kpPlan"></b></div><p id="kpPlanSt"></p><p id="kpKi" class="muted"></p><button type="button" class="btn" id="kpAboBtn">Abo verwalten</button></div>
  <div class="kp-stx" id="kpStx" hidden><div class="kp-abo-h"><span>Keeper-Desk-Zahlen · nur für dich sichtbar</span><button type="button" class="lk" id="kpStxR" aria-label="Zahlen aktualisieren">↻</button></div><div id="kpStxG"></div><p class="muted" id="kpStxW"></p></div>
  <div class="kp-act"><button type="button" class="btn" id="kpPw">Passwort ändern</button><button type="button" class="btn" id="kpOut">Abmelden</button><button type="button" class="btn" id="kpX">Schließen</button></div>
@@ -4736,42 +4736,49 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
 #kdDel ul{margin:8px 0;padding-left:20px}#kdDel li{margin:3px 0}
 
 /* ===== Mein Konto im Startseiten-Look (fest, unabhängig vom Vereinsdesign) ===== */
-#kdProf .panel{max-width:720px!important;width:min(720px,100%);padding:34px 36px 28px!important;border-radius:26px!important;border:1px solid rgba(201,169,110,.22)!important;background:radial-gradient(120% 60% at 50% -10%,rgba(201,169,110,.14),transparent 60%),linear-gradient(180deg,#141416,#0d0d0f)!important;color:#f4f4f5;font-family:Inter,system-ui,sans-serif!important;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+#kdProf .panel{max-width:720px!important;width:min(720px,100%);padding:34px 36px 28px!important;border-radius:26px!important;border:1px solid color-mix(in srgb,var(--k-acc) 22%,transparent)!important;background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--k-acc) 16%,transparent),transparent 60%),linear-gradient(var(--k-card),var(--k-card)),linear-gradient(var(--k-bg),var(--k-bg))!important;color:var(--k-ink);font-family:var(--k-fb),system-ui,sans-serif!important;box-shadow:0 30px 80px rgba(0,0,0,.55)}
 #kdProf .panel *{font-family:inherit}
 #kdProf .kp-head{gap:22px;margin-bottom:22px}
-#kdProf .kp-av{width:92px;height:92px;font-size:32px;font-family:Sora,system-ui,sans-serif!important;background-color:#1c1c20;color:#e8d2a0;box-shadow:0 0 0 2px #c9a96e,0 0 0 7px rgba(201,169,110,.14)}
-#kdProf .kp-av::after{width:28px;height:28px;right:-2px;bottom:-2px;background-size:16px;border-color:#c9a96e}
-#kdProf .kp-head h2{font-family:Sora,system-ui,sans-serif!important;font-size:30px;font-weight:700;letter-spacing:-.02em;color:#f4f4f5}
-#kdProf .kp-head p{font-size:15px;color:#a1a1aa;margin-top:4px}
-#kdProf .kp-phx{font-size:13px;color:#a1a1aa}
-#kdProf label.muted{font-size:12px!important;text-transform:uppercase;letter-spacing:.08em;color:#e8d2a0!important;font-weight:600}
-#kdProf .kp-row input{min-height:48px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#f4f4f5;font-size:16px;padding:0 16px}
+#kdProf .kp-av{width:92px;height:92px;font-size:32px;font-family:var(--k-fh),system-ui,sans-serif!important;background-color:var(--k-card2);color:color-mix(in srgb,var(--k-acc) 78%,var(--k-ink));box-shadow:0 0 0 2px var(--k-acc),0 0 0 7px color-mix(in srgb,var(--k-acc) 14%,transparent)}
+#kdProf .kp-av::after{width:28px;height:28px;right:-2px;bottom:-2px;background-size:16px;border-color:var(--k-acc)}
+#kdProf .kp-head h2{font-family:var(--k-fh),system-ui,sans-serif!important;font-size:30px;font-weight:700;letter-spacing:-.02em;color:var(--k-ink)}
+#kdProf .kp-head p{font-size:15px;color:var(--k-mute);margin-top:4px}
+#kdProf .kp-phx{font-size:13px;color:var(--k-mute)}
+#kdProf label.muted{font-size:12px!important;text-transform:uppercase;letter-spacing:.08em;color:color-mix(in srgb,var(--k-acc) 78%,var(--k-ink))!important;font-weight:600}
+#kdProf .kp-row input{min-height:48px;border-radius:14px;background:color-mix(in srgb,var(--k-ink) 4%,transparent);border:1px solid color-mix(in srgb,var(--k-ink) 10%,transparent);color:var(--k-ink);font-size:16px;padding:0 16px}
 #kdProf .kp-row .btn{min-height:48px;border-radius:14px}
-#kdProf .kp-st{gap:0;margin:22px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
-#kdProf .kp-st div{background:none!important;border-radius:0;padding:18px 8px}
-#kdProf .kp-st div+div{border-left:1px solid rgba(255,255,255,.08)}
-#kdProf .kp-st b{font-family:Sora,system-ui,sans-serif!important;font-size:34px;font-weight:800;letter-spacing:-.03em;background:linear-gradient(100deg,#b8955a 0%,#f1dcab 45%,#c9a96e 70%,#a7844c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-#kdProf .kp-st span{font-size:13px;color:#a1a1aa;letter-spacing:.02em}
-#kdProf .kp-abo,#kdProf .kp-yt,#kdProf .kp-stx,#kdProf #kpLeave,#kdProf #kpSpShow{border:1px solid rgba(255,255,255,.08)!important;border-radius:18px!important;background:rgba(255,255,255,.025)!important;padding:18px 20px!important;margin:12px 0!important}
-#kdProf .kp-abo-h span{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#e8d2a0;font-weight:600}
-#kdProf .kp-abo-h b{font-family:Sora,system-ui,sans-serif!important;font-size:20px;background:linear-gradient(100deg,#b8955a 0%,#f1dcab 45%,#c9a96e 70%,#a7844c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-#kdProf .kp-abo p{font-size:15px;color:#d4d4d8}
+#kdProf .kp-abo,#kdProf .kp-yt,#kdProf .kp-stx,#kdProf #kpLeave,#kdProf #kpSpShow{border:1px solid color-mix(in srgb,var(--k-ink) 8%,transparent)!important;border-radius:18px!important;background:color-mix(in srgb,var(--k-ink) 2.5%,transparent)!important;padding:18px 20px!important;margin:12px 0!important}
+#kdProf .kp-abo-h span{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:color-mix(in srgb,var(--k-acc) 78%,var(--k-ink));font-weight:600}
+#kdProf .kp-abo-h b{font-family:var(--k-fh),system-ui,sans-serif!important;font-size:20px;background:linear-gradient(100deg,var(--k-acc),color-mix(in srgb,var(--k-acc) 62%,var(--k-ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
+#kdProf .kp-abo p{font-size:15px;color:var(--k-ink)}
 #kdProf .kp-abo .btn{justify-self:start!important;margin-top:10px}
 #kdProf .kp-yt b{font-size:16px}
-#kdProf .kp-yt small{font-size:13.5px;color:#a1a1aa}#kdProf .kp-yt .lnk,#kdProf a{color:#e8d2a0!important}
-#kdProf .kp-stx .kp-abo-h{font-size:12px!important;text-transform:uppercase;letter-spacing:.08em;color:#e8d2a0;opacity:1!important}
-#kdProf .kp-sth{font-size:11.5px;color:#a1a1aa;opacity:1;margin:18px 0 8px;letter-spacing:.1em}
+#kdProf .kp-yt small{font-size:13.5px;color:var(--k-mute)}#kdProf .kp-yt .lnk,#kdProf a{color:color-mix(in srgb,var(--k-acc) 78%,var(--k-ink))!important}
+#kdProf .kp-stx .kp-abo-h{font-size:12px!important;text-transform:uppercase;letter-spacing:.08em;color:color-mix(in srgb,var(--k-acc) 78%,var(--k-ink));opacity:1!important}
+#kdProf .kp-sth{font-size:11.5px;color:var(--k-mute);opacity:1;margin:18px 0 8px;letter-spacing:.1em}
 #kdProf .kp-stg3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px}
-#kdProf .kp-stg3 div{display:flex!important;flex-direction:column;align-items:flex-start;text-align:left!important;background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:14px 14px 12px}
-#kdProf .kp-stg3 div.hi{border-color:rgba(201,169,110,.4);background:rgba(201,169,110,.07)!important}
-#kdProf .kp-stg3 b{font-family:Sora,system-ui,sans-serif!important;font-size:28px;font-weight:800;text-align:left!important;color:#f1dcab}
-#kdProf .kp-stg3 span{font-size:13.5px;font-weight:600;margin-top:4px!important;color:#f4f4f5}
-#kdProf .kp-stg3 small{font-size:12px;color:#8b8b93;opacity:1;margin-top:4px!important;line-height:1.4}
+#kdProf .kp-stg3 div{display:flex!important;flex-direction:column;align-items:flex-start;text-align:left!important;background:color-mix(in srgb,var(--k-ink) 3%,transparent)!important;border:1px solid color-mix(in srgb,var(--k-ink) 7%,transparent);border-radius:14px;padding:14px 14px 12px}
+#kdProf .kp-stg3 div.hi{border-color:color-mix(in srgb,var(--k-acc) 40%,transparent);background:color-mix(in srgb,var(--k-acc) 7%,transparent)!important}
+#kdProf .kp-stg3 b{font-family:var(--k-fh),system-ui,sans-serif!important;font-size:28px;font-weight:800;text-align:left!important;color:var(--k-ink)}
+#kdProf .kp-stg3 span{font-size:13.5px;font-weight:600;margin-top:4px!important;color:var(--k-ink)}
+#kdProf .kp-stg3 small{font-size:12px;color:var(--k-mute);opacity:1;margin-top:4px!important;line-height:1.4}
 #kdProf #kpStxW{font-size:12.5px;line-height:1.5;margin-top:14px;word-break:break-word}
 #kdProf .kp-act{flex-direction:row!important;flex-wrap:wrap;gap:10px;margin-top:22px}
 #kdProf .kp-act .btn{width:auto!important;flex:1 1 150px;min-height:48px;border-radius:14px}
-#kdProf .kp-del{margin-top:18px;font-size:13px;color:#71717a}
-@media(max-width:640px){#kdProf .panel{padding:24px 18px 20px!important;border-radius:22px!important}#kdProf .kp-av{width:76px;height:76px;font-size:26px}#kdProf .kp-head h2{font-size:24px}#kdProf .kp-st b{font-size:28px}#kdProf .kp-stg3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}#kdProf .kp-stg3 div{padding:11px 10px 10px}#kdProf .kp-stg3 b{font-size:24px}#kdProf .kp-stg3 span{font-size:12px;line-height:1.25}#kdProf .kp-stg3 small{display:none!important}#kdProf .kp-act .btn{flex:1 1 100%}}</style>
+#kdProf .kp-del{margin-top:18px;font-size:13px;color:var(--k-mute)}
+@media(max-width:640px){#kdProf .panel{padding:24px 18px 20px!important;border-radius:22px!important}#kdProf .kp-av{width:76px;height:76px;font-size:26px}#kdProf .kp-head h2{font-size:24px}#kdProf .kp-stg3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}#kdProf .kp-stg3 div{padding:11px 10px 10px}#kdProf .kp-stg3 b{font-size:24px}#kdProf .kp-stg3 span{font-size:12px;line-height:1.25}#kdProf .kp-stg3 small{display:none!important}#kdProf .kp-act .btn{flex:1 1 40%}#kdProf #kpPw{flex-basis:100%}}
+/* Aufbau wie im Dashboard: Kacheln, Abo und YouTube nebeneinander */
+#kdProf .kp-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 8px}
+#kdProf .kp-st div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:13px;align-items:center;text-align:left;padding:14px;border-radius:20px;border:1px solid var(--k-line);background:color-mix(in srgb,var(--k-ink) 6%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--k-ink) 9%,transparent)}
+#kdProf .kp-st i{grid-row:span 2;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--k-acc) 16%,transparent);color:var(--k-acc)}#kdProf .kp-st svg{width:21px;height:21px}
+#kdProf .kp-st b{font:700 27px/1.05 var(--k-fh),system-ui,sans-serif;letter-spacing:-.02em;color:var(--k-ink)}#kdProf .kp-st span{font-size:13px;color:var(--k-mute);margin-top:2px}
+#kdProf .kp-abo{align-content:start}#kdProf .kp-abo .btn{justify-self:stretch!important}#kdProf .kp-yt{align-content:center}#kdProf .kp-yt>.btn{flex:1 1 100%}
+#kdProf .kp-abo,#kdProf .kp-yt{background:color-mix(in srgb,var(--k-ink) 6%,transparent)!important;border-radius:20px!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--k-ink) 9%,transparent)}
+.ki-bar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--k-ink) 12%,transparent);overflow:hidden;margin-top:8px}.ki-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--k-acc),color-mix(in srgb,var(--k-acc) 62%,#fff));transition:width .6s cubic-bezier(.22,1,.36,1)}
+@media(min-width:641px){#kdProf .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-content:start}#kdProf .panel>:not(.x-corner){grid-column:1/-1}#kdProf .panel>#kpAbo{grid-column:1}#kdProf .panel>#kpYt{grid-column:2}#kdProf .panel>#kpAbo[hidden]~#kpYt{grid-column:1/-1}#kdProf .panel>#kpAbo[hidden]~#kpYt>.btn{flex:0 0 auto}
+#kpAbo,#kpYt{order:1}#kdProf #kpStx{order:2}#kdProf .kp-act{order:3}#kdProf #kpMsg{order:4}#kpLeave,#kpSpShow{order:5}#kdProf .kp-del{order:6}}
+@media(max-width:640px){#kdProf .kp-st{gap:8px}#kdProf .kp-st div{display:block;padding:12px}#kdProf .kp-st i{width:34px;height:34px;border-radius:11px;margin-bottom:10px}#kdProf .kp-st i svg{width:18px;height:18px}#kdProf .kp-st b{display:block;font-size:23px}#kdProf .kp-st span{display:block;font-size:12.5px}}
+</style>
 <script id="kd-del">
 /* Konto löschen: Abo endet sofort, alle eigenen Daten und das Anmeldekonto werden entfernt (nicht im Stammbereich) */
 (()=>{const $$=s=>document.querySelector(s),D=$$('#kdDel'),B=$$('#kpDel');let withMem=false,mem=0;
@@ -4861,7 +4868,7 @@ body:has(.dlg.on) .ch-btn,body:has(.dlg.on) .ch-ts{display:none}
   const k=$$('#kpKi');k.textContent='';
   if(!KDPLAN.can('ki')){k.textContent='KI-Assistent: im Vollpaket enthalten.';return;}
   try{const u=KD.auth.currentUser;const d=await KD.fs.doc('usage/'+u.uid).get();const v=d.exists?d.data():null;const now=new Date();const same=v&&v.y===now.getUTCFullYear()&&v.mo===now.getUTCMonth()+1;const n=same?+v.n||0:0;
-   k.textContent='KI-Assistent: noch '+Math.max(0,50-n)+' von 50 Anfragen diesen Monat';}catch{k.textContent='KI-Assistent: 50 Anfragen pro Monat';}};
+   k.textContent='KI-Assistent: noch '+Math.max(0,50-n)+' von 50 Anfragen diesen Monat';k.insertAdjacentHTML('beforeend','<div class="ki-bar" aria-hidden="true"><i style="width:'+Math.max(0,100-n*2)+'%"></i></div>');}catch{k.textContent='KI-Assistent: 50 Anfragen pro Monat';}};
  const close=()=>D.classList.remove('on');
  D.addEventListener('click',e=>{if(e.target===D)close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&D.classList.contains('on'))close();});
  $$('#kpAboBtn').onclick=()=>{close();window.kdAbo&&kdAbo();};
@@ -5124,7 +5131,7 @@ setInterval(()=>{try{add();}catch{}},1500);
 <style>
 #kdAbo .ka-iv{display:inline-flex;border:1px solid var(--k-line);border-radius:999px;padding:3px;margin-bottom:14px}
 #kdAbo .ka-iv button{border:0;background:none;color:inherit;font:600 14px Inter,system-ui,sans-serif;padding:7px 16px;border-radius:999px;cursor:pointer}
-#kdAbo .ka-iv button[aria-pressed="true"]{background:var(--k-acc,#e11d48);color:#fff}
+#kdAbo .ka-iv button[aria-pressed="true"]{background:linear-gradient(135deg,color-mix(in srgb,var(--k-acc) 62%,#fff),var(--k-acc));color:var(--k-accf)}
 #kdAbo .ka-pl{display:grid;gap:10px}
 #kdAbo .ka-c{border:1px solid var(--k-line);border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
 #kdAbo .ka-c b{font-size:17px}#kdAbo .ka-c .muted{grid-column:1/-1;font-size:14px;margin:0}
@@ -5133,7 +5140,9 @@ setInterval(()=>{try{add();}catch{}},1500);
 #kdAbo .ka-seat{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:14px}
 #kdAbo .ka-seat input{width:70px}
 #kdAbo .ka-fine{font-size:13px;margin-top:12px}
-@media(max-width:560px){#kdAbo .ka-c .btn{justify-self:stretch}}
+#kdAbo .ka-c{border-radius:20px;background:color-mix(in srgb,var(--k-ink) 6%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--k-ink) 9%,transparent);padding:16px}#kdAbo .ka-c .btn{justify-self:stretch;margin-top:6px}#kdAbo .ka-seat input{flex:none}
+#ytHelp h2{margin-bottom:16px!important;padding-right:52px}#kdAbo .ka-seat{min-width:0}#kdAbo .ka-seat span:first-child{flex:0 1 auto;min-width:0}#kdAbo .ka-seat input{width:58px!important;padding:0 8px}
+@media(min-width:900px){#kdAbo .panel{width:min(940px,100%)!important;max-width:940px!important}#kdAbo .ka-pl{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}#kdAbo .ka-c{display:flex;flex-direction:column;align-items:stretch;gap:8px}#kdAbo .ka-c b{font:700 19px/1.2 var(--k-fh),system-ui,sans-serif}#kdAbo .ka-p{font:700 23px/1.1 var(--k-fh),system-ui,sans-serif}#kdAbo .ka-c .btn{margin-top:auto}#kdAbo .ka-seat{flex-wrap:wrap}}
 body:has(.dlg.on) #kdPlanPill{display:none}
 </style>
 <script id="kd-abo">
@@ -5172,7 +5181,7 @@ function render(){const w=KD.ws(),B=$('#kaBody');msg('');
 async function kiLeft(){let el=$('#kaKi');if(!el){el=document.createElement('p');el.id='kaKi';el.className='muted';el.style.cssText='margin:-6px 0 14px;font-size:14px';$('#kaNow').after(el);}el.textContent='';
  if(!KDPLAN.can('ki')){el.textContent='KI-Assistent: im Vollpaket enthalten (50 Anfragen pro Monat).';return;}
  try{const u=firebase.auth().currentUser;const d=await KD.fs.doc('usage/'+u.uid).get();const v=d.exists?d.data():null;const now=new Date();const same=v&&v.y===now.getUTCFullYear()&&v.mo===now.getUTCMonth()+1;const n=same?+v.n||0:0;
-  el.textContent='KI-Assistent: noch '+Math.max(0,50-n)+' von 50 Anfragen diesen Monat.';}catch{el.textContent='KI-Assistent: 50 Anfragen pro Monat.';}}
+  el.textContent='KI-Assistent: noch '+Math.max(0,50-n)+' von 50 Anfragen diesen Monat.';el.insertAdjacentHTML('beforeend','<div class="ki-bar" aria-hidden="true"><i style="width:'+Math.max(0,100-n*2)+'%"></i></div>');}catch{el.textContent='KI-Assistent: 50 Anfragen pro Monat.';}}
 function go(path,body,btn){return async e=>{const b=btn||e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='Wird geöffnet …';msg('');
  try{location.href=await call(path,body());}catch(x){b.disabled=false;b.textContent=t;msg(x.message);}};}
 function open(){if(!window.KD||!KD.ws||KD.ws().root)return;render();D.classList.add('on');setTimeout(()=>{const f=D.querySelector('button:not(.x-corner)');f&&f.focus();},50);}
