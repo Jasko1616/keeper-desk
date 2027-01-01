@@ -1737,7 +1737,9 @@ const D=Object.assign(Object.create(null),{
 "Helle Seite": "Pagina chiara",
 "Schwarz mit Gold": "Nero con oro",
 "Graphit mit Weiß": "Grafite con bianco",
-"Zwei kurze Fragen, dann los.": "Due domande e si parte."
+"Zwei kurze Fragen, dann los.": "Due domande e si parte.",
+"Neue Version ist da": "Nuova versione disponibile",
+"Einmal neu laden, dann ist alles aktuell.": "Ricarica una volta e sei aggiornato."
 });
 const dm=x=>x;
 const P=(n,s,p)=>n+' '+(String(n)==='1'?s:p);

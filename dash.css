@@ -195,3 +195,30 @@ html.kd-sec .hd-bars>div:not(.now) u{background:linear-gradient(color-mix(in srg
 html.kd-sec .hd-ring .r2{--c:color-mix(in srgb,var(--k-sec) 78%,#fff)}html.kd-sec .hd-ring .r3{--c:color-mix(in srgb,var(--k-sec) 40%,#fff 25%)}
 html.kd-sec .tp-band i:nth-child(even){background:color-mix(in srgb,var(--k-sec) 80%,#fff)}
 @media(max-width:820px){html.nd.kd-sec body .teambar{background:var(--nd-c)!important}}
+
+/* ---------- Kleine Hinweise und schwebende Knöpfe: gleiches Glas wie die Karten ---------- */
+html.nd :is(.kd-upd,#kdPlanToast,.kd-note,#kdKuBar,.ch-t){color:var(--k-ink)!important;border:1px solid var(--k-line)!important;border-radius:20px!important;background:color-mix(in srgb,color-mix(in srgb,var(--k-sec) 12%,var(--k-bg)) 84%,transparent)!important;box-shadow:var(--nd-hi),0 22px 60px -18px rgb(0 0 0/.85)!important;backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);font-family:var(--k-fb),system-ui,sans-serif!important}
+html.nd[style*="color-scheme: light"] :is(.kd-upd,#kdPlanToast,.kd-note,#kdKuBar,.ch-t){background:rgb(255 255 255/.86)!important;box-shadow:0 18px 50px -18px rgb(0 0 0/.35)!important}
+html.nd .kd-upd{top:88px;gap:14px;padding:12px 12px 12px 14px!important;animation:ndUpd .6s var(--nd-e) both}
+@keyframes ndUpd{from{opacity:0;transform:translate(-50%,-22px)}}
+html.nd .kd-upd i{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--k-acc) 16%,transparent);color:var(--k-acc)}html.nd .kd-upd i svg{width:20px;height:20px}
+html.nd .kd-upd span{display:flex;flex-direction:column;gap:2px;min-width:0;padding-right:6px}html.nd .kd-upd b{font-size:15px;font-weight:650;line-height:1.2}html.nd .kd-upd small{font-size:13px;font-weight:400;color:var(--k-mute);line-height:1.3}
+html.nd .kd-upd button[data-u]{height:42px;padding:0 18px!important;border-radius:21px;font-weight:650;font-size:14.5px;color:var(--k-accf);background:linear-gradient(135deg,var(--k-g1),var(--k-g2));flex:none!important}
+html.nd .kd-upd .x{width:38px;height:38px;padding:0!important;border-radius:50%;display:grid;place-items:center;color:var(--k-mute);font-size:14px;flex:none!important;transition:background .25s,color .25s}html.nd .kd-upd .x:hover{background:color-mix(in srgb,var(--k-ink) 10%,transparent);color:var(--k-ink)}
+html.nd #kdPlanToast{padding:14px 18px!important;width:max-content;box-sizing:border-box;max-width:min(460px,calc(100vw - 24px))!important;font-size:14.5px!important}
+html.nd .ch-t b{font-weight:650}
+html.nd #kdKuBar .ku-b{border-radius:20px!important;border-color:var(--k-line)!important;color:var(--k-ink)!important;font-family:inherit!important}html.nd #kdKuBar a.ku-b{background:linear-gradient(135deg,var(--k-g1),var(--k-g2))!important;color:var(--k-accf)!important;border-color:transparent!important}
+/* Testphase / Abo-Stufe */
+html.nd #kdPlanPill{left:calc(var(--nd-g) + 12px)!important;bottom:calc(var(--nd-g) + 12px)!important;width:calc(var(--nd-s) - 24px);box-sizing:border-box;text-align:center;padding:11px 12px!important;border-radius:14px!important;border:1px solid var(--k-line)!important;background:color-mix(in srgb,var(--k-acc) 12%,transparent)!important;color:var(--k-ink)!important;font-family:var(--k-fb),system-ui,sans-serif!important;font-weight:600;backdrop-filter:none!important;transition:background .25s}html.nd #kdPlanPill:hover{background:color-mix(in srgb,var(--k-acc) 20%,transparent)!important}
+/* Hilfe und Chat */
+html.nd :is(.kh-btn,.ch-btn){min-height:44px;padding:0 18px!important;font-weight:650!important;font-size:14.5px!important;border-radius:22px!important}
+html.nd .kh-btn{border:1px solid var(--k-line)!important;background:color-mix(in srgb,color-mix(in srgb,var(--k-sec) 12%,var(--k-bg)) 84%,transparent)!important;color:var(--k-ink)!important;box-shadow:var(--nd-hi),0 14px 34px -14px rgb(0 0 0/.8)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+html.nd .ch-btn:not(.new){background:linear-gradient(135deg,var(--k-g1),var(--k-g2));box-shadow:0 12px 28px -10px color-mix(in srgb,var(--k-acc) 60%,transparent),inset 0 1px 0 rgb(255 255 255/.4)}
+@media(max-width:1120px) and (min-width:821px){html.nd #kdPlanPill{width:calc(var(--nd-s) - 12px);left:calc(var(--nd-g) + 6px)!important;padding:8px 4px!important;font-size:11.5px!important}}
+@media(max-width:820px){html.nd .kd-upd{top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;transform:none;flex-wrap:nowrap;gap:10px;padding:10px!important;animation-name:ndUpdM}html.nd .kd-upd span{flex:1 1 auto!important;padding:0}html.nd .kd-upd small{display:none}html.nd .kd-upd b{font-size:14.5px}html.nd .kd-upd button[data-u]{padding:0 15px!important}
+html.nd #kdPlanPill{left:12px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;width:auto;padding:9px 14px!important;border-radius:20px!important;background:color-mix(in srgb,color-mix(in srgb,var(--k-acc) 12%,var(--k-bg)) 84%,transparent)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)}
+html.nd #kdPlanToast{left:12px!important;right:12px;transform:none!important;width:auto;max-width:none!important;z-index:210!important}}
+@keyframes ndUpdM{from{opacity:0;transform:translateY(-22px)}}
+@media(prefers-reduced-motion:reduce){html.nd .kd-upd{animation:none}}
+@media(min-width:821px){html.nd body:has(#kdPlanPill:not([hidden])) .rail{padding-bottom:66px}}
+@media(min-width:821px){html.nd .kd-upd{width:max-content}}
