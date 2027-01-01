@@ -1641,7 +1641,9 @@ const D=Object.assign(Object.create(null),{
 "Erstellt mit Keeper Desk": "Creato con Keeper Desk",
 "kaum aussagekräftig.": "poco significativo.",
 "Verein verlassen": "Lascia il club",
-"Keeper Desk – Das Werkzeug für Torwarttrainer": "Keeper Desk – Lo strumento per allenatori dei portieri"
+"Keeper Desk – Das Werkzeug für Torwarttrainer": "Keeper Desk – Lo strumento per allenatori dei portieri",
+"Täglich": "Ogni giorno",
+"Katalog": "Archivio"
 });
 const dm=x=>x;
 const P=(n,s,p)=>n+' '+(String(n)==='1'?s:p);

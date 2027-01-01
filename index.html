@@ -59,8 +59,8 @@ input[type=time]{width:100%;padding:8px 12px;border-radius:12px;border:1.5px sol
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>try{if(localStorage.getItem('kdLang')==='it')document.write('<script src="i18n-it.js?v=1"><\/script>')}catch(e){}</script>
-<script src="i18n.js?v=17"></script>
+<script>try{if(localStorage.getItem('kdLang')==='it')document.write('<script src="i18n-it.js?v=2"><\/script>')}catch(e){}</script>
+<script src="i18n.js?v=18"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const J=lib&&lib.jsPDF,A=J&&J.API;if(!A||A.__kdwm)return;A.__kdwm=1;
 const wm=d=>{try{if(window.KDPLAN&&KDPLAN.wm()&&!d.__wmDone){d.__wmDone=1;const n=d.getNumberOfPages(),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();
@@ -119,6 +119,7 @@ body:has(#kdGate:not([hidden]))>:not(#kdGate):not(script):not(style):not(#kdYt){
 <script>/* Jeder Bereich, der selbst scrollt, gibt das Scrollen nicht an die Seite weiter */
 (()=>{const mark=e=>{let el=e.target;while(el&&el.nodeType===1&&el!==document.body&&el!==document.documentElement){if(el.scrollHeight>el.clientHeight+1){const o=getComputedStyle(el).overflowY;if(o==='auto'||o==='scroll'){if(el.style.overscrollBehaviorY!=='contain')el.style.overscrollBehaviorY='contain';return;}}el=el.parentElement;}};
 addEventListener('wheel',mark,{capture:true,passive:true});addEventListener('touchstart',mark,{capture:true,passive:true});addEventListener('pointerover',mark,{capture:true,passive:true});})();</script>
+<script>document.documentElement.classList.add("nd")</script><link rel="stylesheet" href="dash.css?v=1">
 </head>
 <body>
 <div id="kdGate" hidden><form class="kg" id="kgForm"><svg class="kg-logo" viewBox="56 56 400 400" aria-hidden="true"><defs><linearGradient id="kdg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8955a"/><stop offset=".45" stop-color="#f1dcab"/><stop offset=".7" stop-color="#c9a96e"/><stop offset="1" stop-color="#a7844c"/></linearGradient></defs><rect x="72" y="72" width="368" height="368" rx="80" fill="#0c0c0e" stroke="url(#kdg1)" stroke-width="26"/><path d="M162 168V340M162 258L240 168M182 238L244 340" fill="none" stroke="url(#kdg1)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 148H304C362 148 390 196 390 254C390 312 362 360 304 360H276Z M316 196V312C334 308 342 286 342 254C342 222 334 200 316 196Z" fill="url(#kdg1)" fill-rule="evenodd"/></svg><h1>Keeper Desk</h1><p>Das Werkzeug für Torwarttrainer</p>
@@ -5411,7 +5412,7 @@ window.KD_HOWTO={open,add,list:HOWTO};
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',add);else add();setTimeout(add,1500);
 })();
 </script>
-<script src="anw.js?v=2"></script><script src="help.js?v=9"></script><script src="nlz.js?v=1"></script>
+<script src="anw.js?v=2"></script><script src="help.js?v=9"></script><script src="nlz.js?v=1"></script><script src="dash.js?v=1"></script>
 
 <script>
 /* Einheitliches Schließen-× oben rechts in jedem Fenster */

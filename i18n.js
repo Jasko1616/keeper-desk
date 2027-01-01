@@ -59,7 +59,7 @@ add({
 
 /* Etappe 1: Menü, Kopfzeile, Startseite „Heute“, Mein Konto, allgemeine Knöpfe */
 add({
-'Heute':'Today','Trainingsformen':'Drills','Formen':'Drills','Training planen':'Plan training','Planen':'Plan','Übersicht':'Overview',
+'Heute':'Today','Trainingsformen':'Drills','Täglich':'Daily','Katalog':'Library','Formen':'Drills','Training planen':'Plan training','Planen':'Plan','Übersicht':'Overview',
 'Tabelle/Spielplan':'Table/Fixtures','Tabelle':'Table','Analyse':'Analysis','Torhüter':'Goalkeepers','Profil':'Profile','Leistungsdaten':'Performance data',
 'Leistung':'Stats','Keeper Desk – Das Werkzeug für Torwarttrainer':'Keeper Desk – The tool for goalkeeper coaches','Abmelden':'Sign out','⟳ Neu laden':'⟳ Reload','App neu laden':'Reload app','Verbinde …':'Connecting …','Bereiche':'Sections',
 'Mein Konto':'My account','Bereich:':'Area:','+ Trainer':'+ Coach','(ich)':'(me)','Zurück zu Eintracht':'Back to Eintracht',
