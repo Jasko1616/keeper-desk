@@ -59,7 +59,7 @@ add({
 
 /* Etappe 1: Menü, Kopfzeile, Startseite „Heute“, Mein Konto, allgemeine Knöpfe */
 add({
-'Heute':'Today','Trainingsformen':'Drills','Formen':'Drills','Training planen':'Plan training','Planen':'Plan','Übersicht':'Overview',
+'Heute':'Today','Trainingsformen':'Drills','Einheit diese Woche':'Session this week','Einheiten diese Woche':'Sessions this week','Noch keine geplant':'None planned yet','Trainingsminuten':'Training minutes','Spieltag':'Matchday','Tag bis zum Spiel':'Day until the match','Tage bis zum Spiel':'Days until the match','Kein Spiel eingetragen':'No match entered','Torhüter hoch belastet':'Goalkeepers with high load','Alle im Rahmen':'All within range','gegen':'vs.','Belastung pro Woche':'Load per week','Ø Punkte je Torhüter':'Avg points per goalkeeper','3 Wochen':'3 weeks','6 Wochen':'6 weeks','12 Wochen':'12 weeks','letzte 4 Wochen':'last 4 weeks','Ø letzte 4 Wochen':'Avg last 4 weeks','KW':'Wk','Sobald du Einheiten speicherst, siehst du hier die Belastung pro Woche.':'Once you save sessions, you will see the load per week here.','In den letzten 4 Wochen ist noch kein Training eingetragen.':'No training entered in the last 4 weeks yet.','Ältere Wochen: Mannschaftsteil geschätzt':'Earlier weeks: team part estimated','Übungen auswählen, Zeiten setzen, speichern.':'Pick drills, set the times, save.','Verteilung im Monat':'Breakdown this month','Trainingszeit':'Training time','von 10':'out of 10','Noch kein Feedback':'No feedback yet','Mannschaftsteil':'Team part','Min. je Durchgang':'Min per set','Sek.':'Sec','Pause (Min.)':'Rest (min)','Hauptteil':'Main part','Analysen':'Analyses','Neueste':'Latest','Häufigstes Thema':'Most frequent topic','Torhüter analysiert':'Goalkeepers analysed','Ø Gesamtnote':'Avg overall rating','Täglich':'Daily','Katalog':'Library','Formen':'Drills','Training planen':'Plan training','Planen':'Plan','Übersicht':'Overview',
 'Tabelle/Spielplan':'Table/Fixtures','Tabelle':'Table','Analyse':'Analysis','Torhüter':'Goalkeepers','Profil':'Profile','Leistungsdaten':'Performance data',
 'Leistung':'Stats','Keeper Desk – Das Werkzeug für Torwarttrainer':'Keeper Desk – The tool for goalkeeper coaches','Abmelden':'Sign out','⟳ Neu laden':'⟳ Reload','App neu laden':'Reload app','Verbinde …':'Connecting …','Bereiche':'Sections',
 'Mein Konto':'My account','Bereich:':'Area:','+ Trainer':'+ Coach','(ich)':'(me)','Zurück zu Eintracht':'Back to Eintracht',
@@ -1327,6 +1327,10 @@ const RX=[
 [/^Link zum Zurücksetzen wurde an (.+) geschickt\.$/,(m,x)=>`A reset link has been sent to ${x}.`]
 ];
 RX.push(
+[/^Ø ([\d,]+) je Analyse$/,(m,a)=>`Avg ${a.replace(',','.')} per analysis`],
+[/^– (.+): eher entlasten \(weniger Durchgänge, mehr Pause oder eine intensive Übung tauschen\)\.$/,(m,a)=>`– ${a}: better to ease off (fewer sets, more rest or swap one intense drill).`],
+[/^Vormonat ([\d.,]+)( h)?$/,(m,a,h)=>`Previous month ${a.replace(',','.')}${h||''}`],[/^Weitere Bereiche \((\d+)\)$/,(m,a)=>`More areas (${a})`],
+[/^(\d+) fertig, (\d+) offen$/,(m,a,b)=>`${a} done, ${b} to go`],[/^Vorwoche ([\d.]+)$/,(m,a)=>`Previous week ${a.replace('.',',')}`],
 [/^(\d+)\. Runde$/,(m,n)=>`Round ${n}`],[/^✓ Catapult: (\d+) Einheiten eingelesen \((\d+) neu\)$/,(m,a,b)=>`✓ Catapult: ${a} sessions imported (${b} new)`],
 [/^(.+) bewerten$/,(...m)=>`Rate ${m[1]}`],
 [/^Bewertung · (.+)$/,(...m)=>`Rating · ${m[1]}`],
