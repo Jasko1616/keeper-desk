@@ -59,7 +59,7 @@ add({
 
 /* Etappe 1: Menü, Kopfzeile, Startseite „Heute“, Mein Konto, allgemeine Knöpfe */
 add({
-'Heute':'Today','Trainingsformen':'Drills','Täglich':'Daily','Katalog':'Library','Formen':'Drills','Training planen':'Plan training','Planen':'Plan','Übersicht':'Overview',
+'Heute':'Today','Trainingsformen':'Drills','Einheit diese Woche':'Session this week','Einheiten diese Woche':'Sessions this week','Noch keine geplant':'None planned yet','Trainingsminuten':'Training minutes','Spieltag':'Matchday','Tag bis zum Spiel':'Day until the match','Tage bis zum Spiel':'Days until the match','Kein Spiel eingetragen':'No match entered','Torhüter hoch belastet':'Goalkeepers with high load','Alle im Rahmen':'All within range','gegen':'vs.','Belastung pro Woche':'Load per week','Ø Punkte je Torhüter':'Avg points per goalkeeper','3 Wochen':'3 weeks','6 Wochen':'6 weeks','12 Wochen':'12 weeks','letzte 4 Wochen':'last 4 weeks','Ø letzte 4 Wochen':'Avg last 4 weeks','KW':'Wk','Sobald du Einheiten speicherst, siehst du hier die Belastung pro Woche.':'Once you save sessions, you will see the load per week here.','In den letzten 4 Wochen ist noch kein Training eingetragen.':'No training entered in the last 4 weeks yet.','Ältere Wochen: Mannschaftsteil geschätzt':'Earlier weeks: team part estimated','Täglich':'Daily','Katalog':'Library','Formen':'Drills','Training planen':'Plan training','Planen':'Plan','Übersicht':'Overview',
 'Tabelle/Spielplan':'Table/Fixtures','Tabelle':'Table','Analyse':'Analysis','Torhüter':'Goalkeepers','Profil':'Profile','Leistungsdaten':'Performance data',
 'Leistung':'Stats','Keeper Desk – Das Werkzeug für Torwarttrainer':'Keeper Desk – The tool for goalkeeper coaches','Abmelden':'Sign out','⟳ Neu laden':'⟳ Reload','App neu laden':'Reload app','Verbinde …':'Connecting …','Bereiche':'Sections',
 'Mein Konto':'My account','Bereich:':'Area:','+ Trainer':'+ Coach','(ich)':'(me)','Zurück zu Eintracht':'Back to Eintracht',
@@ -1327,6 +1327,7 @@ const RX=[
 [/^Link zum Zurücksetzen wurde an (.+) geschickt\.$/,(m,x)=>`A reset link has been sent to ${x}.`]
 ];
 RX.push(
+[/^(\d+) fertig, (\d+) offen$/,(m,a,b)=>`${a} done, ${b} to go`],[/^Vorwoche ([\d.]+)$/,(m,a)=>`Previous week ${a.replace('.',',')}`],
 [/^(\d+)\. Runde$/,(m,n)=>`Round ${n}`],[/^✓ Catapult: (\d+) Einheiten eingelesen \((\d+) neu\)$/,(m,a,b)=>`✓ Catapult: ${a} sessions imported (${b} new)`],
 [/^(.+) bewerten$/,(...m)=>`Rate ${m[1]}`],
 [/^Bewertung · (.+)$/,(...m)=>`Rating · ${m[1]}`],
