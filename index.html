@@ -4394,20 +4394,6 @@ body.kid .nav-ex,body.kid #malBack,body.kid #chBtn,body.kid #chPanel,body.kid #c
 <style id="kd-club-css">
 .kd-pr-h{position:absolute;left:0;right:0;top:0;height:16px;border-bottom:3px solid}
 .kd-pr:has(.kd-pr-h){padding-top:26px}
-html.kd-club body .rail{background:var(--k-hdp),var(--k-hd)!important;background-color:var(--k-hd)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:var(--k-hdi)}
-@media(min-width:821px){html.kd-club body .rail{border-bottom:4px solid var(--k-hs)!important;box-shadow:0 6px 24px rgb(0 0 0/.28)}}
-@media(max-width:820px){html.kd-club body .rail{border-top:3px solid var(--k-hs)!important;box-shadow:0 -6px 20px rgb(0 0 0/.25)}}
-html.kd-club body .rail .nav a{color:color-mix(in srgb,var(--k-hdi) 86%,transparent)!important}
-html.kd-club body .rail .nav a[aria-current=page]{background:var(--k-hs)!important;color:var(--k-hsi)!important;box-shadow:none!important}
-html.kd-club body .rail .nav a[aria-current=page] *{color:var(--k-hsi)!important}
-html.kd-club body .rail .brand b,html.kd-club body .rail .brand span{color:var(--k-hdi)!important;-webkit-text-fill-color:var(--k-hdi)!important;background:none!important}
-html.kd-club body .rail :is(button,.kd-prof,a.btn):not(.nav a){color:var(--k-hdi)!important;border-color:color-mix(in srgb,var(--k-hdi) 32%,transparent)!important;background-color:color-mix(in srgb,var(--k-hdi) 8%,transparent)!important}
-html.kd-club.kd-hdl body :is(.rail .brand,.m-brand) svg{background:#111114;border-radius:10px;padding:2px;box-sizing:border-box}
-html.kd-club .m-top{position:relative;isolation:isolate}
-html.kd-club .m-top::before{content:"";position:absolute;left:-16px;right:-16px;top:-12px;bottom:-10px;background:var(--k-hdp),var(--k-hd);border-bottom:3px solid var(--k-hs);z-index:-1}
-html.kd-club .m-top :is(.m-brand,.m-brand *,button){color:var(--k-hdi)!important;-webkit-text-fill-color:var(--k-hdi)!important}
-html.kd-club .m-top button{border-color:color-mix(in srgb,var(--k-hdi) 32%,transparent)!important;background-color:color-mix(in srgb,var(--k-hdi) 8%,transparent)!important}
-html.kd-club .view .panel{border-top:3px solid var(--k-acc)!important}
 html.kd-club #kdWm{--wm-size:440px;--wm-top:84px;--wm-right:-40px}
 html.kd-club #kdWm::before{display:none}
 html.kd-club #kdWm .wmi,html.kd-club #kdWm.flat .wmi{background:var(--wm-src) center/contain no-repeat!important;-webkit-mask:none!important;mask:none!important;filter:none!important;opacity:.16!important}
@@ -4416,8 +4402,8 @@ html.kd-club[style*="color-scheme: light"] #kdWm .wmi{opacity:.12!important}
 </style>
 <script id="kd-theme-js">
 (()=>{
-const DEF={acc:'#ffd200',bg:'#0c0c0e',pat:'netz',op:7,fh:'Plus Jakarta Sans',fb:'Plus Jakarta Sans',play:'',logo:'',hd:'',hs:'',hp:''};
-/* Vereinsstil: Kopfleiste in Vereinsfarbe (hd), zweite Farbe (hs), Trikotmuster (hp) */
+const DEF={acc:'#ffd200',bg:'#0c0c0e',pat:'netz',op:7,fh:'Plus Jakarta Sans',fb:'Plus Jakarta Sans',play:'',logo:'',hd:'',hs:'',hp:'',sec:''};
+/* Aufteilung 60-30-10: bg = Grund, sec = Zweitfarbe (Lichtbogen, Schein, Karten), acc = Akzent. Im Vereinsstil ist hd (Vereinsfarbe) die Zweitfarbe. */
 const HP={streifen:c=>`repeating-linear-gradient(90deg,${c} 0 34px,transparent 34px 68px)`,ringel:c=>`repeating-linear-gradient(0deg,${c} 0 10px,transparent 10px 20px)`,schraeg:c=>`repeating-linear-gradient(135deg,${c} 0 14px,transparent 14px 28px)`};
 /* Neue Bereiche (Vereine/Einzeltrainer) starten im Design der Startseite: Gold, Sora + Inter */
 const LAND={acc:'#c9a96e',bg:'#09090b',pat:'netz',op:4,fh:'Sora',fb:'Inter',play:'',logo:'',hd:'',hs:'',hp:''};
@@ -4462,24 +4448,27 @@ const PAT={
 const lum=h=>{h=h.replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');const n=parseInt(h,16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;};
 const ps=document.createElement('style');ps.id='kd-pat-css';document.head.appendChild(ps);
 let cur={...DEF};
-function apply(t){t={...DEF,...(t||{})};cur=t;const r=document.documentElement.style,dark=lum(t.bg)<.5,ink=dark?'#f2f2f4':'#16181d';
+/* Vereinsstil bekommt auf dunklem Grund immer den Lichtbogen */
+const eff=t=>t.hd&&lum(t.bg)<.5?{...t,pat:'bogen',op:12}:t;
+function apply(t){t={...DEF,...(t||{})};cur=t;t=eff(t);const r=document.documentElement.style,dark=lum(t.bg)<.5,ink=dark?'#f2f2f4':'#16181d';
  r.setProperty('--k-bg',t.bg);r.setProperty('--k-ink',ink);r.setProperty('--k-mute',`color-mix(in srgb,${ink} 58%,${t.bg})`);
  r.setProperty('--k-card',`color-mix(in srgb,${t.bg},${dark?'#fff 6%':'#fff 75%'})`);r.setProperty('--k-card2',`color-mix(in srgb,${t.bg},${dark?'#fff 10%':'#000 4%'})`);r.setProperty('--k-card3',`color-mix(in srgb,${t.bg},${dark?'#fff 16%':'#000 9%'})`);
  r.setProperty('--k-line',dark?'rgba(255,255,255,.12)':'rgba(0,0,0,.12)');r.setProperty('--k-acc',t.acc);const af=lum(t.acc)>.55?'#0c0c0e':'#ffffff';r.setProperty('--k-accf',af);
  const pc=t.play||t.acc;r.setProperty('--k-play',pc);r.setProperty('--k-playf',lum(pc)>.55?'#0c0c0e':'#ffffff');r.setProperty('--k-hl',`color-mix(in srgb,${t.acc} 16%,transparent)`);r.setProperty('--k-fh',`'${t.fh}'`);r.setProperty('--k-fb',`'${t.fb}'`);
+ {const sec=t.sec||t.hd||'';document.documentElement.classList.toggle('kd-sec',!!sec);r.setProperty('--k-sec',sec||t.acc);}
  {const club=!!t.hd,H=document.documentElement;H.classList.toggle('kd-club',club);if(club){const hs=t.hs||t.acc,hl=lum(t.hd)>.6;r.setProperty('--k-hd',t.hd);r.setProperty('--k-hdi',hl?'#111114':'#ffffff');{const m=(a,b,k)=>{const A=parseInt(a.slice(1),16),Bb=parseInt(b.slice(1),16);return '#'+[16,8,0].map(o=>Math.round(((A>>o)&255)*k+((Bb>>o)&255)*(1-k)).toString(16).padStart(2,'0')).join('');};r.setProperty('--k-hdm',m(hl?'#111114':'#ffffff',t.hd.length===7?t.hd:'#000000',.74));}r.setProperty('--k-hs',hs);r.setProperty('--k-hsi',lum(hs)>.6?'#111114':'#ffffff');r.setProperty('--k-hdp',HP[t.hp]?HP[t.hp](hl?'rgba(0,0,0,.07)':'rgba(255,255,255,.07)'):'none');r.setProperty('--k-card',`color-mix(in srgb,color-mix(in srgb,${t.bg},${dark?'#fff 6%':'#fff 75%'}) 84%,transparent)`);H.classList.toggle('kd-hdl',hl);}else H.classList.remove('kd-hdl');}
  const p=PAT[t.pat]||PAT.netz;let img=p.img;if(!dark)img=img.replace(/%23fff|#fff/g,m=>m[0]==='%'?'%23000':'#000');
  ps.textContent=`html body::before{background-image:${img};background-size:${p.size};background-repeat:${p.rep};background-position:${p.pos};opacity:${Math.min(1,(t.op/100)*(p.op||1))}${p.glow?';-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 0%,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 50% 0%,#000 25%,transparent 75%)':''}}`;document.documentElement.classList.toggle('kd-glow',!!p.glow&&!p.arc);document.documentElement.classList.toggle('kd-arc',!!p.arc);
  document.documentElement.style.colorScheme=dark?'dark':'light';
  const l=document.getElementById('kdFontLink');const fs=[...new Set([t.fh,t.fb])];const href='https://fonts.googleapis.com/css2?'+fs.map(fam).join('&')+'&display=swap';if(l&&l.href!==href)l.href=href;
- const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t.hd||t.bg;
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t.bg;
  document.querySelectorAll('.brand img.kd-logo,.m-brand img.kd-logo').forEach(x=>x.remove());{let wm=document.getElementById('kdWm');if(t.logo){if(!wm){wm=document.createElement('div');wm.id='kdWm';wm.setAttribute('aria-hidden','true');wm.innerHTML='<i class="wmi"></i>';document.body.appendChild(wm);}if(wm.dataset.src!==t.logo){const src=t.logo;wm.dataset.src=src;wm.style.setProperty('--wm-src','url("'+String(src).replace(/"/g,'%22')+'")');wm.classList.add('wait');const im=new Image();im.crossOrigin='anonymous';const flat=()=>{if(wm.dataset.src!==src)return;wm.style.setProperty('--wm-img','url("'+String(src).replace(/"/g,'%22')+'")');wm.classList.add('flat');wm.classList.remove('wait');};im.onload=()=>{try{const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const k=Math.min(N/im.naturalWidth,N/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(N-w)/2,(N-h)/2,w,h);const g=x.getImageData(0,0,N,N),d=g.data;const A=p=>d[p*4+3];const corner=[0,N-1,N*(N-1),N*N-1].filter(p=>A(p)>200).length>=3;for(let p=0;p<d.length;p+=4){const l=(.299*d[p]+.587*d[p+1]+.114*d[p+2])/255;let v=corner?(1-l):l;v=Math.max(0,Math.min(1,(v-.22)/.6));d[p+3]=Math.round(d[p+3]*v);d[p]=d[p+1]=d[p+2]=255;}x.putImageData(g,0,0);if(wm.dataset.src!==src)return;wm.style.setProperty('--wm-img','url("'+c.toDataURL('image/png')+'")');wm.classList.remove('flat','wait');}catch(e){flat();}};im.onerror=flat;im.src=src;}}else if(wm)wm.remove();}document.documentElement.classList.toggle('kd-haslogo',!!t.logo);}
 const HOUSE={acc:'#ffd200',bg:'#0c0c0e',pat:'ball',op:5,fh:'Permanent Marker',fb:'Oswald',play:'#facc15'};
 /* Ohne gespeichertes Design (neues Gerät, neue Nutzer): Startseiten-Look, bis das echte Design geladen ist */
 try{apply(JSON.parse(localStorage.getItem('kdTheme')||'null')||LAND);}catch{apply(LAND);}
 let saved={...cur};
 const KD_JASI='u_AuNhXa8EKTCZL_tnnzXsdg';let ME=null,BOSS=false,house={...DEF},mine=null;
-const pick=v=>v&&v.acc?{acc:v.acc,bg:v.bg,pat:v.pat,op:v.op,fh:v.fh,fb:v.fb,play:v.play||'',logo:v.logo||'',hd:v.hd||'',hs:v.hs||'',hp:v.hp||''}:null;
+const pick=v=>v&&v.acc?{acc:v.acc,bg:v.bg,pat:v.pat,op:v.op,fh:v.fh,fb:v.fb,play:v.play||'',logo:v.logo||'',hd:v.hd||'',hs:v.hs||'',hp:v.hp||'',sec:v.sec||''}:null;
 const mineRef=()=>KD.fs.doc('trainers/'+ME+'/cfg/theme');
 const refresh=()=>{saved={...DEF,...(mine||house)};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}if(!dlg||!dlg.classList.contains('on'))apply(saved);};
 const sub=()=>{try{KD.fs.doc('config/theme').onSnapshot(d=>{house=pick(d.exists?d.data():null)||{...DEF};refresh();},()=>{});
@@ -4509,7 +4498,7 @@ function build(){dlg=document.createElement('div');dlg.className='kd-th';dlg.inn
  fe('#kdFH','fh');fe('#kdFB','fb');
  const o=dlg.querySelector('#kdO');o.oninput=()=>set({op:+o.value});
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]')){apply(saved);close();}else if(e.target.closest('[data-r]'))BOSS?set({...DEF}):reset();else if(e.target.closest('[data-s1]'))save(1);else if(e.target.closest('[data-s]'))save();});}
-function preCard(n,sub,p){const b=document.createElement('button');b.type='button';b.className='kd-pr';const P=PAT[p.pat]||PAT.ohne;const lt=/^#f/i.test(p.bg);b.style.background=p.bg;b.style.color=lt?'#111':'#fff';b.innerHTML=`<i style='background-image:${(P&&P.img||'none').replace(/'/g,"\\'")};background-size:${P&&(P.size==='cover'||String(P.size).startsWith('min'))?'cover':String(P&&P.size||'').replace(/(\d+)px/g,(m,a)=>a/2+'px')};background-repeat:${P?P.rep:'no-repeat'};opacity:${Math.min(.5,(p.op||6)/14)}'></i><b style="font-family:'${p.fh}',system-ui">${n}</b><small style="font-family:'${p.fb}',system-ui">${sub}</small><span class="kd-pr-a" style="background:${p.acc}"></span>${p.hd?`<span class="kd-pr-h" style="background:${p.hd};border-bottom-color:${p.hs||p.acc}"></span>`:''}`;b.onclick=()=>set({hd:'',hs:'',hp:'',...p});return b;}
+function preCard(n,sub,p){const b=document.createElement('button');b.type='button';b.className='kd-pr';const P=PAT[p.pat]||PAT.ohne;const lt=/^#f/i.test(p.bg);b.style.background=p.bg;b.style.color=lt?'#111':'#fff';b.innerHTML=`<i style='background-image:${(P&&P.img||'none').replace(/'/g,"\\'")};background-size:${P&&(P.size==='cover'||String(P.size).startsWith('min'))?'cover':String(P&&P.size||'').replace(/(\d+)px/g,(m,a)=>a/2+'px')};background-repeat:${P?P.rep:'no-repeat'};opacity:${Math.min(.5,(p.op||6)/14)}'></i><b style="font-family:'${p.fh}',system-ui">${n}</b><small style="font-family:'${p.fb}',system-ui">${sub}</small><span class="kd-pr-a" style="background:${p.acc}"></span>${p.hd?`<span class="kd-pr-h" style="background:${p.hd};border-bottom-color:${p.hs||p.acc}"></span>`:''}`;b.onclick=()=>set({hd:'',hs:'',hp:'',sec:'',...p});return b;}
 const hx=(h,s2,l)=>{s2=Math.max(0,Math.min(1,s2));l=Math.max(0,Math.min(1,l));const k=n=>(n+h/30)%12,a=s2*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');};
 const toHsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,sa=0;if(mx!==mn){const d=mx-mn;sa=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4);h*=60;}return [h,sa,l];};
 let clubKey=null,clubList=[];
@@ -4527,7 +4516,7 @@ function clubDesigns(src){return new Promise(res=>{const im=new Image();im.onloa
  res(L);}catch(e){res([]);}};im.onerror=()=>res([]);im.src=src;});}
 async function renderClub(){if(!dlg)return;const W=dlg.querySelector('#kdClubW'),box=dlg.querySelector('#kdClub');if(!W)return;const lg=cur.logo||'';
  if(!lg){W.hidden=true;clubKey=null;return;}
- if(clubKey!==lg){clubKey=lg;clubList=await clubDesigns(lg);if(clubKey!==lg)return;box.innerHTML='';clubList.forEach(([n,sub,p],i)=>{const b=preCard(n,sub,{...p,logo:undefined});b.onclick=()=>set({hd:'',hs:'',hp:'',...p});b.dataset.club=i;box.appendChild(b);});}
+ if(clubKey!==lg){clubKey=lg;clubList=await clubDesigns(lg);if(clubKey!==lg)return;box.innerHTML='';clubList.forEach(([n,sub,p],i)=>{const b=preCard(n,sub,{...p,logo:undefined});b.onclick=()=>set({hd:'',hs:'',hp:'',sec:'',...p});b.dataset.club=i;box.appendChild(b);});}
  W.hidden=!clubList.length;box.querySelectorAll('[data-club]').forEach(b=>{const p=clubList[+b.dataset.club][2];b.classList.toggle('on',['acc','bg','pat','fh','fb','hd'].every(k=>(p[k]||'')===(cur[k]||'')));});}
 function logoFile(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');const k=Math.min(S/im.width,S/im.height);const w=im.width*k,h=im.height*k;x.imageSmoothingQuality='high';x.drawImage(im,(S-w)/2,(S-h)/2,w,h);res(c.toDataURL('image/png'));};im.onerror=rej;im.src=r.result;};r.onerror=rej;r.readAsDataURL(f);});}
 function wireLogo(){const f=dlg.querySelector('#kdLf');if(f.dataset.w)return;f.dataset.w=1;f.onchange=async()=>{const x=f.files&&f.files[0];if(!x)return;try{const d=await logoFile(x);set({logo:d});}catch{dlg.querySelector('#kdM').textContent='Das Bild konnte nicht gelesen werden.';}f.value='';};dlg.querySelector('#kdLx').onclick=()=>set({logo:''});}
@@ -5362,6 +5351,9 @@ html.kd-glow body::after{content:'';position:fixed;left:50%;top:-38vh;width:min(
 html.kd-arc body::after{content:'';position:fixed;left:50%;top:72vh;width:max(130vw,1300px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;pointer-events:none;z-index:-1;background:var(--k-bg);border-top:2px solid color-mix(in srgb,var(--k-acc) 62%,#fff);box-shadow:0 -1px 6px color-mix(in srgb,var(--k-acc) 85%,#fff),0 -6px 30px color-mix(in srgb,var(--k-acc) 55%,transparent),0 -40px 120px color-mix(in srgb,var(--k-acc) 38%,transparent),0 -110px 220px color-mix(in srgb,var(--k-acc) 20%,transparent),inset 0 8px 22px color-mix(in srgb,var(--k-acc) 60%,transparent),inset 0 40px 90px color-mix(in srgb,var(--k-acc) 42%,transparent),inset 0 110px 160px color-mix(in srgb,var(--k-acc) 16%,transparent)}
 @media(max-width:700px){html.kd-arc body::after{top:76vh}}
 html.kd-arc{background:radial-gradient(ellipse 50% 48% at 82% 4%,color-mix(in srgb,var(--k-acc) 24%,transparent),transparent 72%) fixed,radial-gradient(ellipse 110% 60% at 50% -12%,color-mix(in srgb,var(--k-acc) 20%,transparent),transparent 70%) fixed,var(--k-bg)}
+/* mit Zweitfarbe: Schein und Bogen in der Zweitfarbe, feine Kante im Akzent */
+html.kd-sec.kd-arc body::after{border-top-color:color-mix(in srgb,var(--k-acc) 78%,#fff);box-shadow:0 -1px 6px color-mix(in srgb,var(--k-acc) 75%,#fff),0 -5px 24px color-mix(in srgb,var(--k-acc) 45%,transparent),0 -40px 120px color-mix(in srgb,var(--k-sec) 75%,transparent),0 -110px 240px color-mix(in srgb,var(--k-sec) 45%,transparent),inset 0 8px 22px color-mix(in srgb,var(--k-acc) 40%,transparent),inset 0 40px 90px color-mix(in srgb,var(--k-sec) 70%,transparent),inset 0 110px 180px color-mix(in srgb,var(--k-sec) 34%,transparent)}
+html.kd-sec.kd-arc{background:radial-gradient(ellipse 50% 48% at 82% 4%,color-mix(in srgb,var(--k-sec) 46%,transparent),transparent 72%) fixed,radial-gradient(ellipse 110% 60% at 50% -12%,color-mix(in srgb,var(--k-sec) 40%,transparent),transparent 70%) fixed,var(--k-bg)}
 html.kd-arc #kdWm::before{inset:-45%;background:radial-gradient(closest-side,color-mix(in srgb,var(--k-acc) 30%,transparent),color-mix(in srgb,var(--k-acc) 10%,transparent) 55%,transparent 100%)}
 html.kd-arc #kdWm .wmi{background:linear-gradient(135deg,#f1dcab,var(--k-acc) 55%,#a7844c);opacity:calc(var(--wm-op,.09) * 2.4)}
 html.kd-arc #kdWm.flat .wmi{background:var(--wm-img) center/contain no-repeat;filter:grayscale(1) sepia(1) saturate(1.6) brightness(1.1);opacity:calc(var(--wm-op,.09) * 2.2)}
