@@ -282,7 +282,8 @@ footer nav{display:flex;gap:10px 22px;flex-wrap:wrap}footer a{text-decoration:no
 .fq .who{margin-top:26px}.fq-r{display:block}.fq blockquote::before{font-size:64px;line-height:1;height:.5em;overflow:visible;margin:0 0 18px;transform:translateY(-.5em)}.fq-tx .eyebrow{display:flex}
 @media(max-width:800px){.fq{grid-template-columns:1fr}.fq-img{margin:-10px -16px 0}.fq-img img{aspect-ratio:3/2;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%,#000 80%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 20%,#000 78%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 22%,#000 80%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 20%,#000 78%,transparent 100%);mask-composite:intersect}.fq .pt{display:none}.fq-tx p{font-size:15.5px}}
 </style>
-<script src="/i18n.js?v=16"></script>
+<script>try{if(localStorage.getItem('kdLang')==='it')document.write('<script src="/i18n-it.js?v=1"><\/script>')}catch(e){}</script>
+<script src="/i18n.js?v=17"></script>
 </head>
 <body>
 <div id="prog"></div>
@@ -525,13 +526,13 @@ if(!MOB&&!RED)$$('.btn.lgx').forEach(b=>{b.addEventListener('pointermove',e=>{co
 }
 </script>
 <script>
-(()=>{const g=document.querySelector('.pr-tg');if(!g)return;const en=()=>window.KD_LANG==='en';
- const tr=t=>{if(!en())return t;return t.replace('entspricht ','equals ').replace(' im Monat',' per month').replace(' im Jahr',' per year').replace('Jeder weitere Trainer','Each additional coach').replace(/(\d+),(\d\d) €/g,'€$1.$2');};
+(()=>{const g=document.querySelector('.pr-tg');if(!g)return;const en=()=>window.KD_LANG==='en',it=()=>window.KD_LANG==='it';
+ const tr=t=>{if(it())return t.replace('entspricht ','pari a ').replace(' im Monat',' al mese').replace(' im Jahr',' all’anno').replace('Jeder weitere Trainer','Ogni allenatore in più');if(!en())return t;return t.replace('entspricht ','equals ').replace(' im Monat',' per month').replace(' im Jahr',' per year').replace('Jeder weitere Trainer','Each additional coach').replace(/(\d+),(\d\d) €/g,'€$1.$2');};
  const set=p=>{g.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===p));
   document.querySelectorAll('#preise [data-m],#preise [data-y]').forEach(el=>{const v=el.dataset[p]||'';el.textContent=tr(v);});
-  document.querySelectorAll('#preise .per').forEach(el=>el.textContent=p==='y'?(en()?'/ year':'/ Jahr'):(en()?'/ month':'/ Monat'));};
+  document.querySelectorAll('#preise .per').forEach(el=>el.textContent=p==='y'?(en()?'/ year':it()?'/ anno':'/ Jahr'):(en()?'/ month':it()?'/ mese':'/ Monat'));};
  g.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(b)set(b.dataset.per);});
- if(en())set('m');})();
+ if(en()||it())set('m');})();
 </script>
 </body>
 </html>

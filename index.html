@@ -59,13 +59,14 @@ input[type=time]{width:100%;padding:8px 12px;border-radius:12px;border:1.5px sol
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="i18n.js?v=16"></script>
+<script>try{if(localStorage.getItem('kdLang')==='it')document.write('<script src="i18n-it.js?v=1"><\/script>')}catch(e){}</script>
+<script src="i18n.js?v=17"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const J=lib&&lib.jsPDF,A=J&&J.API;if(!A||A.__kdwm)return;A.__kdwm=1;
 const wm=d=>{try{if(window.KDPLAN&&KDPLAN.wm()&&!d.__wmDone){d.__wmDone=1;const n=d.getNumberOfPages(),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();
 for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(140);d.text('Erstellt mit Keeper Desk (kostenlos) · keeper-desk.de',W/2,H-10,{align:'center'});}}}catch(e){}};
 /* Hinweis erst beim Ausgeben setzen: die echte output-Funktion jeder neuen PDF umhüllen (nicht API.output überschreiben – das hat das Speichern kaputt gemacht) */
-(A.events=A.events||[]).push(['initialized',function(){const d=this,real=d.output;if(typeof real!=='function'||real.__kd)return;const f=function(){wm(d);return real.apply(d,arguments);};f.__kd=1;d.output=f;}]);};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=20"></script>
+(A.events=A.events||[]).push(['initialized',function(){const d=this,real=d.output;if(typeof real!=='function'||real.__kd)return;const f=function(){wm(d);return real.apply(d,arguments);};f.__kd=1;d.output=f;}]);};</script><script>window.KDROOT=()=>!(window.KD&&KD.ws&&KD.ws().root===false);</script><script src="fb.js?v=21"></script>
 <style>
 #kdGate{position:fixed;inset:0;z-index:100;background:var(--k-pri);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 20px calc(40px + env(safe-area-inset-bottom))}#kdGate>.kg{margin:auto;flex:none}
 #kdGate[hidden],#kdYt[hidden]{display:none}
@@ -2274,7 +2275,7 @@ addEventListener('hashchange',()=>{if(location.hash==='#spielplan')setTimeout(()
 /* ---------- Spracheingabe (gemeinsam) ---------- */
 let kdRec=null;
 function kdDictate(ta,btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alertBox('Spracheingabe geht in diesem Browser nicht – nimm die Diktier-Taste der Tastatur.');return;}
- if(kdRec){try{kdRec.stop();}catch{}return;}const r=new SR();r.lang='de-DE';r.continuous=true;r.interimResults=true;const base=ta.value?ta.value.trim()+' ':'';let fin='';
+ if(kdRec){try{kdRec.stop();}catch{}return;}const r=new SR();r.lang={en:'en-GB',it:'it-IT'}[window.KD_LANG]||'de-DE';r.continuous=true;r.interimResults=true;const base=ta.value?ta.value.trim()+' ':'';let fin='';
  r.onresult=ev=>{let tmp='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t+' ';else tmp+=t;}ta.value=base+fin+tmp;ta.dispatchEvent(new Event('input',{bubbles:true}));};
  r.onend=()=>{kdRec=null;btn.classList.remove('rec');btn.textContent='🎙 Sprechen';};r.onerror=r.onend;kdRec=r;btn.classList.add('rec');btn.textContent='⏹ Stopp';try{r.start();}catch{r.onend();}}
 /* ---------- Notiz nach dem Training ---------- */
@@ -4194,7 +4195,7 @@ option{color:#111;background:#fff}
 .li:hover{box-shadow:0 14px 34px rgb(0 0 0/.4)!important;border-color:color-mix(in srgb,var(--k-acc) 50%,transparent)!important}
 .mn-day.out{opacity:.4}
 body.mal .nav a[data-v=leistung]{display:none!important}
-@media(min-width:821px) and (max-width:1600px){.nav a svg{display:none!important}.nav a{padding:0 11px!important;font-size:14.5px!important}.nav{gap:4px!important}}@media(min-width:821px) and (max-width:1380px){.nav a{padding:0 8px!important;font-size:13.5px!important}.nav{gap:2px!important}.brand b,.brand span{font-size:17px}}@media(min-width:821px) and (max-width:1180px){.nav a[data-v=spielplan]{font-size:0!important}.nav a[data-v=spielplan]::after{content:'Tabelle';font-size:13.5px}.nav a[data-v=uebungen]{font-size:0!important}.nav a[data-v=uebungen]::after{content:'Formen';font-size:13.5px}.nav a[data-v=einheiten]{font-size:0!important}.nav a[data-v=einheiten]::after{content:'Planen';font-size:13.5px}.nav a[data-v=leistung]{font-size:0!important}.nav a[data-v=leistung]::after{content:'Leistung';font-size:13.5px}}
+@media(min-width:821px) and (max-width:1600px){.nav a svg{display:none!important}.nav a{padding:0 11px!important;font-size:14.5px!important}.nav{gap:4px!important}}@media(min-width:821px) and (max-width:1380px){.nav a{padding:0 8px!important;font-size:13.5px!important}.nav{gap:2px!important}.brand b,.brand span{font-size:17px}}@media(min-width:821px) and (max-width:1180px){.nav a[data-v=spielplan]{font-size:0!important}.nav a[data-v=spielplan]::after{content:attr(data-s);font-size:13.5px}.nav a[data-v=uebungen]{font-size:0!important}.nav a[data-v=uebungen]::after{content:attr(data-s);font-size:13.5px}.nav a[data-v=einheiten]{font-size:0!important}.nav a[data-v=einheiten]::after{content:attr(data-s);font-size:13.5px}.nav a[data-v=leistung]{font-size:0!important}.nav a[data-v=leistung]::after{content:attr(data-s);font-size:13.5px}}
 @media(min-width:821px) and (max-width:1250px){.nav a{padding:0 8px!important;font-size:13px!important}.brand b{display:none}}
 .ls-st{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:16px 2px 0}.ls-st b{font-size:17px}.ls-st .muted{font-size:13px}
 .ls-mh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin-top:14px;border-color:var(--k-acc)}@media(max-width:700px){.ls-mh{grid-template-columns:1fr}}
@@ -4985,9 +4986,20 @@ const EN=`<div style="display:flex;justify-content:space-between;gap:10px;align-
 <li><b class="t">Connect to Keeper Desk</b><p>In Keeper Desk open <span class="path">My account</span> → <span class="path">Connect YouTube</span> → sign in with the same Google account and allow access.</p><button type="button" class="btn pri" data-ythcon>Connect YouTube now</button></li>
 <li><b class="t">Upload a video</b><p>In a drill or session tap <span class="path">Choose from YouTube</span> → <span class="path">Upload video</span>. The first time Google asks once for upload permission. Then choose the file, confirm the title – done. The video is linked to the drill automatically.</p><p class="tip">For long videos keep the window open until 100 %. YouTube then needs a few minutes to process.</p></li>
 </ol><div class="ft"><button type="button" class="btn" data-ythx>Close</button></div>`;
-function open(){P.innerHTML=window.KD_LANG==='en'?EN:DE;D.classList.add('on');}
+const IT=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h2 id="ytHT">Configurare YouTube</h2><button type="button" class="btn" data-ythx aria-label="Chiudi">✕</button></div>
+<p class="sub">Una sola volta, circa 3 minuti. Poi carichi i video direttamente da Keeper Desk – finiscono «non in elenco» sul tuo canale e si vedono solo tramite Keeper Desk. Più semplice dal computer.</p>
+<ol>
+<li><b class="t">Prepara un account Google</b><p>Ti serve un account Google – es. il tuo indirizzo Gmail o l'account del tuo cellulare Android. Non ce l'hai? Creane uno.</p><a class="btn" href="https://accounts.google.com/signup" target="_blank" rel="noopener">Crea account Google</a></li>
+<li><b class="t">Crea un canale YouTube</b><p>Accedi a YouTube con questo account → in alto a destra sulla tua <span class="path">immagine del profilo</span> → <span class="path">Impostazioni</span> → <span class="path">Crea un canale</span>. Conferma immagine (facoltativa), nome e handle → <span class="path">Crea canale</span>.</p><a class="btn" href="https://www.youtube.com/create_channel" target="_blank" rel="noopener">Crea canale</a><p class="tip">Hai già un canale? Salta questo passaggio.</p></li>
+<li><span class="opt">Solo per video oltre i 15 minuti</span><b class="t">Verifica il numero di telefono</b><p>Senza verifica sono possibili solo video fino a 15 minuti – le sedute intere di solito durano di più. In <span class="path">YouTube Studio</span> → <span class="path">Impostazioni</span> → <span class="path">Canale</span> → <span class="path">Idoneità alle funzionalità</span> → <span class="path">Funzionalità intermedie</span> → <span class="path">Verifica il numero di telefono</span>. Inserisci il numero, ricevi il codice via SMS o chiamata e digitalo.</p>
+<a class="btn" href="https://www.youtube.com/verify" target="_blank" rel="noopener">Verifica il numero</a><a class="btn" href="https://www.youtube.com/account_features" target="_blank" rel="noopener">Controlla se è attivo</a>
+<p class="tip">Alla voce «Funzionalità che richiedono la verifica del telefono» deve esserci «Attivata». Nessun SMS? Aspetta qualche minuto e scegli «Chiamata». Con un numero si possono verificare al massimo due canali.</p></li>
+<li><b class="t">Collega Keeper Desk</b><p>In Keeper Desk apri <span class="path">Il mio account</span> → <span class="path">Collega YouTube</span> → accedi con lo stesso account Google e dai il consenso.</p><button type="button" class="btn pri" data-ythcon>Collega ora YouTube</button></li>
+<li><b class="t">Carica un video</b><p>In un esercizio o in una seduta tocca <span class="path">Scegli da YouTube</span> → <span class="path">Carica video</span>. La prima volta Google chiede il permesso di caricare. Poi scegli il file, conferma il titolo – fatto. Il video viene collegato automaticamente all'esercizio.</p><p class="tip">Con i video lunghi lascia aperta la finestra fino al 100 %. Poi YouTube ha bisogno ancora di qualche minuto per l'elaborazione.</p></li>
+</ol><div class="ft"><button type="button" class="btn" data-ythx>Chiudi</button></div>`;
+function open(){P.innerHTML=window.KD_LANG==='en'?EN:window.KD_LANG==='it'?IT:DE;D.classList.add('on');}
 D.addEventListener('click',async e=>{if(e.target===D||e.target.closest('[data-ythx]')){D.classList.remove('on');return;}
- const c=e.target.closest('[data-ythcon]');if(c){c.disabled=true;try{const v=await window.KD_YT.connect();c.textContent=(window.KD_LANG==='en'?'Connected: ':'Verbunden: ')+v.name;}catch(x){c.disabled=false;c.textContent=x.message;}}});
+ const c=e.target.closest('[data-ythcon]');if(c){c.disabled=true;try{const v=await window.KD_YT.connect();c.textContent=(({en:'Connected: ',it:'Collegato: '})[window.KD_LANG]||'Verbunden: ')+v.name;}catch(x){c.disabled=false;c.textContent=x.message;}}});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-ythelp]')){e.preventDefault();open();}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&D.classList.contains('on'))D.classList.remove('on');});
 window.KD_YTHELP={open};})();
@@ -5348,6 +5360,12 @@ let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,120);}).o
 })();
 </script>
 <style id="kd-howto">
+#mnT::first-letter{text-transform:uppercase}
+@media(min-width:821px) and (max-width:1380px){.rail .kd-lang button{min-width:27px!important;padding:0 4px!important;font-size:11.5px!important}.rail .kd-lang{margin-left:4px!important}}
+@media(min-width:1181px) and (max-width:1330px){.nav a[data-v=spielplan],.nav a[data-v=uebungen],.nav a[data-v=einheiten],.nav a[data-v=leistung]{font-size:0!important}.nav a[data-v=spielplan]::after,.nav a[data-v=uebungen]::after,.nav a[data-v=einheiten]::after,.nav a[data-v=leistung]::after{content:attr(data-s);font-size:13.5px}}
+@media(min-width:821px) and (max-width:1330px){.nav a{gap:0!important}}
+@media(min-width:821px) and (max-width:900px){.rail .rl-btn{margin-left:4px!important}.rail{gap:3px!important}}
+@media(min-width:821px) and (max-width:1020px){.nav a{padding:0 6px!important;font-size:12px!important}.nav a[data-v=spielplan],.nav a[data-v=uebungen],.nav a[data-v=einheiten],.nav a[data-v=leistung]{font-size:0!important}.nav a::after{font-size:12px!important}.nav{gap:0!important}.rail{gap:6px!important}}
 .kh-how{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--k-acc) 45%,var(--k-line));background:color-mix(in srgb,var(--k-acc) 10%,transparent);color:var(--k-ink);font:600 13.5px/1 var(--k-fb),system-ui,sans-serif;cursor:pointer;white-space:nowrap;min-height:34px}
 .kh-how i{width:20px;height:20px;border-radius:50%;background:var(--k-acc);display:grid;place-items:center;flex:none}
 .kh-how i::after{content:'';border-left:7px solid var(--k-accf);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:2px}
@@ -5373,7 +5391,7 @@ const HOWTO={uebungen:[['Übung anlegen','How to create a drill','zCHcYGxlOBA'],
 const vids=k=>(HOWTO[k]||[]).filter(v=>v&&v[2]);
 const TIT={uebungen:'Trainingsformen',heute:'Heute',einheiten:'Training planen',monat:'Übersicht',spielplan:'Tabelle & Spielplan',analysen:'Analyse',torhueter:'Torhüter',leistung:'Leistungsdaten'};
 const L=()=>(document.documentElement.lang||'de').startsWith('en');
-const T=(de,en)=>L()?en:de;
+const T=(de,en)=>L()?en:window.KD_LANG==='it'&&window.KD_T?KD_T(de):de;
 let seen={};try{seen=JSON.parse(localStorage.getItem('kdHowSeen')||'{}');}catch{}
 function dlg(){let d=document.getElementById('khDlg');if(d)return d;d=document.createElement('div');d.className='dlg';d.id='khDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
  d.innerHTML='<div class="panel"><h2 id="khT"></h2><div class="kh-tabs" id="khTabs" hidden></div><div class="kh-v" id="khV"></div><p class="kh-note" id="khN"></p><div class="actions" style="margin-top:10px;justify-content:flex-end"><button type="button" class="btn" id="khX">'+T('Schließen','Close')+'</button></div></div>';
@@ -5393,7 +5411,7 @@ window.KD_HOWTO={open,add,list:HOWTO};
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',add);else add();setTimeout(add,1500);
 })();
 </script>
-<script src="anw.js?v=2"></script><script src="help.js?v=8"></script><script src="nlz.js?v=1"></script>
+<script src="anw.js?v=2"></script><script src="help.js?v=9"></script><script src="nlz.js?v=1"></script>
 
 <script>
 /* Einheitliches Schließen-× oben rechts in jedem Fenster */

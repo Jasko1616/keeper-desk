@@ -4,7 +4,8 @@
 (()=>{
 if(!window.KD_AI_URL)return;
 const EN=()=>window.KD_LANG==='en';
-const T=(de,en)=>EN()?en:de;
+const IT=()=>window.KD_LANG==='it';
+const T=(de,en)=>EN()?en:IT()&&window.KD_T?KD_T(de):de;
 const css=`
 .kh-btn{position:fixed;right:20px;bottom:78px;z-index:41;border:2px solid var(--k-acc,#c9a96e);border-radius:999px;background:var(--k-card,#18181b);color:var(--k-ink,#f4f4f5);font:inherit;font-weight:800;font-size:15px;padding:10px 16px;cursor:pointer;box-shadow:0 6px 20px rgb(0 0 0/.35);display:flex;align-items:center;gap:7px}
 .kh-btn b{color:var(--k-acc,#c9a96e);font-size:14px}
@@ -56,7 +57,7 @@ function build(){
   ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(110,ta.scrollHeight)+'px';});
   P.querySelector('.kh-mail').onclick=e=>{e.preventDefault();mail();};
   render();}
-const SUG=()=>EN()?['How do I invite a coach?','How do I connect YouTube?','How do I print a session as PDF?','How do I cancel my plan?']
+const SUG=()=>IT()?['Come invito un allenatore?','Come collego YouTube?','Come stampo una seduta in PDF?','Come disdico il mio abbonamento?']:EN()?['How do I invite a coach?','How do I connect YouTube?','How do I print a session as PDF?','How do I cancel my plan?']
   :['Wie lade ich einen Trainer ein?','Wie verbinde ich YouTube?','Wie drucke ich eine Einheit als PDF?','Wie kündige ich mein Abo?'];
 function render(){const L=P.querySelector('.kh-l'),S=P.querySelector('.kh-sg');if(!L)return;
   L.innerHTML='';const add=(c,t)=>{const d=document.createElement('div');d.className='kh-m '+c;d.textContent=t;L.appendChild(d);};
@@ -69,11 +70,11 @@ let busy=false,errMsg='';
 const page=()=>{const h=(location.hash||'#heute').slice(1).split('/')[0];const a=document.querySelector('.nav a.on,.nav button.on,[aria-current="page"]');return (a&&a.textContent.trim())||h||'heute';};
 function ctx(){const w=(window.KD&&KD.ws&&KD.ws())||{};const p=window.KDPLAN;let plan='';try{plan=p?p.name():'';}catch(_){}
   let trial=null;try{trial=p&&p.trialLeft?p.trialLeft():null;}catch(_){}
-  return {page:page(),plan,trialLeft:trial,team:!!w.root,admin:!!w.admin,viewer:document.body.classList.contains('viewer'),lang:EN()?'en':'de',mobile:matchMedia('(max-width:820px)').matches};}
+  return {page:page(),plan,trialLeft:trial,team:!!w.root,admin:!!w.admin,viewer:document.body.classList.contains('viewer'),lang:window.KD_LANG||'de',mobile:matchMedia('(max-width:820px)').matches};}
 async function ask(q){q=String(q||'').trim();if(!q||busy)return;const ta=P.querySelector('textarea');ta.value='';ta.style.height='auto';
   errMsg='';hist.push({role:'user',content:q.slice(0,1500)});busy=true;save();render();P.querySelector('form button').disabled=true;
   try{const u=window.KD&&KD.auth&&KD.auth.currentUser;if(!u)throw new Error(T('Bitte zuerst anmelden.','Please sign in first.'));
-    const r=await fetch(KD_AI_URL,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await u.getIdToken()},body:JSON.stringify({mode:'help',messages:hist.slice(-12),ctx:ctx()})});
+    const r=await fetch(KD_AI_URL,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await u.getIdToken()},body:JSON.stringify({mode:'help',messages:hist.slice(-12).map((m,i,a)=>IT()&&m.role==='user'&&i===a.length-1?{...m,content:m.content+'\n\n(Antworte auf Italienisch und nenne die Menünamen auf Italienisch.)'}:m),ctx:ctx()})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.detail||d.error||('Fehler '+r.status));
     hist.push({role:'assistant',content:String(d.text||'').trim()||T('Dazu habe ich leider keine Antwort.','Sorry, I have no answer to that.')});}

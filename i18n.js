@@ -1,4 +1,4 @@
-/* Keeper Desk – Sprache (Deutsch / Englisch)
+/* Keeper Desk – Sprache (Deutsch / Englisch / Italienisch)
    Deutsch ist die Grundsprache der App. Bei Englisch übersetzt diese Datei die sichtbaren Texte
    (Textknoten und einige Attribute) über ein Wörterbuch. Eingaben der Nutzer (Felder) bleiben unberührt.
    Umschalten lädt die Seite neu. */
@@ -6,11 +6,11 @@
 'use strict';
 const KEY='kdLang';
 let lang='de';
-try{lang=localStorage.getItem(KEY)==='en'?'en':'de';}catch(_){}
+try{const l=localStorage.getItem(KEY);lang=l==='en'?'en':l==='it'&&window.KD_IT?'it':'de';}catch(_){}
 window.KD_LANG=lang;
 document.documentElement.lang=lang;
-/* Englisch gewählt: Browser soll nicht zurück ins Deutsche übersetzen */
-if(lang==='en'){const H=document.documentElement;H.setAttribute('translate','no');H.classList.add('notranslate');const m=document.createElement('meta');m.name='google';m.content='notranslate';(document.head||H).appendChild(m);}
+/* Andere Sprache gewählt: Browser soll nicht zurück ins Deutsche übersetzen */
+if(lang!=='de'){const H=document.documentElement;H.setAttribute('translate','no');H.classList.add('notranslate');const m=document.createElement('meta');m.name='google';m.content='notranslate';(document.head||H).appendChild(m);}
 
 /* ---------- Wörterbuch Deutsch -> Englisch ---------- */
 const D=Object.create(null);
@@ -61,7 +61,7 @@ add({
 add({
 'Heute':'Today','Trainingsformen':'Drills','Formen':'Drills','Training planen':'Plan training','Planen':'Plan','Übersicht':'Overview',
 'Tabelle/Spielplan':'Table/Fixtures','Tabelle':'Table','Analyse':'Analysis','Torhüter':'Goalkeepers','Profil':'Profile','Leistungsdaten':'Performance data',
-'Leistung':'Performance','Abmelden':'Sign out','⟳ Neu laden':'⟳ Reload','App neu laden':'Reload app','Verbinde …':'Connecting …','Bereiche':'Sections',
+'Leistung':'Stats','Keeper Desk – Das Werkzeug für Torwarttrainer':'Keeper Desk – The tool for goalkeeper coaches','Abmelden':'Sign out','⟳ Neu laden':'⟳ Reload','App neu laden':'Reload app','Verbinde …':'Connecting …','Bereiche':'Sections',
 'Mein Konto':'My account','Bereich:':'Area:','+ Trainer':'+ Coach','(ich)':'(me)','Zurück zu Eintracht':'Back to Eintracht',
 'Dein Tag auf einen Blick':'Your day at a glance','Wochenbericht (PDF)':'Weekly report (PDF)','+ Training planen':'+ Plan training',
 'Training heute':'Training today','Heute ist kein Training geplant.':'No training planned for today.',
@@ -1196,7 +1196,33 @@ add({
 "Gleiche Farbe wie die Akzentfarbe":"Same colour as the accent colour",
 "YouTube-Rot":"YouTube red",
 "Koordination":"Coordination",
-"Abdruck":"Take-off"
+"Abdruck":"Take-off",
+"Bewerten":"Rate",
+"Ergebnis offen":"Result open",
+"+ Situation":"+ Situation",
+"Einzelspiel":"Single match",
+"Italienisch":"Italian",
+"Wirklich löschen?":"Really delete?",
+"Wirklich?":"Really?",
+"Wirklich entfernen?":"Really remove?",
+"Paraden, 1-gegen-1, Stellungsspiel":"Saves, 1v1, positioning",
+"Herauslaufen, Tiefe absichern":"Coming off the line, covering depth",
+"Kommunikation, Fehlerverarbeitung":"Communication, dealing with mistakes",
+"Entwicklungsfelder":"Areas to develop",
+"Frei aufheben":"Undo day off",
+"Download abgebrochen.":"Download cancelled.",
+"Kein Löschen möglich":"Deleting not possible",
+"Wird geladen …":"Loading …",
+"Lädt Vorschau …":"Loading preview …",
+"Deutsch":"German",
+"Bestätige bitte das Löschen.":"Please confirm deletion.",
+"ausgewählt":"selected",
+"Paraden":"Saves",
+"Wer leitet?":"Who is leading?",
+"Übungen mit Feldspielern":"Drills with outfield players",
+"Erstellt mit Keeper Desk":"Created with Keeper Desk",
+"kaum aussagekräftig.":"barely meaningful.",
+"Verein verlassen":"Leave club"
 };for(const k in M)if(!(k in D))D[k]=M[k];}
 /* Muster für zusammengesetzte Texte */
 const RX=[
@@ -1222,7 +1248,7 @@ const RX=[
 [/^Elfmeterschützen (.+)$/,(m,x)=>`Penalty takers ${x}`],
 [/^Tabelle Stand (.+)$/,(m,x)=>`Table as of ${x.replace(/(\d+)\. Spieltag/,'matchday $1')}`],
 [/^(Mo|Di|Mi|Do|Fr|Sa|So), (\d{1,2}\.\d{1,2}\.[^·]*)$/,(m,w,d)=>({Mo:'Mon',Di:'Tue',Mi:'Wed',Do:'Thu',Fr:'Fri',Sa:'Sat',So:'Sun'})[w]+', '+d],
-[/^ab (\d[^·]*)$/,(m,x)=>`from ${x}`],[/^(\d+) von 10$/,(m,n)=>`${n} out of 10`],
+[/^Ø Gesamtnote (.+)$/,(m,x)=>`Ø overall rating ${x}`],[/^(?:Note|Gesamtnote) ([\d,]+)$/,(m,x)=>`rating ${x}`],[/^(Sieg|Niederlage|Remis) (\d+:\d+)$/,(m,w,x)=>({Sieg:'Win',Niederlage:'Defeat',Remis:'Draw'})[w]+' '+x],[/^ab (\d[^·]*)$/,(m,x)=>`from ${x}`],[/^(\d+) von 10$/,(m,n)=>`${n} out of 10`],
 [/^Status von (.+) wählen$/,(m,x)=>`Choose ${x}'s status`],[/^Torhüter für (.+)$/,(m,x)=>`Goalkeeper for ${x}`],
 [/^für alle Bereiche von (.+)$/,(m,x)=>`for all of ${x}'s areas`],
 [/^„(.+)“ für alle ändern$/,(m,x)=>`Change “${D[x]||x}” for all`],
@@ -1300,6 +1326,42 @@ const RX=[
 [/^Wir haben eine E-Mail an (.+) geschickt\.$/,(m,x)=>`We have sent an email to ${x}.`],
 [/^Link zum Zurücksetzen wurde an (.+) geschickt\.$/,(m,x)=>`A reset link has been sent to ${x}.`]
 ];
+RX.push(
+[/^(\d+)\. Runde$/,(m,n)=>`Round ${n}`],[/^✓ Catapult: (\d+) Einheiten eingelesen \((\d+) neu\)$/,(m,a,b)=>`✓ Catapult: ${a} sessions imported (${b} new)`],
+[/^(.+) bewerten$/,(...m)=>`Rate ${m[1]}`],
+[/^Bewertung · (.+)$/,(...m)=>`Rating · ${m[1]}`],
+[/^Gesamt: (.+) Min\.$/,(...m)=>`Total: ${m[1]} min`],
+[/^Entwicklungsfelder: (.+)$/,(...m)=>`Areas to develop: ${m[1].split(', ').map(x=>D[x]||x).join(', ')}`],
+[/^Schritt (\d+)$/,(...m)=>`Step ${m[1]}`],
+[/^Material: (.+)$/,(...m)=>`Equipment: ${m[1].split(', ').map(x=>D[x]||x).join(', ')}`],
+[/^(\d+) von (\d+) ausgewählt$/,(...m)=>`${m[1]} of ${m[2]} selected`],
+[/^Übungen werden übertragen … (\d+) von (\d+)$/,(...m)=>`Transferring drills … ${m[1]} of ${m[2]}`],
+[/^Lade hoch … (.+)$/,(...m)=>`Uploading … ${m[1]}`],
+[/^Wochenbericht KW (\d+)$/,(...m)=>`Weekly report week ${m[1]}`],
+[/^Wirklich entfernen\? \((\d+) Spiele werden gelöscht\)$/,(...m)=>`Really remove? (${m[1]} matches will be deleted)`],
+[/^Entfernen fehlgeschlagen \((.+)\)\. Bitte nochmal versuchen\.$/,(...m)=>`Removing failed (${m[1]}). Please try again.`],
+[/^Einladen fehlgeschlagen \((.+)\)\.$/,(...m)=>`Inviting failed (${m[1]}).`],
+[/^Einladungs-Mail an (.+) geschickt\.$/,(...m)=>`Invitation email sent to ${m[1]}.`],
+[/^Verlassen fehlgeschlagen \((.+)\)$/,(...m)=>`Leaving failed (${m[1]})`],
+[/^(.+) hat schon alle deine Übungen\.$/,(...m)=>`${m[1]} already has all your drills.`],
+[/^(.+) ist (als Beobachter \(nur lesen\) )?eingeladen\..* Eine Einladungs-Mail mit Link ist an (.+) unterwegs .*$/,(...m)=>`${m[1]} has been invited. An invitation email with a link is on its way to ${m[3]}.`],
+[/^Alle (\d+) Trainerplätze sind belegt\. .*$/,(...m)=>`All ${m[1]} coach seats are taken. Each additional coach costs €6.99 per month – you will soon be able to add this here. You can still invite observers (e.g. academy director).`],
+[/^Gespeichert: (\d+) Übungen in der Bibliothek \(ohne Videos\)\.$/,(...m)=>`Saved: ${m[1]} drills in the library (without videos).`],
+[/^Bitte alle (\d+) Bereiche bewerten\.$/,(...m)=>`Please rate all ${m[1]} areas.`],
+[/^(\d+) von (\d+) automatisch zugeordnet\. Bitte kurz prüfen und „Übernehmen“ tippen\.$/,(...m)=>`${m[1]} of ${m[2]} matched automatically. Please check and tap “Apply”.`],
+[/^zuletzt (\d[\d.]+) (.+)$/,(...m)=>`latest ${m[1]} ${m[2]}`],
+[/^Ø (\S+) Player Load\. Bei so wenigen Spielen ist das ein Hinweis, kein Beweis\. Wochen ohne Catapult-Daten sind mit „–“ markiert\.$/,(...m)=>`Avg ${m[1]} player load. With so few matches this is a hint, not proof. Weeks without Catapult data are marked “–”.`],
+[/^In deinem Bereich ist noch 1 weiteres Mitglied\.$/,(...m)=>`There is 1 other member in your area.`],
+[/^In deinem Bereich sind noch (\d+) weitere Mitglieder\.$/,(...m)=>`There are ${m[1]} other members in your area.`],
+[/^Dein Konto und deine Daten sind entfernt(, dein Abo ist beendet)?\. Danke, dass du Keeper Desk genutzt hast\.$/,(...m)=>`Your account and data have been removed. Thank you for using Keeper Desk.`],
+[/^Das Video ist (.+) Minuten lang\. YouTube nimmt .*$/,(...m)=>`The video is ${m[1]} minutes long. YouTube only accepts videos over 15 minutes if your phone number is verified (step 3 of the guide) – otherwise it is removed after uploading.`],
+[/^von (\S+)$/,(...m)=>`by ${m[1]}`]
+);
+/* genauere Muster zuerst */
+for(const t of ['/^Eingetragen von (.+) als','/^Vertretung: Du']){const i=RX.findIndex(r=>String(r[0]).startsWith(t));if(i>0)RX.unshift(RX.splice(i,1)[0]);}
+
+/* Italienisch: Wörterbuch und Satzmuster aus i18n-it.js statt der englischen */
+if(lang==='it'){for(const k in D)delete D[k];Object.assign(D,window.KD_IT.D);RX.length=0;RX.push(...window.KD_IT.RX);}
 
 const eu=p=>p.replace(/^(\d+),(\d{2}) €$/,'€$1.$2');
 /* Aufzählungen („A · B · C“, „A, B“, „Begriff 12“) Teil für Teil übersetzen */
@@ -1311,7 +1373,7 @@ const parts=t=>{
   if((m=t.match(/^(.+?) (\d+)$/))&&D[m[1]])return D[m[1]]+' '+m[2];
   return null;};
 const tr=s=>{
-  if(lang!=='en'||!s)return s;
+  if(lang==='de'||!s)return s;
   const t=s.trim();if(!t)return s;
   let r=D[t];
   if(r==null){for(const [re,fn] of RX){const m=t.match(re);if(m){r=fn(...m);break;}}}
@@ -1321,9 +1383,9 @@ const tr=s=>{
 };
 window.KD_T=s=>tr(String(s==null?'':s));
 
-/* Datumsangaben: deutsche Formate in englischer Ansicht als britisches Englisch ausgeben */
-if(lang==='en'){
-  const swap=l=>(!l||/^de/i.test(String(l)))?'en-GB':l;
+/* Datumsangaben: deutsche Formate in englischer/italienischer Ansicht passend ausgeben */
+if(lang!=='de'){const LOC=lang==='it'?'it-IT':'en-GB';
+  const swap=l=>(!l||/^de/i.test(String(l)))?LOC:l;
   for(const [P,f] of [[Date.prototype,'toLocaleDateString'],[Date.prototype,'toLocaleString'],[Date.prototype,'toLocaleTimeString']]){
     const o=P[f];P[f]=function(l,opt){return o.call(this,swap(l),opt);};}
   const oN=Number.prototype.toLocaleString;Number.prototype.toLocaleString=function(l,opt){return oN.call(this,swap(l),opt);};
@@ -1340,9 +1402,12 @@ function trAttr(el){for(const a of ATTR){if(el.hasAttribute(a)){const v=el.getAt
 /* Auswahllisten: Text übersetzen, gespeicherter Wert bleibt deutsch */
 function trOpt(o){if(noTr(o))return;const t=o.textContent,v=tr(t);if(v===t)return;if(!o.hasAttribute('value'))o.setAttribute('value',t);o.textContent=v;}
 function trSel(sel){if(noTr(sel))return;trAttr(sel);for(const o of sel.querySelectorAll('option'))trOpt(o);}
+/* Kürzel im Kopf der Liga-Tabelle – nur dort, einzelne Buchstaben sind sonst oft Initialen */
+const TH={en:{Sp:'P',S:'W',U:'D',N:'L'},it:{Sp:'G',S:'V',U:'N',N:'P'}}[lang]||{};
+function thTab(p,n){if(!p||p.tagName!=='TH')return false;const k=n.nodeValue.trim();if(!TH[k]||!p.closest('#spTab'))return false;p.setAttribute('data-notr','');n.nodeValue=TH[k];return true;}
 function walk(root){
-  if(lang!=='en'||!root)return;
-  if(root.nodeType===3){const p=root.parentElement;if(p&&!SKIP.has(p.tagName)&&!noTr(p)){const v=tr(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;}return;}
+  if(lang==='de'||!root)return;
+  if(root.nodeType===3){const p=root.parentElement;if(p&&!SKIP.has(p.tagName)&&!noTr(p)){if(thTab(p,root))return;const v=tr(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;}return;}
   if(root.nodeType===1&&root.tagName==='SELECT'){trSel(root);return;}
   if(root.nodeType===1&&FIELD.has(root.tagName)){if(!noTr(root))trAttr(root);return;}
   if(root.nodeType!==1||SKIP.has(root.tagName)||noTr(root))return;
@@ -1354,7 +1419,7 @@ function walk(root){
     if(n.nodeType===1)return SKIP.has(n.tagName)||n.hasAttribute('data-notr')||n.getAttribute('contenteditable')==='true'?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
     return NodeFilter.FILTER_ACCEPT;}});
   let n;while((n=tw.nextNode())){
-    if(n.nodeType===3){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}
+    if(n.nodeType===3){if(thTab(n.parentElement,n))continue;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}
     else{for(const a of ATTR){if(n.hasAttribute(a)){const v=n.getAttribute(a),x=tr(v);if(x!==v)n.setAttribute(a,x);}}
       if(n.tagName==='OPTION')trOpt(n);}
   }
@@ -1369,7 +1434,9 @@ function observe(){
   document.title=tr(document.title);
 }
 
-/* ---------- Umschalter DE | EN ---------- */
+/* ---------- Umschalter DE | EN | IT ---------- */
+const LLAB={de:'Sprache',en:'Language',it:'Lingua'}[lang];
+const LBTN=[['de','Deutsch'],['en','English'],['it','Italiano']].map(([l,n])=>'<button type="button" data-l="'+l+'" aria-pressed="'+(lang===l)+'" title="'+n+'">'+l.toUpperCase()+'</button>').join('');
 function setLang(l){try{localStorage.setItem(KEY,l);}catch(_){}
   location.reload();}
 window.KD_SETLANG=setLang;
@@ -1387,17 +1454,17 @@ function css(){if(document.getElementById('kdLangCss'))return;const s=document.c
 function mount(){css();
   for(const sel of ['.rail .out-btn','.m-top .m-out']){const o=document.querySelector(sel);if(!o)continue;
     const par=o.parentElement;if(par.querySelector(':scope > .kd-lang'))continue;
-    const w=document.createElement('div');w.className='kd-lang';w.setAttribute('role','group');w.setAttribute('aria-label',lang==='en'?'Language':'Sprache');w.setAttribute('data-notr','');
-    w.innerHTML='<button type="button" data-l="de" aria-pressed="'+(lang==='de')+'" title="Deutsch">DE</button><button type="button" data-l="en" aria-pressed="'+(lang==='en')+'" title="English">EN</button>';
+    const w=document.createElement('div');w.className='kd-lang';w.setAttribute('role','group');w.setAttribute('aria-label',LLAB);w.setAttribute('data-notr','');
+    w.innerHTML=LBTN;
     w.onclick=e=>{const b=e.target.closest('button[data-l]');if(b&&b.dataset.l!==lang)setLang(b.dataset.l);};
     const prof=par.querySelector(':scope > .kd-prof');(prof||o).before(w);}
   const sn=document.querySelector('header.nav#nav > a.btn.p');
-  if(sn&&!sn.parentElement.querySelector('.kd-lang')){const w=document.createElement('div');w.className='kd-lang kd-lang-start';w.setAttribute('role','group');w.setAttribute('aria-label',lang==='en'?'Language':'Sprache');w.setAttribute('data-notr','');
-    w.innerHTML='<button type="button" data-l="de" aria-pressed="'+(lang==='de')+'" title="Deutsch">DE</button><button type="button" data-l="en" aria-pressed="'+(lang==='en')+'" title="English">EN</button>';
+  if(sn&&!sn.parentElement.querySelector('.kd-lang')){const w=document.createElement('div');w.className='kd-lang kd-lang-start';w.setAttribute('role','group');w.setAttribute('aria-label',LLAB);w.setAttribute('data-notr','');
+    w.innerHTML=LBTN;
     w.onclick=e=>{const b=e.target.closest('button[data-l]');if(b&&b.dataset.l!==lang)setLang(b.dataset.l);};sn.before(w);}
   const g=document.getElementById('kdGate');
-  if(g&&!g.querySelector('.kd-lang')){const w=document.createElement('div');w.className='kd-lang kd-lang-gate';w.setAttribute('role','group');w.setAttribute('aria-label',lang==='en'?'Language':'Sprache');w.setAttribute('data-notr','');
-    w.innerHTML='<button type="button" data-l="de" aria-pressed="'+(lang==='de')+'" title="Deutsch">DE</button><button type="button" data-l="en" aria-pressed="'+(lang==='en')+'" title="English">EN</button>';
+  if(g&&!g.querySelector('.kd-lang')){const w=document.createElement('div');w.className='kd-lang kd-lang-gate';w.setAttribute('role','group');w.setAttribute('aria-label',LLAB);w.setAttribute('data-notr','');
+    w.innerHTML=LBTN;
     w.onclick=e=>{const b=e.target.closest('button[data-l]');if(b&&b.dataset.l!==lang)setLang(b.dataset.l);};g.prepend(w);}
 }
 function start(){observe();mount();let k=0;const iv=setInterval(()=>{mount();if(++k>40)clearInterval(iv);},500);}
