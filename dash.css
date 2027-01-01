@@ -161,4 +161,39 @@ html.nd .mn-day{transition:transform .25s cubic-bezier(.22,1,.36,1),border-color
 html.nd .mn-day.today{border-color:var(--k-acc)!important;box-shadow:0 0 0 1px var(--k-acc) inset!important}html.nd .mn-day.today>i{color:var(--k-acc)}
 html.nd-go .view .hd-ba i,html.nd-go .mn-bar i,html.nd-go .cv-r .track i{animation:hdIn .9s cubic-bezier(.22,1,.36,1) both .25s}html.nd-go #mnRing circle{animation:hdDr 1s cubic-bezier(.22,1,.36,1) both .25s}
 @media(max-width:820px){.mn-rg .hd-ring{gap:16px}}
+/* ---------- Kopfzeilen und Knöpfe ---------- */
+html.nd .vh>div:first-child{flex:1 1 240px;max-width:760px}html.nd .vh p{max-width:64ch}html.nd .vh>div:first-child:has(.mn-h),html.nd .vh>.mn-h{max-width:none}
+html.nd body .view .btn{white-space:nowrap}html.nd body .view .panel h2{margin-bottom:10px}
+@media(max-width:820px){html.nd .vh>div:not(:first-child),html.nd .vh>.actions{width:100%}html.nd .vh>div:not(:first-child)>.btn,html.nd .vh>.actions>.btn,html.nd .vh>div:not(:first-child)>select{flex:1 1 auto!important}html.nd .vh>div>#catHelp{flex:0 0 46px!important;padding:0}html.nd body .vh .btn{padding-left:14px;padding-right:14px}}
+html.nd #v-spielplan .vh>div:first-child{flex-basis:100%;max-width:none}html.nd #v-spielplan .vh p{max-width:100ch}html.nd .track i{border-radius:inherit}html.nd .kc .act{margin-top:auto}html.nd .kc .ev-b,html.nd .kc [data-ev]{margin-top:6px}
+@media(max-width:820px){html.nd body .vh .btn,html.nd body .vh select{font-size:14px}html.nd body .vh .btn{padding-left:12px!important;padding-right:12px!important}html.nd body #aForm .btn{white-space:nowrap;flex:1 1 auto}}
+/* ---------- Trainingsformen, Analyse ---------- */
+html.nd .li .th>img,html.nd .li .th>svg{transition:transform .6s cubic-bezier(.22,1,.36,1)}@media(hover:hover){html.nd .li:hover .th>img,html.nd .li:hover .th>svg{transform:scale(1.045)}html.nd .li:hover{border-color:color-mix(in srgb,var(--k-acc) 55%,transparent)!important;transform:translateY(-3px)}}
+html.nd .li{transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .25s}html.nd .ll{gap:16px}
+.va-ks{margin-bottom:14px}.va-ks[hidden]{display:none}
+@media(max-width:820px){html.nd .lib-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}html.nd .lib-tools>select{width:auto!important;max-width:150px}html.nd .va-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px!important}html.nd .va-f>input{grid-column:1/-1}html.nd .va-f>select{width:100%!important;max-width:none!important}
+html.nd #aList .srow{grid-template-columns:minmax(0,1fr)}html.nd #aList .srow .btn{flex:1 1 auto}html.nd body .view .gen .btn{white-space:normal}}
+/* ---------- Torhüter ---------- */
+html.nd .kc .act .btn{flex:1 1 auto;padding-left:12px;padding-right:12px;font-size:14px}html.nd .kx summary .kp{text-overflow:ellipsis}
+/* ---------- Tabelle/Spielplan ---------- */
+@media(min-width:1121px){html.nd .sp2{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}
+html.nd #spPlan{-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 22px),transparent);padding:8px 4px 16px 0;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--k-ink) 25%,transparent) transparent}
+html.nd .sp-row{border-radius:12px;transition:background .25s}html.nd .sp-m b{border-radius:9px;padding:4px 0}@media(hover:hover){html.nd .sp-tab tr:hover td{background:color-mix(in srgb,var(--k-ink) 5%,transparent)}}
+/* ---------- Leistungsdaten ---------- */
+.ls-who{display:flex;align-items:center;gap:20px;min-width:0}.ls-ring{width:118px;height:118px;flex:none}.ls-ring circle{fill:none;stroke-width:13;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}.ls-ring .bg{stroke:color-mix(in srgb,var(--k-ink) 11%,transparent)}.ls-ring .v{stroke:var(--k-acc)}.ls-ring .v[stroke-dasharray^="0.0 "]{stroke:none}
+.ls-ring text{fill:var(--k-ink);text-anchor:middle;font:700 34px var(--k-fh),system-ui,sans-serif}
+html.nd .ls-chart .ln{stroke:var(--k-acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}html.nd .ls-chart .ax{font-size:11.5px}
+html.nd .ls-m{transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s;border-radius:14px}@media(hover:hover){html.nd .ls-m:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--k-acc) 55%,transparent)}}
+html.nd-go .ls-track i{transform-origin:left;animation:hdIn .9s cubic-bezier(.22,1,.36,1) both .25s}html.nd-go .ls-ring .v{animation:hdDr 1s cubic-bezier(.22,1,.36,1) both .25s}html.nd-go .ls-chart .ln[pathLength]{stroke-dasharray:1;animation:lsLn 1.1s cubic-bezier(.4,0,.2,1) both .25s}html.nd-go .ls-chart .ar{animation:lsAr .8s ease both .7s}@keyframes lsLn{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes lsAr{from{opacity:0}}
+@media(max-width:560px){.ls-ring{width:96px;height:96px}.ls-who{gap:14px}html.nd .ls-chart .pt circle{r:5.5}}
+html.nd body .robar{background:color-mix(in srgb,var(--k-acc) 15%,transparent)!important;color:var(--k-ink)!important;border:1px solid color-mix(in srgb,var(--k-acc) 50%,transparent);border-radius:18px;padding:12px 16px}html.nd body .robar .btn{color:var(--k-ink)!important;border-color:var(--k-line)!important}@media(min-width:821px){html.nd body.ro .robar{flex-wrap:nowrap}html.nd .robar>span{flex:1}html.nd .robar .btn{white-space:nowrap}}
+html.nd #ndTop .teambar{padding:8px 4px}
+html.nd[style*="color-scheme: light"] body :is(.ls-sc small.top,.ls-sc small.hi,.kx.s b,.imp-s.top){color:#15803d!important}html.nd[style*="color-scheme: light"] body :is(.ls-sc small.lo,.kx.w b){color:#c2410c!important}html.nd[style*="color-scheme: light"] body :is(.ld-r.hi,.ld-w,.ls-sc small.vlo){color:#c81e1e!important}
+/* ---------- Fenster ---------- */
+html.nd .pe-dlg2{grid-template-columns:minmax(0,1fr)}html.nd .pe-p{justify-self:center;max-width:100%;box-sizing:border-box}@media(max-width:560px){html.nd .pe-p{width:100%}html.nd .pe-g>div{min-width:0}html.nd .pe-n .btn{padding:0 12px;min-width:42px}}
+@media(min-width:821px) and (max-width:1500px){html.nd .gd-top{gap:6px}html.nd body .gd-top .btn{padding:0 12px!important;font-size:14px!important;white-space:nowrap}}
+html.nd #awDlg h2{padding-right:54px}html.nd body .ch-h{background:var(--k-card2)!important;color:var(--k-ink)!important;border-bottom:1px solid var(--k-line)}html.nd body .ch-h *{color:var(--k-ink)}
+@media(max-width:560px){html.nd #awDlg h2{font-size:22px}}
+/* ---------- Torwart-Profil ---------- */
+html.nd .pf-s{background:var(--nd-c)!important;border:1px solid var(--k-line)!important;box-shadow:var(--nd-hi)!important}
 @media(prefers-reduced-motion:reduce){html.nd-go .view i,html.nd-go #mnRing circle{animation:none!important}#hdBody.go *,#hdBars.go *{animation:none!important}.hd-seg i{transition:none}}

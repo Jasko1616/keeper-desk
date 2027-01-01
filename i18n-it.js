@@ -1675,7 +1675,12 @@ const D=Object.assign(Object.create(null),{
 "Min. je Durchgang": "Min per serie",
 "Sek.": "Sec.",
 "Pause (Min.)": "Pausa (min)",
-"Hauptteil": "Parte centrale"
+"Hauptteil": "Parte centrale",
+"Analysen": "Analisi",
+"Neueste": "Più recente",
+"Häufigstes Thema": "Tema più frequente",
+"Torhüter analysiert": "Portieri analizzati",
+"Ø Gesamtnote": "Ø voto complessivo"
 });
 const dm=x=>x;
 const P=(n,s,p)=>n+' '+(String(n)==='1'?s:p);
@@ -1716,7 +1721,7 @@ const RX=[
 [/^IMPECT-Note (.+): besser als (\d+) % der Torhüter$/,(m,x,a)=>`Voto IMPECT ${x}: meglio del ${a} % dei portieri`],
 [/^· ganze Saison: (.+)$/,(m,x)=>`· tutta la stagione: ${x}`],
 [/^(Saison): (.+)$/,(m,a,x)=>`Stagione: ${x}`],
-[/^Vormonat ([\d.,]+)( h)?$/,(m,a,h)=>`Mese prec. ${a}${h||''}`],[/^Weitere Bereiche \((\d+)\)$/,(m,a)=>`Altre aree (${a})`],[/^– (.+): eher entlasten \(weniger Durchgänge, mehr Pause oder eine intensive Übung tauschen\)\.$/,(m,a)=>`– ${a}: meglio alleggerire (meno serie, più pausa o sostituire un esercizio intenso).`],[/^(\d+) fertig, (\d+) offen$/,(m,a,b)=>`${a} fatte, ${b} da fare`],[/^Vorwoche ([\d.]+)$/,(m,a)=>`Settimana prec. ${a}`],[/^KW (\d+)$/,(m,k)=>`sett. ${k}`],[/^Catapult · KW (\d+)$/,(m,k)=>`Catapult · sett. ${k}`],
+[/^Vormonat ([\d.,]+)( h)?$/,(m,a,h)=>`Mese prec. ${a}${h||''}`],[/^Weitere Bereiche \((\d+)\)$/,(m,a)=>`Altre aree (${a})`],[/^– (.+): eher entlasten \(weniger Durchgänge, mehr Pause oder eine intensive Übung tauschen\)\.$/,(m,a)=>`– ${a}: meglio alleggerire (meno serie, più pausa o sostituire un esercizio intenso).`],[/^Ø ([\d,]+) je Analyse$/,(m,a)=>`Ø ${a} per analisi`],[/^(\d+) fertig, (\d+) offen$/,(m,a,b)=>`${a} fatte, ${b} da fare`],[/^Vorwoche ([\d.]+)$/,(m,a)=>`Settimana prec. ${a}`],[/^KW (\d+)$/,(m,k)=>`sett. ${k}`],[/^Catapult · KW (\d+)$/,(m,k)=>`Catapult · sett. ${k}`],
 [/^KW (\d+): (.+) Player Load · (\d+) Dives · (\d+) Sprünge$/,(m,k,p,d,j)=>`Settimana ${k}: ${p} Player Load · ${d} dive · ${j} salti`],
 [/^(.+) Player Load · (\d+) Dives · (\d+) Sprünge(?: \((\d+) über 40 cm\))? · (\d+) Explosive$/,(m,p,d,j,o,e)=>`${p} Player Load · ${d} dive · ${j} salti${o?` (${o} oltre 40 cm)`:''} · ${e} azioni esplosive`],
 [/^Durchschnitt aller Torhüter-Bewertungen dieser Übung \((\d+) Bewertung(?:en)?\)$/,(m,n)=>`Media di tutte le valutazioni dei portieri per questo esercizio (${P(n,'valutazione','valutazioni')})`],
