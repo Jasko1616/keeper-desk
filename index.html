@@ -119,7 +119,7 @@ body:has(#kdGate:not([hidden]))>:not(#kdGate):not(script):not(style):not(#kdYt){
 <script>/* Jeder Bereich, der selbst scrollt, gibt das Scrollen nicht an die Seite weiter */
 (()=>{const mark=e=>{let el=e.target;while(el&&el.nodeType===1&&el!==document.body&&el!==document.documentElement){if(el.scrollHeight>el.clientHeight+1){const o=getComputedStyle(el).overflowY;if(o==='auto'||o==='scroll'){if(el.style.overscrollBehaviorY!=='contain')el.style.overscrollBehaviorY='contain';return;}}el=el.parentElement;}};
 addEventListener('wheel',mark,{capture:true,passive:true});addEventListener('touchstart',mark,{capture:true,passive:true});addEventListener('pointerover',mark,{capture:true,passive:true});})();</script>
-<script>document.documentElement.classList.add("nd")</script><link rel="stylesheet" href="dash.css?v=3">
+<script>document.documentElement.classList.add("nd")</script><link rel="stylesheet" href="dash.css?v=4">
 </head>
 <body>
 <div id="kdGate" hidden><form class="kg" id="kgForm"><svg class="kg-logo" viewBox="56 56 400 400" aria-hidden="true"><defs><linearGradient id="kdg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8955a"/><stop offset=".45" stop-color="#f1dcab"/><stop offset=".7" stop-color="#c9a96e"/><stop offset="1" stop-color="#a7844c"/></linearGradient></defs><rect x="72" y="72" width="368" height="368" rx="80" fill="#0c0c0e" stroke="url(#kdg1)" stroke-width="26"/><path d="M162 168V340M162 258L240 168M182 238L244 340" fill="none" stroke="url(#kdg1)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 148H304C362 148 390 196 390 254C390 312 362 360 304 360H276Z M316 196V312C334 308 342 286 342 254C342 222 334 200 316 196Z" fill="url(#kdg1)" fill-rule="evenodd"/></svg><h1>Keeper Desk</h1><p>Das Werkzeug für Torwarttrainer</p>
@@ -1007,7 +1007,8 @@ textarea{min-height:76px;resize:vertical}
 .ch-p[hidden],.ch-btn[hidden]{display:none}
 .ch-h{display:flex;align-items:center;justify-content:space-between;background:var(--k-pri);color:var(--k-prif);padding:12px 16px;font-size:17px}.ch-h button{border:0;background:color-mix(in srgb,var(--k-prif) 14%,transparent);color:var(--k-prif);font-size:18px;font-weight:900;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
 .ch-rooms{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid color-mix(in srgb,var(--k-ink) 12%,transparent);flex:none}
-.ch-rooms button{border:1.5px solid color-mix(in srgb,var(--k-ink) 20%,transparent);background:var(--k-card);color:var(--k-ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.ch-rooms{scrollbar-width:none;overscroll-behavior-x:contain}.ch-rooms::-webkit-scrollbar{display:none}.ch-rooms.mr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}.ch-rooms.ml{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}.ch-rooms.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+.ch-rooms button{border:1.5px solid color-mix(in srgb,var(--k-ink) 20%,transparent);flex:none;background:var(--k-card);color:var(--k-ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .ch-rooms button[aria-selected=true]{background:var(--k-pri);border-color:var(--k-pri);color:var(--k-prif)}
 .ch-rooms button i{font-style:normal;background:#dc2626;color:var(--k-ink);border-radius:999px;font-size:11px;min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 5px}
 .ch-sub{font-size:12px;color:var(--k-mute);padding:6px 14px 0;flex:none}
@@ -3846,6 +3847,8 @@ kdPanel.reg({el:()=>$('#chPanel'),isOpen:()=>chOpen(),close:chClose,keep:['#chBt
 $('#chX').onclick=()=>chClose();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&chOpen())chClose();});
 function chGo(room,dir){chRoom=room;chRender();const m=$('#chMsgs');m.classList.remove('slL','slR');if(dir){void m.offsetWidth;m.classList.add(dir>0?'slL':'slR');}const t=$('#chRooms [aria-selected=true]');t&&t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}
+{const R=$('#chRooms'),mo=()=>{R.classList.toggle('mr',R.scrollLeft+R.clientWidth<R.scrollWidth-3);R.classList.toggle('ml',R.scrollLeft>3);};R.addEventListener('scroll',mo,{passive:true});new ResizeObserver(mo).observe(R);new MutationObserver(mo).observe(R,{childList:true});
+ R.addEventListener('wheel',e=>{if(R.scrollWidth>R.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();R.scrollLeft+=e.deltaY;}},{passive:false});}
 $('#chRooms').onclick=e=>{const b=e.target.closest('[data-room]');if(!b)return;const L=chRoomsList().map(r=>r.id);chGo(b.dataset.room,Math.sign(L.indexOf(b.dataset.room)-L.indexOf(chRoom)));if(!chMob())$('#chIn').focus();};
 {let sx=0,sy=0,ok=false;const m=$('#chMsgs');
 m.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=e.touches.length===1;},{passive:true});
