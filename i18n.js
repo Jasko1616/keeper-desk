@@ -120,7 +120,7 @@ add({
 "Einmal neu laden, dann ist alles aktuell.":"Reload once and you're up to date.",
 "Ball":"Ball",
 "z. B. VfB Eichberg":"e.g. VfB Eichberg",
-'Täglich':'Daily','Katalog':'Library','Formen':'Drills','Training planen':'Plan training','Planen':'Plan','Übersicht':'Overview',
+"Was bedeuten die Zahlen?":"What do the numbers mean?","Belastungspunkte: Anstrengung (0–10) × Trainingsminuten, im Schnitt pro Torhüter.":"Load points: effort (0–10) × training minutes, average per goalkeeper.","Je höher der Balken, desto anstrengender war die Woche.":"The higher the bar, the harder the week was.",'Täglich':'Daily','Katalog':'Library','Formen':'Drills','Training planen':'Plan training','Planen':'Plan','Übersicht':'Overview',
 'Tabelle/Spielplan':'Table/Fixtures','Tabelle':'Table','Analyse':'Analysis','Torhüter':'Goalkeepers','Profil':'Profile','Leistungsdaten':'Performance data',
 'Leistung':'Stats','Keeper Desk – Das Werkzeug für Torwarttrainer':'Keeper Desk – The tool for goalkeeper coaches','Abmelden':'Sign out','⟳ Neu laden':'⟳ Reload','App neu laden':'Reload app','Verbinde …':'Connecting …','Bereiche':'Sections',
 'Mein Konto':'My account','Bereich:':'Area:','+ Trainer':'+ Coach','(ich)':'(me)','Zurück zu Eintracht':'Back to Eintracht',

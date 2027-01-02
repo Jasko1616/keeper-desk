@@ -228,3 +228,5 @@ html.nd #kdPlanToast{left:12px!important;right:12px;transform:none!important;wid
 html.nd body .ch-p .ch-h{font-size:18px;padding:14px 16px}html.nd body :is(.ch-m,.kh-m){font-size:15px}html.nd body:is(.kh-open,.ch-lock) .kh-btn{visibility:hidden}}
 /* eigene Nachricht im Chat sichtbar absetzen */
 html.nd body .ch-m.me{background:color-mix(in srgb,var(--k-acc) 20%,var(--k-card2))}
+/* Erklärung unter den Belastungs-Balken */
+html.nd .hd-erk{margin:12px 0 0;font-size:13.5px;line-height:1.5;color:var(--k-mute);flex:none}html.nd .hd-erk b{color:var(--k-ink);font-weight:650}html.nd .hd-erk a{white-space:nowrap;color:var(--k-acc)}

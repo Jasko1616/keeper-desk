@@ -1742,7 +1742,10 @@ const D=Object.assign(Object.create(null),{
 "Einmal neu laden, dann ist alles aktuell.": "Ricarica una volta e sei aggiornato.",
 "Ball": "Pallone",
 "z. B. SV Rheinau – VfB Eichberg, Gegentore & Spieleröffnung": "es. SV Rheinau – VfB Eichberg, gol subiti e distribuzione",
-"z. B. VfB Eichberg": "es. VfB Eichberg"
+"z. B. VfB Eichberg": "es. VfB Eichberg",
+"Was bedeuten die Zahlen?": "Cosa significano i numeri?",
+"Belastungspunkte: Anstrengung (0–10) × Trainingsminuten, im Schnitt pro Torhüter.": "Punti di carico: sforzo (0–10) × minuti di allenamento, in media per portiere.",
+"Je höher der Balken, desto anstrengender war die Woche.": "Più alta è la barra, più faticosa è stata la settimana."
 });
 const dm=x=>x;
 const P=(n,s,p)=>n+' '+(String(n)==='1'?s:p);
