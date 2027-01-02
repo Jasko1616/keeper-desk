@@ -59,8 +59,8 @@ input[type=time]{width:100%;padding:8px 12px;border-radius:12px;border:1.5px sol
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>try{if(localStorage.getItem('kdLang')==='it')document.write('<script src="i18n-it.js?v=14"><\/script>')}catch(e){}</script>
-<script src="i18n.js?v=30"></script>
+<script>try{if(localStorage.getItem('kdLang')==='it')document.write('<script src="i18n-it.js?v=15"><\/script>')}catch(e){}</script>
+<script src="i18n.js?v=31"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const J=lib&&lib.jsPDF,A=J&&J.API;if(!A||A.__kdwm)return;A.__kdwm=1;
 const wm=d=>{try{if(window.KDPLAN&&KDPLAN.wm()&&!d.__wmDone){d.__wmDone=1;const n=d.getNumberOfPages(),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();
@@ -5521,7 +5521,7 @@ function dlg(){let d=document.getElementById('khDlg');if(d)return d;d=document.c
  document.body.appendChild(d);const close=()=>{d.classList.remove('on');document.getElementById('khV').innerHTML='';document.body.style.overflow='';};
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('#khX')||e.target.closest('.x-corner'))close();});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&d.classList.contains('on'))close();});return d;}
-function open(k,ix){const L2=vids(k);if(!L2.length)return;ix=Math.min(ix||0,L2.length-1);const id=L2[ix][2];const d=dlg();d.querySelector('#khT').textContent=T('So funktioniert’s: ','How it works: ')+(TIT[k]||'');
+function open(k,ix){const L2=vids(k);if(!L2.length)return;ix=Math.min(ix||0,L2.length-1);const id=L2[ix][2];const d=dlg();d.querySelector('#khT').textContent=T('So funktioniert’s: ','How it works: ')+(window.KD_T?KD_T(TIT[k]||''):TIT[k]||'');
  const tb=d.querySelector('#khTabs');tb.innerHTML='';tb.hidden=L2.length<2;L2.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.className='kh-tab'+(i===ix?' on':'');b.textContent=T(x[0],x[1]);b.onclick=()=>open(k,i);tb.appendChild(b);});
  const v=d.querySelector('#khV');v.innerHTML='';const b=document.createElement('button');b.type='button';b.className='kh-play';b.innerHTML='<img class="kh-th" src="media/howto/'+encodeURIComponent(id)+'.jpg?v=2" alt="" onerror="this.remove()"><b></b><span>'+T('Video abspielen. Es wird von YouTube geladen (Datenschutz-Modus, erst nach dem Klick).','Play video. It is loaded from YouTube (privacy mode, only after you click).')+'</span>';
  b.onclick=()=>{v.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="'+T('Erklärvideo','Tutorial')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';};
