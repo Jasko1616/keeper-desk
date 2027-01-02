@@ -1757,7 +1757,8 @@ const D=Object.assign(Object.create(null),{
 "Player Load von Catapult: gemessene Belastung durch alle Bewegungen in der Woche.": "Player Load di Catapult: carico misurato da tutti i movimenti della settimana.",
 "Belastungspunkte: Anstrengung (0–10) × Trainingsminuten in der Woche.": "Punti di carico: sforzo (0–10) × minuti di allenamento della settimana.",
 "Gestrichelte Linie = eigener Schnitt": "Linea tratteggiata = media personale",
-"Punkte je Torhüter": "Punti per portiere"
+"Punkte je Torhüter": "Punti per portiere",
+"Eigene Bewertung": "Valutazione propria"
 });
 const dm=x=>x;
 const P=(n,s,p)=>n+' '+(String(n)==='1'?s:p);
