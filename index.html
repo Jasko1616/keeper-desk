@@ -59,8 +59,8 @@ input[type=time]{width:100%;padding:8px 12px;border-radius:12px;border:1.5px sol
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>try{if(localStorage.getItem('kdLang')==='it')document.write('<script src="i18n-it.js?v=6"><\/script>')}catch(e){}</script>
-<script src="i18n.js?v=22"></script>
+<script>try{if(localStorage.getItem('kdLang')==='it')document.write('<script src="i18n-it.js?v=7"><\/script>')}catch(e){}</script>
+<script src="i18n.js?v=23"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const J=lib&&lib.jsPDF,A=J&&J.API;if(!A||A.__kdwm)return;A.__kdwm=1;
 const wm=d=>{try{if(window.KDPLAN&&KDPLAN.wm()&&!d.__wmDone){d.__wmDone=1;const n=d.getNumberOfPages(),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();
@@ -751,7 +751,7 @@ textarea{min-height:76px;resize:vertical}
  <form class="panel" id="vaForm">
   <h2 id="vaDlgT">Neue Analyse</h2>
   <div class="two"><div><label class="f" for="vaDate">Datum</label><input type="date" id="vaDate" required></div><div><label class="f" for="vaArt">Art</label><select id="vaArt"><option>Spiel</option><option>Training</option><option>Sonstiges</option></select></div></div>
-  <label class="f" for="vaTitel">Titel</label><input type="text" id="vaTitel" placeholder="z. B. Braunschweig – Karlsruhe, Gegentore & Spieleröffnung" required>
+  <label class="f" for="vaTitel">Titel</label><input type="text" id="vaTitel" placeholder="z. B. SV Rheinau – VfB Eichberg, Gegentore & Spieleröffnung" required>
   <label class="f" for="vaYt">Video <span class="muted" style="font-weight:400">(wird auf YouTube „nicht gelistet“ gespeichert)</span></label><input type="url" id="vaYt" placeholder="YouTube-Link einfügen – oder unten hochladen" required><div class="hint muted" id="vaYtH"></div>
   <label class="f">Torhüter</label><div class="chips" id="vaKp"></div>
   <label class="f">Szenen <span class="muted" style="font-weight:400">(Minute im Video, z. B. 12:30)</span></label><div id="vaSz"></div><button class="btn" type="button" id="vaSzAdd">+ Szene</button>
@@ -840,7 +840,7 @@ textarea{min-height:76px;resize:vertical}
 </style>
 <section class="view" id="v-woche">
  <div class="vh"><div><h1>Trainingswoche</h1><p>Spieltag eintragen – die App plant MD-5 bis MD+1 mit passender Belastung.</p></div>
- <div class="row2" style="min-width:min(100%,460px)"><div><label class="f" for="wDate" style="margin-top:0">Nächster Spieltag</label><input type="date" id="wDate"></div><div><label class="f" for="wOpp" style="margin-top:0">Gegner</label><input type="text" id="wOpp" placeholder="z. B. Karlsruher SC"></div></div></div>
+ <div class="row2" style="min-width:min(100%,460px)"><div><label class="f" for="wDate" style="margin-top:0">Nächster Spieltag</label><input type="date" id="wDate"></div><div><label class="f" for="wOpp" style="margin-top:0">Gegner</label><input type="text" id="wOpp" placeholder="z. B. VfB Eichberg"></div></div></div>
  <div class="wk" id="wkList"></div>
  <p class="hint muted" id="wkMsg"></p>
 </section>
@@ -5476,7 +5476,7 @@ let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,120);}).o
 <script id="kd-howto-js">
 (()=>{
 /* Erklärvideos je Reiter: Reiter-ID → YouTube-Video-ID. Leer = kein Knopf. */
-const HOWTO={uebungen:[['Übung anlegen','How to create a drill','zCHcYGxlOBA'],['Übung mit KI','Drill with AI','B_rBgmTyVzs']],heute:[['Der Reiter Heute','The Today tab','3E4UDD9OndY']],einheiten:[['Training planen','Plan a session','9H51qlONxd4']],monat:[['Die Übersicht','The Overview','S6R0HJdQHM4']],spielplan:[['Tabelle & Spielplan','Table & fixtures','9_JDUzWTz2w']],analysen:[['Analyse','Analysis','-FDcTZ0y9UQ']],torhueter:[['Torhüter','Goalkeepers','pXwT-4FzyqE']],leistung:[['Leistungsdaten','Performance data','IHtg1piXzdE']]};
+const HOWTO={uebungen:[['Übung anlegen','How to create a drill','v7Y-yG_oW3o'],['Übung mit KI','Drill with AI','2LMLrJeh6HQ']],heute:[['Der Reiter Heute','The Today tab','AsSp1a7bZLU']],einheiten:[['Training planen','Plan a session','MPHiPN94tH4']],monat:[['Die Übersicht','The Overview','QcRFIiOLG-w']],spielplan:[['Tabelle & Spielplan','Table & fixtures','zaXjKn1JK3I']],analysen:[['Analyse','Analysis','K8svO6criLg']],torhueter:[['Torhüter','Goalkeepers','Kaop0_bM9Mk']],leistung:[['Leistungsdaten','Performance data','D3qLm_z8vBM']]};
 const vids=k=>(HOWTO[k]||[]).filter(v=>v&&v[2]);
 const TIT={uebungen:'Trainingsformen',heute:'Heute',einheiten:'Training planen',monat:'Übersicht',spielplan:'Tabelle & Spielplan',analysen:'Analyse',torhueter:'Torhüter',leistung:'Leistungsdaten'};
 const L=()=>(document.documentElement.lang||'de').startsWith('en');
