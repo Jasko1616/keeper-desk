@@ -1750,7 +1750,10 @@ const D=Object.assign(Object.create(null),{
 "Dein Design für Keeper Desk und deine PDFs.": "Il tuo design per Keeper Desk e i tuoi PDF.",
 "Für alle Trainer": "Per tutti gli allenatori",
 "Wie der Verein": "Come il club",
-"Gespeichert.": "Salvato."
+"Gespeichert.": "Salvato.",
+"Für diesen Zeitraum sind keine Catapult-Daten eingelesen.": "Per questo periodo non sono stati importati dati Catapult.",
+"Player Load von Catapult: gemessene Belastung durch alle Bewegungen, im Schnitt pro Torhüter.": "Player Load di Catapult: carico misurato da tutti i movimenti, in media per portiere.",
+"– = keine Daten eingelesen.": "– = nessun dato importato."
 });
 const dm=x=>x;
 const P=(n,s,p)=>n+' '+(String(n)==='1'?s:p);
