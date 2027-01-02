@@ -1753,7 +1753,11 @@ const D=Object.assign(Object.create(null),{
 "Gespeichert.": "Salvato.",
 "Für diesen Zeitraum sind keine Catapult-Daten eingelesen.": "Per questo periodo non sono stati importati dati Catapult.",
 "Player Load von Catapult: gemessene Belastung durch alle Bewegungen, im Schnitt pro Torhüter.": "Player Load di Catapult: carico misurato da tutti i movimenti, in media per portiere.",
-"– = keine Daten eingelesen.": "– = nessun dato importato."
+"– = keine Daten eingelesen.": "– = nessun dato importato.",
+"Player Load von Catapult: gemessene Belastung durch alle Bewegungen in der Woche.": "Player Load di Catapult: carico misurato da tutti i movimenti della settimana.",
+"Belastungspunkte: Anstrengung (0–10) × Trainingsminuten in der Woche.": "Punti di carico: sforzo (0–10) × minuti di allenamento della settimana.",
+"Gestrichelte Linie = eigener Schnitt": "Linea tratteggiata = media personale",
+"Punkte je Torhüter": "Punti per portiere"
 });
 const dm=x=>x;
 const P=(n,s,p)=>n+' '+(String(n)==='1'?s:p);
