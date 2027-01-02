@@ -153,6 +153,14 @@ function askPw(u){const g=$('#kdGate');g.hidden=false;try{kdShow();}catch(_){}['
     const B=$('#ksetGo');B.disabled=true;M.textContent='Wird gespeichert …';
     try{await u.updatePassword(a);sessionStorage.removeItem('kdSetPw');location.replace(location.pathname+'?login');}
     catch(x){M.textContent=x&&x.code==='auth/requires-recent-login'?'Bitte den Einladungslink noch einmal öffnen.':em(x);B.disabled=false;}};}
+/* Vorführkonten: Beispielverein anlegen und jede Woche auffrischen (nur wenn Jasi die Adresse dafür freigeschaltet hat) */
+async function demoRun(em,wait){const w=WSINFO;if(w.root||!w.admin||!ME)return 0;
+  try{const a=await _doc('allow/'+em).get();if(!a.exists||a.data().demo!==true)return 0;
+    if(wait){const g=$('#kdGate');g.hidden=false;try{kdShow();}catch(_){}['#kgForm','#kgReg','#kgSoon','#kgDone','#kgSet'].forEach(s=>{const x=$(s);if(x)x.hidden=true;});
+      const t=document.createElement('div');t.className='kg';t.id='kgDemo';t.setAttribute('role','status');const lg=g.querySelector('.kg-logo');if(lg)t.append(lg.cloneNode(true));
+      t.insertAdjacentHTML('beforeend','<h1>Keeper Desk</h1><p>Dein Beispielverein wird vorbereitet – das dauert einen Moment …</p>');g.append(t);}
+    await new Promise((ok,no)=>{const x=document.createElement('script');x.src='demo.js?v=1';x.onload=ok;x.onerror=no;document.head.appendChild(x);});
+    return await window.KD_DEMO(ME);}catch(e){console.warn('Beispielverein',e);return 0;}}
 AUTH.onAuthStateChanged(async u=>{
   if(LINKP){const p=LINKP;LINKP=null;await p;u=AUTH.currentUser;}
   if(u&&sessionStorage.getItem('kdSetPw')){askPw(u);return;}
@@ -164,12 +172,13 @@ AUTH.onAuthStateChanged(async u=>{
   const team=id=>{if(id==='p_malik')return;(async()=>{try{const t=FS.doc('team/'+id);const s=await t.get();const v=dec(s)||{};if(!v.name||v.email!==u.email||!v.joined)await t.set(enc({...v,email:u.email,name:v.name||u.displayName||'',joined:true}));}catch(_){}})();};
   const save=r=>{try{if(r.id)localStorage.setItem('kd-me',JSON.stringify({em,id:r.id,ws:r.ws||'',info:r.info||null}));else localStorage.removeItem('kd-me');}catch(_){}};
   if(fast){applyWs({ws:c.ws||'',info:c.info||{root:true,id:'',admin:em===BOSS,plan:'verein',trialEnd:0}});ME=fast;$('#kdGate').hidden=true;ready();team(fast);
-    try{const r=await resolveMember(u);if(r.id!==fast||(r.ws||'')!==(c.ws||'')){save(r);location.reload();}else{WSINFO=r.info||WSINFO;save(r);}}catch(_){}
+    try{const r=await resolveMember(u);if(r.id!==fast||(r.ws||'')!==(c.ws||'')){save(r);location.reload();}else{WSINFO=r.info||WSINFO;save(r);demoRun(em);}}catch(_){}
     return;}
   let r={id:''};try{r=await resolveMember(u);}catch(e){gate('Kein Zugriff auf die Daten ('+(e.code||'Fehler')+').');return;}
   if(!r.id){save(r);gate('Diese E-Mail-Adresse ist noch nicht für Keeper Desk freigeschaltet. Bitte melde dich bei info@keeper-desk.de.');$('#kgOut').hidden=false;return;}
   save(r);applyWs(r);
-  ME=r.id;$('#kdGate').hidden=true;team(r.id);
+  ME=r.id;if(await demoRun(em,true)){save({...r,info:WSINFO});location.reload();return;}
+  $('#kdGate').hidden=true;team(r.id);
   ready();});
 
 const ERR={'auth/invalid-credential':'E-Mail oder Passwort falsch.','auth/wrong-password':'E-Mail oder Passwort falsch.','auth/user-not-found':'Kein Konto mit dieser E-Mail – unten „Neues Konto erstellen“ wählen.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto – bitte anmelden.','auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.','auth/invalid-email':'Das ist keine gültige E-Mail-Adresse.','auth/too-many-requests':'Zu viele Versuche – bitte kurz warten.','auth/network-request-failed':'Keine Verbindung zum Internet.'};

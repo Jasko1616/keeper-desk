@@ -1816,7 +1816,9 @@ const D=Object.assign(Object.create(null),{
 "niedrigerer": "minore",
 "Belastung (über Ø): Spielnote im Schnitt": "carico (sopra la media): voto medio",
 "Belastung:": "carico:",
-"Ordentlich": "Discreto"
+"Ordentlich": "Discreto",
+"Dein Beispielverein wird vorbereitet – das dauert einen Moment …": "La tua squadra di esempio è in preparazione – un momento …",
+"davon >40 cm": "di cui >40 cm"
 });
 const dm=x=>x;
 const P=(n,s,p)=>n+' '+(String(n)==='1'?s:p);
