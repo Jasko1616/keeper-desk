@@ -1740,7 +1740,9 @@ const D=Object.assign(Object.create(null),{
 "Zwei kurze Fragen, dann los.": "Due domande e si parte.",
 "Neue Version ist da": "Nuova versione disponibile",
 "Einmal neu laden, dann ist alles aktuell.": "Ricarica una volta e sei aggiornato.",
-"Ball": "Pallone"
+"Ball": "Pallone",
+"z. B. SV Rheinau – VfB Eichberg, Gegentore & Spieleröffnung": "es. SV Rheinau – VfB Eichberg, gol subiti e distribuzione",
+"z. B. VfB Eichberg": "es. VfB Eichberg"
 });
 const dm=x=>x;
 const P=(n,s,p)=>n+' '+(String(n)==='1'?s:p);
