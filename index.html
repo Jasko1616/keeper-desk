@@ -59,8 +59,8 @@ input[type=time]{width:100%;padding:8px 12px;border-radius:12px;border:1.5px sol
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>try{if(localStorage.getItem('kdLang')==='it')document.write('<script src="i18n-it.js?v=8"><\/script>')}catch(e){}</script>
-<script src="i18n.js?v=24"></script>
+<script>try{if(localStorage.getItem('kdLang')==='it')document.write('<script src="i18n-it.js?v=9"><\/script>')}catch(e){}</script>
+<script src="i18n.js?v=25"></script>
 <script>window.KD_AI_URL="https://keeper-desk-ai.jasi-fejzic.workers.dev";window.KD_BILL_URL="https://keeper-desk-abo.jasi-fejzic.workers.dev";</script>
 <script>window.kdWmHook=lib=>{const J=lib&&lib.jsPDF,A=J&&J.API;if(!A||A.__kdwm)return;A.__kdwm=1;
 const wm=d=>{try{if(window.KDPLAN&&KDPLAN.wm()&&!d.__wmDone){d.__wmDone=1;const n=d.getNumberOfPages(),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();
@@ -4387,7 +4387,7 @@ a{color:var(--k-acc)}
 .kd-th input[type=range]{width:100%;accent-color:var(--k-acc);border:0!important;background:none!important}
 .kd-ft{position:fixed;bottom:0;right:0;width:min(440px,100vw);display:flex;gap:8px;padding:12px 18px;background:var(--k-card);border-top:1px solid var(--k-line);border-left:1px solid var(--k-line)}
 .kd-ft button{flex:1;min-height:44px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--k-line);background:transparent;color:var(--k-ink)}
-.kd-ft .sv{background:var(--k-acc);color:var(--k-accf);border-color:var(--k-acc)}.kd-ft button{white-space:nowrap;padding:0 8px}.kd-ft:has(.me:not([hidden])){flex-wrap:wrap}.kd-ft:has(.me:not([hidden])) button{flex:1 1 calc(50% - 4px)}.kd-tp:has(.me:not([hidden])){padding-bottom:150px}.kd-ft .sv.me{background:transparent;color:var(--k-acc)}
+.kd-tp .hd{align-items:flex-start}.kd-tp .hd .kd-x{flex:none}.kd-ft .sv{background:var(--k-acc);color:var(--k-accf);border-color:var(--k-acc)}.kd-ft button{white-space:nowrap;padding:0 8px}.kd-ft:has(.me:not([hidden])){flex-wrap:wrap}.kd-ft:has(.me:not([hidden])) button{flex:1 1 calc(50% - 4px)}.kd-tp:has(.me:not([hidden])){padding-bottom:150px}
 .kd-x{width:38px;height:38px;border-radius:50%;border:1px solid var(--k-line);background:transparent;color:var(--k-ink);font-size:18px;cursor:pointer}
 .yt .yb{fill:var(--k-play,#ff0000)}.yt .yp{fill:var(--k-playf,#fff)}
 .kd-sw.auto{width:auto;border-radius:999px;padding:0 10px;font:600 12px system-ui;color:var(--k-ink);background:var(--k-card2)}
@@ -4523,10 +4523,12 @@ function sync(){if(!dlg)return;try{renderClub();}catch(e){}{const lp=dlg.querySe
  dlg.querySelectorAll('.kd-pat').forEach(b=>b.classList.toggle('on',b.dataset.v===eff(cur).pat));dlg.querySelectorAll('#kdFH .kd-f').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.fh));dlg.querySelectorAll('#kdFB .kd-f').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.fb));
  const o=dlg.querySelector('#kdO');o.value=cur.op;dlg.querySelector('#kdOv').textContent=cur.op===0?'aus':cur.op<=5?'sehr dezent':cur.op<=10?'dezent':'deutlich';}
 function set(p){apply({...cur,...p});sync();dlg.querySelector('#kdM').textContent='Vorschau – noch nicht gespeichert';}
-function open(){if(!dlg)build();wireLogo();loadAll();sync();dlg.querySelector('#kdM').textContent='';dlg.querySelector('#kdNote').textContent=BOSS?'„Speichern“ gilt für alle Trainer ohne eigenes Design, „Nur für mich“ nur für dein Profil.':'Dein eigenes Design – gilt nur für dich.';dlg.querySelector('[data-s1]').hidden=!BOSS;dlg.querySelector('[data-r]').textContent=BOSS?'Standard':'Wie Jasi';dlg.classList.add('on');}
+/* gibt es im Team weitere Trainer (ohne Beobachter und Malik)? */
+const mates=()=>{try{const C=window.KD_CTX;return C.team().some(t=>t&&t.id&&t.id!==ME&&!t.removed&&t.id!==C.MALIK&&!C.isV(t.id));}catch{return true;}};
+function open(){if(!dlg)build();wireLogo();loadAll();sync();dlg.querySelector('#kdM').textContent='';const MT=BOSS&&mates();dlg.querySelector('#kdNote').textContent=MT?'„Nur für mich“ ändert nur dein Design. „Für alle Trainer“ gilt auch für deine Kollegen, die kein eigenes Design gewählt haben.':BOSS?'Dein Design für Keeper Desk und deine PDFs.':'Dein eigenes Design – gilt nur für dich.';dlg.querySelector('[data-s1]').hidden=!MT;dlg.querySelector('[data-s]').textContent=MT?'Für alle Trainer':'Speichern';dlg.querySelector('[data-r]').textContent=BOSS?'Standard':KDROOT()?'Wie Jasi':'Wie der Verein';dlg.classList.add('on');}
 async function reset(){const m=dlg.querySelector('#kdM');m.textContent='Setze zurück …';try{await mineRef().delete();mine=null;saved={...DEF,...house};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}apply(saved);sync();m.textContent=KDROOT()?'Zurückgesetzt – du hast jetzt wieder Jasis Design.':'Zurückgesetzt – du hast jetzt wieder das Vereinsdesign.';}catch(e){m.textContent='Zurücksetzen fehlgeschlagen: '+(e&&e.message||e);}}
 function close(){dlg.classList.remove('on');}
-async function save(only){const m=dlg.querySelector('#kdM');m.textContent='Speichere …';const all=BOSS&&!only;try{await (all?KD.fs.doc('config/theme'):mineRef()).set({...cur,t:Date.now()});if(all){house={...cur};if(mine){mine=null;try{await mineRef().delete();}catch{}}}else mine={...cur};saved={...cur};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}m.textContent=all?'Gespeichert – gilt für alle ohne eigenes Design.':'Gespeichert – gilt nur für dich.';setTimeout(close,700);}catch(e){m.textContent='Speichern fehlgeschlagen: '+(e&&e.message||e);}}
+async function save(only){const m=dlg.querySelector('#kdM');m.textContent='Speichere …';const all=BOSS&&!only;try{await (all?KD.fs.doc('config/theme'):mineRef()).set({...cur,t:Date.now()});if(all){house={...cur};if(mine){mine=null;try{await mineRef().delete();}catch{}}}else mine={...cur};saved={...cur};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}m.textContent=all?(!dlg.querySelector('[data-s1]').hidden?'Gespeichert – gilt für alle ohne eigenes Design.':'Gespeichert.'):'Gespeichert – gilt nur für dich.';setTimeout(close,700);}catch(e){m.textContent='Speichern fehlgeschlagen: '+(e&&e.message||e);}}
 window.KD_THEME={open,apply,DEF,PAT,PRE,get cur(){return eff(cur);},back:()=>apply(saved),logoFile,clubDesigns,card:preCard,
  /* vom Willkommensfenster: Design für den neuen Bereich speichern */
  store:async t=>{const v={...DEF,...t};await KD.fs.doc('config/theme').set({...v,t:Date.now()});house={...v};saved={...v};try{localStorage.setItem('kdTheme',JSON.stringify(saved));}catch{}}};

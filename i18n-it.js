@@ -1745,7 +1745,12 @@ const D=Object.assign(Object.create(null),{
 "z. B. VfB Eichberg": "es. VfB Eichberg",
 "Was bedeuten die Zahlen?": "Cosa significano i numeri?",
 "Belastungspunkte: Anstrengung (0–10) × Trainingsminuten, im Schnitt pro Torhüter.": "Punti di carico: sforzo (0–10) × minuti di allenamento, in media per portiere.",
-"Je höher der Balken, desto anstrengender war die Woche.": "Più alta è la barra, più faticosa è stata la settimana."
+"Je höher der Balken, desto anstrengender war die Woche.": "Più alta è la barra, più faticosa è stata la settimana.",
+"„Nur für mich“ ändert nur dein Design. „Für alle Trainer“ gilt auch für deine Kollegen, die kein eigenes Design gewählt haben.": "“Solo per me” cambia solo il tuo design. “Per tutti gli allenatori” vale anche per i colleghi che non hanno scelto un design proprio.",
+"Dein Design für Keeper Desk und deine PDFs.": "Il tuo design per Keeper Desk e i tuoi PDF.",
+"Für alle Trainer": "Per tutti gli allenatori",
+"Wie der Verein": "Come il club",
+"Gespeichert.": "Salvato."
 });
 const dm=x=>x;
 const P=(n,s,p)=>n+' '+(String(n)==='1'?s:p);
