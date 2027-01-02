@@ -248,7 +248,7 @@ html.nd body .hd-bars.grp u{background:linear-gradient(var(--c),color-mix(in srg
 .hd-bars.eng em span{display:none}
 .hd-bars s{position:absolute;z-index:2;left:0;width:calc(100%*var(--n) + var(--hg,0px)*(var(--n) - 1));bottom:calc((100% - 24px)*var(--a));height:0;border-top:2px dashed color-mix(in srgb,var(--k-ink) 55%,transparent);pointer-events:none}
 @media(max-width:820px){.hd-tw button{height:40px;padding:0 15px;border-radius:20px;font-size:14px}.hd-bars.grp>div:nth-last-child(n+4){display:none}.hd-bars.grp.eng em span,.hd-bars.grp.n12 em span{display:inline}.hd-bars.grp em span{font-size:11.5px}.hd-bars.grp.viel em span{display:none}.hd-bars.grp.n12 small i{display:inline}
-.hd-o3:has(.hd-bars.grp) .hd-seg:not(.hd-q){display:none}}
+.hd-o3:has([data-hdk=""][aria-pressed=true]) .hd-seg:not(.hd-q){display:none}}
 .hd-erk .nb{white-space:nowrap}
 html body .hd-tw button:focus-visible{outline:2px solid var(--k-ink)!important;outline-offset:-2px;box-shadow:none!important}
-@media(max-width:820px){.hd-tw .hd-av{width:30px;height:30px;font-size:11px}.hd-bars.viel .hd-avs{display:none}}
+@media(max-width:820px){.hd-tw .hd-av{width:30px;height:30px;font-size:11px}.hd-avs{display:none}}
