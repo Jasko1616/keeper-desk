@@ -222,3 +222,9 @@ html.nd #kdPlanToast{left:12px!important;right:12px;transform:none!important;wid
 @media(prefers-reduced-motion:reduce){html.nd .kd-upd{animation:none}}
 @media(min-width:821px){html.nd body:has(#kdPlanPill:not([hidden])) .rail{padding-bottom:66px}}
 @media(min-width:821px){html.nd .kd-upd{width:max-content}}
+
+/* Chat und Hilfe am Laptop: gleich groß, gleicher Platz */
+@media(min-width:821px){html.nd body :is(.ch-p,.kh-p){right:20px;bottom:20px;width:min(480px,calc(100vw - 40px));height:min(700px,calc(100dvh - 110px));border:1px solid var(--k-line);border-radius:22px;box-shadow:0 24px 70px -10px rgb(0 0 0/.75);z-index:60}
+html.nd body .ch-p .ch-h{font-size:18px;padding:14px 16px}html.nd body :is(.ch-m,.kh-m){font-size:15px}html.nd body:is(.kh-open,.ch-lock) .kh-btn{visibility:hidden}}
+/* eigene Nachricht im Chat sichtbar absetzen */
+html.nd body .ch-m.me{background:color-mix(in srgb,var(--k-acc) 20%,var(--k-card2))}
