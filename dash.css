@@ -230,3 +230,6 @@ html.nd body .ch-p .ch-h{font-size:18px;padding:14px 16px}html.nd body :is(.ch-m
 html.nd body .ch-m.me{background:color-mix(in srgb,var(--k-acc) 20%,var(--k-card2))}
 /* Erklärung unter den Belastungs-Balken */
 html.nd .hd-erk{margin:12px 0 0;font-size:13.5px;line-height:1.5;color:var(--k-mute);flex:none}html.nd .hd-erk b{color:var(--k-ink);font-weight:650}html.nd .hd-erk a{white-space:nowrap;color:var(--k-acc)}
+/* Umschalter Punkte | Catapult über den Balken */
+.hd-top .hd-h>div:has(.hd-q){display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.hd-seg.hd-q{grid-template-columns:repeat(2,1fr)}.hd-seg.hd-q i{width:calc((100% - 8px)/2)}
+@media(max-width:820px){.hd-top .hd-h>div:has(.hd-q){width:100%}}
