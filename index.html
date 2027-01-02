@@ -1007,7 +1007,7 @@ textarea{min-height:76px;resize:vertical}
 .ch-p[hidden],.ch-btn[hidden]{display:none}
 .ch-h{display:flex;align-items:center;justify-content:space-between;background:var(--k-pri);color:var(--k-prif);padding:12px 16px;font-size:17px}.ch-h button{border:0;background:color-mix(in srgb,var(--k-prif) 14%,transparent);color:var(--k-prif);font-size:18px;font-weight:900;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
 .ch-rooms{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid color-mix(in srgb,var(--k-ink) 12%,transparent);flex:none}
-@media(min-width:561px){.ch-rooms{flex-wrap:wrap}}
+.ch-rooms{scrollbar-width:none;overscroll-behavior-x:contain}.ch-rooms::-webkit-scrollbar{display:none}.ch-rooms.mr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}.ch-rooms.ml{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}.ch-rooms.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
 .ch-rooms button{border:1.5px solid color-mix(in srgb,var(--k-ink) 20%,transparent);flex:none;background:var(--k-card);color:var(--k-ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .ch-rooms button[aria-selected=true]{background:var(--k-pri);border-color:var(--k-pri);color:var(--k-prif)}
 .ch-rooms button i{font-style:normal;background:#dc2626;color:var(--k-ink);border-radius:999px;font-size:11px;min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 5px}
@@ -3847,6 +3847,8 @@ kdPanel.reg({el:()=>$('#chPanel'),isOpen:()=>chOpen(),close:chClose,keep:['#chBt
 $('#chX').onclick=()=>chClose();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&chOpen())chClose();});
 function chGo(room,dir){chRoom=room;chRender();const m=$('#chMsgs');m.classList.remove('slL','slR');if(dir){void m.offsetWidth;m.classList.add(dir>0?'slL':'slR');}const t=$('#chRooms [aria-selected=true]');t&&t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}
+{const R=$('#chRooms'),mo=()=>{R.classList.toggle('mr',R.scrollLeft+R.clientWidth<R.scrollWidth-3);R.classList.toggle('ml',R.scrollLeft>3);};R.addEventListener('scroll',mo,{passive:true});new ResizeObserver(mo).observe(R);new MutationObserver(mo).observe(R,{childList:true});
+ R.addEventListener('wheel',e=>{if(R.scrollWidth>R.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();R.scrollLeft+=e.deltaY;}},{passive:false});}
 $('#chRooms').onclick=e=>{const b=e.target.closest('[data-room]');if(!b)return;const L=chRoomsList().map(r=>r.id);chGo(b.dataset.room,Math.sign(L.indexOf(b.dataset.room)-L.indexOf(chRoom)));if(!chMob())$('#chIn').focus();};
 {let sx=0,sy=0,ok=false;const m=$('#chMsgs');
 m.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=e.touches.length===1;},{passive:true});
