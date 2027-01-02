@@ -184,7 +184,7 @@ html.nd[style*="color-scheme: light"] body :is(.ls-sc small.top,.ls-sc small.hi,
 /* ---------- Fenster ---------- */
 html.nd .pe-dlg2{grid-template-columns:minmax(0,1fr)}html.nd .pe-p{justify-self:center;max-width:100%;box-sizing:border-box}@media(max-width:560px){html.nd .pe-p{width:100%}html.nd .pe-g>div{min-width:0}html.nd .pe-n .btn{padding:0 12px;min-width:42px}}
 @media(min-width:821px) and (max-width:1500px){html.nd .gd-top{gap:6px}html.nd body .gd-top .btn{padding:0 12px!important;font-size:14px!important;white-space:nowrap}}
-html.nd #awDlg h2{padding-right:54px}html.nd body .ch-h{background:var(--k-card2)!important;color:var(--k-ink)!important;border-bottom:1px solid var(--k-line)}html.nd body .ch-h *{color:var(--k-ink)}
+html.nd #awDlg h2{padding-right:54px}html.nd body .ch-h{background:var(--k-card2)!important;color:var(--k-ink)!important;border-bottom:1px solid var(--k-line)}html.nd body .ch-h *{color:var(--k-ink)}html.nd body .ch-h #chX{color:var(--k-ink)!important;border-color:var(--k-line)!important;background:transparent!important}
 @media(max-width:560px){html.nd #awDlg h2{font-size:22px}}
 /* ---------- Torwart-Profil ---------- */
 html.nd .pf-s{background:var(--nd-c)!important;border:1px solid var(--k-line)!important;box-shadow:var(--nd-hi)!important}
